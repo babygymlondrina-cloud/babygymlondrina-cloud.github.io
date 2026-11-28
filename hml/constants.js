@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.43',
-  APP_DATE: '2026-11-17',
+  APP_VERSION: '3.46',
+  APP_DATE: '2026-11-28',
   PLANO: {
     ANUAL: 'anual',
     SEMESTRAL: 'semestral',
@@ -77,6 +77,8 @@ const BGL_CONST = {
       PAINEL: 'painel',
       SEMANA: 'semana',
       MES: 'mes',
+      QUADRO: 'quadro',
+      RESUMO: 'resumo',
       FRIOS: 'frios',
       BUSCA: 'busca',
       AJUDA: 'ajuda',
@@ -85,6 +87,40 @@ const BGL_CONST = {
     AJUDA_VISAO: {
       MANUAL: 'manual',
       NOVIDADES: 'novidades',
+    },
+    /**
+     * Vocabulário do `GET /leads/{id}/auditoria` (issue #392) — espelha
+     * `EVENTOS_AUDITORIA` e `ORIGENS_AUDITORIA` de `functions/` (um teste compara
+     * as duas listas). Evento ou origem fora daqui aparece com o nome cru.
+     */
+    EVENTO_AUDITORIA: {
+      LEAD_CRIADO: 'lead_criado',
+      AGENDAMENTO_CRIADO: 'agendamento_criado',
+      AGENDAMENTO_STATUS: 'agendamento_status',
+      COMPARECEU: 'compareceu',
+      COMPARECEU_DESFEITO: 'compareceu_desfeito',
+      FECHOU: 'fechou',
+      FECHOU_DESFEITO: 'fechou_desfeito',
+      CONFIRMACAO_STATUS: 'confirmacao_status',
+      PAGAMENTO_PE_STATUS: 'pagamento_pe_status',
+      PAGAMENTO_PE_VALOR: 'pagamento_pe_valor',
+      PAGAMENTO_PE_MIGRADO: 'pagamento_pe_migrado',
+      PESQUISA_ENVIADA: 'pesquisa_enviada',
+      OBSERVACAO_POS_PE: 'observacao_pos_pe',
+      DADO_CORRIGIDO: 'dado_corrigido',
+      FAMILIAS_UNIDAS: 'familias_unidas',
+      TRAVAR_RECUPERACAO: 'travar_recuperacao',
+      DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
+    },
+    ORIGEM_AUDITORIA: {
+      CRM: 'crm',
+      PLANILHA: 'planilha',
+      MAKE: 'make',
+      MAKE_ALICE: 'make_alice',
+      MAKE_CRM: 'make_crm',
+      BACKFILL: 'backfill',
+      API: 'api',
+      DESCONHECIDA: 'desconhecida',
     },
     /**
      * Faixas do Painel do Dia, decididas pelo relógio LOCAL a cada minuto —
@@ -100,6 +136,24 @@ const BGL_CONST = {
       AGENDA: 'agenda',
       FRIOS: 'frios',
       BUSCA: 'busca',
+      FUNIL: 'funil',
+      QUADRO: 'quadro',
+    },
+    /**
+     * Lanes do quadro (issue #255) — espelha `LANES_QUADRO` de `functions/crm-const.js`, na ordem da
+     * tela (da esquerda para a direita). Um teste compara as duas listas.
+     */
+    LANE: {
+      CONTATO: 'contato',
+      AGENDADO: 'agendado',
+      COMPARECEU: 'compareceu',
+      FECHADO: 'fechado',
+    },
+    /** Envelhecimento do card do quadro — espelha `ENVELHECIMENTO_QUADRO` de `functions/crm-const.js`. */
+    ENVELHECIMENTO: {
+      FRESCO: 'fresco',
+      ENVELHECIDO: 'envelhecido',
+      VENCIDO: 'vencido',
     },
     /**
      * Mínimo de caracteres de `?q=` antes de disparar a busca (issue #227) —

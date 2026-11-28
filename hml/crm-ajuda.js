@@ -46,6 +46,8 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>📌 Painel do Dia</b></td><td>A agenda de hoje, dividida pelo horário. É onde você trabalha durante o dia.</td></tr>
             <tr><td><b>🗓️ Semana</b></td><td>Os 7 dias anteriores e os 7 seguintes, dia a dia.</td></tr>
             <tr><td><b>📅 Mês</b></td><td>O mês inteiro numa tabela só, com filtros.</td></tr>
+            <tr><td><b>📊 Resumo</b></td><td>Os indicadores do funil do mês, comparados com o mês anterior e com a média.</td></tr>
+            <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
@@ -380,6 +382,65 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'resumo',
+      titulo: 'Resumo',
+      desde: '3.45',
+      html: `
+        <p>A aba <b>📊 Resumo</b> mostra os 9 indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA". Ela só mostra números: não grava nada.</p>
+        <h4>O que cada cartão mostra</h4>
+        <ul>
+          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Por isso ele quase sempre parece menor que os outros.</li>
+          <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
+          <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
+          <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Confirmações → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
+          <li>Ao lado do mês atual, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
+        </ul>
+        <h4>Os indicadores</h4>
+        <ul>
+          <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
+          <li><b>Conversões</b>: Leads → Agendamentos, Confirmações → Comparecimento, Comparecimento → Fechamento e Lead → Fechamento.</li>
+          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Agendamento reagendado ou cancelado não conta.</li>
+        </ul>
+        <h4>Como ler os números</h4>
+        <ul>
+          <li><b>—</b> quer dizer "sem base para calcular" (por exemplo, nenhum lead no mês). Não é o mesmo que <b>0%</b>.</li>
+          <li>A conversão <b>Confirmações → Comparecimento pode passar de 100%</b>: quem não confirmou no dia anterior também aparece. O número é real. Por isso o cartão mostra os dois valores abaixo do percentual (por exemplo, "34 comparecimentos ÷ 33 confirmados").</li>
+          <li>Os <b>planos fechados</b> do CRM podem ser um pouco mais que os da planilha: a planilha desconta o contrato de R$ 0, e o CRM não conhece o valor do contrato.</li>
+          <li>A aba atualiza com o botão <b>↻ Atualizar</b> e sozinha a cada poucos minutos, como as outras.</li>
+        </ul>
+      `,
+    },
+    {
+      id: 'quadro',
+      titulo: 'Quadro',
+      desde: '3.46',
+      html: `
+        <p>A aba <b>🗂️ Quadro</b> mostra os leads <b>em andamento</b>, em 4 colunas, da esquerda para a direita. Serve para ver onde agir primeiro. Ela é o estado de agora: não é um relatório do mês (para isso, use a aba Mês ou a aba Resumo).</p>
+        <h4>As colunas</h4>
+        <ul>
+          <li><b>Contato</b>: a família já falou com a gente e ainda não tem agendamento. O card sai daqui quando o agendamento é criado.</li>
+          <li><b>Agendado</b>: tem agendamento e a presença ainda não foi marcada. A data futura é normal: o card só "envelhece" depois que a data passa.</li>
+          <li><b>Compareceu</b>: a presença foi marcada e o fechou ainda não.</li>
+          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só os últimos 30 dias, porque o quadro é o funil aberto.</li>
+        </ul>
+        <h4>O card</h4>
+        <ul>
+          <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Fresco</b> (menos de 15 dias), <b>Envelhecido</b> (de 15 a 90 dias) e <b>Vencido</b> (mais de 90 dias). Os limites são os mesmos da aba Frios. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
+          <li>Clique no nome para abrir o detalhe da família.</li>
+          <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
+        </ul>
+        <h4>Marcar pelo quadro</h4>
+        <ul>
+          <li>No card de <b>Agendado</b> o botão <b>✅ Marcar presença</b> abre o mesmo diálogo da agenda (enviar a proposta padrão, editar a proposta ou só marcar). No card de <b>Compareceu</b> o botão <b>🤝 Marcar fechou</b> abre a mesma prévia editável da boas-vindas. Nada é gravado antes de você confirmar.</li>
+          <li>No computador também dá para <b>arrastar</b> o card de Agendado para Compareceu, e de Compareceu para Fechado. Soltar o card abre o mesmo diálogo do botão: arrastar não grava sozinho. Soltar fora das colunas cancela. Se a gravação falhar, o card volta para a coluna de onde saiu e a tela mostra o erro.</li>
+          <li><b>Não existe arrastar para trás</b> nem pular a presença. A tela recusa e explica. Para desfazer uma presença ou um fechou, use o botão ↩️ da agenda (só para quem tem permissão).</li>
+          <li>No celular as colunas ficam uma embaixo da outra e <b>não se arrasta</b>: use os botões do card.</li>
+          <li>Se o CRM estiver somente leitura, o quadro também fica somente leitura: sem botões e sem arrastar.</li>
+        </ul>
+      `,
+    },
+    {
       id: 'detalhe',
       titulo: 'Detalhe do lead',
       desde: '3.8',
@@ -396,6 +457,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
             <tr><td><b>Propostas</b></td><td>As propostas já geradas para esta família (veja abaixo).</td></tr>
             <tr><td><b>Comunicações</b></td><td>As mensagens que o sistema mandou para a família, com data, tipo, quem mandou, se saiu e o texto (veja abaixo).</td></tr>
+            <tr><td><b>Histórico de alterações</b></td><td>Quem mudou o quê neste lead e quando: presença, fechou, pagamento da PE, anotações, dados corrigidos, famílias unidas (veja abaixo).</td></tr>
           </tbody>
         </table></div>
         <h4>Gerar proposta</h4>
@@ -412,6 +474,15 @@ const BGL_CRM_AJUDA = {
           <li>Texto que a equipe mudou na janela de revisão aparece com a etiqueta <b>Editada</b>, e o texto original fica ao lado.</li>
           <li>Registra também as tentativas que <b>falharam</b>, para você saber que a família não recebeu.</li>
           <li>Só aparecem as mensagens enviadas pelo sistema (Boas-vindas do Fechou e propostas pela Alice). <b>O que foi digitado à mão no WhatsApp não aparece</b>, e as mensagens automáticas do Make (confirmação do dia anterior, pesquisa de satisfação e PIX) aparecem aqui, com "make" em Quem, <b>só depois</b> que o cenário correspondente for ajustado para registrar; até lá, não aparecem.</li>
+        </ul>
+        <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
+        <ul>
+          <li>É onde se responde "quem mexeu nisso?". A lista mostra a mais nova primeiro: data e hora, o que mudou (com <b>de → para</b> quando há), quem fez e o agendamento.</li>
+          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
+          <li><b>"Planilha" é a porta por onde a mudança chegou, não quem digitou.</b> Uma edição feita à mão na planilha só aparece depois da próxima sincronização, em até cerca de 30 minutos. O que o Make escreve direto na planilha também aparece como "Planilha".</li>
+          <li>Nas anotações pós-PE e nos dados corrigidos, o histórico diz <b>qual campo</b> mudou ("Alterou a anotação pós-PE Análise"), nunca o texto novo.</li>
+          <li><b>Lista vazia não quer dizer que ninguém mexeu.</b> O histórico só começa quando o registro entrou no ar: o que mudou antes disso não aparece.</li>
+          <li>Como as outras listas, carrega depois do resto do detalhe. Se falhar, aparece a mensagem na própria seção.</li>
         </ul>
         <h4>Anotações pós-PE <small>(desde a versão 3.12)</small></h4>
         <ul>
@@ -589,6 +660,42 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.46',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova aba 🗂️ Quadro: os leads em andamento em 4 colunas (Contato, Agendado, Compareceu e Fechado), com PE paga, confirmado, travado e o envelhecimento de cada card. Dá para marcar a presença e o fechou pelo botão do card ou, no computador, arrastando o card para a coluna seguinte: o mesmo diálogo da agenda abre antes de gravar. No celular as colunas ficam empilhadas e sem arrastar (#255).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.45',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova aba 📊 Resumo: os 9 indicadores do funil (leads captados, Primeiras Experiências agendadas, confirmados, comparecimentos, planos fechados e as 4 conversões) com o mês atual, o mês anterior, a média dos 6 meses fechados e a meta nas 3 conversões que têm meta (#253).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.44',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova seção Histórico de alterações no detalhe do lead: mostra quem mudou o quê e quando (presença, fechou, pagamento da PE, anotações, dados corrigidos, famílias unidas), do mais novo para o mais antigo. A origem "Planilha" é a porta por onde a mudança chegou, não quem digitou, e o histórico só começa quando o registro entrou no ar (#392).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.43',
       data: '2026-11-17',
