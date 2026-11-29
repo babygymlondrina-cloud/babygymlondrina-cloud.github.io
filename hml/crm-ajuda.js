@@ -50,6 +50,8 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
+            <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -155,7 +157,7 @@ const BGL_CRM_AJUDA = {
         <p>Ao clicar em <b>Marcar presença</b> abre o diálogo "Presença de [bebê]" com a pergunta "Marcar presença e…". Clicar fora do diálogo ou em Cancelar não marca nada.</p>
         <ol>
           <li><b>📤 Revisar e enviar a proposta padrão pelo WhatsApp</b>: marca a presença e o sistema monta a proposta com as configurações padrão (plano em destaque Semestral, validade de 30 dias, Primeira Experiência, nome da mãe, nome do bebê, sexo e turma do cadastro). O texto da mensagem e os preços vêm das configurações do Config Editor, o mesmo que o proposta.html usa: mudou um preço lá, a proposta padrão acompanha. <b>Nada sai sozinho:</b> abre uma janela com o texto numa caixa que você pode editar, e só o botão <b>📤 Enviar pela Alice</b> manda. Só existe uma proposta padrão por agendamento; se já foi enviada, a tela avisa "já tinha sido enviada, não mandei de novo" com um link "Ver proposta".</li>
-          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o proposta.html em outra aba, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>🤖 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
+          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>🤖 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
           <li><b>✅ Só marcar presença, sem proposta.</b></li>
         </ol>
         <p><b>Depois de marcar a presença</b>, o botão <b>📤 Enviar proposta</b> aparece na linha do bebê (até o Fechou) e reabre o diálogo só com as opções de proposta: <b>revisar e enviar a proposta padrão</b> ou <b>editar a proposta</b>. Ele não marca a presença de novo. Use quando você escolheu "Editar a proposta" e saiu sem enviar, escolheu "Só marcar presença" e mudou de ideia, ou quando a proposta padrão não foi gerada.</p>
@@ -461,7 +463,7 @@ const BGL_CRM_AJUDA = {
           </tbody>
         </table></div>
         <h4>Gerar proposta</h4>
-        <p>Abre o proposta.html em outra aba, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead.</p>
+        <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
@@ -660,6 +662,23 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.47',
+      data: '2026-11-29',
+      mudancas: {
+        adicionado: [
+          'Nova aba 📝 Proposta: o proposta.html dentro do CRM, com o formulário e o histórico de propostas. O que você digitou continua lá ao passar por outra aba (#532).',
+          'Na aba 📝 Proposta você escolhe a família pela busca (nome ou telefone) e o bebê, e o formulário abre preenchido e ligado ao lead, sem digitar de novo. A aba não abre formulário em branco (#545).',
+          'A proposta agora fica só dentro do CRM: o link de proposta da planilha e os links antigos do proposta.html abrem a aba 📝 Proposta, já preenchida. O botão 📋 Minhas propostas da aba mostra as propostas geradas (#546).',
+          'Nova aba ⚙️ Configuração com o Config Editor (preços, textos, horários). Só aparece, e só grava, para quem tem a permissão; o botão ⚙️ Config saiu da aba 📝 Proposta (#547).',
+        ],
+        alterado: [
+          'O 📄 Gerar proposta do detalhe do lead e o Editar a proposta do Marcar presença abrem na aba 📝 Proposta, não mais em outra aba do navegador. Ctrl+clique (⌘+clique no Mac) ainda abre em outra aba (#532).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.46',
       data: '2026-11-28',

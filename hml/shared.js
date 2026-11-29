@@ -418,3 +418,33 @@ const BrowserEnv = (function () {
 
   return { isIos, isInAppBrowser, browserRecomendado };
 })();
+
+// ─── PropostaNoCrm ───────────────────────────────────────────────────────────
+// Issue #546: a proposta vive dentro do CRM (aba 📝 Proposta, issue #532). O
+// proposta.html aberto direto (link da planilha, link antigo, favorito) vai para
+// o crm.html levando a MESMA query no parâmetro `proposta`: nenhum link quebra.
+// Só URL, sem DOM: quem redireciona é o proposta.html e quem abre a aba é o
+// crm.html.
+const PropostaNoCrm = (function () {
+  const PARAM = 'proposta';
+
+  /** URL do CRM que abre a aba 📝 Proposta com a query do link (`search`, com ou sem `?`). */
+  function urlDoCrm(pathname, search) {
+    const query = String(search || '').replace(/^\?/, '');
+    return (
+      String(pathname || '/').replace(/[^/]*$/, 'crm.html') +
+      '?' +
+      PARAM +
+      '=' +
+      encodeURIComponent(query)
+    );
+  }
+
+  /** Query do proposta.html guardada na URL do CRM; `null` sem o parâmetro. */
+  function queryDoCrm(search) {
+    const p = new URLSearchParams(String(search || ''));
+    return p.has(PARAM) ? p.get(PARAM) : null;
+  }
+
+  return { urlDoCrm, queryDoCrm };
+})();

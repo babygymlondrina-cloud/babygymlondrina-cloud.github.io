@@ -1499,6 +1499,42 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+      /* ─── ABA PROPOSTA (issue #532) ─── */
+      /* O proposta.html dentro do CRM. Altura da tela menos o topo fixo: os
+         modais do proposta.html são `position: fixed` e ficam presos ao iframe. */
+      .proposta-aba iframe {
+        display: block;
+        width: 100%;
+        height: calc(100vh - var(--crm-topo-h, 7rem) - 3.5rem);
+        min-height: 480px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--white);
+      }
+      /* `hidden` tem de vencer o `display` das classes abaixo. */
+      .proposta-aba [hidden] {
+        display: none;
+      }
+      /* Escolha do lead (issue #545): a aba não abre formulário em branco. */
+      .proposta-escolha {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        max-width: 640px;
+      }
+      .proposta-escolha label {
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .proposta-escolhida {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.85rem;
+      }
       /* ─── ABA AJUDA ─── */
       .ajuda-topo {
         display: flex;
@@ -1656,6 +1692,39 @@
       <main>
         <div class="status-linha" id="status-linha"></div>
         <div id="conteudo"></div>
+        <!-- Fora do #conteudo de propósito (issue #532): o render() reescreve o
+             #conteudo a cada polling e apagaria o formulário em edição. -->
+        <div id="proposta-aba" class="proposta-aba" hidden>
+          <!-- Sem formulário em branco (issue #545): primeiro o lead, depois o bebê. -->
+          <section id="proposta-escolha" class="proposta-escolha">
+            <label for="proposta-busca">Para qual família é a proposta?</label>
+            <button type="button" class="btn-acao" id="proposta-historico">
+              📋 Minhas propostas
+            </button>
+            <form id="proposta-form-busca" class="ag-busca">
+              <input
+                type="text"
+                id="proposta-busca"
+                class="pe-input"
+                autocomplete="off"
+                placeholder="43 99999-0000 ou nome"
+                aria-label="Telefone ou nome"
+              />
+              <button type="submit" class="btn-presenca" id="proposta-buscar">🔎 Buscar</button>
+            </form>
+            <div class="aviso aviso-erro" id="proposta-busca-erro" style="display: none"></div>
+            <div class="ag-lista" id="proposta-resultados"></div>
+          </section>
+          <div id="proposta-escolhida" class="proposta-escolhida" hidden>
+            <span id="proposta-escolhida-nome"></span>
+            <button type="button" class="btn-acao" id="proposta-trocar">↩️ Trocar lead</button>
+          </div>
+          <iframe id="proposta-frame" title="Gerar proposta" hidden></iframe>
+        </div>
+        <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
+        <div id="config-aba" class="proposta-aba" hidden>
+          <iframe id="config-frame" title="Configuração"></iframe>
+        </div>
       </main>
     </div>
 
@@ -2620,14 +2689,17 @@
         // dizer que sim: a tela só esconde o botão, quem recusa de verdade é o servidor.
         let _podeDesfazer = false;
         let _podeUnir = false;
+        let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
 
         return {
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
             podeUnir: () => _podeUnir,
+            podeConfigurar: () => _podeConfigurar,
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
+              _podeConfigurar = !!(p && p.configurar === true);
             },
           },
           ui: {
@@ -3612,8 +3684,8 @@
           const item = _item;
           fechar();
           if (!item || opcao === 'cancelar') return;
-          // Presença já marcada: nada de PATCH, só a proposta ("editar" é o link,
-          // que abre a aba sozinho).
+          // Presença já marcada: nada de PATCH, só a proposta ("editar" já abriu a
+          // aba 📝 Proposta no clique, ou outra aba do navegador com Ctrl/⌘).
           if (item.compareceu) {
             if (opcao === 'padrao') {
               await AcoesController.enviarPropostaPadrao(item, null, { reaberta: true });
@@ -3629,8 +3701,14 @@
           modal.addEventListener('click', (e) => {
             if (e.target.id === 'presenca-modal') return escolher('cancelar');
             const botao = e.target.closest('[data-presenca]');
-            // Sem `preventDefault` no "editar": o link abre a aba sozinho.
-            if (botao) escolher(botao.dataset.presenca);
+            if (!botao) return;
+            // "Editar": clique comum abre na aba 📝 Proposta (issue #532); com
+            // Ctrl/⌘ o link segue para outra aba do navegador, sem `preventDefault`.
+            if (botao.dataset.presenca === 'editar' && PropostaAba.ehCliqueSimples(e)) {
+              e.preventDefault();
+              PropostaAba.abrir(botao.getAttribute('href'));
+            }
+            escolher(botao.dataset.presenca);
           });
         }
 
@@ -5913,7 +5991,12 @@
           // Agendamento ainda sem UUID sai sem `ag` — nunca se inventa ID.
           const ag = String(agendamentoId || '').trim();
           if (ag) p.set('ag', ag);
-          return window.location.pathname.replace(/[^/]*$/, 'proposta.html') + '?' + p.toString();
+          return propostaDaQuery(p.toString());
+        }
+
+        /** `proposta.html?<query>` relativo à página atual (vale em `/hml/`). */
+        function propostaDaQuery(query) {
+          return window.location.pathname.replace(/[^/]*$/, 'proposta.html') + '?' + query;
         }
 
         function _primeiroNome(nome) {
@@ -5930,7 +6013,202 @@
           return digitos ? 'https://wa.me/' + digitos : null;
         }
 
-        return { proposta, conversa };
+        return { proposta, propostaDaQuery, conversa };
+      })();
+
+      // ─── PropostaAba ─────────────────────────────────────────────────────
+      // Issue #532: a aba 📝 Proposta mostra o proposta.html num iframe. Só DOM:
+      // quem grava a proposta é o próprio proposta.html (o CRM continua sem
+      // falar com o Firestore), e o login é o mesmo (`AuthSession`, mesma
+      // chave de `localStorage`). O iframe vive fora do `#conteudo`, então o
+      // `render()` do polling não apaga o formulário em edição.
+      //
+      // Issue #545: sem formulário em branco. A aba abre com a busca de lead
+      // (`view=busca`, a mesma do ➕ Agendar) e o bebê escolhido abre o MESMO
+      // link do 📄 Gerar proposta (`LeadDetailRenderer.hrefProposta`).
+      const PropostaAba = (function () {
+        const _el = (id) => document.getElementById(id);
+        // Só a resposta da ÚLTIMA busca/escolha desenha: uma busca lenta não
+        // pode cobrir a lista de uma busca mais nova.
+        let _pedido = 0;
+
+        /** Clique comum: Ctrl/⌘/Shift/botão do meio seguem o `href` para outra aba do navegador. */
+        function ehCliqueSimples(e) {
+          return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+        }
+
+        /** Abre a aba com o formulário do lead (`href` do `LinkBuilder.proposta`). */
+        function abrir(href) {
+          _carregar(href);
+          CrmController.irPara(ABA.PROPOSTA);
+        }
+
+        /** Chamado pelo `UIRenderer.render()`. */
+        function mostrar(ativa) {
+          _el('proposta-aba').hidden = !ativa;
+        }
+
+        function _carregar(href) {
+          // Qualquer abertura nova descarta a resposta pendente de uma busca/escolha anterior: sem isso,
+          // um "Escolher" lento trocaria o formulário que a equipe abriu depois (revisão da PR, achado 🟠).
+          _pedido++;
+          const url = new URL(href, window.location.href);
+          const p = url.searchParams;
+          // O Config Editor é da aba ⚙️ Configuração, que tem permissão (#547). Um link com `modo=config`
+          // (favorito antigo, link montado à mão) abre aqui só o formulário.
+          if (p.get('modo') === BGL_CONST.PROPOSTA_MODO.CONFIG) {
+            p.delete('modo');
+            href = url.pathname + url.search;
+          }
+          _el('proposta-escolhida-nome').textContent =
+            p.get('modo') === BGL_CONST.PROPOSTA_MODO.HISTORICO
+              ? 'Minhas propostas'
+              : 'Proposta de ' +
+                ou(p.get('filho'), 'bebê sem nome') +
+                ' · ' +
+                ou(p.get('mae'), 'mãe sem nome');
+          _el('proposta-frame').src = href;
+          _el('proposta-frame').hidden = false;
+          _el('proposta-escolhida').hidden = false;
+          _el('proposta-escolha').hidden = true;
+        }
+
+        function _trocar() {
+          _el('proposta-frame').hidden = true;
+          _el('proposta-escolhida').hidden = true;
+          _el('proposta-escolha').hidden = false;
+          _el('proposta-busca').focus();
+        }
+
+        function _erro(texto) {
+          const caixa = _el('proposta-busca-erro');
+          caixa.textContent = texto;
+          caixa.style.display = texto ? 'block' : 'none';
+        }
+
+        /** Chamada à API da aba: sessão expirada devolve ao login; o resto vira aviso. */
+        async function _get(caminho, params, falha) {
+          try {
+            return await ApiClient.get(caminho, params);
+          } catch (e) {
+            if (e.sessaoExpirada) AuthController.expirar(e.message);
+            else _erro(e.amigavel ? e.message : falha);
+            if (!e.amigavel && !e.sessaoExpirada) console.error('[CRM]', e);
+            return null;
+          }
+        }
+
+        async function _buscar() {
+          const termo = _el('proposta-busca').value.trim();
+          _erro('');
+          if (termo.length < BGL_CONST.CRM.MIN_CARACTERES_BUSCA) {
+            _erro('Digite ao menos 2 caracteres: telefone ou nome.');
+            return;
+          }
+          const pedido = ++_pedido;
+          _el('proposta-buscar').disabled = true;
+          const r = await _get(
+            '/leads',
+            { view: BGL_CONST.CRM.VIEW.BUSCA, q: termo },
+            'Não consegui buscar agora. Tente de novo.',
+          );
+          _el('proposta-buscar').disabled = false;
+          if (pedido !== _pedido || !r) return;
+          const itens = r.itens || [];
+          _el('proposta-resultados').innerHTML = itens.length
+            ? itens
+                .map(
+                  (i) =>
+                    '<div class="ag-candidato"><div><div class="ag-candidato-nome">' +
+                    esc(ou(i.nome, 'Sem nome')) +
+                    '</div><div class="ag-candidato-info">' +
+                    esc(ou(i.telefone, 'sem telefone')) +
+                    (i.bebeCasado ? ' · bebê ' + esc(i.bebeCasado) : '') +
+                    (i.turma ? ' · ' + esc(i.turma) : '') +
+                    '</div></div><button type="button" class="btn-acao" data-proposta-lead="' +
+                    esc(i.id) +
+                    '">Escolher</button></div>',
+                )
+                .join('')
+            : '<div class="pe-dica" id="proposta-sem-resultado">Nenhuma família encontrada com esse termo.</div>';
+        }
+
+        /** Lead escolhido: um bebê abre direto; mais de um, a equipe escolhe. */
+        async function _escolherLead(id) {
+          _erro('');
+          const pedido = ++_pedido;
+          const doc = await _get(
+            '/leads/' + encodeURIComponent(id),
+            undefined,
+            'Não consegui abrir essa família.',
+          );
+          if (pedido !== _pedido || !doc) return;
+          const lead = doc.lead || {};
+          const leadId = doc.id || id;
+          const bebes = lead.bebes || [];
+          if (!bebes.length) {
+            _erro('Esta família não tem bebê cadastrado. Corrija os dados no detalhe do lead.');
+            return;
+          }
+          const hrefs = bebes.map((b) => LeadDetailRenderer.hrefProposta(lead, b, leadId));
+          if (hrefs.length === 1) {
+            _carregar(hrefs[0]);
+            return;
+          }
+          _el('proposta-resultados').innerHTML =
+            '<div class="pe-dica">Escolha o bebê de ' +
+            esc(ou(lead.responsavel && lead.responsavel.nome, 'Sem nome')) +
+            ':</div>' +
+            bebes
+              .map(
+                (b, k) =>
+                  '<button type="button" class="btn-presenca" data-proposta-href="' +
+                  esc(hrefs[k]) +
+                  '">' +
+                  (emojiSexo(b.sexo) ? emojiSexo(b.sexo) + ' ' : '') +
+                  esc(ou(b.nome, 'Bebê sem nome')) +
+                  '</button>',
+              )
+              .join('');
+        }
+
+        /** Liga os ouvintes. Quem chama é o `CrmController`, UMA vez (issue #471). */
+        function iniciar() {
+          _el('proposta-form-busca').addEventListener('submit', (e) => {
+            e.preventDefault();
+            _buscar();
+          });
+          _el('proposta-trocar').addEventListener('click', _trocar);
+          _el('proposta-historico').addEventListener('click', () =>
+            _carregar(LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.HISTORICO)),
+          );
+          _el('proposta-resultados').addEventListener('click', (e) => {
+            const lead = e.target.closest('[data-proposta-lead]');
+            if (lead) return _escolherLead(lead.dataset.propostaLead);
+            const bebe = e.target.closest('[data-proposta-href]');
+            if (bebe) _carregar(bebe.dataset.propostaHref);
+          });
+        }
+
+        return { ehCliqueSimples, abrir, mostrar, iniciar };
+      })();
+
+      // ─── ConfigAba ───────────────────────────────────────────────────────
+      // Issue #547: a aba ⚙️ Configuração é o Config Editor do proposta.html
+      // (`?modo=config`) num iframe próprio. Só DOM. A aba só aparece com a
+      // permissão (`GET /permissoes` → `configurar`), mas quem RECUSA a gravação
+      // é o firestore.rules: o Config Editor grava o `config/` direto.
+      const ConfigAba = (function () {
+        /** Chamado pelo `UIRenderer.render()`. Carrega o editor na primeira entrada. */
+        function mostrar(ativa) {
+          const frame = document.getElementById('config-frame');
+          document.getElementById('config-aba').hidden = !ativa;
+          if (ativa && !frame.getAttribute('src')) {
+            frame.src = LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.CONFIG);
+          }
+        }
+
+        return { mostrar };
       })();
 
       // ─── Rótulos de estado ───────────────────────────────────────────────
@@ -7539,10 +7817,13 @@
           return '<button type="button" class="btn-acao" data-unir="abrir">🔗 Unir a outra família</button>';
         }
 
-        function _bebe(lead, bebe, telefoneFallback) {
-          const agendamentos = _agendamentosDo(lead, bebe.nome);
-          const ultimo = agendamentos[0] || {};
-          const href = LinkBuilder.proposta({
+        /**
+         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📝 Proposta
+         * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
+         */
+        function hrefProposta(lead, bebe, telefoneFallback) {
+          const ultimo = _agendamentosDo(lead, bebe.nome)[0] || {};
+          return LinkBuilder.proposta({
             mae: (lead.responsavel && lead.responsavel.nome) || lead.nomeWhatsApp,
             filho: bebe.nome,
             sexo: bebe.sexo,
@@ -7558,6 +7839,11 @@
             telefone: lead.telefone || telefoneFallback,
             leadId: telefoneFallback,
           });
+        }
+
+        function _bebe(lead, bebe, telefoneFallback) {
+          const agendamentos = _agendamentosDo(lead, bebe.nome);
+          const href = hrefProposta(lead, bebe, telefoneFallback);
           return (
             '<div class="bebe-card">' +
             '<div class="bebe-nome">' +
@@ -8067,7 +8353,7 @@
           );
         }
 
-        return { render };
+        return { render, hrefProposta };
       })();
 
       // ─── AjudaRenderer ───────────────────────────────────────────────────
@@ -8205,6 +8491,9 @@
           { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
           { id: ABA.FRIOS, rotulo: '❄️ Frios' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
+          { id: ABA.PROPOSTA, rotulo: '📝 Proposta' },
+          // Só com a permissão (issue #547): ver `renderTabs`.
+          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: true },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -8213,19 +8502,25 @@
 
         function renderTabs() {
           const nav = document.getElementById('tabs');
-          nav.innerHTML = ABAS.map(
-            (a) =>
-              '<button class="tab" role="tab" data-aba="' +
-              a.id +
-              '" aria-selected="false">' +
-              esc(a.rotulo) +
-              '</button>',
-          ).join('');
+          nav.innerHTML = ABAS.filter(
+            (a) => !a.soComPermissao || CrmState.permissoes.podeConfigurar(),
+          )
+            .map(
+              (a) =>
+                '<button class="tab" role="tab" data-aba="' +
+                a.id +
+                '" aria-selected="false">' +
+                esc(a.rotulo) +
+                '</button>',
+            )
+            .join('');
         }
 
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
+          if (CrmState.ui.getAba() === ABA.PROPOSTA || CrmState.ui.getAba() === ABA.CONFIG)
+            return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -8246,8 +8541,11 @@
             b.setAttribute('aria-selected', String(b.dataset.aba === aba));
           });
           document.getElementById('status-linha').textContent = _status();
-          // A Ajuda é estática: Atualizar não teria o que recarregar.
-          document.getElementById('btn-atualizar').disabled = aba === ABA.AJUDA;
+          // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
+          document.getElementById('btn-atualizar').disabled =
+            aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG;
+          PropostaAba.mostrar(aba === ABA.PROPOSTA);
+          ConfigAba.mostrar(aba === ABA.CONFIG);
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -8281,6 +8579,8 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
+            // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
           } else if (dados) {
             const sub =
               aba === ABA.PAINEL
@@ -8478,7 +8778,14 @@
          */
         function janelaVencida() {
           const aba = CrmState.ui.getAba();
-          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.FRIOS || aba === ABA.MES)
+          if (
+            aba === ABA.BUSCA ||
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.FRIOS ||
+            aba === ABA.MES
+          )
             return false;
           const dados = CrmState.dados.get(aba);
           // Quadro: não tem janela, mas o servidor diz que "hoje" é ele; virou o dia com a tela aberta.
@@ -8495,6 +8802,7 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return; // o proposta.html busca sozinho
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
@@ -8633,7 +8941,9 @@
         }
 
         function atualizarAgora() {
-          if (CrmState.ui.getAba() === ABA.BUSCA || CrmState.ui.getAba() === ABA.AJUDA) return;
+          const aba = CrmState.ui.getAba();
+          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG)
+            return;
           buscar();
         }
 
@@ -8848,6 +9158,7 @@
               new ResizeObserver(medirTopo).observe(topoFixo);
           }
           PresencaDialog.iniciar();
+          PropostaAba.iniciar();
           PePagaDialog.iniciar();
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
@@ -8862,6 +9173,14 @@
           // escrita da agenda, dentro do modal.
           const corpoLead = document.getElementById('lead-modal-body');
           corpoLead.addEventListener('click', (e) => {
+            // 📄 Gerar proposta abre na aba 📝 Proposta (issue #532).
+            const linkProposta = e.target.closest('a[data-proposta]');
+            if (linkProposta && PropostaAba.ehCliqueSimples(e)) {
+              e.preventDefault();
+              fecharLead();
+              PropostaAba.abrir(linkProposta.getAttribute('href'));
+              return;
+            }
             const botao = e.target.closest('[data-pospe], [data-corrigir], [data-unir]');
             if (botao) AcoesController.aoClicarNoLead(botao);
           });
@@ -8878,15 +9197,26 @@
         function carregarPermissoes() {
           // Zera a do login anterior: entrar com outra conta na mesma aba não herda o botão (issue #486).
           CrmState.permissoes.definir(null);
+          _aplicarPermissoes();
           // Resposta de uma chamada que já não é a última (login anterior, ainda no ar) é descartada.
           const geracao = ++_geracaoPermissoes;
           return ApiClient.get('/permissoes')
             .then((p) => {
               if (geracao !== _geracaoPermissoes) return;
               CrmState.permissoes.definir(p);
-              UIRenderer.render();
+              _aplicarPermissoes();
             })
             .catch(() => {});
+        }
+
+        /** A aba ⚙️ Configuração aparece ou some com a permissão; sem ela, quem estava lá volta ao Painel. */
+        function _aplicarPermissoes() {
+          UIRenderer.renderTabs();
+          if (CrmState.ui.getAba() === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) {
+            irPara(ABA.PAINEL);
+            return;
+          }
+          UIRenderer.render();
         }
 
         function iniciar() {
@@ -8899,8 +9229,19 @@
             _ligarOuvintes();
           }
           UIRenderer.render();
-          buscar();
+          // Issue #546: o proposta.html aberto direto chega aqui com `?proposta=<query>`.
+          const queryProposta = PropostaNoCrm.queryDoCrm(window.location.search);
+          if (queryProposta === null) buscar();
+          else _abrirPropostaDoLink(queryProposta);
           Atualizador.iniciar();
+        }
+
+        /** Abre a aba 📝 Proposta com a query do link; sem query, a aba abre na busca de lead. */
+        function _abrirPropostaDoLink(query) {
+          // Tira o parâmetro da URL: recarregar a página não reabre o formulário por cima do trabalho.
+          window.history.replaceState(null, '', window.location.pathname);
+          if (query) PropostaAba.abrir(LinkBuilder.propostaDaQuery(query));
+          else irPara(ABA.PROPOSTA);
         }
 
         return { iniciar, irPara, buscar, atualizarAgora, abrirLead, fecharLead, janelaVencida };

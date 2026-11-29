@@ -1109,6 +1109,16 @@
           border-radius: 6px;
         }
       }
+      /* Modos dentro do CRM (issues #546/#547). `historico`: o cartão do formulário
+         fica só com a barra, e o histórico continua. `config`: só a barra (o Config
+         Editor abre sozinho). Dentro da aba 📝 Proposta (`no-crm` sem `modo-config`)
+         o ⚙️ Config some: configurar é da aba ⚙️ Configuração, que tem permissão. */
+      .modo-historico #form-mode > .form-card:not(.historico-section) > :not(.user-bar),
+      .modo-config #form-mode > .form-card:not(.historico-section) > :not(.user-bar),
+      .modo-config #historico-section,
+      .no-crm:not(.modo-config) .btn-cfg {
+        display: none !important;
+      }
     </style>
     <!-- Configuração do app (inlined — sem dependência de arquivo externo) -->
     <script src="config.js"></script>
@@ -1126,6 +1136,22 @@
       if (window.location.pathname.startsWith('/hml/')) BGL_CONFIG.env = 'hml';
       // Testes: aplica mock de config/dadosUnidade e config/turmas (unidade, turmas)
       if (window._BGL_META_MOCK) Object.assign(BGL_CONFIG, window._BGL_META_MOCK);
+      // Issue #546: a proposta vive dentro do CRM. Aberta direto (fora do iframe
+      // da aba 📝 Proposta), vai para o crm.html com a mesma query. Os testes
+      // desta página a abrem direto e marcam `BGL_PROPOSTA_FORA_DO_CRM`.
+      if (window.top === window.self && !window.BGL_PROPOSTA_FORA_DO_CRM) {
+        window.location.replace(
+          PropostaNoCrm.urlDoCrm(window.location.pathname, window.location.search),
+        );
+      }
+      // Modos dentro do CRM (`?modo=`, BGL_CONST.PROPOSTA_MODO) e a marca de estar no iframe do CRM.
+      {
+        const modo = new URLSearchParams(window.location.search).get('modo');
+        const classes = document.documentElement.classList;
+        if (modo === BGL_CONST.PROPOSTA_MODO.CONFIG) classes.add('modo-config');
+        if (modo === BGL_CONST.PROPOSTA_MODO.HISTORICO) classes.add('modo-historico');
+        if (window.top !== window.self) classes.add('no-crm');
+      }
     </script>
     <!-- Google Analytics -->
     <script>
@@ -3147,6 +3173,17 @@
           FormController.preencherDaUrl();
           LeadPrefill.observarEdicao();
           LeadPrefill.carregar(new URLSearchParams(window.location.search));
+          // Aba ⚙️ Configuração do CRM (#547): o Config Editor já abre. No carregamento, o HTML do
+          // modal vem DEPOIS deste script: espera o DOM.
+          if (document.documentElement.classList.contains('modo-config')) {
+            if (document.readyState === 'loading') {
+              document.addEventListener('DOMContentLoaded', () => ConfigEditor.open(), {
+                once: true,
+              });
+            } else {
+              ConfigEditor.open();
+            }
+          }
         }
 
         function showLogin() {

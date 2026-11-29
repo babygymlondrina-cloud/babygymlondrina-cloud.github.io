@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.46',
-  APP_DATE: '2026-11-28',
+  APP_VERSION: '3.47',
+  APP_DATE: '2026-11-29',
   PLANO: {
     ANUAL: 'anual',
     SEMESTRAL: 'semestral',
@@ -37,6 +37,15 @@ const BGL_CONST = {
    * (`#baby-friday-row`) repete 50% e Semestral no HTML: mude os dois juntos. `ULTIMO_DIA` é o último dia (hora de
    * Londrina, `TZ`) em que o checkbox aparece; some em 2026-12-01.
    */
+  /**
+   * Modos do proposta.html dentro do CRM (`?modo=`). `CONFIG` é a aba ⚙️ Configuração (issue #547):
+   * só o Config Editor, aberto sozinho. `HISTORICO` é o "📋 Minhas propostas" da aba 📝 Proposta:
+   * só o histórico. Sem `modo`, o formulário.
+   */
+  PROPOSTA_MODO: {
+    CONFIG: 'config',
+    HISTORICO: 'historico',
+  },
   PROMO_BABY_FRIDAY: {
     MOTIVO: 'Baby Friday 2026',
     PCT: 50,
@@ -81,6 +90,8 @@ const BGL_CONST = {
       RESUMO: 'resumo',
       FRIOS: 'frios',
       BUSCA: 'busca',
+      PROPOSTA: 'proposta',
+      CONFIG: 'configuracao',
       AJUDA: 'ajuda',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
