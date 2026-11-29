@@ -1124,7 +1124,7 @@
       window.BGL_FAQ = window.BGL_FAQ || [];
       // Detecta HML pelo URL — mais confiável que o sed no CI
       if (window.location.pathname.startsWith('/hml/')) BGL_CONFIG.env = 'hml';
-      // Testes: aplica mock de config/dadosUnidade e config/turmas (whatsapp, address, instagram, turmas)
+      // Testes: aplica mock de config/dadosUnidade e config/turmas (unidade, turmas)
       if (window._BGL_META_MOCK) Object.assign(BGL_CONFIG, window._BGL_META_MOCK);
     </script>
     <!-- Google Analytics -->
@@ -1194,14 +1194,7 @@
               ],
               ['horarios', BGL_HORARIOS],
               ['faq', { items: BGL_FAQ }],
-              [
-                'dadosUnidade',
-                {
-                  whatsapp: BGL_CONFIG.whatsapp,
-                  address: BGL_CONFIG.address,
-                  instagram: BGL_CONFIG.instagram,
-                },
-              ],
+              ['dadosUnidade', dadosUnidadeParaEditor(BGL_CONFIG, null)],
               ['turmas', { items: BGL_CONFIG.turmas }],
             ];
             await Promise.all(
@@ -1235,12 +1228,7 @@
               if (fSnap.exists() && Array.isArray(fSnap.data().items)) {
                 window.BGL_FAQ.splice(0, window.BGL_FAQ.length, ...fSnap.data().items);
               }
-              if (duSnap.exists()) {
-                const du = duSnap.data();
-                ['whatsapp', 'address', 'instagram'].forEach((k) => {
-                  if (du[k] !== undefined) BGL_CONFIG[k] = du[k];
-                });
-              }
+              if (duSnap.exists()) aplicarDadosUnidade(BGL_CONFIG, duSnap.data());
               if (tSnap.exists() && Array.isArray(tSnap.data().items)) {
                 BGL_CONFIG.turmas = tSnap.data().items;
                 if (window.FormController) window.FormController.populateTurmas();
@@ -3313,7 +3301,9 @@
           _setMsg('', '');
           try {
             const snap = await fb.getDoc(fb.doc(fb.db, 'config', configDocId(id)));
-            const data = snap.exists() ? snap.data() : {};
+            let data = snap.exists() ? snap.data() : {};
+            // Dados da unidade: mostra todos os campos (o doc antigo não tem os novos).
+            if (id === 'dadosUnidade') data = dadosUnidadeParaEditor(BGL_CONFIG, data);
             jsonEl.value = JSON.stringify(data, null, 2);
             jsonEl.placeholder = '';
           } catch (e) {

@@ -22,6 +22,37 @@ function configDocId(id) {
   return typeof BGL_CONFIG !== 'undefined' && BGL_CONFIG.env === 'hml' ? id + '_hml' : id;
 }
 
+// ─── Dados da unidade (issue #527) ───────────────────────────────────────────
+// Campos de config/dadosUnidade que a família vê. O padrão de cada um mora em
+// BGL_CONFIG (config.js); o doc do Firestore sobrescreve campo a campo.
+const BGL_UNIDADE_CAMPOS = ['nome', 'cidade', 'whatsapp', 'address', 'instagram', 'recebedor'];
+
+// Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
+// vazio ou que não é texto fica com o padrão: um doc incompleto nunca apaga o que já existe
+// (um whatsapp vazio daria `wa.me/` sem número). O whatsapp passa por normalizeTelefone: a equipe
+// pode digitar com máscara ou sem o DDI, e `wa.me/` só abre a conversa com o número completo.
+function aplicarDadosUnidade(config, dados) {
+  if (!config || !dados || typeof dados !== 'object') return config;
+  BGL_UNIDADE_CAMPOS.forEach(function (campo) {
+    if (typeof dados[campo] !== 'string') return;
+    // whatsapp: normalizeTelefone (a regra do projeto) põe o DDI 55; sem ele `wa.me/43…` abre
+    // outro país. Valor que não normaliza (ou é internacional) mantém o padrão.
+    var valor = campo === 'whatsapp' ? normalizeTelefone(dados[campo]) : dados[campo].trim();
+    if (valor) config[campo] = valor;
+  });
+  return config;
+}
+
+// O doc que o Config Editor mostra: o padrão de BGL_CONFIG completado pelo que o doc já tem,
+// para a equipe ver todos os campos mesmo quando o doc gravado é de antes de existirem.
+function dadosUnidadeParaEditor(config, doc) {
+  var base = {};
+  BGL_UNIDADE_CAMPOS.forEach(function (campo) {
+    base[campo] = config[campo];
+  });
+  return Object.assign(base, doc || {});
+}
+
 // ─── normalizeTelefone ───────────────────────────────────────────────────────
 // "43 99651-7182" → "5543996517182" | "+55 (43) 3025-0000" → "554330250000"
 // `null` quando não dá para normalizar com segurança.

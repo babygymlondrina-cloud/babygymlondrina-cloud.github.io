@@ -118,6 +118,7 @@ const BGL_CONST = {
       MAKE: 'make',
       MAKE_ALICE: 'make_alice',
       MAKE_CRM: 'make_crm',
+      INTEGRACAO: 'integracao',
       BACKFILL: 'backfill',
       API: 'api',
       DESCONHECIDA: 'desconhecida',
