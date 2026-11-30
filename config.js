@@ -1,15 +1,18 @@
 // ─── Baby Gym Londrina — Configuração do app ──────────────────────────────────
-// Edite aqui para alterar números de contato, APIs e parâmetros técnicos.
+// Só parâmetros técnicos (APIs, IDs, kill switch). Configuração de negócio mora no config/ (#563).
 // Nunca commite sem rodar: npm run lint && npm test
 
 // ── Bootstrap — obrigatório antes de conectar ao Firebase ─────────────────────
-// whatsapp, address, instagram e turmas ficam em config/meta no Firestore
-// e são aplicados em BGL_CONFIG pelo loader (applyRemoteConfig / proposta init).
+// SÓ configuração técnica. A identidade da unidade que a família vê (nome, cidade, whatsapp,
+// address, instagram, recebedor) vem APENAS do doc config/dadosUnidade do Firestore, aplicada em
+// BGL_CONFIG por aplicarDadosUnidade (shared.js). Sem padrão aqui, de propósito (issue #563,
+// épico #428): doc ausente ou incompleto faz a página falhar fechado (ConfigNegocio), nunca mostrar
+// um dado velho. As turmas vêm de config/turmas.
 const BGL_CONFIG = {
   // Ambiente: 'prod' em produção, 'hml' injetado pelo CI no deploy de homologação
   env: 'prod',
-  deployVersion: 'ebdb1da', // substituído pelo CI: hash curto do commit
-  deployAt: '2026-11-16T14:51:13Z', // substituído pelo CI: ISO timestamp do deploy
+  deployVersion: '3133069', // substituído pelo CI: hash curto do commit
+  deployAt: '2026-11-30T12:12:51Z', // substituído pelo CI: ISO timestamp do deploy
 
   // Google Analytics 4
   gaId: 'G-QPB21Y8RKP',

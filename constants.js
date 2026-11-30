@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.42',
-  APP_DATE: '2026-11-16',
+  APP_VERSION: '3.49',
+  APP_DATE: '2026-11-30',
   PLANO: {
     ANUAL: 'anual',
     SEMESTRAL: 'semestral',
@@ -37,6 +37,15 @@ const BGL_CONST = {
    * (`#baby-friday-row`) repete 50% e Semestral no HTML: mude os dois juntos. `ULTIMO_DIA` é o último dia (hora de
    * Londrina, `TZ`) em que o checkbox aparece; some em 2026-12-01.
    */
+  /**
+   * Modos do proposta.html dentro do CRM (`?modo=`). `CONFIG` é a aba ⚙️ Configuração (issue #547):
+   * só o Config Editor, aberto sozinho. `HISTORICO` é o "📋 Minhas propostas" da aba 📝 Proposta:
+   * só o histórico. Sem `modo`, o formulário.
+   */
+  PROPOSTA_MODO: {
+    CONFIG: 'config',
+    HISTORICO: 'historico',
+  },
   PROMO_BABY_FRIDAY: {
     MOTIVO: 'Baby Friday 2026',
     PCT: 50,
@@ -77,14 +86,53 @@ const BGL_CONST = {
       PAINEL: 'painel',
       SEMANA: 'semana',
       MES: 'mes',
+      QUADRO: 'quadro',
+      RESUMO: 'resumo',
       FRIOS: 'frios',
       BUSCA: 'busca',
+      PROPOSTA: 'proposta',
+      CONFIG: 'configuracao',
       AJUDA: 'ajuda',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
     AJUDA_VISAO: {
       MANUAL: 'manual',
       NOVIDADES: 'novidades',
+    },
+    /**
+     * Vocabulário do `GET /leads/{id}/auditoria` (issue #392) — espelha
+     * `EVENTOS_AUDITORIA` e `ORIGENS_AUDITORIA` de `functions/` (um teste compara
+     * as duas listas). Evento ou origem fora daqui aparece com o nome cru.
+     */
+    EVENTO_AUDITORIA: {
+      LEAD_CRIADO: 'lead_criado',
+      AGENDAMENTO_CRIADO: 'agendamento_criado',
+      AGENDAMENTO_STATUS: 'agendamento_status',
+      COMPARECEU: 'compareceu',
+      COMPARECEU_DESFEITO: 'compareceu_desfeito',
+      FECHOU: 'fechou',
+      FECHOU_DESFEITO: 'fechou_desfeito',
+      CONFIRMACAO_STATUS: 'confirmacao_status',
+      PAGAMENTO_PE_STATUS: 'pagamento_pe_status',
+      PAGAMENTO_PE_VALOR: 'pagamento_pe_valor',
+      PAGAMENTO_PE_MIGRADO: 'pagamento_pe_migrado',
+      PESQUISA_ENVIADA: 'pesquisa_enviada',
+      OBSERVACAO_POS_PE: 'observacao_pos_pe',
+      DADO_CORRIGIDO: 'dado_corrigido',
+      FAMILIAS_UNIDAS: 'familias_unidas',
+      TRAVAR_RECUPERACAO: 'travar_recuperacao',
+      DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
+    },
+    ORIGEM_AUDITORIA: {
+      CRM: 'crm',
+      PLANILHA: 'planilha',
+      MAKE: 'make',
+      MAKE_ALICE: 'make_alice',
+      MAKE_CRM: 'make_crm',
+      INTEGRACAO: 'integracao',
+      BACKFILL: 'backfill',
+      API: 'api',
+      DESCONHECIDA: 'desconhecida',
     },
     /**
      * Faixas do Painel do Dia, decididas pelo relógio LOCAL a cada minuto —
@@ -100,6 +148,24 @@ const BGL_CONST = {
       AGENDA: 'agenda',
       FRIOS: 'frios',
       BUSCA: 'busca',
+      FUNIL: 'funil',
+      QUADRO: 'quadro',
+    },
+    /**
+     * Lanes do quadro (issue #255) — espelha `LANES_QUADRO` de `functions/crm-const.js`, na ordem da
+     * tela (da esquerda para a direita). Um teste compara as duas listas.
+     */
+    LANE: {
+      CONTATO: 'contato',
+      AGENDADO: 'agendado',
+      COMPARECEU: 'compareceu',
+      FECHADO: 'fechado',
+    },
+    /** Envelhecimento do card do quadro — espelha `ENVELHECIMENTO_QUADRO` de `functions/crm-const.js`. */
+    ENVELHECIMENTO: {
+      FRESCO: 'fresco',
+      ENVELHECIDO: 'envelhecido',
+      VENCIDO: 'vencido',
     },
     /**
      * Mínimo de caracteres de `?q=` antes de disparar a busca (issue #227) —
@@ -229,5 +295,13 @@ const BGL_CONST = {
      * Liberado para todos na 3.35 (issue #473). Rollback do botão: voltar para `false` (ou `'hml'`).
      */
     FLAG_REAGENDAR_TELA: true,
+    /**
+     * Botão "🔗 Unir a outra família" no detalhe do lead (issue #512, etapa B da #490). Flag PRÓPRIA: unir
+     * apaga um lead e reescreve linhas da planilha mestre, e o rollback tem de ser independente.
+     * Valores: `false` = ninguém vê · `'hml'` = só a tela servida em `/hml/` (nasce assim) · `true` = todos.
+     * Também exige `FLAG_ACOES_ESCRITA`, `BGL_UNIR_FAMILIAS` no servidor e a permissão do login
+     * (`GET /permissoes` → `unir`, doc `config_servidor/crm`, `docs/COMANDOS.md`).
+     */
+    FLAG_UNIR_FAMILIAS: 'hml',
   },
 };

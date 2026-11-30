@@ -46,8 +46,12 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>📌 Painel do Dia</b></td><td>A agenda de hoje, dividida pelo horário. É onde você trabalha durante o dia.</td></tr>
             <tr><td><b>🗓️ Semana</b></td><td>Os 7 dias anteriores e os 7 seguintes, dia a dia.</td></tr>
             <tr><td><b>📅 Mês</b></td><td>O mês inteiro numa tabela só, com filtros.</td></tr>
+            <tr><td><b>📊 Resumo</b></td><td>Os indicadores do funil do mês, comparados com o mês anterior e com a média.</td></tr>
+            <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
+            <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -153,7 +157,7 @@ const BGL_CRM_AJUDA = {
         <p>Ao clicar em <b>Marcar presença</b> abre o diálogo "Presença de [bebê]" com a pergunta "Marcar presença e…". Clicar fora do diálogo ou em Cancelar não marca nada.</p>
         <ol>
           <li><b>📤 Revisar e enviar a proposta padrão pelo WhatsApp</b>: marca a presença e o sistema monta a proposta com as configurações padrão (plano em destaque Semestral, validade de 30 dias, Primeira Experiência, nome da mãe, nome do bebê, sexo e turma do cadastro). O texto da mensagem e os preços vêm das configurações do Config Editor, o mesmo que o proposta.html usa: mudou um preço lá, a proposta padrão acompanha. <b>Nada sai sozinho:</b> abre uma janela com o texto numa caixa que você pode editar, e só o botão <b>📤 Enviar pela Alice</b> manda. Só existe uma proposta padrão por agendamento; se já foi enviada, a tela avisa "já tinha sido enviada, não mandei de novo" com um link "Ver proposta".</li>
-          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o proposta.html em outra aba, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>🤖 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
+          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>🤖 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
           <li><b>✅ Só marcar presença, sem proposta.</b></li>
         </ol>
         <p><b>Depois de marcar a presença</b>, o botão <b>📤 Enviar proposta</b> aparece na linha do bebê (até o Fechou) e reabre o diálogo só com as opções de proposta: <b>revisar e enviar a proposta padrão</b> ou <b>editar a proposta</b>. Ele não marca a presença de novo. Use quando você escolheu "Editar a proposta" e saiu sem enviar, escolheu "Só marcar presença" e mudou de ideia, ou quando a proposta padrão não foi gerada.</p>
@@ -200,7 +204,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>O botão <b>➕ Agendar</b> marca a Primeira Experiência de uma família que você captou e <b>cria a linha na planilha sozinho</b>, no lugar certo. Acabou o "colar a linha": o sistema grava, e você só confere.</p>
         <ol>
-          <li><b>Procure a família primeiro.</b> Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número.</li>
+          <li><b>Procure a família primeiro.</b> Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
           <li><b>Preencha o formulário.</b> Os <b>9 dados são obrigatórios</b>, para família nova ou antiga, e o sistema <b>não deixa agendar</b> se algum faltar (nem pela tela, nem pela Alice): <b>nome do responsável, e-mail, nome completo do bebê, data de nascimento, sexo do bebê, se possui alguma alergia</b> (escreva "Nenhuma" se não tiver), <b>se é prematuro(a)</b> (Sim ou Não), <b>como chegou até nós</b> e a <b>turma</b>. Se o cadastro antigo da família não tiver o e-mail ou o responsável, o campo vem liberado para você completar. Além disso: telefone (família nova), o <b>horário</b> da Primeira Experiência e a <b>cobrança da PE</b>. A <b>turma é sugerida pelo nascimento</b> (Pitocos 2 a 6 meses, Sapecas 6 a 12, Exploradores 12 a 18, Artistas 18 meses a 2 anos, Atletas 2 a 4 anos). É só uma sugestão: se a turma que cabe no horário for outra, troque, e a sugestão não volta a mexer. Fora das faixas, escolha você.</li>
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
@@ -334,6 +338,27 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'unir-familias',
+      titulo: 'Unir duas fichas da mesma família',
+      desde: '3.43',
+      html: `
+        <p>A mesma mãe aparece em <b>duas fichas</b>? Acontece quando o número foi escrito com e sem o 9º dígito: a Alice cadastra uma ficha e a equipe, outra. No detalhe de uma delas, clique em <b>🔗 Unir a outra família</b>. O botão só aparece para quem a configuração autoriza (hoje, o Michel e a conta do estúdio).</p>
+        <ol>
+          <li>A tela procura sozinha pelo telefone da ficha aberta. Clique na <b>outra</b> ficha da lista (se ela não apareceu, mude o texto e clique em <b>Procurar</b>).</li>
+          <li>A tela mostra <b>✅ Fica</b> e <b>🗑️ Desaparece</b>. Por padrão fica a ficha da Alice (a que tem conversa do WhatsApp). O botão <b>⇄ Inverter</b> troca os papéis.</li>
+          <li>Confira e clique em <b>🔗 Unir as famílias</b>. Nada muda antes desse clique.</li>
+        </ol>
+        <ul>
+          <li><b>O que entra na ficha que fica:</b> agendamentos, bebês, mensagens enviadas, propostas e o histórico de quem mexeu. Se o bebê é o mesmo nas duas, os dados dele se completam.</li>
+          <li><b>O que vale:</b> nome, e-mail e "como chegou" da ficha que <b>fica</b>. Os da outra só entram se a que fica estiver com o campo vazio.</li>
+          <li><b>Lead travado:</b> se qualquer uma das fichas estava travada, a união fica travada (a comissão não se perde).</li>
+          <li><b>A planilha acompanha:</b> as linhas da ficha antiga ganham o telefone e os dados da ficha que fica, para a planilha não recriar a ficha antiga.</li>
+          <li><b>Não dá para desfazer pela tela.</b> Confira antes de confirmar.</li>
+        </ul>
+        <div class="aviso aviso-info"><b>Quando a tela recusa:</b> a ficha que desaparece tem conversa própria do WhatsApp (inverta); o mesmo bebê tem agendamento ativo nas duas (cancele ou reagende um deles antes); uma linha antiga está sem identificação; ou a planilha não aceitou a alteração (nada é unido; tente de novo).</div>
+      `,
+    },
+    {
       id: 'semana-mes',
       titulo: 'Semana e Mês',
       desde: '3.8',
@@ -359,6 +384,65 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'resumo',
+      titulo: 'Resumo',
+      desde: '3.45',
+      html: `
+        <p>A aba <b>📊 Resumo</b> mostra os 9 indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA". Ela só mostra números: não grava nada.</p>
+        <h4>O que cada cartão mostra</h4>
+        <ul>
+          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Por isso ele quase sempre parece menor que os outros.</li>
+          <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
+          <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
+          <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Confirmações → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
+          <li>Ao lado do mês atual, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
+        </ul>
+        <h4>Os indicadores</h4>
+        <ul>
+          <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
+          <li><b>Conversões</b>: Leads → Agendamentos, Confirmações → Comparecimento, Comparecimento → Fechamento e Lead → Fechamento.</li>
+          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Agendamento reagendado ou cancelado não conta.</li>
+        </ul>
+        <h4>Como ler os números</h4>
+        <ul>
+          <li><b>—</b> quer dizer "sem base para calcular" (por exemplo, nenhum lead no mês). Não é o mesmo que <b>0%</b>.</li>
+          <li>A conversão <b>Confirmações → Comparecimento pode passar de 100%</b>: quem não confirmou no dia anterior também aparece. O número é real. Por isso o cartão mostra os dois valores abaixo do percentual (por exemplo, "34 comparecimentos ÷ 33 confirmados").</li>
+          <li>Os <b>planos fechados</b> do CRM podem ser um pouco mais que os da planilha: a planilha desconta o contrato de R$ 0, e o CRM não conhece o valor do contrato.</li>
+          <li>A aba atualiza com o botão <b>↻ Atualizar</b> e sozinha a cada poucos minutos, como as outras.</li>
+        </ul>
+      `,
+    },
+    {
+      id: 'quadro',
+      titulo: 'Quadro',
+      desde: '3.46',
+      html: `
+        <p>A aba <b>🗂️ Quadro</b> mostra os leads <b>em andamento</b>, em 4 colunas, da esquerda para a direita. Serve para ver onde agir primeiro. Ela é o estado de agora: não é um relatório do mês (para isso, use a aba Mês ou a aba Resumo).</p>
+        <h4>As colunas</h4>
+        <ul>
+          <li><b>Contato</b>: a família já falou com a gente e ainda não tem agendamento. O card sai daqui quando o agendamento é criado.</li>
+          <li><b>Agendado</b>: tem agendamento e a presença ainda não foi marcada. A data futura é normal: o card só "envelhece" depois que a data passa.</li>
+          <li><b>Compareceu</b>: a presença foi marcada e o fechou ainda não.</li>
+          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só os últimos 30 dias, porque o quadro é o funil aberto.</li>
+        </ul>
+        <h4>O card</h4>
+        <ul>
+          <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Fresco</b> (menos de 15 dias), <b>Envelhecido</b> (de 15 a 90 dias) e <b>Vencido</b> (mais de 90 dias). Os limites são os mesmos da aba Frios. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
+          <li>Clique no nome para abrir o detalhe da família.</li>
+          <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
+        </ul>
+        <h4>Marcar pelo quadro</h4>
+        <ul>
+          <li>No card de <b>Agendado</b> o botão <b>✅ Marcar presença</b> abre o mesmo diálogo da agenda (enviar a proposta padrão, editar a proposta ou só marcar). No card de <b>Compareceu</b> o botão <b>🤝 Marcar fechou</b> abre a mesma prévia editável da boas-vindas. Nada é gravado antes de você confirmar.</li>
+          <li>No computador também dá para <b>arrastar</b> o card de Agendado para Compareceu, e de Compareceu para Fechado. Soltar o card abre o mesmo diálogo do botão: arrastar não grava sozinho. Soltar fora das colunas cancela. Se a gravação falhar, o card volta para a coluna de onde saiu e a tela mostra o erro.</li>
+          <li><b>Não existe arrastar para trás</b> nem pular a presença. A tela recusa e explica. Para desfazer uma presença ou um fechou, use o botão ↩️ da agenda (só para quem tem permissão).</li>
+          <li>No celular as colunas ficam uma embaixo da outra e <b>não se arrasta</b>: use os botões do card.</li>
+          <li>Se o CRM estiver somente leitura, o quadro também fica somente leitura: sem botões e sem arrastar.</li>
+        </ul>
+      `,
+    },
+    {
       id: 'detalhe',
       titulo: 'Detalhe do lead',
       desde: '3.8',
@@ -375,10 +459,11 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
             <tr><td><b>Propostas</b></td><td>As propostas já geradas para esta família (veja abaixo).</td></tr>
             <tr><td><b>Comunicações</b></td><td>As mensagens que o sistema mandou para a família, com data, tipo, quem mandou, se saiu e o texto (veja abaixo).</td></tr>
+            <tr><td><b>Histórico de alterações</b></td><td>Quem mudou o quê neste lead e quando: presença, fechou, pagamento da PE, anotações, dados corrigidos, famílias unidas (veja abaixo).</td></tr>
           </tbody>
         </table></div>
         <h4>Gerar proposta</h4>
-        <p>Abre o proposta.html em outra aba, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead.</p>
+        <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
@@ -391,6 +476,15 @@ const BGL_CRM_AJUDA = {
           <li>Texto que a equipe mudou na janela de revisão aparece com a etiqueta <b>Editada</b>, e o texto original fica ao lado.</li>
           <li>Registra também as tentativas que <b>falharam</b>, para você saber que a família não recebeu.</li>
           <li>Só aparecem as mensagens enviadas pelo sistema (Boas-vindas do Fechou e propostas pela Alice). <b>O que foi digitado à mão no WhatsApp não aparece</b>, e as mensagens automáticas do Make (confirmação do dia anterior, pesquisa de satisfação e PIX) aparecem aqui, com "make" em Quem, <b>só depois</b> que o cenário correspondente for ajustado para registrar; até lá, não aparecem.</li>
+        </ul>
+        <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
+        <ul>
+          <li>É onde se responde "quem mexeu nisso?". A lista mostra a mais nova primeiro: data e hora, o que mudou (com <b>de → para</b> quando há), quem fez e o agendamento.</li>
+          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
+          <li><b>"Planilha" é a porta por onde a mudança chegou, não quem digitou.</b> Uma edição feita à mão na planilha só aparece depois da próxima sincronização, em até cerca de 30 minutos. O que o Make escreve direto na planilha também aparece como "Planilha".</li>
+          <li>Nas anotações pós-PE e nos dados corrigidos, o histórico diz <b>qual campo</b> mudou ("Alterou a anotação pós-PE Análise"), nunca o texto novo.</li>
+          <li><b>Lista vazia não quer dizer que ninguém mexeu.</b> O histórico só começa quando o registro entrou no ar: o que mudou antes disso não aparece.</li>
+          <li>Como as outras listas, carrega depois do resto do detalhe. Se falhar, aparece a mensagem na própria seção.</li>
         </ul>
         <h4>Anotações pós-PE <small>(desde a versão 3.12)</small></h4>
         <ul>
@@ -568,6 +662,97 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.48',
+      data: '2026-11-30',
+      mudancas: {
+        adicionado: [
+          'Se a configuração estiver incompleta, a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link. Antes, ela gerava com valores guardados no sistema, que podiam estar velhos (#563).',
+        ],
+        alterado: [
+          'Preços, textos e dados da unidade vêm só da aba ⚙️ Configuração. Se faltar algum item, a página de planos da família mostra uma mensagem de erro em vez de um valor velho, e o PIX da Primeira Experiência não é gerado (#563).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.47',
+      data: '2026-11-29',
+      mudancas: {
+        adicionado: [
+          'Nova aba 📝 Proposta: o proposta.html dentro do CRM, com o formulário e o histórico de propostas. O que você digitou continua lá ao passar por outra aba (#532).',
+          'Na aba 📝 Proposta você escolhe a família pela busca (nome ou telefone) e o bebê, e o formulário abre preenchido e ligado ao lead, sem digitar de novo. A aba não abre formulário em branco (#545).',
+          'A proposta agora fica só dentro do CRM: o link de proposta da planilha e os links antigos do proposta.html abrem a aba 📝 Proposta, já preenchida. O botão 📋 Minhas propostas da aba mostra as propostas geradas (#546).',
+          'Nova aba ⚙️ Configuração com o Config Editor (preços, textos, horários). Só aparece, e só grava, para quem tem a permissão; o botão ⚙️ Config saiu da aba 📝 Proposta (#547).',
+        ],
+        alterado: [
+          'O 📄 Gerar proposta do detalhe do lead e o Editar a proposta do Marcar presença abrem na aba 📝 Proposta, não mais em outra aba do navegador. Ctrl+clique (⌘+clique no Mac) ainda abre em outra aba (#532).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.46',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova aba 🗂️ Quadro: os leads em andamento em 4 colunas (Contato, Agendado, Compareceu e Fechado), com PE paga, confirmado, travado e o envelhecimento de cada card. Dá para marcar a presença e o fechou pelo botão do card ou, no computador, arrastando o card para a coluna seguinte: o mesmo diálogo da agenda abre antes de gravar. No celular as colunas ficam empilhadas e sem arrastar (#255).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.45',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova aba 📊 Resumo: os 9 indicadores do funil (leads captados, Primeiras Experiências agendadas, confirmados, comparecimentos, planos fechados e as 4 conversões) com o mês atual, o mês anterior, a média dos 6 meses fechados e a meta nas 3 conversões que têm meta (#253).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.44',
+      data: '2026-11-28',
+      mudancas: {
+        adicionado: [
+          'Nova seção Histórico de alterações no detalhe do lead: mostra quem mudou o quê e quando (presença, fechou, pagamento da PE, anotações, dados corrigidos, famílias unidas), do mais novo para o mais antigo. A origem "Planilha" é a porta por onde a mudança chegou, não quem digitou, e o histórico só começa quando o registro entrou no ar (#392).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.43',
+      data: '2026-11-17',
+      mudancas: {
+        adicionado: [
+          'No detalhe do lead, o botão 🔗 Unir a outra família junta duas fichas da mesma mãe (por exemplo, o mesmo número com e sem o 9º dígito). Os agendamentos, bebês, mensagens e propostas vão para a ficha que fica, e a planilha acompanha. Só aparece para quem a configuração autoriza.',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.42',
+      data: '2026-11-17',
+      mudancas: {
+        adicionado: [
+          'No ➕ Agendar, a busca por telefone acha a família mesmo quando o número está com ou sem o 9º dígito, e avisa que é o mesmo número. Criar uma família nova num número que já existe em outro formato é recusado, com a família que já existe (#510).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.41',
       data: '2026-11-02',

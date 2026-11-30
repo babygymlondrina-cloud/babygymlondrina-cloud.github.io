@@ -851,6 +851,224 @@
         background: var(--tint-pink);
         color: var(--pink-hot);
       }
+      /* ─── ABA RESUMO (issue #253) ─── */
+      .resumo-legenda {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        margin-bottom: 0.6rem;
+        line-height: 1.5;
+      }
+      .resumo-grade {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.6rem;
+      }
+      .resumo-card {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        padding: 0.7rem 0.8rem;
+      }
+      .resumo-card h3 {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin-bottom: 0.5rem;
+      }
+      .resumo-nums {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem 0.8rem;
+      }
+      .resumo-rotulo {
+        display: block;
+        font-size: 0.66rem;
+        font-weight: 700;
+        text-transform: uppercase;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+      }
+      .resumo-valor {
+        display: block;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text);
+      }
+      .resumo-abs {
+        display: block;
+        font-size: 0.68rem;
+        color: var(--text-light);
+      }
+      .resumo-var {
+        display: inline-block;
+        margin-top: 0.1rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--neutral);
+      }
+      .resumo-var[data-sentido='alta'] {
+        color: var(--ok);
+      }
+      .resumo-var[data-sentido='queda'] {
+        color: var(--danger);
+      }
+      .resumo-num[data-col='meta'] .resumo-valor {
+        color: var(--purple);
+      }
+      @media (min-width: 720px) {
+        .resumo-grade {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+        .resumo-nums {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+      }
+      /* ─── ABA QUADRO (issue #255) ─── */
+      .quadro-legenda {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        margin-bottom: 0.6rem;
+        line-height: 1.5;
+      }
+      .quadro-dica-arrastar {
+        display: none;
+      }
+      .quadro {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.8rem;
+      }
+      .quadro-lane {
+        min-width: 0;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface-muted);
+        padding: 0.6rem;
+      }
+      .quadro-lane-topo {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 0.5rem;
+      }
+      .quadro-lane-topo h2 {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+      }
+      .quadro-total {
+        border-radius: 999px;
+        padding: 0.05rem 0.55rem;
+        font-size: 0.75rem;
+        font-weight: 800;
+        background: var(--tint-purple-strong);
+        color: var(--purple-dark);
+      }
+      .quadro-itens {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        min-height: 3rem;
+      }
+      .quadro-card {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        border: 1px solid var(--line);
+        border-left: 4px solid var(--neutral);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        padding: 0.55rem 0.65rem;
+      }
+      .quadro-card[data-envelhecimento='fresco'] {
+        border-left-color: var(--ok);
+      }
+      .quadro-card[data-envelhecimento='envelhecido'] {
+        border-left-color: var(--warn);
+      }
+      .quadro-card[data-envelhecimento='vencido'] {
+        border-left-color: var(--danger);
+      }
+      .quadro-nome {
+        border: none;
+        background: none;
+        padding: 0;
+        font: inherit;
+        font-size: 0.88rem;
+        font-weight: 800;
+        color: var(--text);
+        text-align: left;
+        cursor: pointer;
+        overflow-wrap: anywhere;
+      }
+      .quadro-nome:hover {
+        color: var(--purple-dark);
+        text-decoration: underline;
+      }
+      .quadro-bebe,
+      .quadro-quando {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        overflow-wrap: anywhere;
+      }
+      .quadro-etiquetas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+      }
+      .quadro-env {
+        display: inline-block;
+        border-radius: 999px;
+        padding: 0.1rem 0.5rem;
+        font-size: 0.7rem;
+        font-weight: 700;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+      }
+      .quadro-env[data-envelhecimento='fresco'] {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .quadro-env[data-envelhecimento='envelhecido'] {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .quadro-env[data-envelhecimento='vencido'] {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      .quadro-vazio {
+        padding: 0.6rem;
+        text-align: center;
+        font-size: 0.8rem;
+        color: var(--text-light);
+      }
+      .quadro-mais {
+        align-self: center;
+      }
+      @media (min-width: 720px) {
+        .quadro {
+          grid-template-columns: repeat(4, minmax(0, 1fr));
+          align-items: start;
+        }
+        .quadro-dica-arrastar {
+          display: inline;
+        }
+        .quadro-dica-botao {
+          display: none;
+        }
+        .quadro-card[draggable='true'] {
+          cursor: grab;
+        }
+        .quadro-card.arrastando {
+          opacity: 0.45;
+        }
+        .quadro-lane.alvo {
+          outline: 2px dashed var(--purple);
+          outline-offset: -2px;
+          background: var(--tint-purple);
+        }
+      }
       /* ─── BUSCA ─── */
       .busca-form {
         display: flex;
@@ -1281,6 +1499,42 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+      /* ─── ABA PROPOSTA (issue #532) ─── */
+      /* O proposta.html dentro do CRM. Altura da tela menos o topo fixo: os
+         modais do proposta.html são `position: fixed` e ficam presos ao iframe. */
+      .proposta-aba iframe {
+        display: block;
+        width: 100%;
+        height: calc(100vh - var(--crm-topo-h, 7rem) - 3.5rem);
+        min-height: 480px;
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        background: var(--white);
+      }
+      /* `hidden` tem de vencer o `display` das classes abaixo. */
+      .proposta-aba [hidden] {
+        display: none;
+      }
+      /* Escolha do lead (issue #545): a aba não abre formulário em branco. */
+      .proposta-escolha {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        max-width: 640px;
+      }
+      .proposta-escolha label {
+        font-weight: 700;
+        font-size: 0.85rem;
+      }
+      .proposta-escolhida {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        margin-bottom: 0.6rem;
+        font-size: 0.85rem;
+      }
       /* ─── ABA AJUDA ─── */
       .ajuda-topo {
         display: flex;
@@ -1438,6 +1692,39 @@
       <main>
         <div class="status-linha" id="status-linha"></div>
         <div id="conteudo"></div>
+        <!-- Fora do #conteudo de propósito (issue #532): o render() reescreve o
+             #conteudo a cada polling e apagaria o formulário em edição. -->
+        <div id="proposta-aba" class="proposta-aba" hidden>
+          <!-- Sem formulário em branco (issue #545): primeiro o lead, depois o bebê. -->
+          <section id="proposta-escolha" class="proposta-escolha">
+            <label for="proposta-busca">Para qual família é a proposta?</label>
+            <button type="button" class="btn-acao" id="proposta-historico">
+              📋 Minhas propostas
+            </button>
+            <form id="proposta-form-busca" class="ag-busca">
+              <input
+                type="text"
+                id="proposta-busca"
+                class="pe-input"
+                autocomplete="off"
+                placeholder="43 99999-0000 ou nome"
+                aria-label="Telefone ou nome"
+              />
+              <button type="submit" class="btn-presenca" id="proposta-buscar">🔎 Buscar</button>
+            </form>
+            <div class="aviso aviso-erro" id="proposta-busca-erro" style="display: none"></div>
+            <div class="ag-lista" id="proposta-resultados"></div>
+          </section>
+          <div id="proposta-escolhida" class="proposta-escolhida" hidden>
+            <span id="proposta-escolhida-nome"></span>
+            <button type="button" class="btn-acao" id="proposta-trocar">↩️ Trocar lead</button>
+          </div>
+          <iframe id="proposta-frame" title="Gerar proposta" hidden></iframe>
+        </div>
+        <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
+        <div id="config-aba" class="proposta-aba" hidden>
+          <iframe id="config-frame" title="Configuração"></iframe>
+        </div>
       </main>
     </div>
 
@@ -2070,6 +2357,58 @@
         </div>
       </div>
     </div>
+    <div id="unir-modal" class="modal-backdrop" style="display: none">
+      <div
+        class="modal-card presenca-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="un-titulo"
+      >
+        <div class="modal-header">
+          <h2 id="un-titulo">Unir a outra família</h2>
+          <button class="modal-close" data-un="cancelar" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body pe-corpo">
+          <div id="un-busca">
+            <p class="presenca-pergunta">
+              Procure a
+              <strong>outra</strong>
+              ficha da mesma família (o mesmo número pode estar escrito com ou sem o 9). Nada muda
+              até você confirmar.
+            </p>
+            <label class="pe-rotulo" for="un-q">Telefone, nome do bebê ou da mãe</label>
+            <input id="un-q" class="pe-input" type="text" maxlength="80" autocomplete="off" />
+            <button type="button" class="btn-presenca" id="un-procurar" data-un="procurar">
+              🔎 Procurar
+            </button>
+            <div id="un-resultados"></div>
+            <button type="button" class="btn-presenca-cancelar" data-un="cancelar">Cancelar</button>
+          </div>
+          <div id="un-conferir" style="display: none">
+            <p class="presenca-pergunta">
+              Confira. A ficha que
+              <strong>desaparece</strong>
+              entra na que
+              <strong>fica</strong>
+              : agendamentos, bebês, mensagens, propostas e histórico. Nome, e-mail e “como chegou”
+              são os da ficha que fica.
+              <strong>Não dá para desfazer pela tela.</strong>
+            </p>
+            <div id="un-cartoes"></div>
+            <div class="aviso aviso-erro" id="un-erro" role="alert" style="display: none"></div>
+            <button type="button" class="btn-presenca" id="un-confirmar" data-un="confirmar">
+              🔗 Unir as famílias
+            </button>
+            <button type="button" class="btn-presenca-cancelar" id="un-inverter" data-un="inverter">
+              ⇄ Inverter (a outra fica)
+            </button>
+            <button type="button" class="btn-presenca-cancelar" id="un-voltar" data-un="voltar">
+              ← Escolher outra
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <script>
       // ═══════════════════════════════════════════════════════════════════════
       // CRM BGL — tela da equipe (Fase 3, T4 + T6).
@@ -2299,6 +2638,8 @@
           [ABA.PAINEL]: null,
           [ABA.SEMANA]: null,
           [ABA.MES]: null,
+          [ABA.QUADRO]: null,
+          [ABA.RESUMO]: null,
           [ABA.FRIOS]: null,
         };
         // Mês navegado na aba Mês (`YYYY-MM`); `null` = ainda não visitada,
@@ -2323,6 +2664,10 @@
         // com o mesmo motivo — pode falhar sem derrubar o detalhe.
         let _leadComunicacoes = null;
         let _leadComunicacoesErro = null;
+        // Histórico de alterações do lead aberto (issue #392): terceira busca
+        // acessória, pelo mesmo motivo.
+        let _leadAuditoria = null;
+        let _leadAuditoriaErro = null;
         // Anotação pós-PE em edição no modal (issue #308): `{ agendamentoId,
         // campo, rascunho }` ou `null`. O RASCUNHO mora aqui, não só no
         // `<textarea>`, porque o modal é redesenhado por `innerHTML` (a lista de
@@ -2343,12 +2688,18 @@
         // O que ESTE login pode fazer (`GET /permissoes`, issue #398). Fechado até a API
         // dizer que sim: a tela só esconde o botão, quem recusa de verdade é o servidor.
         let _podeDesfazer = false;
+        let _podeUnir = false;
+        let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
 
         return {
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
+            podeUnir: () => _podeUnir,
+            podeConfigurar: () => _podeConfigurar,
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
+              _podeUnir = !!(p && p.unir === true);
+              _podeConfigurar = !!(p && p.configurar === true);
             },
           },
           ui: {
@@ -2405,6 +2756,12 @@
               _leadComunicacoes = itens || null;
               _leadComunicacoesErro = erro || null;
             },
+            getAuditoria: () => _leadAuditoria,
+            getAuditoriaErro: () => _leadAuditoriaErro,
+            setAuditoria: ({ itens, erro }) => {
+              _leadAuditoria = itens || null;
+              _leadAuditoriaErro = erro || null;
+            },
             getPosPEEdicao: () => _posPEEdicao,
             setPosPEEdicao: (v) => {
               _posPEEdicao = v || null;
@@ -2423,6 +2780,8 @@
               _leadPropostasErro = null;
               _leadComunicacoes = null;
               _leadComunicacoesErro = null;
+              _leadAuditoria = null;
+              _leadAuditoriaErro = null;
               _posPEEdicao = null;
               _leadAviso = null;
             },
@@ -2435,6 +2794,8 @@
               _leadPropostasErro = null;
               _leadComunicacoes = null;
               _leadComunicacoesErro = null;
+              _leadAuditoria = null;
+              _leadAuditoriaErro = null;
               _posPEEdicao = null;
               _leadAviso = null;
             },
@@ -2511,7 +2872,12 @@
          * (Painel é sempre hoje, Semana inclui hoje, Mês inclui o mês todo),
          * e mutar a cópia errada deixaria a tela visível sem se atualizar.
          */
-        function _itemAgenda(id, bebe) {
+        function _itemAgenda(id, bebe, lane) {
+          // Quadro (#255): o card vira um item com a mesma forma, e mover o item move o card — um só
+          // caminho de escrita (os mesmos diálogos e o mesmo PATCH da agenda). `lane` é a do próprio
+          // card: o mesmo bebê pode ter um card em Agendado e outro em Compareceu.
+          if (CrmState.ui.getAba() === ABA.QUADRO)
+            return QuadroController.localizar(id, bebe, lane);
           const dados = CrmState.dados.get(CrmState.ui.getAba());
           const itens = (dados && dados.itens) || [];
           const item = itens.find((i) => i.id === id && (i.bebe || '') === (bebe || ''));
@@ -2764,6 +3130,33 @@
           }
         }
 
+        /**
+         * Unir duas famílias (issue #512): `POST /leads/{origem}/unir`. SEM atualização otimista: o que some é
+         * um lead inteiro. Devolve `{ok, erro, resposta}`; o diálogo mostra o erro por dentro e a equipe não
+         * perde a escolha.
+         */
+        async function unirFamilias(origemId, destinoId) {
+          const chave = _chave('unir', origemId, destinoId);
+          if (_pendentes.has(chave)) return { ok: false, erro: 'Já estou unindo estas famílias.' };
+          _pendentes.add(chave);
+          try {
+            const resposta = await ApiClient.post(
+              '/leads/' + encodeURIComponent(origemId) + '/unir',
+              { destinoId },
+            );
+            return { ok: true, resposta };
+          } catch (e) {
+            if (e.sessaoExpirada) {
+              AuthController.expirar(e.message);
+              return { ok: false, erro: e.message };
+            }
+            if (!e.amigavel) console.error('[CRM]', e);
+            return { ok: false, erro: _mensagemErro(e) };
+          } finally {
+            _pendentes.delete(chave);
+          }
+        }
+
         /** Por que a proposta padrão não saiu, em linguagem da recepção. */
         const MOTIVO_PROPOSTA = {
           sem_turma: 'o agendamento está sem turma',
@@ -2993,7 +3386,7 @@
           // A prévia pode ter ficado minutos aberta e o polling pode ter trocado
           // a lista: marca o item de AGORA, não o capturado no clique (se ele
           // sumiu da lista, o capturado segue valendo).
-          const local = _itemAgenda(item.id, item.bebe);
+          const local = _itemAgenda(item.id, item.bebe, item.lane);
           if (local) item = local.item;
           const antes = item.fechou;
           _executar({
@@ -3175,6 +3568,11 @@
 
         /** Delegado a partir de `[data-pospe]` no modal — ver `CrmController.iniciar`. */
         function aoClicarNoLead(botao) {
+          if (botao.dataset.unir) {
+            const doc = CrmState.lead.getDoc();
+            if (doc) UnirDialog.abrir(doc);
+            return;
+          }
           if (botao.dataset.corrigir) {
             const doc = CrmState.lead.getDoc();
             if (doc) CorrigirDadosDialog.abrir(doc, botao.dataset.bebe, botao.dataset.agendamento);
@@ -3191,6 +3589,7 @@
           const acao = botao.dataset.acao;
           const id = botao.dataset.id;
           const bebe = botao.dataset.bebe || '';
+          const lane = botao.dataset.lane || undefined;
           if (
             acao === 'compareceu' ||
             acao === 'proposta' ||
@@ -3202,7 +3601,7 @@
             acao === EVENTO.COMPARECEU_DESFEITO ||
             acao === EVENTO.FECHOU_DESFEITO
           ) {
-            const local = _itemAgenda(id, bebe);
+            const local = _itemAgenda(id, bebe, lane);
             if (!local) return;
             if (acao === 'compareceu' || acao === 'proposta') PresencaDialog.abrir(local.item);
             else if (acao === 'fechou') marcarFechou(local.item);
@@ -3223,8 +3622,10 @@
           aoClicarNoLead,
           digitarPosPE,
           marcarCompareceu,
+          marcarFechou,
           marcarPePaga,
           corrigirDados,
+          unirFamilias,
           enviarPropostaPadrao,
         };
       })();
@@ -3283,8 +3684,8 @@
           const item = _item;
           fechar();
           if (!item || opcao === 'cancelar') return;
-          // Presença já marcada: nada de PATCH, só a proposta ("editar" é o link,
-          // que abre a aba sozinho).
+          // Presença já marcada: nada de PATCH, só a proposta ("editar" já abriu a
+          // aba 📝 Proposta no clique, ou outra aba do navegador com Ctrl/⌘).
           if (item.compareceu) {
             if (opcao === 'padrao') {
               await AcoesController.enviarPropostaPadrao(item, null, { reaberta: true });
@@ -3300,8 +3701,14 @@
           modal.addEventListener('click', (e) => {
             if (e.target.id === 'presenca-modal') return escolher('cancelar');
             const botao = e.target.closest('[data-presenca]');
-            // Sem `preventDefault` no "editar": o link abre a aba sozinho.
-            if (botao) escolher(botao.dataset.presenca);
+            if (!botao) return;
+            // "Editar": clique comum abre na aba 📝 Proposta (issue #532); com
+            // Ctrl/⌘ o link segue para outra aba do navegador, sem `preventDefault`.
+            if (botao.dataset.presenca === 'editar' && PropostaAba.ehCliqueSimples(e)) {
+              e.preventDefault();
+              PropostaAba.abrir(botao.getAttribute('href'));
+            }
+            escolher(botao.dataset.presenca);
           });
         }
 
@@ -3711,6 +4118,216 @@
             else if (botao.dataset.cd === 'confirmar') salvar();
             else if (botao.dataset.cd === 'voltar') voltar();
             else if (!_enviando) fechar();
+          });
+        }
+
+        return { abrir, iniciar };
+      })();
+
+      // ─── UnirDialog ──────────────────────────────────────────────────────
+      // Issue #512 (etapa B da #490): unir duas fichas da MESMA família. Só DOM e a escolha de qual fica; quem
+      // une é `AcoesController.unirFamilias` e quem decide o que vale é o servidor (`functions/unir.js`).
+      // Duas telas: procurar a outra ficha (a busca já mostra o mesmo número com e sem o 9, issue #510) e
+      // conferir, com o que FICA e o que DESAPARECE e um botão para inverter.
+      const UnirDialog = (function () {
+        const _el = (id) => document.getElementById(id);
+        let _aoUnir = null;
+        let _ctx = null; // { doc: ficha aberta, outro: doc escolhido | null, invertido: bool }
+        let _buscaToken = 0;
+        let _enviando = false;
+
+        function _mostrar(etapa) {
+          _el('un-busca').style.display = etapa === 'busca' ? '' : 'none';
+          _el('un-conferir').style.display = etapa === 'conferir' ? '' : 'none';
+        }
+
+        function _erro(mensagem) {
+          const caixa = _el('un-erro');
+          caixa.textContent = mensagem || '';
+          caixa.style.display = mensagem ? 'block' : 'none';
+        }
+
+        /** Quem fica: por padrão a ficha da Alice (com `chatID`); empate = a escolhida. `invertido` troca. */
+        function _papeis() {
+          const aberta = _ctx.doc;
+          const outra = _ctx.outro;
+          const abertaTemChat = !!(aberta.lead && aberta.lead.chatID);
+          const outraTemChat = !!(outra.lead && outra.lead.chatID);
+          const abertaFica = abertaTemChat && !outraTemChat;
+          const fica = (abertaFica ? !_ctx.invertido : _ctx.invertido) ? aberta : outra;
+          return { fica, some: fica === aberta ? outra : aberta };
+        }
+
+        function _cartao(doc, rotulo, classe) {
+          const lead = doc.lead || {};
+          const bebes = (lead.bebes || []).map((b) => esc(ou(b.nome, 'sem nome'))).join(', ');
+          const ags = (lead.agendamentos || []).length;
+          return (
+            '<div class="bebe-card" data-papel="' +
+            classe +
+            '"><div class="bebe-nome">' +
+            esc(rotulo) +
+            '</div><div class="item-sub">' +
+            esc(ou(lead.responsavel && lead.responsavel.nome, 'Sem nome')) +
+            ' · ' +
+            esc(ou(lead.telefone || doc.id)) +
+            '</div><div class="item-sub">👶 ' +
+            (bebes || 'nenhum bebê') +
+            ' · ' +
+            ags +
+            ' agendamento(s)' +
+            (lead.recuperacao && lead.recuperacao.travado ? ' · travado' : '') +
+            '</div></div>'
+          );
+        }
+
+        function _desenharConferencia() {
+          const { fica, some } = _papeis();
+          _el('un-cartoes').innerHTML =
+            _cartao(fica, '✅ Fica', 'fica') +
+            _cartao(some, '🗑️ Desaparece (entra na que fica)', 'some');
+          _erro('');
+          _atualizarBotoes();
+        }
+
+        function _atualizarBotoes() {
+          for (const id of ['un-confirmar', 'un-inverter', 'un-voltar'])
+            _el(id).disabled = _enviando;
+          _el('un-confirmar').textContent = _enviando ? '⏳ Unindo…' : '🔗 Unir as famílias';
+        }
+
+        function _desenharResultados(itens, erro) {
+          const caixa = _el('un-resultados');
+          if (erro) {
+            caixa.innerHTML = '<div class="aviso aviso-erro" role="alert">' + esc(erro) + '</div>';
+            return;
+          }
+          const outros = (itens || []).filter((i) => (i.telefone || i.id) !== _ctx.doc.id);
+          if (!outros.length) {
+            caixa.innerHTML = '<div class="vazio">Nenhuma outra ficha encontrada.</div>';
+            return;
+          }
+          caixa.innerHTML = outros
+            .map(
+              (item) =>
+                '<button type="button" class="busca-item" data-un="escolher" data-id="' +
+                esc(item.telefone || item.id) +
+                '"><div class="busca-item-nome">' +
+                esc(ou(item.nome, 'Sem nome')) +
+                '</div>' +
+                (item.bebeCasado
+                  ? '<div class="busca-item-sub">👶 ' + esc(item.bebeCasado) + '</div>'
+                  : '') +
+                '<div class="busca-item-tel">' +
+                esc(ou(item.telefone)) +
+                '</div></button>',
+            )
+            .join('');
+        }
+
+        async function procurar() {
+          if (!_ctx) return;
+          const ctx = _ctx;
+          const q = _el('un-q').value.trim();
+          if (q.length < BGL_CONST.CRM.MIN_CARACTERES_BUSCA) {
+            _desenharResultados(
+              null,
+              'Digite ao menos ' + BGL_CONST.CRM.MIN_CARACTERES_BUSCA + ' caracteres.',
+            );
+            return;
+          }
+          const token = ++_buscaToken;
+          _el('un-resultados').innerHTML = '<div class="vazio">Procurando…</div>';
+          try {
+            const r = await ApiClient.get('/leads', { view: VIEW.BUSCA, q });
+            if (token !== _buscaToken || _ctx !== ctx) return;
+            _desenharResultados(r.itens || [], null);
+          } catch (e) {
+            if (token !== _buscaToken || _ctx !== ctx) return;
+            if (e.sessaoExpirada) return AuthController.expirar(e.message);
+            _desenharResultados(null, e.amigavel ? e.message : 'Erro inesperado na busca.');
+          }
+        }
+
+        async function escolher(id) {
+          const ctx = _ctx;
+          if (!ctx || !id) return;
+          try {
+            const doc = await ApiClient.get('/leads/' + encodeURIComponent(id));
+            if (_ctx !== ctx) return;
+            ctx.outro = doc;
+            ctx.invertido = false;
+            _mostrar('conferir');
+            _desenharConferencia();
+            _el('un-confirmar').focus();
+          } catch (e) {
+            if (_ctx !== ctx) return;
+            if (e.sessaoExpirada) return AuthController.expirar(e.message);
+            _desenharResultados(null, e.amigavel ? e.message : 'Não consegui abrir essa ficha.');
+          }
+        }
+
+        function abrir(doc) {
+          _ctx = { doc, outro: null, invertido: false };
+          _enviando = false;
+          _buscaToken++;
+          _mostrar('busca');
+          _el('un-resultados').innerHTML = '';
+          _el('un-q').value = (doc.lead && doc.lead.telefone) || doc.id || '';
+          _el('unir-modal').style.display = 'flex';
+          procurar();
+          _el('un-q').focus();
+        }
+
+        function fechar() {
+          _ctx = null;
+          _enviando = false;
+          _buscaToken++;
+          _el('unir-modal').style.display = 'none';
+        }
+
+        async function confirmar() {
+          const ctx = _ctx;
+          if (!ctx || !ctx.outro || _enviando) return;
+          const { fica, some } = _papeis();
+          _enviando = true;
+          _erro('');
+          _atualizarBotoes();
+          const r = await AcoesController.unirFamilias(some.id, fica.id);
+          if (_ctx !== ctx) return;
+          _enviando = false;
+          if (!r.ok) {
+            _erro(r.erro);
+            _atualizarBotoes();
+            return;
+          }
+          fechar();
+          if (_aoUnir) _aoUnir(r.resposta);
+        }
+
+        function iniciar({ aoUnir }) {
+          _aoUnir = aoUnir;
+          _el('un-q').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              procurar();
+            }
+          });
+          _el('unir-modal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !_enviando && _ctx) fechar();
+          });
+          _el('unir-modal').addEventListener('click', (e) => {
+            const botao = e.target.closest('[data-un]');
+            if (!botao || botao.disabled) return;
+            const acao = botao.dataset.un;
+            if (acao === 'procurar') procurar();
+            else if (acao === 'escolher') escolher(botao.dataset.id);
+            else if (acao === 'confirmar') confirmar();
+            else if (acao === 'inverter' && _ctx && !_enviando) {
+              _ctx.invertido = !_ctx.invertido;
+              _desenharConferencia();
+            } else if (acao === 'voltar' && _ctx && !_enviando) _mostrar('busca');
+            else if (acao === 'cancelar' && !_enviando) fechar();
           });
         }
 
@@ -4461,6 +5078,9 @@
                     esc(ou(i.nome, 'Sem nome')) +
                     '</div><div class="ag-candidato-info">' +
                     esc(ou(i.telefone, 'sem telefone')) +
+                    (i.telefoneParecido
+                      ? ' · <b class="ag-parecido">mesmo número, com ou sem o 9º dígito</b>'
+                      : '') +
                     (i.bebeCasado ? ' · bebê ' + esc(i.bebeCasado) : '') +
                     (i.turma ? ' · ' + esc(i.turma) : '') +
                     '</div></div><button type="button" class="btn-acao" data-ag="usar" data-ag-id="' +
@@ -4674,6 +5294,8 @@
           erro_planilha: 'a planilha não respondeu',
           erro_lead: 'o CRM não gravou o PIX',
           desligado: 'a geração de PIX está desligada',
+          // #563: sem o recebedor no config/dadosUnidade nada é cobrado.
+          config_indisponivel: 'falta o recebedor do PIX na aba ⚙️ Configuração',
         };
 
         function _mostrarResultado(resposta, f) {
@@ -5125,6 +5747,8 @@
           erro_planilha: 'a planilha não respondeu',
           erro_lead: 'o CRM não gravou o PIX',
           desligado: 'a geração de PIX está desligada',
+          // #563: sem o recebedor no config/dadosUnidade nada é cobrado.
+          config_indisponivel: 'falta o recebedor do PIX na aba ⚙️ Configuração',
         };
 
         function _mostrarResultado(resposta) {
@@ -5371,7 +5995,12 @@
           // Agendamento ainda sem UUID sai sem `ag` — nunca se inventa ID.
           const ag = String(agendamentoId || '').trim();
           if (ag) p.set('ag', ag);
-          return window.location.pathname.replace(/[^/]*$/, 'proposta.html') + '?' + p.toString();
+          return propostaDaQuery(p.toString());
+        }
+
+        /** `proposta.html?<query>` relativo à página atual (vale em `/hml/`). */
+        function propostaDaQuery(query) {
+          return window.location.pathname.replace(/[^/]*$/, 'proposta.html') + '?' + query;
         }
 
         function _primeiroNome(nome) {
@@ -5388,7 +6017,202 @@
           return digitos ? 'https://wa.me/' + digitos : null;
         }
 
-        return { proposta, conversa };
+        return { proposta, propostaDaQuery, conversa };
+      })();
+
+      // ─── PropostaAba ─────────────────────────────────────────────────────
+      // Issue #532: a aba 📝 Proposta mostra o proposta.html num iframe. Só DOM:
+      // quem grava a proposta é o próprio proposta.html (o CRM continua sem
+      // falar com o Firestore), e o login é o mesmo (`AuthSession`, mesma
+      // chave de `localStorage`). O iframe vive fora do `#conteudo`, então o
+      // `render()` do polling não apaga o formulário em edição.
+      //
+      // Issue #545: sem formulário em branco. A aba abre com a busca de lead
+      // (`view=busca`, a mesma do ➕ Agendar) e o bebê escolhido abre o MESMO
+      // link do 📄 Gerar proposta (`LeadDetailRenderer.hrefProposta`).
+      const PropostaAba = (function () {
+        const _el = (id) => document.getElementById(id);
+        // Só a resposta da ÚLTIMA busca/escolha desenha: uma busca lenta não
+        // pode cobrir a lista de uma busca mais nova.
+        let _pedido = 0;
+
+        /** Clique comum: Ctrl/⌘/Shift/botão do meio seguem o `href` para outra aba do navegador. */
+        function ehCliqueSimples(e) {
+          return e.button === 0 && !e.ctrlKey && !e.metaKey && !e.shiftKey && !e.altKey;
+        }
+
+        /** Abre a aba com o formulário do lead (`href` do `LinkBuilder.proposta`). */
+        function abrir(href) {
+          _carregar(href);
+          CrmController.irPara(ABA.PROPOSTA);
+        }
+
+        /** Chamado pelo `UIRenderer.render()`. */
+        function mostrar(ativa) {
+          _el('proposta-aba').hidden = !ativa;
+        }
+
+        function _carregar(href) {
+          // Qualquer abertura nova descarta a resposta pendente de uma busca/escolha anterior: sem isso,
+          // um "Escolher" lento trocaria o formulário que a equipe abriu depois (revisão da PR, achado 🟠).
+          _pedido++;
+          const url = new URL(href, window.location.href);
+          const p = url.searchParams;
+          // O Config Editor é da aba ⚙️ Configuração, que tem permissão (#547). Um link com `modo=config`
+          // (favorito antigo, link montado à mão) abre aqui só o formulário.
+          if (p.get('modo') === BGL_CONST.PROPOSTA_MODO.CONFIG) {
+            p.delete('modo');
+            href = url.pathname + url.search;
+          }
+          _el('proposta-escolhida-nome').textContent =
+            p.get('modo') === BGL_CONST.PROPOSTA_MODO.HISTORICO
+              ? 'Minhas propostas'
+              : 'Proposta de ' +
+                ou(p.get('filho'), 'bebê sem nome') +
+                ' · ' +
+                ou(p.get('mae'), 'mãe sem nome');
+          _el('proposta-frame').src = href;
+          _el('proposta-frame').hidden = false;
+          _el('proposta-escolhida').hidden = false;
+          _el('proposta-escolha').hidden = true;
+        }
+
+        function _trocar() {
+          _el('proposta-frame').hidden = true;
+          _el('proposta-escolhida').hidden = true;
+          _el('proposta-escolha').hidden = false;
+          _el('proposta-busca').focus();
+        }
+
+        function _erro(texto) {
+          const caixa = _el('proposta-busca-erro');
+          caixa.textContent = texto;
+          caixa.style.display = texto ? 'block' : 'none';
+        }
+
+        /** Chamada à API da aba: sessão expirada devolve ao login; o resto vira aviso. */
+        async function _get(caminho, params, falha) {
+          try {
+            return await ApiClient.get(caminho, params);
+          } catch (e) {
+            if (e.sessaoExpirada) AuthController.expirar(e.message);
+            else _erro(e.amigavel ? e.message : falha);
+            if (!e.amigavel && !e.sessaoExpirada) console.error('[CRM]', e);
+            return null;
+          }
+        }
+
+        async function _buscar() {
+          const termo = _el('proposta-busca').value.trim();
+          _erro('');
+          if (termo.length < BGL_CONST.CRM.MIN_CARACTERES_BUSCA) {
+            _erro('Digite ao menos 2 caracteres: telefone ou nome.');
+            return;
+          }
+          const pedido = ++_pedido;
+          _el('proposta-buscar').disabled = true;
+          const r = await _get(
+            '/leads',
+            { view: BGL_CONST.CRM.VIEW.BUSCA, q: termo },
+            'Não consegui buscar agora. Tente de novo.',
+          );
+          _el('proposta-buscar').disabled = false;
+          if (pedido !== _pedido || !r) return;
+          const itens = r.itens || [];
+          _el('proposta-resultados').innerHTML = itens.length
+            ? itens
+                .map(
+                  (i) =>
+                    '<div class="ag-candidato"><div><div class="ag-candidato-nome">' +
+                    esc(ou(i.nome, 'Sem nome')) +
+                    '</div><div class="ag-candidato-info">' +
+                    esc(ou(i.telefone, 'sem telefone')) +
+                    (i.bebeCasado ? ' · bebê ' + esc(i.bebeCasado) : '') +
+                    (i.turma ? ' · ' + esc(i.turma) : '') +
+                    '</div></div><button type="button" class="btn-acao" data-proposta-lead="' +
+                    esc(i.id) +
+                    '">Escolher</button></div>',
+                )
+                .join('')
+            : '<div class="pe-dica" id="proposta-sem-resultado">Nenhuma família encontrada com esse termo.</div>';
+        }
+
+        /** Lead escolhido: um bebê abre direto; mais de um, a equipe escolhe. */
+        async function _escolherLead(id) {
+          _erro('');
+          const pedido = ++_pedido;
+          const doc = await _get(
+            '/leads/' + encodeURIComponent(id),
+            undefined,
+            'Não consegui abrir essa família.',
+          );
+          if (pedido !== _pedido || !doc) return;
+          const lead = doc.lead || {};
+          const leadId = doc.id || id;
+          const bebes = lead.bebes || [];
+          if (!bebes.length) {
+            _erro('Esta família não tem bebê cadastrado. Corrija os dados no detalhe do lead.');
+            return;
+          }
+          const hrefs = bebes.map((b) => LeadDetailRenderer.hrefProposta(lead, b, leadId));
+          if (hrefs.length === 1) {
+            _carregar(hrefs[0]);
+            return;
+          }
+          _el('proposta-resultados').innerHTML =
+            '<div class="pe-dica">Escolha o bebê de ' +
+            esc(ou(lead.responsavel && lead.responsavel.nome, 'Sem nome')) +
+            ':</div>' +
+            bebes
+              .map(
+                (b, k) =>
+                  '<button type="button" class="btn-presenca" data-proposta-href="' +
+                  esc(hrefs[k]) +
+                  '">' +
+                  (emojiSexo(b.sexo) ? emojiSexo(b.sexo) + ' ' : '') +
+                  esc(ou(b.nome, 'Bebê sem nome')) +
+                  '</button>',
+              )
+              .join('');
+        }
+
+        /** Liga os ouvintes. Quem chama é o `CrmController`, UMA vez (issue #471). */
+        function iniciar() {
+          _el('proposta-form-busca').addEventListener('submit', (e) => {
+            e.preventDefault();
+            _buscar();
+          });
+          _el('proposta-trocar').addEventListener('click', _trocar);
+          _el('proposta-historico').addEventListener('click', () =>
+            _carregar(LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.HISTORICO)),
+          );
+          _el('proposta-resultados').addEventListener('click', (e) => {
+            const lead = e.target.closest('[data-proposta-lead]');
+            if (lead) return _escolherLead(lead.dataset.propostaLead);
+            const bebe = e.target.closest('[data-proposta-href]');
+            if (bebe) _carregar(bebe.dataset.propostaHref);
+          });
+        }
+
+        return { ehCliqueSimples, abrir, mostrar, iniciar };
+      })();
+
+      // ─── ConfigAba ───────────────────────────────────────────────────────
+      // Issue #547: a aba ⚙️ Configuração é o Config Editor do proposta.html
+      // (`?modo=config`) num iframe próprio. Só DOM. A aba só aparece com a
+      // permissão (`GET /permissoes` → `configurar`), mas quem RECUSA a gravação
+      // é o firestore.rules: o Config Editor grava o `config/` direto.
+      const ConfigAba = (function () {
+        /** Chamado pelo `UIRenderer.render()`. Carrega o editor na primeira entrada. */
+        function mostrar(ativa) {
+          const frame = document.getElementById('config-frame');
+          document.getElementById('config-aba').hidden = !ativa;
+          if (ativa && !frame.getAttribute('src')) {
+            frame.src = LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.CONFIG);
+          }
+        }
+
+        return { mostrar };
       })();
 
       // ─── Rótulos de estado ───────────────────────────────────────────────
@@ -5447,7 +6271,7 @@
        */
       // `icone` (modo compacto: Mês #465, Semana e Frios #469): o botão vira só o símbolo, e o
       // rótulo (sem o emoji da frente) vai para o tooltip e o `aria-label`.
-      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone }) {
+      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane }) {
         const texto = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
         return (
           '<button type="button" class="btn-acao' +
@@ -5458,6 +6282,7 @@
           esc(id) +
           '"' +
           (bebe ? ' data-bebe="' + esc(bebe) + '"' : '') +
+          (lane ? ' data-lane="' + esc(lane) + '"' : '') +
           (icone ? ' data-tip="' + esc(texto) + '" aria-label="' + esc(texto) + '"' : '') +
           (pendente ? ' disabled' : '') +
           '>' +
@@ -6181,7 +7006,7 @@
           return _navegacao(anoMes) + _filtros(itens, ativos) + corpo;
         }
 
-        return { render };
+        return { render, rotuloMes: _rotuloMes };
       })();
 
       // ─── FriosRenderer ───────────────────────────────────────────────────
@@ -6254,6 +7079,608 @@
           );
         }
         return { render };
+      })();
+
+      // ─── ResumoRenderer ──────────────────────────────────────────────────
+      // Aba "Resumo" (issue #253, épico #250): os 9 indicadores do Funil Operacional,
+      // cada um com mês atual · mês anterior · média dos 6 meses fechados · meta.
+      //
+      // Só LÊ a `view=funil` (uma chamada, 8 meses) e só calcula o que a view não traz:
+      // a MÉDIA dos meses fechados e a VARIAÇÃO contra o mês anterior. As conversões
+      // (e o `null` de "sem base de cálculo") vêm prontas do servidor — nenhuma regra
+      // de funil é recalculada aqui.
+      //
+      // Três cuidados de leitura (decisões da issue):
+      //  1. SUBIR É BOM nos 9 indicadores deste recorte (alta = verde, queda = vermelho).
+      //     A regra é uniforme de propósito. Se um dia entrar indicador em que subir é
+      //     ruim (churn), ele precisa de uma marca própria em `INDICADORES` — não
+      //     generalize esta regra.
+      //  2. Conversão pode passar de 100% (comparecimento não é subconjunto de
+      //     confirmado): nunca clampa, e os dois absolutos ficam ao lado.
+      //  3. `null` é "sem base de cálculo" e aparece como `—`, nunca `0%`.
+      const ResumoRenderer = (function () {
+        /** Quantos meses a tela pede: o corrente + 7 fechados (teto do servidor: 12). */
+        const MESES_PEDIDOS = 8;
+        /** Meses fechados que entram na média (D2 da #251): o corrente fica de fora. */
+        const MESES_DA_MEDIA = 6;
+
+        const CONTAGEM = 'contagem';
+        const CONVERSAO = 'conversao';
+
+        /**
+         * Os 9 indicadores, na ordem da planilha. Conversão traz `num`/`den`
+         * (`[campo da view, nome para o texto]`) só para mostrar os absolutos ao lado do
+         * percentual. `meta` em % — só Leads → Agendamentos, Confirmações →
+         * Comparecimento e Comparecimento → Fechamento têm (rótulos da planilha); sem
+         * `meta`, o bloco nem existe.
+         */
+        const INDICADORES = [
+          { id: 'leadsCaptados', rotulo: 'Leads captados', tipo: CONTAGEM },
+          { id: 'agendadas', rotulo: 'Primeiras Experiências agendadas', tipo: CONTAGEM },
+          { id: 'confirmados', rotulo: 'Agendamentos confirmados (D-1)', tipo: CONTAGEM },
+          { id: 'comparecimentos', rotulo: 'Comparecimentos', tipo: CONTAGEM },
+          { id: 'fechados', rotulo: 'Planos fechados', tipo: CONTAGEM },
+          {
+            id: 'convLeadAgendamento',
+            rotulo: 'Leads → Agendamentos',
+            tipo: CONVERSAO,
+            num: ['agendadas', 'agendadas'],
+            den: ['leadsCaptados', 'leads'],
+            meta: 40,
+          },
+          {
+            id: 'convConfirmacaoComparecimento',
+            rotulo: 'Confirmações → Comparecimento',
+            tipo: CONVERSAO,
+            num: ['comparecimentos', 'comparecimentos'],
+            den: ['confirmados', 'confirmados'],
+            meta: 80,
+          },
+          {
+            id: 'convComparecimentoFechamento',
+            rotulo: 'Comparecimento → Fechamento',
+            tipo: CONVERSAO,
+            num: ['fechados', 'fechados'],
+            den: ['comparecimentos', 'comparecimentos'],
+            meta: 40,
+          },
+          {
+            id: 'convLeadFechamento',
+            rotulo: 'Lead → Fechamento',
+            tipo: CONVERSAO,
+            num: ['fechados', 'fechados'],
+            den: ['leadsCaptados', 'leads'],
+          },
+        ];
+
+        /** `{ de, ate }` (`YYYY-MM`) da janela pedida: do 7º mês anterior até o mês corrente. */
+        function janela(mesCorrente) {
+          return { de: Relogio.mesSoma(mesCorrente, -(MESES_PEDIDOS - 1)), ate: mesCorrente };
+        }
+
+        /** Só número finito vale: o resto (null, texto, NaN) é "sem número" e a tela mostra `—`. */
+        function _num(v) {
+          return typeof v === 'number' && Number.isFinite(v) ? v : null;
+        }
+
+        /** `12.5` → `12,5`; arredonda em `casas` e não deixa zero sobrando. */
+        function _fmt(v, casas) {
+          const f = Math.pow(10, casas);
+          return String(Math.round(v * f) / f).replace('.', ',');
+        }
+
+        function _valor(ind, v, casas) {
+          const n = _num(v);
+          if (n === null) return '—';
+          const sufixo = ind.tipo === CONVERSAO ? '%' : '';
+          return _fmt(n, casas === undefined ? (ind.tipo === CONVERSAO ? 2 : 0) : casas) + sufixo;
+        }
+
+        /** Média simples dos meses que têm número (null/texto fica de fora); `null` se nenhum tem. */
+        function _media(meses, campo) {
+          const valores = meses.map((m) => _num(m && m[campo])).filter((v) => v !== null);
+          if (!valores.length) return null;
+          return valores.reduce((a, b) => a + b, 0) / valores.length;
+        }
+
+        function _variacao(ind, atual, anterior) {
+          const a = _num(atual);
+          const b = _num(anterior);
+          if (a === null || b === null) return '';
+          const d = Math.round((a - b) * 100) / 100;
+          const sentido = d > 0 ? 'alta' : d < 0 ? 'queda' : 'igual';
+          const seta = d > 0 ? '▲' : d < 0 ? '▼' : '=';
+          const sinal = d > 0 ? '+' : d < 0 ? '−' : '';
+          const pp = ind.tipo === CONVERSAO;
+          const texto = seta + ' ' + sinal + _fmt(Math.abs(d), 2) + (pp ? ' p.p.' : '');
+          const leitura =
+            sentido === 'igual'
+              ? 'igual ao mês anterior'
+              : (sentido === 'alta' ? 'alta de ' : 'queda de ') +
+                _fmt(Math.abs(d), 2) +
+                (pp ? ' pontos percentuais' : '') +
+                ' em relação ao mês anterior';
+          return (
+            '<span class="resumo-var" data-sentido="' +
+            sentido +
+            '" title="' +
+            esc(leitura) +
+            '" aria-label="' +
+            esc(leitura) +
+            '">' +
+            esc(texto) +
+            '</span>'
+          );
+        }
+
+        /** Os dois absolutos da conversão ("34 comparecimentos ÷ 33 confirmados"). Vazio se faltar um. */
+        function _absolutos(ind, mes) {
+          if (ind.tipo !== CONVERSAO || !mes) return '';
+          const n = _num(mes[ind.num[0]]);
+          const d = _num(mes[ind.den[0]]);
+          if (n === null || d === null) return '';
+          return (
+            '<span class="resumo-abs">' +
+            esc(n + ' ' + ind.num[1] + ' ÷ ' + d + ' ' + ind.den[1]) +
+            '</span>'
+          );
+        }
+
+        function _bloco(coluna, rotulo, valor, extra) {
+          return (
+            '<div class="resumo-num" data-col="' +
+            coluna +
+            '"><span class="resumo-rotulo">' +
+            esc(rotulo) +
+            '</span><span class="resumo-valor">' +
+            esc(valor) +
+            '</span>' +
+            (extra || '') +
+            '</div>'
+          );
+        }
+
+        function _card(ind, atual, anterior, fechados) {
+          const campo = ind.id;
+          const media = _media(fechados, campo);
+          const casasMedia = ind.tipo === CONVERSAO ? 2 : 1;
+          return (
+            '<article class="resumo-card" data-indicador="' +
+            esc(ind.id) +
+            '"><h3>' +
+            esc(ind.rotulo) +
+            '</h3><div class="resumo-nums">' +
+            _bloco(
+              'atual',
+              'Mês atual',
+              _valor(ind, atual && atual[campo]),
+              _absolutos(ind, atual) +
+                _variacao(ind, atual && atual[campo], anterior && anterior[campo]),
+            ) +
+            _bloco(
+              'anterior',
+              'Mês anterior',
+              _valor(ind, anterior && anterior[campo]),
+              _absolutos(ind, anterior),
+            ) +
+            _bloco('media', 'Média 6 meses', _valor(ind, media, casasMedia)) +
+            (ind.meta !== undefined ? _bloco('meta', 'Meta', _fmt(ind.meta, 0) + '%') : '') +
+            '</div></article>'
+          );
+        }
+
+        function render(resposta) {
+          const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
+          const corrente = Relogio.mesAtual();
+          const anteriorId = Relogio.mesSoma(corrente, -1);
+          const porMes = new Map(meses.map((m) => [m && m.mes, m]));
+          const atual = porMes.get(corrente) || null;
+          const anterior = porMes.get(anteriorId) || null;
+          // Os 6 meses fechados mais recentes (o anterior ao corrente é o último deles).
+          const idsMedia = [];
+          for (let i = MESES_DA_MEDIA; i >= 1; i--) idsMedia.push(Relogio.mesSoma(corrente, -i));
+          const fechados = idsMedia.map((id) => porMes.get(id) || null);
+          const rotulo = MesRenderer.rotuloMes;
+
+          const legenda =
+            '<p class="resumo-legenda"><strong>Mês atual:</strong> ' +
+            esc(rotulo(corrente)) +
+            ' (em andamento) · <strong>Mês anterior:</strong> ' +
+            esc(rotulo(anteriorId)) +
+            ' · <strong>Média:</strong> os 6 meses fechados, de ' +
+            esc(rotulo(idsMedia[0])) +
+            ' a ' +
+            esc(rotulo(idsMedia[idsMedia.length - 1])) +
+            ', sem o mês atual.</p>';
+
+          const grupo = (titulo, tipo) =>
+            '<h2 class="secao-titulo">' +
+            esc(titulo) +
+            '</h2><div class="resumo-grade">' +
+            INDICADORES.filter((i) => i.tipo === tipo)
+              .map((i) => _card(i, atual, anterior, fechados))
+              .join('') +
+            '</div>';
+
+          return legenda + grupo('Volumes', CONTAGEM) + grupo('Conversões', CONVERSAO);
+        }
+
+        return { render, janela };
+      })();
+
+      // ─── QuadroRenderer ──────────────────────────────────────────────────
+      // Aba "Quadro" (issue #255): o kanban do funil ABERTO — Contato → Agendado →
+      // Compareceu → Fechado. Só LÊ a `view=quadro` e só desenha: a lane de cada card, o
+      // envelhecimento e as etiquetas já vêm do servidor (nenhuma regra de funil é recalculada
+      // aqui). "PE paga" é etiqueta do card, não lane (D1).
+      //
+      // Duas coisas que a tela NÃO faz de propósito:
+      //  - Não arrasta com a flag de escrita desligada: o quadro vira só leitura (sem `draggable`,
+      //    sem botão), como as outras abas.
+      //  - Não escreve por conta própria: o arrastar e os botões do card entram nos MESMOS
+      //    diálogos e no MESMO `PATCH` da agenda (`QuadroController`, `AcoesController`).
+      const QuadroRenderer = (function () {
+        const LANE = BGL_CONST.CRM.LANE;
+        const ENV = BGL_CONST.CRM.ENVELHECIMENTO;
+        /** Cards desenhados por lane antes do "Mostrar todos": a lane Contato não tem teto no servidor. */
+        const LIMITE_VISIVEL = 50;
+        const _expandidas = new Set();
+
+        const TITULO = {
+          [LANE.CONTATO]: 'Contato',
+          [LANE.AGENDADO]: 'Agendado',
+          [LANE.COMPARECEU]: 'Compareceu',
+          [LANE.FECHADO]: 'Fechado',
+        };
+        const ROTULO_ENV = {
+          [ENV.FRESCO]: 'Fresco',
+          [ENV.ENVELHECIDO]: 'Envelhecido',
+          [ENV.VENCIDO]: 'Vencido',
+        };
+
+        function _dias(n) {
+          return n === 1 ? '1 dia' : n + ' dias';
+        }
+
+        /** `fechado` é terminal: não envelhece (o card recém-movido para lá ainda leva o valor antigo). */
+        function _envelhece(c) {
+          return c.lane !== LANE.FECHADO && !!ROTULO_ENV[c.envelhecimento];
+        }
+
+        function _envelhecimento(c) {
+          if (!_envelhece(c)) return '';
+          const dias = Number.isFinite(c.dias) && c.dias > 0 ? ' · ' + _dias(c.dias) : '';
+          return (
+            '<span class="quadro-env" data-envelhecimento="' +
+            esc(c.envelhecimento) +
+            '">' +
+            esc(ROTULO_ENV[c.envelhecimento] + dias) +
+            '</span>'
+          );
+        }
+
+        function _acao(c, escrita) {
+          if (!escrita) return '';
+          if (c.lane === LANE.AGENDADO) {
+            return botaoAcao('compareceu', '✅ Marcar presença', {
+              id: c.id,
+              bebe: c.bebe,
+              lane: c.lane,
+              pendente: AcoesController.estaPendente('compareceu', c.id, c.bebe),
+            });
+          }
+          if (c.lane === LANE.COMPARECEU) {
+            return botaoAcao('fechou', '🤝 Marcar fechou', {
+              id: c.id,
+              bebe: c.bebe,
+              lane: c.lane,
+              pendente: AcoesController.estaPendente('fechou', c.id, c.bebe),
+            });
+          }
+          return '';
+        }
+
+        function _card(c, escrita) {
+          const arrastavel = escrita && (c.lane === LANE.AGENDADO || c.lane === LANE.COMPARECEU);
+          const quando =
+            c.lane === LANE.CONTATO
+              ? 'Contato desde ' + dataCurta(c.desde)
+              : dataCurta(c.data) + (c.hora ? ' · ' + c.hora : '');
+          const bebe = [c.bebe, c.turma].filter(Boolean).join(' · ');
+          const etiquetas =
+            (c.pePaga ? badge('PE paga', 'ok') : '') +
+            (c.confirmado ? badge('Confirmado', 'ok') : '') +
+            (c.travado ? badge('🔒 Travado', 'warn') : '') +
+            _envelhecimento(c);
+          return (
+            '<article class="quadro-card" data-quadro-card data-lane="' +
+            esc(c.lane) +
+            '" data-id="' +
+            esc(c.id) +
+            '" data-bebe="' +
+            esc(c.bebe || '') +
+            '"' +
+            (_envelhece(c) ? ' data-envelhecimento="' + esc(c.envelhecimento) + '"' : '') +
+            (arrastavel ? ' draggable="true"' : '') +
+            '><button type="button" class="quadro-nome" data-lead="' +
+            esc(c.id) +
+            '">' +
+            esc(ou(c.nome, 'Sem nome')) +
+            '</button>' +
+            (bebe ? '<span class="quadro-bebe">' + esc(bebe) + '</span>' : '') +
+            '<span class="quadro-quando">' +
+            esc(quando) +
+            '</span>' +
+            (etiquetas ? '<div class="quadro-etiquetas">' + etiquetas + '</div>' : '') +
+            _acao(c, escrita) +
+            '</article>'
+          );
+        }
+
+        function _lane(nome, itens, escrita) {
+          const mostrar = _expandidas.has(nome) ? itens : itens.slice(0, LIMITE_VISIVEL);
+          const mais =
+            mostrar.length < itens.length
+              ? '<button type="button" class="btn-acao quadro-mais" data-quadro-mais="' +
+                esc(nome) +
+                '">Mostrar todos (' +
+                itens.length +
+                ')</button>'
+              : '';
+          return (
+            '<section class="quadro-lane" data-lane="' +
+            esc(nome) +
+            '"><div class="quadro-lane-topo"><h2>' +
+            esc(TITULO[nome]) +
+            '</h2><span class="quadro-total">' +
+            itens.length +
+            '</span></div><div class="quadro-itens">' +
+            (itens.length
+              ? mostrar.map((c) => _card(c, escrita)).join('')
+              : '<div class="quadro-vazio">Nenhum card nesta etapa.</div>') +
+            mais +
+            '</div></section>'
+          );
+        }
+
+        function _legenda(resposta, escrita) {
+          const env = (resposta && resposta.envelhecimento) || {};
+          const partes = [];
+          if (Number.isFinite(env.recenteDias) && Number.isFinite(env.antigoDias)) {
+            partes.push(
+              '<strong>Fresco:</strong> menos de ' +
+                env.recenteDias +
+                ' dias · <strong>Envelhecido:</strong> de ' +
+                env.recenteDias +
+                ' a ' +
+                env.antigoDias +
+                ' dias · <strong>Vencido:</strong> mais de ' +
+                env.antigoDias +
+                ' dias, contados do contato (Contato) ou da data do agendamento. Agendamento futuro é fresco.',
+            );
+          }
+          if (Number.isFinite(resposta && resposta.janelaFechadosDias)) {
+            partes.push('Fechado mostra os últimos ' + resposta.janelaFechadosDias + ' dias.');
+          }
+          if (escrita) {
+            partes.push(
+              '<span class="quadro-dica-arrastar">Arraste um card de Agendado para Compareceu, ou de Compareceu para Fechado, ' +
+                'ou use o botão do card. Não existe arrastar para trás.</span>' +
+                '<span class="quadro-dica-botao">Use o botão do card para marcar a presença ou o fechou.</span>',
+            );
+          }
+          return '<p class="quadro-legenda">' + partes.join(' ') + '</p>';
+        }
+
+        function render(resposta) {
+          const lanes = (resposta && Array.isArray(resposta.lanes) && resposta.lanes) || [];
+          const escrita = !!BGL_CONST.CRM.FLAG_ACOES_ESCRITA;
+          return (
+            _legenda(resposta, escrita) +
+            '<div class="quadro">' +
+            Object.values(LANE)
+              .map((nome) => {
+                const l = lanes.find((x) => x && x.lane === nome);
+                return _lane(nome, (l && Array.isArray(l.itens) && l.itens) || [], escrita);
+              })
+              .join('') +
+            '</div>'
+          );
+        }
+
+        function mostrarTodos(nome) {
+          _expandidas.add(nome);
+          UIRenderer.render();
+        }
+
+        return { render, mostrarTodos };
+      })();
+
+      // ─── QuadroController ────────────────────────────────────────────────
+      // O arrastar do Quadro (issue #255). NÃO tem caminho de escrita próprio: soltar o card numa lane
+      // abre o diálogo que o botão da agenda já abre (Presença, ou a prévia editável do Fechou), e só
+      // esses diálogos chamam o `PATCH`. Soltar não grava nada.
+      //
+      // As quatro salvaguardas da issue:
+      //  1. `fechou` passa SEMPRE pela prévia (`AcoesController.marcarFechou`): fechar um lead travado
+      //     dobra a comissão e a boas-vindas entregue não tem desfazer.
+      //  2. Soltar fora de uma lane cancela: sem `drop` não há ação (e o Esc cancela o arraste).
+      //  3. Erro devolve o card à lane de origem: o card só muda de lane DENTRO da ação otimista
+      //     (`itemDoCard`), e o `reverter` da ação o devolve.
+      //  4. Os botões do card são o caminho sem arrastar (e a única via no celular, onde não arrasta).
+      // Só vale a transição para a lane SEGUINTE (as duas que têm ação). Voltar não existe: o desfazer
+      // é outro evento, com permissão, e vive na agenda.
+      const QuadroController = (function () {
+        const LANE = BGL_CONST.CRM.LANE;
+        const ORDEM = Object.values(LANE);
+        // O quadro só arrasta onde as lanes estão lado a lado; no celular elas empilham.
+        const MQ_ARRASTAR = '(min-width: 720px)';
+        let _arrastando = null;
+
+        function _lanes() {
+          const dados = CrmState.dados.get(ABA.QUADRO);
+          return (dados && Array.isArray(dados.lanes) && dados.lanes) || [];
+        }
+
+        function _ordenar(nome, itens) {
+          const chave = (c) => (c.desde || '9999-99-99') + ' ' + (c.hora || '') + ' ' + c.id;
+          itens.sort((a, b) => chave(a).localeCompare(chave(b)));
+          // `fechado` é o contrário: o mais recente primeiro (a mesma ordem do servidor).
+          if (nome === LANE.FECHADO) itens.reverse();
+        }
+
+        /** Move o card entre as lanes do estado (o que a ação otimista e o `reverter` usam). */
+        function _mover(card, destino) {
+          const lanes = _lanes();
+          const de = lanes.find((l) => l.lane === card.lane);
+          const para = lanes.find((l) => l.lane === destino);
+          if (!de || !para) return;
+          de.itens = de.itens.filter((c) => c !== card);
+          de.total = de.itens.length;
+          card.lane = destino;
+          para.itens.push(card);
+          _ordenar(destino, para.itens);
+          para.total = para.itens.length;
+        }
+
+        /**
+         * O card com a forma do item da agenda, que é o que os diálogos e o `AcoesController` esperam.
+         * `compareceu` e `fechou` são derivados da lane: marcar (ação otimista) move o card, desmarcar
+         * (o `reverter` de um erro) o devolve.
+         */
+        function itemDoCard(card) {
+          return {
+            id: card.id,
+            bebe: card.bebe,
+            nome: card.nome,
+            telefone: card.telefone,
+            sexo: card.sexo,
+            turma: card.turma,
+            agendamentoId: card.agendamentoId,
+            valorPE: card.valorPE,
+            // Lane do card (lida na hora): `marcarFechou` reencontra o card pela lane de origem.
+            get lane() {
+              return card.lane;
+            },
+            pagamentoPE: card.pePaga ? BGL_CONST.CRM.PAGAMENTO_PE.PAGO : null,
+            get compareceu() {
+              return card.lane === LANE.COMPARECEU || card.lane === LANE.FECHADO;
+            },
+            set compareceu(v) {
+              if (v && card.lane === LANE.AGENDADO) _mover(card, LANE.COMPARECEU);
+              else if (!v && card.lane === LANE.COMPARECEU) _mover(card, LANE.AGENDADO);
+            },
+            get fechou() {
+              return card.lane === LANE.FECHADO;
+            },
+            set fechou(v) {
+              if (v && card.lane === LANE.COMPARECEU) _mover(card, LANE.FECHADO);
+              else if (!v && card.lane === LANE.FECHADO) _mover(card, LANE.COMPARECEU);
+            },
+          };
+        }
+
+        function _cardAberto(lane, id, bebe) {
+          const l = _lanes().find((x) => x.lane === lane);
+          return (l && l.itens.find((c) => c.id === id && (c.bebe || '') === (bebe || ''))) || null;
+        }
+
+        /**
+         * Igual a `AcoesController._itemAgenda`, para o botão do card: só Agendado e Compareceu têm
+         * ação. Com `lane` (a do próprio card) procura só nela; sem, Agendado e depois Compareceu.
+         */
+        function localizar(id, bebe, lane) {
+          const card = lane
+            ? _cardAberto(lane, id, bebe)
+            : _cardAberto(LANE.AGENDADO, id, bebe) || _cardAberto(LANE.COMPARECEU, id, bebe);
+          return card ? { itens: [], item: itemDoCard(card) } : null;
+        }
+
+        function _recusar(origem, destino) {
+          const voltar = ORDEM.indexOf(destino) < ORDEM.indexOf(origem);
+          CrmState.ui.setAvisoAcao(
+            voltar
+              ? 'Não dá para voltar um card arrastando. Para desfazer uma presença ou um fechou, use o botão ↩️ da agenda (só para quem tem permissão).'
+              : 'O card precisa passar pela presença antes de fechar. Arraste primeiro para Compareceu.',
+          );
+          UIRenderer.render();
+        }
+
+        function _soltar(destino) {
+          const card = _arrastando;
+          _arrastando = null;
+          if (!card || !BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return;
+          const origem = card.lane;
+          if (destino === origem) return;
+          if (origem === LANE.AGENDADO && destino === LANE.COMPARECEU) {
+            PresencaDialog.abrir(itemDoCard(card));
+          } else if (origem === LANE.COMPARECEU && destino === LANE.FECHADO) {
+            AcoesController.marcarFechou(itemDoCard(card));
+          } else {
+            _recusar(origem, destino);
+          }
+        }
+
+        function _limparAlvos() {
+          document
+            .querySelectorAll('#conteudo .quadro-lane.alvo')
+            .forEach((el) => el.classList.remove('alvo'));
+        }
+
+        function aoComecar(e) {
+          const el = e.target && e.target.closest ? e.target.closest('[data-quadro-card]') : null;
+          if (!el) return;
+          // Flag desligada, card sem ação (Contato, Fechado) ou tela de celular: não arrasta.
+          if (
+            !BGL_CONST.CRM.FLAG_ACOES_ESCRITA ||
+            el.getAttribute('draggable') !== 'true' ||
+            !window.matchMedia(MQ_ARRASTAR).matches
+          ) {
+            e.preventDefault();
+            return;
+          }
+          _arrastando = _cardAberto(el.dataset.lane, el.dataset.id, el.dataset.bebe);
+          if (!_arrastando) {
+            e.preventDefault();
+            return;
+          }
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = 'move';
+            e.dataTransfer.setData('text/plain', el.dataset.id);
+          }
+          el.classList.add('arrastando');
+        }
+
+        function aoPassar(e) {
+          if (!_arrastando) return;
+          const area = e.target && e.target.closest ? e.target.closest('.quadro-lane') : null;
+          if (!area) return;
+          // Toda lane aceita soltar: o que não tem ação é recusado com aviso, não com o cursor proibido.
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = 'move';
+          if (!area.classList.contains('alvo')) {
+            _limparAlvos();
+            area.classList.add('alvo');
+          }
+        }
+
+        function aoSoltar(e) {
+          const area = e.target && e.target.closest ? e.target.closest('.quadro-lane') : null;
+          if (!_arrastando || !area) return;
+          e.preventDefault();
+          _limparAlvos();
+          _soltar(area.dataset.lane);
+        }
+
+        function aoTerminar() {
+          _arrastando = null;
+          _limparAlvos();
+          document
+            .querySelectorAll('#conteudo .quadro-card.arrastando')
+            .forEach((el) => el.classList.remove('arrastando'));
+        }
+
+        return { localizar, aoComecar, aoPassar, aoSoltar, aoTerminar };
       })();
 
       // ─── BuscaRenderer ───────────────────────────────────────────────────
@@ -6382,10 +7809,25 @@
           );
         }
 
-        function _bebe(lead, bebe, telefoneFallback) {
-          const agendamentos = _agendamentosDo(lead, bebe.nome);
-          const ultimo = agendamentos[0] || {};
-          const href = LinkBuilder.proposta({
+        /**
+         * 🔗 Unir a outra família (issue #512). Só com a flag de escrita, a flag própria, a permissão do login
+         * (`GET /permissoes`, que já considera a flag do servidor). As regras de quem pode ser unido a quem (chatID,
+         * bebê ativo repetido…) são do servidor: ele recusa com o motivo.
+         */
+        function _botaoUnir(lead) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_UNIR_FAMILIAS)) return '';
+          if (!CrmState.permissoes.podeUnir()) return '';
+          return '<button type="button" class="btn-acao" data-unir="abrir">🔗 Unir a outra família</button>';
+        }
+
+        /**
+         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📝 Proposta
+         * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
+         */
+        function hrefProposta(lead, bebe, telefoneFallback) {
+          const ultimo = _agendamentosDo(lead, bebe.nome)[0] || {};
+          return LinkBuilder.proposta({
             mae: (lead.responsavel && lead.responsavel.nome) || lead.nomeWhatsApp,
             filho: bebe.nome,
             sexo: bebe.sexo,
@@ -6401,6 +7843,11 @@
             telefone: lead.telefone || telefoneFallback,
             leadId: telefoneFallback,
           });
+        }
+
+        function _bebe(lead, bebe, telefoneFallback) {
+          const agendamentos = _agendamentosDo(lead, bebe.nome);
+          const href = hrefProposta(lead, bebe, telefoneFallback);
           return (
             '<div class="bebe-card">' +
             '<div class="bebe-nome">' +
@@ -6555,6 +8002,12 @@
           const lead = (resposta && resposta.lead) || {};
           const wpp = LinkBuilder.conversa(lead.telefone || resposta.id);
           const aviso = CrmState.lead.getAviso();
+          const botoes =
+            (wpp
+              ? '<a class="btn-acao" href="' +
+                esc(wpp) +
+                '" target="_blank" rel="noopener">💬 Abrir conversa</a>'
+              : '') + _botaoUnir(lead);
           const bebes = lead.bebes || [];
           const agendamentos = (lead.agendamentos || [])
             .slice()
@@ -6586,11 +8039,7 @@
                   : badge('Reengajável', 'ok')),
             ) +
             '</dl>' +
-            (wpp
-              ? '<div class="acoes"><a class="btn-acao" href="' +
-                esc(wpp) +
-                '" target="_blank" rel="noopener">💬 Abrir conversa</a></div>'
-              : '') +
+            (botoes ? '<div class="acoes">' + botoes + '</div>' : '') +
             '<h3 class="secao-titulo">Bebês (' +
             bebes.length +
             ')</h3>' +
@@ -6610,7 +8059,8 @@
               : '<div class="vazio">Nenhum agendamento — este lead nunca agendou.</div>') +
             _observacoes(agendamentos) +
             _propostas() +
-            _comunicacoes()
+            _comunicacoes() +
+            _auditoria(agendamentos)
           );
         }
 
@@ -6729,6 +8179,158 @@
           );
         }
 
+        /** Rótulo do `evento` da auditoria; evento desconhecido aparece com o nome cru. */
+        const EVENTO_AUD = BGL_CONST.CRM.EVENTO_AUDITORIA;
+        const ROTULO_AUDITORIA = {
+          [EVENTO_AUD.LEAD_CRIADO]: 'Lead criado',
+          [EVENTO_AUD.AGENDAMENTO_CRIADO]: 'Agendamento criado',
+          [EVENTO_AUD.AGENDAMENTO_STATUS]: 'Status do agendamento mudou',
+          [EVENTO_AUD.COMPARECEU]: 'Presença marcada',
+          [EVENTO_AUD.COMPARECEU_DESFEITO]: 'Presença desfeita',
+          [EVENTO_AUD.FECHOU]: 'Fechou marcado',
+          [EVENTO_AUD.FECHOU_DESFEITO]: 'Fechou desfeito',
+          [EVENTO_AUD.CONFIRMACAO_STATUS]: 'Confirmação mudou',
+          [EVENTO_AUD.PAGAMENTO_PE_STATUS]: 'Pagamento da PE mudou',
+          [EVENTO_AUD.PAGAMENTO_PE_VALOR]: 'Valor da PE corrigido',
+          [EVENTO_AUD.PAGAMENTO_PE_MIGRADO]: 'Pagamento da PE passou para este agendamento',
+          [EVENTO_AUD.PESQUISA_ENVIADA]: 'Pesquisa de satisfação enviada',
+          [EVENTO_AUD.OBSERVACAO_POS_PE]: 'Alterou a anotação pós-PE',
+          [EVENTO_AUD.DADO_CORRIGIDO]: 'Corrigiu o dado',
+          [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
+          [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
+          [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
+        };
+
+        /**
+         * Nome do `campo` de `observacao_pos_pe` e de `dado_corrigido`. A auditoria só
+         * traz o NOME do campo, nunca o conteúdo: a tela diz qual campo mudou e não
+         * tenta mostrar o texto.
+         */
+        const ROTULO_CAMPO_AUDITORIA = {
+          analise: 'Análise',
+          contato1: '1º contato',
+          contato2: '2º contato',
+          responsavel_nome: 'nome do responsável',
+          responsavel_email: 'e-mail do responsável',
+          como_conheceu: 'como conheceu',
+          bebe_nome: 'nome do bebê',
+          bebe_nascimento: 'nascimento do bebê',
+          bebe_sexo: 'sexo do bebê',
+          bebe_alergia: 'alergia do bebê',
+          bebe_prematuro: 'prematuro (bebê)',
+        };
+
+        /** Quem fez, quando a origem não é uma pessoa (`crm` mostra o e-mail em `por`). */
+        const ORIGEM = BGL_CONST.CRM.ORIGEM_AUDITORIA;
+        const ROTULO_ORIGEM_AUDITORIA = {
+          [ORIGEM.CRM]: 'CRM',
+          [ORIGEM.PLANILHA]: 'Planilha',
+          [ORIGEM.MAKE]: 'Make (automático)',
+          [ORIGEM.MAKE_ALICE]: 'Make (Alice)',
+          [ORIGEM.MAKE_CRM]: 'Make (acionado pelo CRM)',
+          [ORIGEM.INTEGRACAO]: 'Integração (IA externa)',
+          [ORIGEM.BACKFILL]: 'Carga de dados',
+          [ORIGEM.API]: 'Sistema (automático)',
+          [ORIGEM.DESCONHECIDA]: 'Origem não identificada',
+        };
+
+        function _quemAuditoria(r) {
+          if (r.origem === ORIGEM.CRM && r.por) return r.por;
+          return Object.hasOwn(ROTULO_ORIGEM_AUDITORIA, r.origem)
+            ? ROTULO_ORIGEM_AUDITORIA[r.origem]
+            : ou(r.origem);
+        }
+
+        /** "O que mudou": rótulo do evento, o campo (quando houver) e `de → para`. */
+        function _oQueMudou(r) {
+          let texto = Object.hasOwn(ROTULO_AUDITORIA, r.evento)
+            ? ROTULO_AUDITORIA[r.evento]
+            : ou(r.evento);
+          if (r.campo) {
+            texto +=
+              ' ' +
+              (Object.hasOwn(ROTULO_CAMPO_AUDITORIA, r.campo)
+                ? ROTULO_CAMPO_AUDITORIA[r.campo]
+                : r.campo);
+          }
+          // `de` do pagamento migrado é o id do agendamento de origem: não é o que a equipe lê.
+          if (r.evento !== EVENTO_AUD.PAGAMENTO_PE_MIGRADO && r.de != null && r.para != null) {
+            return texto + ': ' + r.de + ' → ' + r.para;
+          }
+          if (r.para != null) return texto + ': ' + r.para;
+          return texto;
+        }
+
+        /** Agendamento do registro, pela data e hora quando o lead o tem; senão o início do id. */
+        function _agendamentoAuditoria(id, agendamentos) {
+          const a = agendamentos.find((x) => x.agendamentoId === id);
+          return a
+            ? dataCurta(a.data) + (a.hora ? ' ' + a.hora : '') + (a.bebe ? ' · ' + a.bebe : '')
+            : 'agendamento ' + String(id).slice(0, 8);
+        }
+
+        /**
+         * Quem alterou o quê neste lead (issue #392), mais novo primeiro. Lido pela API
+         * (`GET /leads/{id}/auditoria`), nunca do Firestore. Dois avisos na própria
+         * seção, porque a lista sozinha engana: `Planilha` é a PORTA por onde a mudança
+         * chegou (não quem digitou), e lista vazia não quer dizer que ninguém mexeu
+         * (o registro só existe depois que entrou no ar).
+         */
+        function _auditoria(agendamentos) {
+          const itens = CrmState.lead.getAuditoria();
+          const erro = CrmState.lead.getAuditoriaErro();
+          const titulo =
+            '<h3 class="secao-titulo">Histórico de alterações' +
+            (itens ? ' (' + itens.length + ')' : '') +
+            '</h3>';
+          if (erro) return titulo + '<div class="vazio">' + esc(erro) + '</div>';
+          if (!itens) return titulo + '<div class="vazio">Carregando…</div>';
+          const aviso =
+            '<div class="vazio" data-auditoria-aviso>"Planilha" é a porta por onde a mudança ' +
+            'chegou, não quem digitou: uma edição manual só aparece depois da próxima sincronização ' +
+            '(até cerca de 30 minutos), e o que o Make escreve direto na planilha também sai como ' +
+            '"Planilha". O histórico só começa quando o registro entrou no ar: o que mudou antes ' +
+            'não aparece.</div>';
+          if (!itens.length) {
+            return (
+              titulo +
+              '<div class="vazio">Nenhuma alteração registrada — lista vazia não quer dizer que ' +
+              'ninguém mexeu neste lead.</div>' +
+              aviso
+            );
+          }
+          return (
+            titulo +
+            aviso +
+            '<div class="tabela-wrap"><table><thead><tr>' +
+            '<th>Quando</th><th>O que mudou</th><th>Quem</th><th>Agendamento</th>' +
+            '</tr></thead><tbody>' +
+            itens.map((r) => _alteracao(r, agendamentos)).join('') +
+            '</tbody></table></div>'
+          );
+        }
+
+        function _alteracao(r, agendamentos) {
+          return (
+            '<tr data-auditoria>' +
+            '<td>' +
+            esc(instanteBr(r.em)) +
+            '</td>' +
+            '<td>' +
+            esc(_oQueMudou(r)) +
+            '</td>' +
+            '<td>' +
+            esc(_quemAuditoria(r)) +
+            // `detalhe` é texto livre de quem tem o segredo (`x-bgl-detalhe`): sempre escapado.
+            (r.detalhe ? ' <small>(' + esc(r.detalhe) + ')</small>' : '') +
+            '</td>' +
+            '<td>' +
+            esc(r.agendamentoId ? _agendamentoAuditoria(r.agendamentoId, agendamentos) : '—') +
+            '</td>' +
+            '</tr>'
+          );
+        }
+
         function _proposta(p) {
           return (
             '<tr>' +
@@ -6755,7 +8357,7 @@
           );
         }
 
-        return { render };
+        return { render, hrefProposta };
       })();
 
       // ─── AjudaRenderer ───────────────────────────────────────────────────
@@ -6889,8 +8491,13 @@
           { id: ABA.PAINEL, rotulo: '📌 Painel do Dia' },
           { id: ABA.SEMANA, rotulo: '🗓️ Semana' },
           { id: ABA.MES, rotulo: '📅 Mês' },
+          { id: ABA.RESUMO, rotulo: '📊 Resumo' },
+          { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
           { id: ABA.FRIOS, rotulo: '❄️ Frios' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
+          { id: ABA.PROPOSTA, rotulo: '📝 Proposta' },
+          // Só com a permissão (issue #547): ver `renderTabs`.
+          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: true },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -6899,19 +8506,25 @@
 
         function renderTabs() {
           const nav = document.getElementById('tabs');
-          nav.innerHTML = ABAS.map(
-            (a) =>
-              '<button class="tab" role="tab" data-aba="' +
-              a.id +
-              '" aria-selected="false">' +
-              esc(a.rotulo) +
-              '</button>',
-          ).join('');
+          nav.innerHTML = ABAS.filter(
+            (a) => !a.soComPermissao || CrmState.permissoes.podeConfigurar(),
+          )
+            .map(
+              (a) =>
+                '<button class="tab" role="tab" data-aba="' +
+                a.id +
+                '" aria-selected="false">' +
+                esc(a.rotulo) +
+                '</button>',
+            )
+            .join('');
         }
 
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
+          if (CrmState.ui.getAba() === ABA.PROPOSTA || CrmState.ui.getAba() === ABA.CONFIG)
+            return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -6932,8 +8545,11 @@
             b.setAttribute('aria-selected', String(b.dataset.aba === aba));
           });
           document.getElementById('status-linha').textContent = _status();
-          // A Ajuda é estática: Atualizar não teria o que recarregar.
-          document.getElementById('btn-atualizar').disabled = aba === ABA.AJUDA;
+          // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
+          document.getElementById('btn-atualizar').disabled =
+            aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG;
+          PropostaAba.mostrar(aba === ABA.PROPOSTA);
+          ConfigAba.mostrar(aba === ABA.CONFIG);
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -6967,6 +8583,8 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
+            // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
           } else if (dados) {
             const sub =
               aba === ABA.PAINEL
@@ -6975,7 +8593,11 @@
                   ? SemanaRenderer
                   : aba === ABA.MES
                     ? MesRenderer
-                    : FriosRenderer;
+                    : aba === ABA.QUADRO
+                      ? QuadroRenderer
+                      : aba === ABA.RESUMO
+                        ? ResumoRenderer
+                        : FriosRenderer;
             html += sub.render(dados);
           } else if (!erro) {
             html = '<div class="vazio">Carregando…</div>';
@@ -7131,6 +8753,8 @@
         let _propostasToken = 0;
         /** Idem para o histórico de comunicações (#335). */
         let _comunicacoesToken = 0;
+        /** Idem para o histórico de alterações (#392). */
+        let _auditoriaToken = 0;
 
         /** Mês navegado da aba Mês, resolvendo o default (mês corrente) na 1ª leitura. */
         function mesReferenciaAtual() {
@@ -7158,10 +8782,23 @@
          */
         function janelaVencida() {
           const aba = CrmState.ui.getAba();
-          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.FRIOS || aba === ABA.MES)
+          if (
+            aba === ABA.BUSCA ||
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.FRIOS ||
+            aba === ABA.MES
+          )
             return false;
           const dados = CrmState.dados.get(aba);
+          // Quadro: não tem janela, mas o servidor diz que "hoje" é ele; virou o dia com a tela aberta.
+          if (aba === ABA.QUADRO) {
+            return !!dados && typeof dados.hoje === 'string' && dados.hoje !== Relogio.hojeISO();
+          }
           if (!dados || !dados.janela) return false;
+          // Resumo: a janela é de MESES (`YYYY-MM`) e acaba no mês corrente; virou o mês com a tela aberta.
+          if (aba === ABA.RESUMO) return dados.janela.ate !== Relogio.mesAtual();
           return dados.janela.de !== janelaDaAba(aba).de;
         }
 
@@ -7169,13 +8806,20 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return; // o proposta.html busca sozinho
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
           UIRenderer.render();
           try {
             const params =
-              aba === ABA.FRIOS ? { view: VIEW.FRIOS } : { view: VIEW.AGENDA, ...janelaDaAba(aba) };
+              aba === ABA.FRIOS
+                ? { view: VIEW.FRIOS }
+                : aba === ABA.QUADRO
+                  ? { view: VIEW.QUADRO }
+                  : aba === ABA.RESUMO
+                    ? { view: VIEW.FUNIL, ...ResumoRenderer.janela(Relogio.mesAtual()) }
+                    : { view: VIEW.AGENDA, ...janelaDaAba(aba) };
             CrmState.dados.set(aba, await ApiClient.get('/leads', params));
             CrmState.ui.setAtualizadoEm(Date.now());
           } catch (e) {
@@ -7284,8 +8928,26 @@
           }
         }
 
+        /**
+         * Depois de unir (issue #512): abre a ficha que ficou, com o resultado como aviso — a planilha que não
+         * gravou nunca chega aqui (a união é recusada antes); o que pode sobrar é a limpeza do histórico.
+         */
+        async function aoUnirFamilias(resposta) {
+          await abrirLead((resposta && resposta.id) || '');
+          const falhou = resposta && resposta.limpeza && resposta.limpeza.ok === false;
+          CrmState.lead.setAviso(
+            falhou
+              ? 'As famílias foram unidas, mas parte do histórico (mensagens, propostas) da ficha antiga não terminou de ser movida. Avise o responsável pelo CRM: repetir a união termina o serviço.'
+              : 'As famílias foram unidas. Confira os dados e os agendamentos desta ficha.',
+          );
+          UIRenderer.renderLead();
+          buscar();
+        }
+
         function atualizarAgora() {
-          if (CrmState.ui.getAba() === ABA.BUSCA || CrmState.ui.getAba() === ABA.AJUDA) return;
+          const aba = CrmState.ui.getAba();
+          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG)
+            return;
           buscar();
         }
 
@@ -7325,6 +8987,7 @@
           if (CrmState.lead.getDoc()) {
             carregarPropostas(telefone);
             carregarComunicacoes(telefone);
+            carregarAuditoria(telefone);
           }
         }
 
@@ -7388,6 +9051,34 @@
           if (CrmState.lead.getDoc()) UIRenderer.renderLead();
         }
 
+        /**
+         * Busca o histórico de alterações do lead (issue #392). Mesma convenção das
+         * outras buscas acessórias: falha vira mensagem na seção, e o token descarta a
+         * resposta de um lead que já não é o aberto.
+         */
+        async function carregarAuditoria(telefone) {
+          const token = ++_auditoriaToken;
+          let resultado;
+          try {
+            const resposta = await ApiClient.get(
+              '/leads/' + encodeURIComponent(telefone) + '/auditoria',
+            );
+            resultado = { itens: resposta.auditoria || [] };
+          } catch (e) {
+            if (e.sessaoExpirada) {
+              CrmState.lead.limpar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            resultado = {
+              erro: 'Não deu para carregar o histórico de alterações deste lead agora.',
+            };
+          }
+          if (token !== _auditoriaToken) return;
+          CrmState.lead.setAuditoria(resultado);
+          if (CrmState.lead.getDoc()) UIRenderer.renderLead();
+        }
+
         function fecharLead() {
           CrmState.lead.limpar();
           UIRenderer.renderLead();
@@ -7415,6 +9106,11 @@
               AcoesController.aoClicar(botaoAcao);
               return;
             }
+            const maisQuadro = e.target.closest('[data-quadro-mais]');
+            if (maisQuadro) {
+              QuadroRenderer.mostrarTodos(maisQuadro.dataset.quadroMais);
+              return;
+            }
             const navMes = e.target.closest('[data-mes-nav]');
             if (navMes) {
               navegarMes(navMes.dataset.mesNav === 'anterior' ? -1 : 1);
@@ -7438,6 +9134,13 @@
             const alvo = e.target.closest('[data-lead]');
             if (alvo) abrirLead(alvo.dataset.lead);
           });
+          // Arrastar do Quadro (#255): quatro ouvintes delegados, que só agem com a flag de escrita.
+          const areaConteudo = document.getElementById('conteudo');
+          areaConteudo.addEventListener('dragstart', QuadroController.aoComecar);
+          areaConteudo.addEventListener('dragenter', QuadroController.aoPassar);
+          areaConteudo.addEventListener('dragover', QuadroController.aoPassar);
+          areaConteudo.addEventListener('drop', QuadroController.aoSoltar);
+          areaConteudo.addEventListener('dragend', QuadroController.aoTerminar);
           document.getElementById('conteudo').addEventListener('submit', (e) => {
             if (e.target.id !== 'form-busca') return;
             e.preventDefault();
@@ -7459,8 +9162,10 @@
               new ResizeObserver(medirTopo).observe(topoFixo);
           }
           PresencaDialog.iniciar();
+          PropostaAba.iniciar();
           PePagaDialog.iniciar();
           CorrigirDadosDialog.iniciar();
+          UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
           AgendarDialog.iniciar({ aoCriar: atualizarAgora });
           ReagendarDialog.iniciar({ aoReagendar: atualizarAgora });
@@ -7472,7 +9177,15 @@
           // escrita da agenda, dentro do modal.
           const corpoLead = document.getElementById('lead-modal-body');
           corpoLead.addEventListener('click', (e) => {
-            const botao = e.target.closest('[data-pospe], [data-corrigir]');
+            // 📄 Gerar proposta abre na aba 📝 Proposta (issue #532).
+            const linkProposta = e.target.closest('a[data-proposta]');
+            if (linkProposta && PropostaAba.ehCliqueSimples(e)) {
+              e.preventDefault();
+              fecharLead();
+              PropostaAba.abrir(linkProposta.getAttribute('href'));
+              return;
+            }
+            const botao = e.target.closest('[data-pospe], [data-corrigir], [data-unir]');
             if (botao) AcoesController.aoClicarNoLead(botao);
           });
           corpoLead.addEventListener('input', (e) => {
@@ -7488,15 +9201,26 @@
         function carregarPermissoes() {
           // Zera a do login anterior: entrar com outra conta na mesma aba não herda o botão (issue #486).
           CrmState.permissoes.definir(null);
+          _aplicarPermissoes();
           // Resposta de uma chamada que já não é a última (login anterior, ainda no ar) é descartada.
           const geracao = ++_geracaoPermissoes;
           return ApiClient.get('/permissoes')
             .then((p) => {
               if (geracao !== _geracaoPermissoes) return;
               CrmState.permissoes.definir(p);
-              UIRenderer.render();
+              _aplicarPermissoes();
             })
             .catch(() => {});
+        }
+
+        /** A aba ⚙️ Configuração aparece ou some com a permissão; sem ela, quem estava lá volta ao Painel. */
+        function _aplicarPermissoes() {
+          UIRenderer.renderTabs();
+          if (CrmState.ui.getAba() === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) {
+            irPara(ABA.PAINEL);
+            return;
+          }
+          UIRenderer.render();
         }
 
         function iniciar() {
@@ -7509,8 +9233,19 @@
             _ligarOuvintes();
           }
           UIRenderer.render();
-          buscar();
+          // Issue #546: o proposta.html aberto direto chega aqui com `?proposta=<query>`.
+          const queryProposta = PropostaNoCrm.queryDoCrm(window.location.search);
+          if (queryProposta === null) buscar();
+          else _abrirPropostaDoLink(queryProposta);
           Atualizador.iniciar();
+        }
+
+        /** Abre a aba 📝 Proposta com a query do link; sem query, a aba abre na busca de lead. */
+        function _abrirPropostaDoLink(query) {
+          // Tira o parâmetro da URL: recarregar a página não reabre o formulário por cima do trabalho.
+          window.history.replaceState(null, '', window.location.pathname);
+          if (query) PropostaAba.abrir(LinkBuilder.propostaDaQuery(query));
+          else irPara(ABA.PROPOSTA);
         }
 
         return { iniciar, irPara, buscar, atualizarAgora, abrirLead, fecharLead, janelaVencida };
