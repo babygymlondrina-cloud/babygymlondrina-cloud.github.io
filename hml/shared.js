@@ -23,13 +23,13 @@ function configDocId(id) {
 }
 
 // ─── Dados da unidade (issue #527) ───────────────────────────────────────────
-// Campos de config/dadosUnidade que a família vê. O padrão de cada um mora em
-// BGL_CONFIG (config.js); o doc do Firestore sobrescreve campo a campo.
+// Campos de config/dadosUnidade que a família vê. Desde a #563 NÃO há padrão no código:
+// o doc é a única fonte, e campo que falta faz a página falhar fechado (ConfigNegocio).
 const BGL_UNIDADE_CAMPOS = ['nome', 'cidade', 'whatsapp', 'address', 'instagram', 'recebedor'];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
-// vazio ou que não é texto fica com o padrão: um doc incompleto nunca apaga o que já existe
-// (um whatsapp vazio daria `wa.me/` sem número). O whatsapp passa por normalizeTelefone: a equipe
+// vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
+// o ConfigNegocio acusa (um whatsapp vazio daria `wa.me/` sem número). O whatsapp passa por normalizeTelefone: a equipe
 // pode digitar com máscara ou sem o DDI, e `wa.me/` só abre a conversa com o número completo.
 function aplicarDadosUnidade(config, dados) {
   if (!config || !dados || typeof dados !== 'object') return config;
@@ -43,12 +43,12 @@ function aplicarDadosUnidade(config, dados) {
   return config;
 }
 
-// O doc que o Config Editor mostra: o padrão de BGL_CONFIG completado pelo que o doc já tem,
-// para a equipe ver todos os campos mesmo quando o doc gravado é de antes de existirem.
+// O doc que o Config Editor mostra: todos os campos (vazios quando BGL_CONFIG não os tem),
+// completados pelo que o doc já tem, para a equipe ver e preencher o que falta.
 function dadosUnidadeParaEditor(config, doc) {
   var base = {};
   BGL_UNIDADE_CAMPOS.forEach(function (campo) {
-    base[campo] = config[campo];
+    base[campo] = config[campo] || '';
   });
   return Object.assign(base, doc || {});
 }
@@ -447,4 +447,77 @@ const PropostaNoCrm = (function () {
   }
 
   return { urlDoCrm, queryDoCrm };
+})();
+
+// ─── ConfigNegocio (issue #563, épico #428) ──────────────────────────────────
+// Toda configuração de negócio vem do `config/` do Firestore, sem cópia no código. Sem ela, a
+// página FALHA FECHADA: nunca mostra preço, texto ou dado da unidade inventado. Esta é a ÚNICA
+// regra do que é obrigatório — o planos.html, o proposta.html e o diagnostico-config.js (Node, por
+// `vm`) a usam, então "a página abre" e "o diagnóstico passa" são a mesma pergunta. O recebedor que
+// o servidor exige (`gerar-pix.js:recebedorDaUnidade`) está aqui como `pix`, só para o diagnóstico. Sem DOM.
+const ConfigNegocio = (function () {
+  // O que CADA consumidor usa de fato — e só isso é exigido dele, para um item sem uso não derrubar uma
+  // página (revisão da #563). `pix` é o servidor (o recebedor da mensagem do PIX), que o diagnóstico
+  // também confere. Mensagens: as que já tiveram texto de reserva no código.
+  const REQUISITOS = {
+    planos: {
+      unidade: ['nome', 'whatsapp', 'address', 'instagram'],
+      mensagens: [
+        'bannerTituloPrimeiraParcela',
+        'freqNotePrimeiraParcela',
+        'wppDiaPrimeiraParcela',
+      ],
+      planos: true,
+    },
+    proposta: {
+      unidade: [],
+      mensagens: ['shareSaudacaoComNome', 'shareSaudacaoSemNome'],
+      planos: true,
+    },
+    pix: { unidade: ['recebedor'], mensagens: [], planos: false },
+  };
+  const PLANOS = ['anual', 'semestral', 'trimestral'];
+
+  function _texto(v) {
+    return typeof v === 'string' && v.trim() !== '';
+  }
+
+  /**
+   * O que falta para `consumidor` ('planos', 'proposta' ou 'pix'), como lista de nomes
+   * (`dadosUnidade.recebedor`, `messages.x`, `planos`). Lista vazia = pode seguir. `estado`:
+   * `{ messages, planos, unidade }`, com `unidade` = o BGL_CONFIG depois de aplicado o
+   * config/dadosUnidade. Consumidor desconhecido exige tudo (falha fechada).
+   */
+  function faltando(estado, consumidor) {
+    const req = REQUISITOS[consumidor] || {
+      unidade: BGL_UNIDADE_CAMPOS,
+      mensagens: [].concat(REQUISITOS.planos.mensagens, REQUISITOS.proposta.mensagens),
+      planos: true,
+    };
+    const e = estado || {};
+    const falta = [];
+    const unidade = e.unidade || {};
+    req.unidade.forEach(function (c) {
+      if (!_texto(unidade[c])) falta.push('dadosUnidade.' + c);
+    });
+    const messages = e.messages || {};
+    req.mensagens.forEach(function (k) {
+      if (!_texto(messages[k])) falta.push('messages.' + k);
+    });
+    if (req.planos) {
+      const planos = e.planos || {};
+      const algumPlano = PLANOS.some(function (p) {
+        return (
+          planos[p] && Array.isArray(planos[p].frequencias) && planos[p].frequencias.length > 0
+        );
+      });
+      if (!algumPlano) falta.push('planos');
+    }
+    return falta;
+  }
+
+  /** Os consumidores que o diagnóstico confere (todos). */
+  const CONSUMIDORES = Object.keys(REQUISITOS);
+
+  return { faltando, CONSUMIDORES };
 })();

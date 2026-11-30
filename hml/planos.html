@@ -2398,8 +2398,7 @@
             if (isPrimeiroDia) db.style.animation = 'pulse-banner 2.5s ease-in-out infinite';
             const tituloEspecial =
               ad.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA
-                ? BGL_MESSAGES.bannerTituloPrimeiraParcela ||
-                  '[pct]% de desconto na 1ª parcela — [motivo]! 🎁'
+                ? BGL_MESSAGES.bannerTituloPrimeiraParcela
                 : BGL_MESSAGES.bannerTituloEspecial;
             document.getElementById('desc-banner-titulo').textContent = msg(
               isPrimeiroDia ? BGL_MESSAGES.bannerTituloIsHoje : tituloEspecial,
@@ -2432,8 +2431,7 @@
           if (ad) {
             const modelo =
               ad.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA
-                ? BGL_MESSAGES.freqNotePrimeiraParcela ||
-                  '✦ [pct]% de desconto na 1ª parcela ([motivo])'
+                ? BGL_MESSAGES.freqNotePrimeiraParcela
                 : BGL_MESSAGES.freqNoteEspecial;
             const noteText =
               ad.tipo === BGL_CONST.DESCONTO.HOJE
@@ -2718,11 +2716,10 @@
               : null;
           let diaLabel;
           if (_pp) {
-            diaLabel = msg(
-              BGL_MESSAGES.wppDiaPrimeiraParcela ||
-                '🎁 [pct]% de desconto na 1ª parcela — [motivo]',
-              { pct: _ad.pct, motivo: _ad.motivo },
-            );
+            diaLabel = msg(BGL_MESSAGES.wppDiaPrimeiraParcela, {
+              pct: _ad.pct,
+              motivo: _ad.motivo,
+            });
             preco =
               AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX
                 ? PriceCalculator.calcPixEfetivo(activeBtn, _peValor).valor
@@ -3542,7 +3539,17 @@
       }
 
       loadRemoteConfig().then(function (ok) {
-        if (ok === false && BGL_CONFIG.remoteConfigMode === 'required') {
+        // Configuração de negócio sem cópia no código (#563): leu, mas falta algo (doc ausente ou
+        // incompleto) = a mesma tela de erro da falha de rede. Nunca preço ou texto inventado.
+        var falta =
+          ok === false
+            ? []
+            : ConfigNegocio.faltando(
+                { messages: BGL_MESSAGES, planos: BGL_PLANOS, unidade: BGL_CONFIG },
+                'planos',
+              );
+        if (falta.length) console.warn('[RemoteConfig] configuração incompleta:', falta.join(', '));
+        if ((ok === false && BGL_CONFIG.remoteConfigMode === 'required') || falta.length) {
           // Modo produção: exibe erro e não inicializa a página
           document.getElementById('bgl-loading-icon').textContent = '⚠️';
           document.getElementById('bgl-loading-msg').textContent =

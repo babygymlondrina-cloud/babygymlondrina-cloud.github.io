@@ -51,7 +51,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -662,6 +662,20 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.48',
+      data: '2026-11-30',
+      mudancas: {
+        adicionado: [
+          'Se a configuração estiver incompleta, a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link. Antes, ela gerava com valores guardados no sistema, que podiam estar velhos (#563).',
+        ],
+        alterado: [
+          'Preços, textos e dados da unidade vêm só da aba ⚙️ Configuração. Se faltar algum item, a página de planos da família mostra uma mensagem de erro em vez de um valor velho, e o PIX da Primeira Experiência não é gerado (#563).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.47',
       data: '2026-11-29',

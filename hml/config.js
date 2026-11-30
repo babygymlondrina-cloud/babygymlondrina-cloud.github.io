@@ -1,27 +1,18 @@
 // ─── Baby Gym Londrina — Configuração do app ──────────────────────────────────
-// Edite aqui para alterar números de contato, APIs e parâmetros técnicos.
+// Só parâmetros técnicos (APIs, IDs, kill switch). Configuração de negócio mora no config/ (#563).
 // Nunca commite sem rodar: npm run lint && npm test
 
 // ── Bootstrap — obrigatório antes de conectar ao Firebase ─────────────────────
-// Identidade da unidade que a família vê (nome, cidade, whatsapp, address, instagram,
-// recebedor) vem do doc config/dadosUnidade do Firestore e é aplicada em BGL_CONFIG pelo loader
-// (applyRemoteConfig / proposta init, via aplicarDadosUnidade do shared.js). Os valores abaixo
-// são o PADRÃO: valem quando o doc não existe ou vem sem o campo. As turmas vêm de config/turmas.
-// Mantenha este padrão igual ao de seed-firestore.js e ao RECEBEDOR_PADRAO de
-// functions/gerar-pix.js (tests/unidade-config.spec.js compara os três).
+// SÓ configuração técnica. A identidade da unidade que a família vê (nome, cidade, whatsapp,
+// address, instagram, recebedor) vem APENAS do doc config/dadosUnidade do Firestore, aplicada em
+// BGL_CONFIG por aplicarDadosUnidade (shared.js). Sem padrão aqui, de propósito (issue #563,
+// épico #428): doc ausente ou incompleto faz a página falhar fechado (ConfigNegocio), nunca mostrar
+// um dado velho. As turmas vêm de config/turmas.
 const BGL_CONFIG = {
-  // ── Unidade (visível à família) — padrão; config/dadosUnidade manda ──
-  nome: 'Baby Gym Londrina',
-  cidade: 'Londrina',
-  whatsapp: '554396517182', // só dígitos, com DDI (usado em https://wa.me/<whatsapp>)
-  address: 'Rua Shangai, 42 – Jardim Cláudia',
-  instagram: '@meubabygymlondrina',
-  recebedor: 'MIRANDA E YAMADA LTDA', // quem recebe o PIX (aparece na mensagem do PIX)
-
   // Ambiente: 'prod' em produção, 'hml' injetado pelo CI no deploy de homologação
   env: 'hml',
-  deployVersion: '4277b63', // substituído pelo CI: hash curto do commit
-  deployAt: '2026-11-29T17:15:42Z', // substituído pelo CI: ISO timestamp do deploy
+  deployVersion: '34fc680', // substituído pelo CI: hash curto do commit
+  deployAt: '2026-11-30T04:29:40Z', // substituído pelo CI: ISO timestamp do deploy
 
   // Google Analytics 4
   gaId: 'G-QPB21Y8RKP',
