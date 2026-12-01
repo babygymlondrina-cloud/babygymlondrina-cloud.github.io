@@ -1,0 +1,406 @@
+// ─── Baby Gym Londrina — preço e desconto dos planos (fonte ÚNICA) ───────────
+// Sem DOM, sem relógio. UMD: no navegador vira `window.BGL_PRECO` (a
+// `planos.html` carrega este arquivo); no Node vira `module.exports` (as
+// Functions e os testes). Issue #540.
+//
+// REGRA: nunca escreva uma segunda regra de preço ou de desconto em outro
+// lugar. O instante ("agora") entra SEMPRE por parâmetro — nenhum relógio aqui
+// dentro —, para a página passar o dela e o servidor passar o dele.
+//
+// Constantes: no navegador usa o `BGL_CONST` global (constants.js carrega
+// antes); no Node usa `functions/preco-const.js` (espelho comparado por teste).
+(function (raiz, fabrica) {
+  const C = typeof BGL_CONST !== 'undefined' ? BGL_CONST : require('./preco-const.js');
+  const modulo = fabrica(C);
+  if (typeof module === 'object' && module.exports) module.exports = modulo;
+  else raiz.BGL_PRECO = modulo;
+})(typeof window !== 'undefined' ? window : this, function (C) {
+  const UM_DIA = 86400000;
+  const PLANOS_PARCELADOS = [C.PLANO.ANUAL, C.PLANO.SEMESTRAL, C.PLANO.TRIMESTRAL];
+
+  // ─── PriceFormatter ─────────────────────────────────────────────────────────
+  // Utilitários puros de parse/format BRL. Sem dependências de negócio.
+  const PriceFormatter = (function () {
+    function parseBRL(str) {
+      return parseFloat(str.replace(/\./g, '').replace(',', '.'));
+    }
+    function formatBRL(n) {
+      // toLocaleString em vez de toFixed().replace() — o antigo não colocava
+      // separador de milhar (achado 20/09/2026).
+      return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    }
+    function parseInstallments(str) {
+      const m = str.match(/(\d+)x de R\$([\d,.]+)/);
+      if (!m) return null;
+      return { n: parseInt(m[1]), val: parseBRL(m[2]) };
+    }
+    function parsePorAula(str) {
+      const m = str.match(/R\$([\d,.]+)/);
+      if (!m) return null;
+      return parseBRL(m[1]);
+    }
+    // Valor da PE nos textos: inteiro fica "47", promoção fica "23,50" (não "23.5").
+    function formatPE(n) {
+      return Number.isInteger(n) ? String(n) : formatBRL(n);
+    }
+    return { parseBRL, formatBRL, formatPE, parseInstallments, parsePorAula };
+  })();
+
+  // ─── DiscountStrategy ───────────────────────────────────────────────────────
+  // Strategy pattern — resolve qual desconto está ativo e se aplica ao plano.
+  // `agora` (ms desde 1970) vem de quem chama; sem ele nenhum desconto vale.
+  const DiscountStrategy = (function () {
+    function resolve(data, agora) {
+      const isHoje =
+        data.tipo !== C.TIPO.RENOVACAO && data.created && agora - data.created < UM_DIA;
+      const desc = data.desconto;
+      // `modo` ausente = todas as parcelas (links antigos). Modo desconhecido
+      // ignora o desconto: aplicar um 50% de "1ª parcela" em todas as parcelas
+      // venderia o plano pela metade do preço.
+      const modo = desc && desc.modo ? desc.modo : C.MODO_DESCONTO.TODAS;
+      const modoValido = Object.values(C.MODO_DESCONTO).includes(modo);
+      const especial = desc && desc.exp && agora < desc.exp && desc.pct > 0 && modoValido;
+      return especial
+        ? {
+            pct: desc.pct,
+            motivo: desc.motivo,
+            exp: desc.exp,
+            tipo: C.DESCONTO.ESPECIAL,
+            planos: desc.planos,
+            modo,
+          }
+        : isHoje
+          ? {
+              pct: 5,
+              motivo: 'Primeiro dia',
+              exp: data.created + UM_DIA,
+              tipo: C.DESCONTO.HOJE,
+            }
+          : null;
+    }
+    function appliesTo(ad, plano) {
+      if (!ad) return false;
+      if (ad.tipo === C.DESCONTO.HOJE)
+        return plano === C.PLANO.ANUAL || plano === C.PLANO.SEMESTRAL;
+      if (ad.tipo === C.DESCONTO.ESPECIAL) return !ad.planos || ad.planos.includes(plano);
+      return false;
+    }
+    /** Desconto no modo "só na 1ª parcela" (issue #496) que se aplica a este plano. */
+    function isPrimeiraParcela(ad, plano) {
+      return !!ad && ad.modo === C.MODO_DESCONTO.PRIMEIRA_PARCELA && appliesTo(ad, plano);
+    }
+    /**
+     * O desconto vence o PIX de 5% e dispensa o aviso dele? Em todas as parcelas,
+     * vale quando `pct >= 5`. No modo "1ª parcela" vale sempre: o PIX desse plano
+     * não ganha desconto extra (a equipe dá só se a família pedir).
+     */
+    function substituiPix(ad) {
+      if (!ad) return false;
+      return ad.modo === C.MODO_DESCONTO.PRIMEIRA_PARCELA || ad.pct >= 5;
+    }
+    return { resolve, appliesTo, isPrimeiraParcela, substituiPix };
+  })();
+
+  // ─── Cálculos puros (o antigo PriceCalculator, sem DOM) ─────────────────────
+  // `btn` = { plano, preco, pix, porAula }: os mesmos textos que a página guarda
+  // nos `data-*` de cada botão de frequência (ver `textosDoPlano`).
+  function calcDescontoAula(porAulaStr, pct) {
+    const val = PriceFormatter.parsePorAula(porAulaStr);
+    if (val === null) return porAulaStr;
+    const novoVal = val * (1 - pct / 100);
+    return 'R$' + PriceFormatter.formatBRL(novoVal) + '/aula';
+  }
+  function calcDesconto(precoStr, pct) {
+    const parsed = PriceFormatter.parseInstallments(precoStr);
+    if (!parsed) return null;
+    const novoValor = parsed.val * (1 - pct / 100);
+    return {
+      preco: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoValor),
+      label: '-' + pct + '%',
+    };
+  }
+  // Desconto especial "só na 1ª parcela" (issue #496). Trabalha com NÚMEROS e
+  // nunca relê o texto que ele mesmo gera: "1ª de R$X + 5x de R$Y" casaria a
+  // regex de parseInstallments com 5 parcelas. A PE paga entra aqui: abate do
+  // total, divide por n e só então desconta a 1ª parcela. `pctTotal` é o %
+  // equivalente sobre o total (pct ÷ n) — é ele que calcDescontoAula espera.
+  function calcPrimeiraParcela(precoStr, pct, peValor) {
+    const parsed = PriceFormatter.parseInstallments(precoStr);
+    if (!parsed) return null;
+    // Em centavos inteiros: meio centavo sobe sempre (1ª parcela de
+    // R$169,585 vira R$169,59) e o total fecha com as parcelas mostradas.
+    const baseC = Math.round((peValor ? parsed.val - peValor / parsed.n : parsed.val) * 100);
+    const primeiraC = Math.round((baseC * (100 - pct)) / 100);
+    const base = baseC / 100;
+    const primeira = primeiraC / 100;
+    const total = (primeiraC + (parsed.n - 1) * baseC) / 100;
+    // formatPE: inteiro sem centavos, fracionário com 2 casas (mesma regra)
+    const preco =
+      '1ª de R$' +
+      PriceFormatter.formatPE(primeira) +
+      ' + ' +
+      (parsed.n - 1) +
+      'x de R$' +
+      PriceFormatter.formatPE(base);
+    return { n: parsed.n, base, primeira, total, preco, pctTotal: pct / parsed.n };
+  }
+  function calcPixEfetivo(btn, ad, peValor) {
+    // Primeiro: o `pct > 5` abaixo leria os 50% da 1ª parcela como 50% do total.
+    if (DiscountStrategy.isPrimeiraParcela(ad, btn.plano) && btn.preco) {
+      const pp = calcPrimeiraParcela(btn.preco, ad.pct, peValor);
+      if (pp) {
+        return {
+          valor: 'R$' + PriceFormatter.formatBRL(pp.total),
+          pct: ad.pct,
+          especial: true,
+          primeiraParcela: true,
+        };
+      }
+    }
+    if (
+      ad &&
+      ad.tipo === C.DESCONTO.ESPECIAL &&
+      ad.pct > 5 &&
+      DiscountStrategy.appliesTo(ad, btn.plano)
+    ) {
+      const parsed = PriceFormatter.parseInstallments(btn.preco);
+      if (parsed) {
+        const total = parsed.n * parsed.val;
+        const novoTotal = total * (1 - ad.pct / 100);
+        const fmt =
+          'R$' +
+          novoTotal.toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+        return { valor: fmt, pct: ad.pct, especial: true };
+      }
+    }
+    return { valor: btn.pix, pct: 5, especial: false };
+  }
+  function calcDeducaoPE(precoStr, peValor) {
+    const parsed = PriceFormatter.parseInstallments(precoStr);
+    if (!parsed) return null;
+    const novoVal = parsed.val - peValor / parsed.n;
+    return { precoNovo: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoVal) };
+  }
+  function calcPixComPE(pixStr, peValor) {
+    const base = PriceFormatter.parseBRL(pixStr.replace('R$', ''));
+    const novo = base - peValor;
+    return (
+      'R$' + novo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+    );
+  }
+  /** Preço que a família vê no botão: PIX, 1ª parcela, desconto ou cartão cheio. */
+  function precoEfetivo(btn, ad, forma) {
+    if (forma === C.PAGAMENTO.PIX) {
+      return btn.pix ? { preco: btn.pix, porAula: null, tipo: C.PAGAMENTO.PIX } : null;
+    }
+    if (DiscountStrategy.isPrimeiraParcela(ad, btn.plano) && btn.preco) {
+      const pp = calcPrimeiraParcela(btn.preco, ad.pct, 0);
+      if (pp)
+        return {
+          preco: pp.preco,
+          porAula: btn.porAula,
+          tipo: 'desconto',
+          label: '1ª parcela -' + ad.pct + '%',
+          pctTotal: pp.pctTotal,
+          primeiraParcela: true,
+        };
+    }
+    if (ad && btn.preco && DiscountStrategy.appliesTo(ad, btn.plano)) {
+      const calc = calcDesconto(btn.preco, ad.pct);
+      if (calc)
+        return {
+          preco: calc.preco,
+          porAula: btn.porAula,
+          tipo: 'desconto',
+          label: calc.label,
+        };
+    }
+    return { preco: btn.preco, porAula: btn.porAula, tipo: C.PAGAMENTO.CARTAO };
+  }
+
+  // ─── Snapshot de preços e textos do plano ───────────────────────────────────
+  /**
+   * Aplica o snapshot `precos` do link por cima da config. Pura: devolve uma
+   * cópia e não altera a entrada. Snapshot ausente ou que não é objeto devolve
+   * a config como veio.
+   */
+  function mesclarPrecos(planosConfig, precos) {
+    const out = Object.assign({}, planosConfig);
+    if (!precos || typeof precos !== 'object') return out;
+    PLANOS_PARCELADOS.forEach(function (plano) {
+      const snap = precos[plano];
+      const cfg = out[plano];
+      if (!snap || !cfg || !snap.frequencias) return;
+      const copia = Object.assign({}, cfg);
+      if (Array.isArray(cfg.frequencias)) {
+        copia.frequencias = cfg.frequencias.map(function (f) {
+          return Object.assign({}, f);
+        });
+      }
+      if (snap.parcelas !== undefined) copia.parcelas = snap.parcelas;
+      snap.frequencias.forEach(function (sf) {
+        const f = (copia.frequencias || []).find(function (x) {
+          return x.freq === sf.freq;
+        });
+        if (!f) return;
+        if (sf.preco !== undefined) f.preco = sf.preco;
+        if (sf.pix !== undefined) f.pix = sf.pix;
+        if (sf.porAula !== undefined) f.porAula = sf.porAula;
+      });
+      out[plano] = copia;
+    });
+    if (precos.avulsa && out[C.PLANO.AVULSA] && precos.avulsa.preco !== undefined) {
+      out[C.PLANO.AVULSA] = Object.assign({}, out[C.PLANO.AVULSA], {
+        preco: precos.avulsa.preco,
+      });
+    }
+    if (precos.primeiraExp && precos.primeiraExp.valor !== undefined) {
+      out.primeiraExp = Object.assign({}, out.primeiraExp, { valor: precos.primeiraExp.valor });
+    }
+    return out;
+  }
+
+  function _fmtBRL(n) {
+    return 'R$' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  }
+
+  /**
+   * Textos de uma frequência: os que a página guarda em `data-preco`, `data-pix`
+   * e `data-porAula`, mais o `rotulo` do botão. `null` se o plano está
+   * desativado (sem `frequencias`) ou a frequência não existe.
+   */
+  function textosDoPlano(planos, plano, freq) {
+    const cfg = planos && planos[plano];
+    if (!cfg || !cfg.frequencias) return null;
+    const f = cfg.frequencias.find(function (x) {
+      return x.freq === freq;
+    });
+    if (!f) return null;
+    const porAula = _fmtBRL(f.porAula) + '/aula';
+    return {
+      preco: cfg.parcelas + 'x de R$' + f.preco,
+      pix: _fmtBRL(f.pix),
+      porAula,
+      rotulo: cfg.parcelas + '\xd7 de R$' + f.preco,
+    };
+  }
+
+  // ─── valorFinal ─────────────────────────────────────────────────────────────
+  function _centavos(n) {
+    return Math.round(n * 100) / 100;
+  }
+
+  /**
+   * O valor que a família vê (e paga) para um plano, frequência e forma de
+   * pagamento. Junta snapshot (`planos` já mesclado), desconto, PE paga e PIX.
+   * Devolve `null` para entrada inválida (plano desativado, frequência ou forma
+   * que não existe, preço ilegível): nunca um valor "parecido".
+   *
+   * `{ plano, freq, forma, texto, total, desconto }`: `texto` é o `preco` do
+   * CTA; `total` é o que a família paga no total, em reais com 2 casas (PIX: o
+   * à vista; cartão: soma das parcelas); `desconto` é o desconto ativo, se ele
+   * se aplica ao plano, senão `null`.
+   */
+  function valorFinal({ planos, data, plano, freq, forma, agora }) {
+    try {
+      const d = data || {};
+      if (forma !== C.PAGAMENTO.PIX && forma !== C.PAGAMENTO.CARTAO) return null;
+      if (plano === C.PLANO.AVULSA) {
+        if (!ofereceAvulsa(d)) return null;
+        const av = planos && planos[C.PLANO.AVULSA];
+        if (!av || !Number.isFinite(Number(av.preco))) return null;
+        return {
+          plano,
+          freq: null,
+          forma,
+          texto: 'R$' + av.preco,
+          total: _centavos(Number(av.preco)),
+          desconto: null,
+        };
+      }
+      if (!PLANOS_PARCELADOS.includes(plano)) return null;
+      const t = textosDoPlano(planos, plano, freq);
+      if (!t) return null;
+      const btn = { plano, preco: t.preco, pix: t.pix, porAula: t.porAula };
+      const ad = DiscountStrategy.resolve(d, agora);
+      const pePaga = d[C.PRIMEIRA_EXP] && planos.primeiraExp;
+      // Coage como o código antigo: o Config Editor pode gravar "47" em texto.
+      const peValor = pePaga ? Number(planos.primeiraExp.valor) : 0;
+      if (pePaga && !Number.isFinite(peValor)) return null;
+      const ehPix = forma === C.PAGAMENTO.PIX;
+      const pp = DiscountStrategy.isPrimeiraParcela(ad, plano)
+        ? calcPrimeiraParcela(btn.preco, ad.pct, peValor)
+        : null;
+      let texto;
+      let total;
+      if (pp) {
+        // 1ª parcela (#496): a PE já está na conta e o PIX é a soma das parcelas.
+        texto = ehPix ? calcPixEfetivo(btn, ad, peValor).valor : pp.preco;
+        total = _centavos(pp.total);
+      } else {
+        if (ehPix) {
+          texto = calcPixEfetivo(btn, ad).valor;
+          if (pePaga) texto = calcPixComPE(texto, peValor);
+          total = _centavos(PriceFormatter.parseBRL(texto.replace('R$', '')));
+        } else {
+          const ef = precoEfetivo(btn, ad, forma);
+          texto = ef ? ef.preco : btn.preco;
+          if (pePaga) {
+            const pe = calcDeducaoPE(texto, peValor);
+            if (pe) texto = pe.precoNovo;
+          }
+          const parc = PriceFormatter.parseInstallments(texto);
+          if (!parc) return null;
+          total = _centavos(parc.n * parc.val);
+        }
+      }
+      if (!Number.isFinite(total)) return null;
+      return {
+        plano,
+        freq,
+        forma,
+        texto,
+        total,
+        desconto: DiscountStrategy.appliesTo(ad, plano) ? ad : null,
+        // % do desconto do PIX (5 padrão; o do especial quando > 5), só para o rótulo da UI
+        pctPix: calcPixEfetivo(btn, ad, peValor).pct,
+      };
+    } catch (_e) {
+      return null;
+    }
+  }
+
+  /**
+   * O link já venceu? Mesma regra da tela de "link expirado" da `planos.html`:
+   * `exp` ausente nunca vence; `agora` igual a `exp` ainda vale. O instante vem
+   * de quem chama (sem relógio aqui dentro).
+   */
+  /** O link oferece a aula avulsa? Só com `avulsa` verdadeiro (a `planos.html` mostra o card por esta regra). */
+  function ofereceAvulsa(data) {
+    return !!(data && data.avulsa);
+  }
+
+  function linkExpirado(data, agora) {
+    return !!(data && data.exp && agora > data.exp);
+  }
+
+  return {
+    linkExpirado,
+    ofereceAvulsa,
+    PriceFormatter,
+    DiscountStrategy,
+    calcDescontoAula,
+    calcDesconto,
+    calcPrimeiraParcela,
+    calcPixEfetivo,
+    calcDeducaoPE,
+    calcPixComPE,
+    precoEfetivo,
+    mesclarPrecos,
+    textosDoPlano,
+    valorFinal,
+  };
+});

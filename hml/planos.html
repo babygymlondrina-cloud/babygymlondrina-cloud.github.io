@@ -1347,6 +1347,8 @@
     <script src="config.js"></script>
     <script src="constants.js"></script>
     <script src="shared.js"></script>
+    <!-- Preço e desconto: fonte única (issue #540), a mesma que as Functions usam -->
+    <script src="functions/preco-plano.js"></script>
     <!-- Stubs: preenchidos pelo RemoteConfig (Firestore) antes do render -->
     <script>
       window.BGL_MESSAGES = window.BGL_MESSAGES || {};
@@ -1959,36 +1961,7 @@
       </div>
     </div>
     <script>
-      // msg() e DiscountStrategy definidos em shared.js
-
-      // ─── PriceFormatter ───────────────────────────────────────────────────────
-      // Utilitários puros de parse/format BRL. Sem dependências de negócio.
-      const PriceFormatter = (function () {
-        function parseBRL(str) {
-          return parseFloat(str.replace(/\./g, '').replace(',', '.'));
-        }
-        function formatBRL(n) {
-          // toLocaleString em vez de toFixed().replace() — o antigo não colocava
-          // separador de milhar (achado 20/09/2026: calcPixEfetivo já usava o
-          // jeito certo, formatBRL não).
-          return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        function parseInstallments(str) {
-          const m = str.match(/(\d+)x de R\$([\d,.]+)/);
-          if (!m) return null;
-          return { n: parseInt(m[1]), val: parseBRL(m[2]) };
-        }
-        function parsePorAula(str) {
-          const m = str.match(/R\$([\d,.]+)/);
-          if (!m) return null;
-          return parseBRL(m[1]);
-        }
-        // Valor da PE nos textos: inteiro fica "47", promoção fica "23,50" (não "23.5").
-        function formatPE(n) {
-          return Number.isInteger(n) ? String(n) : formatBRL(n);
-        }
-        return { parseBRL, formatBRL, formatPE, parseInstallments, parsePorAula };
-      })();
+      // msg() definido em shared.js; preço e desconto (BGL_PRECO) em functions/preco-plano.js
 
       // ─── AppState ─────────────────────────────────────────────────────────────
       // Singleton com getters/setters internos e namespaces (lead, discount, ui).
@@ -2105,8 +2078,6 @@
         return { gaEvent, gaId, trackFechamento, PLANO_NOMES };
       })();
 
-      // DiscountStrategy definido em shared.js
-
       // ─── LinkEncoder ──────────────────────────────────────────────────────────
       // Kill switch + encode/decode Base64 + encurtamento is.gd.
       const LinkEncoder = (function () {
@@ -2132,143 +2103,22 @@
       })();
 
       // ─── PriceCalculator ──────────────────────────────────────────────────────
-      // Facade de cálculos de preço. Delega parsing a PriceFormatter e lógica de
-      // desconto a DiscountStrategy.
+      // Só a parte com DOM: lê os data-* do botão e o estado da página e delega
+      // a regra ao BGL_PRECO (functions/preco-plano.js, fonte única de preço).
       const PriceCalculator = (function () {
-        function calcDescontoAula(porAulaStr, pct) {
-          const val = PriceFormatter.parsePorAula(porAulaStr);
-          if (val === null) return porAulaStr;
-          const novoVal = val * (1 - pct / 100);
-          return 'R$' + PriceFormatter.formatBRL(novoVal) + '/aula';
-        }
-        function calcDesconto(precoStr, pct) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          const novoValor = parsed.val * (1 - pct / 100);
-          return {
-            preco: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoValor),
-            label: '-' + pct + '%',
-          };
-        }
-        // Desconto especial "só na 1ª parcela" (issue #496). Trabalha com NÚMEROS e
-        // nunca relê o texto que ele mesmo gera: "1ª de R$X + 5x de R$Y" casaria a
-        // regex de parseInstallments com 5 parcelas. A PE paga entra aqui: abate do
-        // total, divide por n e só então desconta a 1ª parcela. `pctTotal` é o %
-        // equivalente sobre o total (pct ÷ n) — é ele que calcDescontoAula espera.
-        function calcPrimeiraParcela(precoStr, pct, peValor) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          // Em centavos inteiros: meio centavo sobe sempre (1ª parcela de
-          // R$169,585 vira R$169,59) e o total fecha com as parcelas mostradas.
-          const baseC = Math.round((peValor ? parsed.val - peValor / parsed.n : parsed.val) * 100);
-          const primeiraC = Math.round((baseC * (100 - pct)) / 100);
-          const base = baseC / 100;
-          const primeira = primeiraC / 100;
-          const total = (primeiraC + (parsed.n - 1) * baseC) / 100;
-          // formatPE: inteiro sem centavos, fracionário com 2 casas (mesma regra)
-          const preco =
-            '1ª de R$' +
-            PriceFormatter.formatPE(primeira) +
-            ' + ' +
-            (parsed.n - 1) +
-            'x de R$' +
-            PriceFormatter.formatPE(base);
-          return { n: parsed.n, base, primeira, total, preco, pctTotal: pct / parsed.n };
-        }
-        function calcPixEfetivo(btn, peValor) {
-          const ad = AppState.getActiveDiscount();
-          // Primeiro: o `pct > 5` abaixo leria os 50% da 1ª parcela como 50% do total.
-          if (DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano) && btn.dataset.preco) {
-            const pp = calcPrimeiraParcela(btn.dataset.preco, ad.pct, peValor);
-            if (pp) {
-              return {
-                valor: 'R$' + PriceFormatter.formatBRL(pp.total),
-                pct: ad.pct,
-                especial: true,
-                primeiraParcela: true,
-              };
-            }
-          }
-          if (
-            ad &&
-            ad.tipo === BGL_CONST.DESCONTO.ESPECIAL &&
-            ad.pct > 5 &&
-            DiscountStrategy.appliesTo(ad, btn.dataset.plano)
-          ) {
-            const parsed = PriceFormatter.parseInstallments(btn.dataset.preco);
-            if (parsed) {
-              const total = parsed.n * parsed.val;
-              const novoTotal = total * (1 - ad.pct / 100);
-              const fmt =
-                'R$' +
-                novoTotal.toLocaleString('pt-BR', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                });
-              return { valor: fmt, pct: ad.pct, especial: true };
-            }
-          }
-          return { valor: btn.dataset.pix, pct: 5, especial: false };
-        }
-        function calcDeducaoPE(precoStr, peValor) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          const novoVal = parsed.val - peValor / parsed.n;
-          return { precoNovo: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoVal) };
-        }
-        function calcPixComPE(pixStr, peValor) {
-          const base = PriceFormatter.parseBRL(pixStr.replace('R$', ''));
-          const novo = base - peValor;
-          return (
-            'R$' +
-            novo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        function getPrecoEfetivo(btn) {
+          return BGL_PRECO.precoEfetivo(
+            {
+              plano: btn.dataset.plano,
+              preco: btn.dataset.preco,
+              pix: btn.dataset.pix,
+              porAula: btn.dataset.porAula,
+            },
+            AppState.getActiveDiscount(),
+            AppState.getPagamento(),
           );
         }
-        function getPrecoEfetivo(btn) {
-          const isPix = AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX;
-          if (isPix) {
-            return btn.dataset.pix
-              ? { preco: btn.dataset.pix, porAula: null, tipo: BGL_CONST.PAGAMENTO.PIX }
-              : null;
-          }
-          const ad = AppState.getActiveDiscount();
-          if (DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano) && btn.dataset.preco) {
-            const pp = calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
-            if (pp)
-              return {
-                preco: pp.preco,
-                porAula: btn.dataset.porAula,
-                tipo: 'desconto',
-                label: '1ª parcela -' + ad.pct + '%',
-                pctTotal: pp.pctTotal,
-                primeiraParcela: true,
-              };
-          }
-          if (ad && btn.dataset.preco && DiscountStrategy.appliesTo(ad, btn.dataset.plano)) {
-            const calc = calcDesconto(btn.dataset.preco, ad.pct);
-            if (calc)
-              return {
-                preco: calc.preco,
-                porAula: btn.dataset.porAula,
-                tipo: 'desconto',
-                label: calc.label,
-              };
-          }
-          return {
-            preco: btn.dataset.preco,
-            porAula: btn.dataset.porAula,
-            tipo: BGL_CONST.PAGAMENTO.CARTAO,
-          };
-        }
-        return {
-          calcDescontoAula,
-          calcDesconto,
-          calcPrimeiraParcela,
-          calcPixEfetivo,
-          calcDeducaoPE,
-          calcPixComPE,
-          getPrecoEfetivo,
-        };
+        return { getPrecoEfetivo };
       })();
 
       // ─── UIRenderer ───────────────────────────────────────────────────────────
@@ -2277,7 +2127,7 @@
         // Passo reutilizado por renderClient e setPagamento (elimina duplicação)
         function _updatePixNoteVisibility(ad) {
           const el = document.querySelector('.pix-note');
-          if (el) el.style.display = DiscountStrategy.substituiPix(ad) ? 'none' : 'block';
+          if (el) el.style.display = BGL_PRECO.DiscountStrategy.substituiPix(ad) ? 'none' : 'block';
         }
         function _renderHero(data, artigo, isRenovacao, turmaConf, apelido) {
           document.getElementById('hero-greeting').textContent = msg(BGL_MESSAGES.heroSaudacao, {
@@ -2330,7 +2180,7 @@
           document.getElementById('cta-sub').textContent = isRenovacao
             ? BGL_MESSAGES.ctaSubInicialRenovacao
             : BGL_MESSAGES.ctaSubInicialPrimeira;
-          if (data.avulsa) {
+          if (BGL_PRECO.ofereceAvulsa(data)) {
             document.getElementById('card-avulsa').style.display = 'flex';
           }
         }
@@ -2486,7 +2336,7 @@
           if (!el) return;
           if (pePaga && BGL_PLANOS.primeiraExp) {
             el.textContent = msg(BGL_MESSAGES.peNote, {
-              valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
+              valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
             });
             el.style.display = 'block';
           } else {
@@ -2510,7 +2360,11 @@
             ? (BGL_CONFIG.turmas || []).find((t) => t.id === data.turma) || null
             : null;
           const apelido = turmaConf ? (sexoM ? turmaConf.apelidoM : turmaConf.apelidoF) : null;
+          // O instante do render fica congelado: banner, notas e CTA leem o mesmo desconto.
+          const agora = Date.now();
           AppState.setBgData({
+            linkData: data,
+            agora,
             artigo,
             filho: data.filho,
             mae: data.mae,
@@ -2523,7 +2377,7 @@
           });
           _renderHero(data, artigo, isRenovacao, turmaConf, apelido);
           _renderExtras(data);
-          const ad = DiscountStrategy.resolve(data);
+          const ad = BGL_PRECO.DiscountStrategy.resolve(data, agora);
           AppState.setActiveDiscount(ad);
           _renderBanner(ad);
           _renderPlanNotes(ad);
@@ -2549,7 +2403,10 @@
           const isPix = AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX;
           const ad = AppState.getActiveDiscount();
           if (isPix && btn.dataset.pix) {
-            const pix = PriceCalculator.calcPixEfetivo(btn);
+            const pix = BGL_PRECO.calcPixEfetivo(
+              { plano: btn.dataset.plano, preco: btn.dataset.preco, pix: btn.dataset.pix },
+              ad,
+            );
             const icon = pix.especial ? '\uD83C\uDF81' : '\u26A1';
             priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${pix.valor} \u00e0 vista ${icon}</span>`;
             perEl.textContent = pix.primeiraParcela
@@ -2559,15 +2416,15 @@
             !isPix &&
             ad &&
             btn.dataset.preco &&
-            DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano)
+            BGL_PRECO.DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano)
           ) {
             // Desconto s\u00F3 na 1\u00AA parcela (#496): sem tachado \u2014 o texto novo j\u00E1 traz
             // "5x de R$347" e a 1\u00AA parcela com desconto.
-            const pp = PriceCalculator.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
+            const pp = BGL_PRECO.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
             if (pp) {
               priceEl.innerHTML = `<span style="color:var(--purple-dark)">${pp.preco} \uD83C\uDF81</span>`;
               perEl.textContent =
-                PriceCalculator.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
                 ' (1\u00AA parcela -' +
                 ad.pct +
                 '%)';
@@ -2579,19 +2436,16 @@
             !isPix &&
             ad &&
             btn.dataset.preco &&
-            DiscountStrategy.appliesTo(ad, btn.dataset.plano)
+            BGL_PRECO.DiscountStrategy.appliesTo(ad, btn.dataset.plano)
           ) {
-            const calc = PriceCalculator.calcDesconto(btn.dataset.preco, ad.pct);
+            const calc = BGL_PRECO.calcDesconto(btn.dataset.preco, ad.pct);
             if (calc) {
               const icon = ad.tipo === BGL_CONST.DESCONTO.HOJE ? '\u2746' : '\uD83C\uDF81';
               priceEl.innerHTML =
                 `<span style="font-size:0.72rem;color:#bbb;text-decoration:line-through;font-weight:600;">${btn.dataset.preco}</span>` +
                 ` <span style="color:var(--purple-dark)">${calc.preco} ${icon}</span>`;
               perEl.textContent =
-                PriceCalculator.calcDescontoAula(btn.dataset.porAula, ad.pct) +
-                ' (' +
-                calc.label +
-                ')';
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, ad.pct) + ' (' + calc.label + ')';
             } else {
               priceEl.innerHTML = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
@@ -2624,7 +2478,7 @@
           } else {
             note.style.display = 'none';
           }
-          const descontoSuperaPix = DiscountStrategy.substituiPix(ad);
+          const descontoSuperaPix = BGL_PRECO.DiscountStrategy.substituiPix(ad);
           document.querySelectorAll('.freq-day1-note').forEach((n) => {
             n.style.display =
               descontoSuperaPix || tipo === BGL_CONST.PAGAMENTO.CARTAO ? 'block' : 'none';
@@ -2661,16 +2515,20 @@
           if (!sp) return null;
           const d = AppState.getBgData() || { artigo: 'o', filho: 'seu beb\u00ea' };
           const { plano, freq } = sp;
-          let preco = sp.preco;
-          if (plano !== BGL_CONST.PLANO.AVULSA) {
-            const activeBtn = document.querySelector(
-              `.freq-btn[data-plano="${plano}"][data-freq="${freq}"]`,
-            );
-            if (activeBtn) {
-              const ef = PriceCalculator.getPrecoEfetivo(activeBtn);
-              if (ef) preco = ef.preco;
-            }
+          // O valor que a família vê vem do BGL_PRECO (a mesma regra do servidor).
+          const _vf = BGL_PRECO.valorFinal({
+            planos: BGL_PLANOS,
+            data: d.linkData || {},
+            plano,
+            freq,
+            forma: AppState.getPagamento(),
+            agora: d.agora,
+          });
+          // Sem valor calculado (config inválida), a página cai no preço do botão; avise no console.
+          if (!_vf && plano !== BGL_CONST.PLANO.AVULSA) {
+            console.warn('[BGL preço]', 'valorFinal devolveu null', { plano, freq });
           }
+          let preco = _vf ? _vf.texto : sp.preco;
           const nPlano = Analytics.PLANO_NOMES[plano];
           if (plano === BGL_CONST.PLANO.AVULSA) {
             const avulsaLinhas = [
@@ -2702,49 +2560,23 @@
               ? BGL_MESSAGES.wppPagPix
               : BGL_MESSAGES.wppPagCartao;
           const _ad = AppState.getActiveDiscount();
-          const activeBtn = document.querySelector(
-            `.freq-btn[data-plano="${plano}"][data-freq="${freq}"]`,
-          );
           const _isPePaga = d.pePaga && BGL_PLANOS.primeiraExp && plano !== BGL_CONST.PLANO.AVULSA;
-          const _peValor = _isPePaga ? BGL_PLANOS.primeiraExp.valor : 0;
-          // Desconto só na 1ª parcela (#496): a PE paga já está dentro da conta
-          // (abate do total, divide por n, desconta a 1ª parcela) e o PIX é a
-          // soma das parcelas, sem 5% extra. Por isso pula o abatimento abaixo.
-          const _pp =
-            activeBtn && DiscountStrategy.isPrimeiraParcela(_ad, plano)
-              ? PriceCalculator.calcPrimeiraParcela(activeBtn.dataset.preco, _ad.pct, _peValor)
-              : null;
+          // Só o RÓTULO do desconto sai daqui; o valor já veio do valorFinal.
           let diaLabel;
-          if (_pp) {
+          if (BGL_PRECO.DiscountStrategy.isPrimeiraParcela(_ad, plano)) {
             diaLabel = msg(BGL_MESSAGES.wppDiaPrimeiraParcela, {
               pct: _ad.pct,
               motivo: _ad.motivo,
             });
-            preco =
-              AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX
-                ? PriceCalculator.calcPixEfetivo(activeBtn, _peValor).valor
-                : _pp.preco;
           } else if (AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX) {
-            const pix = activeBtn
-              ? PriceCalculator.calcPixEfetivo(activeBtn)
-              : { valor: preco, pct: 5 };
-            diaLabel = msg(BGL_MESSAGES.wppDiaPix, { pct: pix.pct });
-            preco = pix.valor;
-          } else if (_ad && DiscountStrategy.appliesTo(_ad, plano)) {
+            diaLabel = msg(BGL_MESSAGES.wppDiaPix, { pct: _vf ? _vf.pctPix : 5 });
+          } else if (_ad && BGL_PRECO.DiscountStrategy.appliesTo(_ad, plano)) {
             diaLabel =
               _ad.tipo === BGL_CONST.DESCONTO.HOJE
                 ? BGL_MESSAGES.wppDiaIsHoje
                 : msg(BGL_MESSAGES.wppDiaEspecial, { pct: _ad.pct, motivo: _ad.motivo });
           } else {
             diaLabel = null;
-          }
-          if (_isPePaga && !_pp) {
-            if (AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX) {
-              preco = PriceCalculator.calcPixComPE(preco, _peValor);
-            } else {
-              const _pe = PriceCalculator.calcDeducaoPE(preco, _peValor);
-              if (_pe) preco = _pe.precoNovo;
-            }
           }
           const abertura = msg(
             d.tipo === BGL_CONST.TIPO.RENOVACAO
@@ -2764,7 +2596,7 @@
           if (_isPePaga) {
             linhas.push(
               msg(BGL_MESSAGES.wppLinhaPeAbatido, {
-                valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
+                valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
               }),
             );
           }
@@ -2806,7 +2638,7 @@
             : BGL_MESSAGES.ctaSubPrimeira;
           const peHtml =
             isPePaga && BGL_PLANOS.primeiraExp
-              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor) })}</span>`
+              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor) })}</span>`
               : '';
           document.getElementById('cta-sub').innerHTML =
             `<strong>${subText}</strong>${peHtml}<br>${ctaSubTexto}`;
@@ -3234,31 +3066,8 @@
 
         // ── Aplica snapshot de preços do hash em BGL_PLANOS (antes de _initPlanData) ──
         function applyPriceSnapshot(precos) {
-          if (!precos || typeof precos !== 'object') return;
-          [BGL_CONST.PLANO.ANUAL, BGL_CONST.PLANO.SEMESTRAL, BGL_CONST.PLANO.TRIMESTRAL].forEach(
-            function (plano) {
-              var snap = precos[plano];
-              var cfg = BGL_PLANOS[plano];
-              if (!snap || !cfg || !snap.frequencias) return;
-              if (snap.parcelas !== undefined) cfg.parcelas = snap.parcelas;
-              snap.frequencias.forEach(function (sf) {
-                var f = cfg.frequencias.find(function (x) {
-                  return x.freq === sf.freq;
-                });
-                if (!f) return;
-                if (sf.preco !== undefined) f.preco = sf.preco;
-                if (sf.pix !== undefined) f.pix = sf.pix;
-                if (sf.porAula !== undefined) f.porAula = sf.porAula;
-              });
-            },
-          );
-          if (precos.avulsa && BGL_PLANOS.avulsa && precos.avulsa.preco !== undefined) {
-            BGL_PLANOS.avulsa.preco = precos.avulsa.preco;
-          }
-          if (precos.primeiraExp && precos.primeiraExp.valor !== undefined) {
-            BGL_PLANOS.primeiraExp = BGL_PLANOS.primeiraExp || {};
-            BGL_PLANOS.primeiraExp.valor = precos.primeiraExp.valor;
-          }
+          // A regra é do BGL_PRECO (pura, devolve cópia); aqui só se grava no BGL_PLANOS.
+          Object.assign(BGL_PLANOS, BGL_PRECO.mesclarPrecos(BGL_PLANOS, precos));
         }
 
         // ── Decodifica hash ou busca proposta no Firestore ──
@@ -3308,12 +3117,6 @@
 
         // ── Inicializa preços e configurações a partir de BGL_PLANOS / BGL_CONFIG ──
         function _initPlanData() {
-          function fmtBRL(n) {
-            return (
-              'R$' +
-              n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            );
-          }
           [BGL_CONST.PLANO.ANUAL, BGL_CONST.PLANO.SEMESTRAL, BGL_CONST.PLANO.TRIMESTRAL].forEach(
             function (plano) {
               var cfg = BGL_PLANOS[plano];
@@ -3329,12 +3132,13 @@
                   '.freq-btn[data-plano="' + plano + '"][data-freq="' + f.freq + '"]',
                 );
                 if (!btn) return;
-                btn.dataset.preco = cfg.parcelas + 'x de R$' + f.preco;
-                btn.dataset.pix = fmtBRL(f.pix);
-                btn.dataset.porAula = fmtBRL(f.porAula) + '/aula';
+                var t = BGL_PRECO.textosDoPlano(BGL_PLANOS, plano, f.freq);
+                btn.dataset.preco = t.preco;
+                btn.dataset.pix = t.pix;
+                btn.dataset.porAula = t.porAula;
                 var priceEl = btn.querySelector('.freq-price');
                 var perEl = btn.querySelector('.freq-per');
-                if (priceEl) priceEl.textContent = cfg.parcelas + '\xd7 de R$' + f.preco;
+                if (priceEl) priceEl.textContent = t.rotulo;
                 if (perEl) perEl.textContent = btn.dataset.porAula;
               });
             },
@@ -3388,7 +3192,7 @@
             Analytics.gaEvent('link_outdated', {
               id: Analytics.gaId(_hashData.mae, _hashData.filho, _hashData.sexo),
             });
-          } else if (_hashData.exp && Date.now() > _hashData.exp) {
+          } else if (BGL_PRECO.linkExpirado(_hashData, Date.now())) {
             const screen = document.getElementById('expired-screen');
             screen.style.display = 'flex';
             Analytics.gaEvent('link_expirado', {

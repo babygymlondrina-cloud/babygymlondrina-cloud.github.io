@@ -2025,7 +2025,7 @@
       </div>
     </div>
     <script>
-      // msg() e DiscountStrategy definidos em shared.js
+      // msg() definido em shared.js (DiscountStrategy mora em functions/preco-plano.js)
 
       // ─── Fail-fast: dependências externas ────────────────────────────────────
       if (typeof BGL_CONST === 'undefined' || typeof BGL_CONFIG === 'undefined') {
@@ -2135,7 +2135,7 @@
         return { gaEvent, gaId, trackFechamento, PLANO_NOMES };
       })();
 
-      // DiscountStrategy definido em shared.js
+      // DiscountStrategy: ver functions/preco-plano.js (BGL_PRECO)
 
       // ─── LinkEncoder ──────────────────────────────────────────────────────────
 
