@@ -1,8 +1,10 @@
 // ─── Baby Gym Londrina — Configuração da tela do CRM ──────────────────────────
-// Carregado SÓ pelo crm.html (tela da equipe). Deliberadamente separado do
-// config.js, que outras CINCO páginas carregam — planos.html, proposta.html,
-// index.html, ads.html e privacidade.html. Quatro delas são públicas, abertas
-// pelo cliente, e a URL da API de leads não tem por que ser servida ali.
+// Carregado pelo crm.html (tela da equipe), pelo proposta.html e pelo planos.html.
+// Deliberadamente separado do config.js, que outras CINCO páginas carregam —
+// planos.html, proposta.html, index.html, ads.html e privacidade.html. A URL da
+// API não tem por que ser servida em index, ads e privacidade. O planos.html
+// (página pública do cliente) a carrega desde a issue #534: ele fala com a API
+// só pelas rotas públicas `/publico/*` (GET, sem login), nunca pelas da equipe.
 //
 // Nunca commite sem rodar: npm run lint && npm test
 

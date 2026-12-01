@@ -178,7 +178,9 @@ function apiBaseUrl() {
 //
 // `getToken` é injetado: cada página guarda o ID token de um jeito (o crm.html
 // pelo `AuthController`, o proposta.html direto no `window._fb`). Sem token, é
-// sessão expirada.
+// sessão expirada. `getToken` AUSENTE (`criar({ getToken: null })`) é o pedido
+// PÚBLICO, sem `Authorization` — usado pelo planos.html nas rotas `/publico/*`
+// (issue #534); aí não existe sessão para expirar.
 const ApiHttp = (function () {
   function criar({ getToken, tag = '[API]' }) {
     function _erro(mensagem, extras) {
@@ -204,13 +206,18 @@ const ApiHttp = (function () {
       const url = new URL(base + caminho);
       Object.entries(params || {}).forEach(([k, v]) => url.searchParams.set(k, v));
 
-      const token = await getToken();
-      if (!token) {
-        throw _erro('Sua sessão expirou. Entre de novo com o Google.', { sessaoExpirada: true });
+      let token = null;
+      if (getToken) {
+        token = await getToken();
+        if (!token) {
+          throw _erro('Sua sessão expirou. Entre de novo com o Google.', { sessaoExpirada: true });
+        }
       }
 
       // O Bearer vem DEPOIS dos extras: header extra nunca troca quem assina.
-      const headers = { ...(extras || {}), Authorization: 'Bearer ' + token };
+      // Pedido público (sem `getToken`) não leva `Authorization`.
+      const headers = { ...(extras || {}) };
+      if (token) headers.Authorization = 'Bearer ' + token;
       const init = { method: metodo, headers };
       if (body !== undefined) {
         headers['Content-Type'] = 'application/json; charset=utf-8';
@@ -361,6 +368,19 @@ const BrowserEnv = (function () {
 
   return { isIos, isInAppBrowser, browserRecomendado };
 })();
+
+// ─── linkDaEquipe ────────────────────────────────────────────────────────────
+// Issue #538: todo link de `planos.html` que a EQUIPE abre leva `equipe=1` na query (antes do `#`),
+// para a abertura dela não contar como abertura da família. UMA regra só: crm.html e proposta.html.
+function linkDaEquipe(url) {
+  try {
+    const u = new URL(url);
+    u.searchParams.set('equipe', '1');
+    return u.toString();
+  } catch (e) {
+    return url;
+  }
+}
 
 // ─── PropostaNoCrm ───────────────────────────────────────────────────────────
 // Issue #546: a proposta vive dentro do CRM (aba 📝 Proposta, issue #532). O

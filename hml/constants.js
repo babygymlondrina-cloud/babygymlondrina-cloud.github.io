@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.48',
-  APP_DATE: '2026-11-30',
+  APP_VERSION: '3.49',
+  APP_DATE: '2026-12-01',
   PLANO: {
     ANUAL: 'anual',
     SEMESTRAL: 'semestral',

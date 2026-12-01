@@ -2495,6 +2495,22 @@
         return /^\d{2}:\d{2}$/.test(String(hora || '')) ? data + ' ' + hora : data;
       }
 
+      /**
+       * Instante ISO → "agora", "5 min", "2 h" ou "3 dias" (issue #538). Puro: o
+       * `agora` entra por parâmetro. Instante no futuro vira "agora".
+       */
+      function tempoRelativo(iso, agora) {
+        const t = Date.parse(iso);
+        if (!Number.isFinite(t)) return '';
+        const min = Math.floor((agora - t) / 60000);
+        if (min < 1) return 'agora';
+        if (min < 60) return min + ' min';
+        const h = Math.floor(min / 60);
+        if (h < 24) return h + ' h';
+        const d = Math.floor(h / 24);
+        return d + (d === 1 ? ' dia' : ' dias');
+      }
+
       /** Instante ISO (UTC) → `05/10/2026 13:00`, na hora da unidade (BGL_CONST.TZ). */
       function instanteBr(iso) {
         const t = Date.parse(iso);
@@ -3252,7 +3268,7 @@
               avisar({
                 texto:
                   'A proposta padrão deste agendamento já tinha sido enviada — não mandei de novo.',
-                link: { href: r.proposta.linkUrl, rotulo: 'Ver proposta' },
+                link: { href: linkDaEquipe(r.proposta.linkUrl), rotulo: 'Ver proposta' },
               });
               return;
             }
@@ -3291,7 +3307,7 @@
             if (env.jaEnviada) {
               avisar({
                 texto: 'Esta proposta já tinha sido enviada — não mandei de novo.',
-                link: { href: r.proposta.linkUrl, rotulo: 'Ver proposta' },
+                link: { href: linkDaEquipe(r.proposta.linkUrl), rotulo: 'Ver proposta' },
               });
             } else if (env.whatsapp && env.whatsapp.ok) {
               avisar('Proposta enviada para ' + quem + ' pelo WhatsApp. ✓');
@@ -8092,7 +8108,7 @@
           return (
             titulo +
             '<div class="tabela-wrap"><table><thead><tr>' +
-            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th></th>' +
+            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th>Abertura</th><th></th>' +
             '</tr></thead><tbody>' +
             itens.map(_proposta).join('') +
             '</tbody></table></div>'
@@ -8331,6 +8347,17 @@
           );
         }
 
+        /** Sinal de abertura (#538): "👀 abriu há 2 h (3×)" ou "ainda não abriu". */
+        function _abertura(p) {
+          // `null` = a contagem está desligada no servidor: não é "ainda não abriu".
+          if (p.aberturas === null || p.aberturas === undefined) return '—';
+          const n = Number(p.aberturas);
+          if (!(n > 0)) return 'ainda não abriu';
+          const quando = tempoRelativo(p.ultimaAberturaEm, Date.now());
+          const desde = quando === 'agora' ? ' agora' : quando ? ' há ' + quando : '';
+          return '👀 abriu' + desde + ' (' + n + '×)';
+        }
+
         function _proposta(p) {
           return (
             '<tr>' +
@@ -8346,10 +8373,17 @@
             '<td>' +
             esc(dataHoraBr(p.linkExp)) +
             '</td>' +
+            '<td data-proposta-abertura' +
+            (p.aberturas === null || p.aberturas === undefined
+              ? ' title="contagem de aberturas desligada"'
+              : '') +
+            '>' +
+            esc(_abertura(p)) +
+            '</td>' +
             '<td>' +
             (linkSeguro(p.linkUrl)
               ? '<a class="btn-acao" data-proposta-link href="' +
-                esc(p.linkUrl) +
+                esc(linkDaEquipe(p.linkUrl)) +
                 '" target="_blank" rel="noopener">🔗 Abrir</a>'
               : '') +
             '</td>' +

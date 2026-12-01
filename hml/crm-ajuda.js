@@ -467,6 +467,7 @@ const BGL_CRM_AJUDA = {
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
+          <li>A coluna <b>Abertura</b> mostra "👀 abriu há 2 h (3×)" (quando foi a última abertura e quantas vezes a família abriu o link) ou "ainda não abriu". O botão <b>🔗 Abrir</b> não conta como abertura da família. Link aberto antes desta versão aparece como "ainda não abriu". O traço "—" quer dizer que a contagem de aberturas está desligada. O link aberto pelo CRM leva <code>?equipe=1</code> na barra de endereço: não copie esse endereço para a família, porque as aberturas dela não contariam.</li>
           <li>A lista carrega depois do resto do detalhe ("Carregando…"). Se falhar, aparece a mensagem na própria seção.</li>
           <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas direto no proposta.html sem passar pelo CRM, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
         </ul>
@@ -662,6 +663,20 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.49',
+      data: '2026-12-01',
+      mudancas: {
+        adicionado: [
+          'Na lista Propostas do detalhe do lead, a coluna Abertura mostra se a família abriu o link ("👀 abriu há 2 h (3×)") ou "ainda não abriu". A abertura pelo botão Abrir da equipe não conta (#538).',
+        ],
+        alterado: [
+          'A página de planos da família carrega a proposta pela API do sistema, não mais direto do banco de dados (#534).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.48',
       data: '2026-11-30',

@@ -3164,8 +3164,10 @@
               (d.desconto.planos || []).join(', ') +
               ')'
             : '—';
+          // Quem abre o link daqui é a equipe: `equipe=1` evita contar como abertura da família (#538).
+          const hrefEquipe = linkDaEquipe(d.linkUrl);
           const linkHtml = d.linkUrl
-            ? '<a href="' + d.linkUrl + '" target="_blank" class="historico-link">🔗 Link</a>'
+            ? '<a href="' + hrefEquipe + '" target="_blank" class="historico-link">🔗 Link</a>'
             : '';
           return (
             '<div class="historico-card">' +

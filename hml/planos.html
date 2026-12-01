@@ -1346,10 +1346,11 @@
     <!-- Configuração do app (inlined — sem dependência de arquivo externo) -->
     <script src="config.js"></script>
     <script src="constants.js"></script>
+    <script src="crm-config.js"></script>
     <script src="shared.js"></script>
     <!-- Preço e desconto: fonte única (issue #540), a mesma que as Functions usam -->
     <script src="functions/preco-plano.js"></script>
-    <!-- Stubs: preenchidos pelo RemoteConfig (Firestore) antes do render -->
+    <!-- Stubs: preenchidos pelo RemoteConfig (API pública) antes do render -->
     <script>
       window.BGL_MESSAGES = window.BGL_MESSAGES || {};
       window.BGL_PLANOS = window.BGL_PLANOS || {};
@@ -3061,7 +3062,7 @@
       })();
 
       // ─── INIT ─────────────────────────────────────────────────────────────────
-      async function _bglDoInit() {
+      async function _bglDoInit(_proposta) {
         var _ls = document.getElementById('bgl-loading');
 
         // ── Aplica snapshot de preços do hash em BGL_PLANOS (antes de _initPlanData) ──
@@ -3070,7 +3071,7 @@
           Object.assign(BGL_PLANOS, BGL_PRECO.mesclarPrecos(BGL_PLANOS, precos));
         }
 
-        // ── Decodifica hash ou busca proposta no Firestore ──
+        // ── Decodifica hash ou usa a proposta que a API devolveu ──
         var _hashData = null;
         var _hashRaw = window.location.hash;
         if (_hashRaw && _hashRaw.startsWith('#data=')) {
@@ -3082,35 +3083,22 @@
             _hashData = null;
           }
         } else if (_hashRaw && /^#[a-z0-9]{10,}$/i.test(_hashRaw)) {
-          var _proposalId = _hashRaw.slice(1);
-          var _fb = window._fb;
-          if (!_fb) {
-            document.getElementById('bgl-loading-icon').textContent = '❌';
-            document.getElementById('bgl-loading-msg').textContent =
-              'Este link requer conexão com o banco de dados.';
-            return;
-          } else {
-            try {
-              document.getElementById('bgl-loading-msg').textContent = 'Carregando proposta…';
-              var _col = BGL_CONFIG.env === 'hml' ? 'propostas_hml' : 'propostas';
-              var _snap = await _fb.getDoc(_fb.doc(_fb.db, _col, _proposalId));
-              if (!_snap.exists()) {
-                document.getElementById('bgl-loading-icon').textContent = '❌';
-                document.getElementById('bgl-loading-msg').textContent = 'Link não encontrado.';
-                return;
-              }
-              _hashData = _snap.data().linkPayload;
-              if (_hashData && _hashData.precos) applyPriceSnapshot(_hashData.precos);
-              if (_ls) _ls.style.display = 'none';
-            } catch (_e) {
-              console.warn('[BGL proposalId]', _e);
+          // A proposta (e o config/) já foi pedida à API pelo módulo RemoteConfig (#534): uma chamada só.
+          if (!_proposta || !_proposta.linkPayload) {
+            if (_proposta && _proposta.naoEncontrada) {
+              document.getElementById('bgl-loading-icon').textContent = '❌';
+              document.getElementById('bgl-loading-msg').textContent = 'Link não encontrado.';
+            } else {
               document.getElementById('bgl-loading-icon').textContent = '⚠️';
               document.getElementById('bgl-loading-msg').textContent =
                 'Não foi possível carregar o link. Verifique sua conexão.';
               document.getElementById('bgl-loading-retry').style.display = 'inline-block';
-              return;
             }
+            return;
           }
+          _hashData = _proposta.linkPayload;
+          if (_hashData && _hashData.precos) applyPriceSnapshot(_hashData.precos);
+          if (_ls) _ls.style.display = 'none';
         } else {
           if (_ls) _ls.style.display = 'none';
         }
@@ -3233,7 +3221,7 @@
       window.pularHorarios = () => SchedulePicker.skip();
     </script>
 
-    <!-- ══════════════════════════════ REMOTE CONFIG (Firestore) ══ -->
+    <!-- ══════════════════════════════ REMOTE CONFIG (API pública, #534) ══ -->
     <script type="module">
       const CACHE_KEY = configDocId('bgl_rc_v1');
       const CACHE_TTL = 60 * 60 * 1000; // 1h
@@ -3277,72 +3265,102 @@
         }
       }
 
-      // Usa import() dinâmico para que falha de rede não quebre o módulo inteiro
-      async function loadRemoteConfig() {
-        if (window.BGL_SKIP_REMOTE_CONFIG) return true;
+      // Tempo limite único da API pública: a proposta e o config/ sem cache pegam a Function fria
+      // na primeira abertura (cold start, #534).
+      var TIMEOUT_API_MS = 10000;
 
-        // Verificar cache no sessionStorage
-        var fromCache = false;
+      // Cliente HTTP único (shared.js:ApiHttp), sem token: as rotas /publico/* não têm login.
+      function _comTimeout(promessa, ms) {
+        return Promise.race([
+          promessa,
+          new Promise(function (_, rej) {
+            setTimeout(function () {
+              rej(new Error('timeout'));
+            }, ms);
+          }),
+        ]);
+      }
+
+      // A equipe abre a proposta pelo CRM com ?equipe=1: a API não conta essa abertura (#538).
+      function _veioDaEquipe() {
+        try {
+          return new URLSearchParams(window.location.search).get('equipe') === '1';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function _guardarCache(data) {
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+        } catch (_) {}
+      }
+
+      // Devolve { ok, proposta? }. `proposta` só existe em link #proposalId:
+      // { linkPayload } | { naoEncontrada: true } | { erro: true }.
+      async function loadRemoteConfig() {
+        var _isProposalId = window.location.hash && /^#[a-z0-9]{10,}$/i.test(window.location.hash);
+        var api = ApiHttp.criar({ getToken: null, tag: '[Publico]' });
+        var proposta = null;
+
+        // Proposta: uma chamada só, que traz o config/ junto (aplicado abaixo, salvo no modo de teste).
+        if (_isProposalId) {
+          try {
+            var params = _veioDaEquipe() ? { equipe: '1' } : undefined;
+            var resp = await _comTimeout(
+              api.get('/publico/propostas/' + window.location.hash.slice(1), params),
+              TIMEOUT_API_MS,
+            );
+            proposta = { linkPayload: (resp.proposta || {}).linkPayload };
+            if (!window.BGL_SKIP_REMOTE_CONFIG && resp.config) {
+              applyRemoteConfig(resp.config);
+              _guardarCache(resp.config);
+            }
+          } catch (e) {
+            if (e && e.naoEncontrado) {
+              proposta = { naoEncontrada: true };
+            } else {
+              console.warn('[BGL proposalId]', e && e.message);
+              proposta = { erro: true };
+            }
+          }
+          if (window.BGL_SKIP_REMOTE_CONFIG) return { ok: true, proposta: proposta };
+          return { ok: !proposta.erro && !proposta.naoEncontrada, proposta: proposta };
+        }
+
+        if (window.BGL_SKIP_REMOTE_CONFIG) return { ok: true };
+
+        // #data= e página sem hash: cache do sessionStorage ou GET /publico/config
         try {
           var raw = sessionStorage.getItem(CACHE_KEY);
           if (raw) {
             var cached = JSON.parse(raw);
             if (Date.now() - cached.ts < CACHE_TTL) {
               applyRemoteConfig(cached.data);
-              fromCache = true;
+              return { ok: true };
             }
           }
         } catch (_) {}
 
-        // Links #data= com cache válido não precisam do Firebase para renderizar
-        var _isProposalId = window.location.hash && /^#[a-z0-9]{10,}$/i.test(window.location.hash);
-        if (fromCache && !_isProposalId) return true;
-
-        // Inicializar Firebase SDK (fetch de config ou links proposalId)
         try {
-          var fbApp = await import('https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js');
-          var fbFs =
-            await import('https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js');
-          var existingApp = fbApp.getApps().find(function (a) {
-            return a.name === 'bgl-rc';
-          });
-          var app = existingApp || fbApp.initializeApp(BGL_CONFIG.firebaseConfig, 'bgl-rc');
-          var db = fbFs.getFirestore(app);
-          window._fb = window._fb || {};
-          window._fb.db = db;
-          window._fb.doc = fbFs.doc;
-          window._fb.getDoc = fbFs.getDoc;
-          if (fromCache) return true; // proposalId com cache: Firebase pronto, config já aplicada
-          var docIds = ['messages', 'planos', 'horarios', 'faq', 'dadosUnidade', 'turmas'];
-          var timeout = new Promise(function (_, rej) {
-            return setTimeout(function () {
-              return rej(new Error('timeout'));
-            }, 3000);
-          });
-          var snaps = await Promise.race([
-            Promise.all(
-              docIds.map(function (id) {
-                return fbFs.getDoc(fbFs.doc(db, 'config', configDocId(id)));
-              }),
-            ),
-            timeout,
-          ]);
-          var data = {};
-          snaps.forEach(function (snap, i) {
-            if (snap.exists()) data[docIds[i]] = snap.data();
-          });
-          applyRemoteConfig(data);
-          try {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
-          } catch (_) {}
-          return true; // sucesso
+          var cfg = await _comTimeout(api.get('/publico/config'), TIMEOUT_API_MS);
+          applyRemoteConfig(cfg.config || {});
+          _guardarCache(cfg.config || {});
+          return { ok: true };
         } catch (e) {
-          console.warn('[RemoteConfig] erro ao buscar Firestore:', e.message);
-          return false; // falha
+          console.warn('[RemoteConfig] erro ao buscar a API:', e && e.message);
+          return { ok: false };
         }
       }
 
-      loadRemoteConfig().then(function (ok) {
+      loadRemoteConfig().then(function (res) {
+        var ok = res.ok;
+        var proposta = res.proposta;
+        // Proposta que não abriu (não existe ou API fora): a página mostra a mensagem do link, não a de config.
+        if (proposta && !proposta.linkPayload) {
+          window._bglInitCallback(proposta);
+          return;
+        }
         // Configuração de negócio sem cópia no código (#563): leu, mas falta algo (doc ausente ou
         // incompleto) = a mesma tela de erro da falha de rede. Nunca preço ou texto inventado.
         var falta =
@@ -3360,7 +3378,7 @@
             'Não foi possível carregar as informações. Verifique sua conexão e tente novamente.';
           document.getElementById('bgl-loading-retry').style.display = 'inline-block';
         } else {
-          window._bglInitCallback();
+          window._bglInitCallback(proposta);
         }
       });
     </script>
