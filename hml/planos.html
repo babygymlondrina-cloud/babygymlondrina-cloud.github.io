@@ -1488,6 +1488,19 @@
         font-weight: 800;
         cursor: pointer;
       }
+      .aceite-chave-texto {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+        white-space: pre-line;
+        margin-bottom: 0.6rem;
+      }
+      .aceite-chave-conferencia {
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
       .aceite-pix-validade {
         font-size: 0.8rem;
         font-weight: 600;
@@ -2152,6 +2165,17 @@
                 rel="noopener noreferrer"
                 style="display: none"
               ></a>
+            </div>
+            <!-- Modo chave PIX (#593): a chave da unidade, sem QR, sem link e sem conferência automática -->
+            <div class="aceite-pix" id="aceite-chave" style="display: none">
+              <div class="aceite-pix-titulo" id="aceite-chave-titulo"></div>
+              <div class="aceite-chave-texto" id="aceite-chave-instrucao"></div>
+              <input class="aceite-emv" id="aceite-chave-valor" type="text" readonly />
+              <button class="aceite-copiar" id="aceite-chave-copiar-chave" type="button"></button>
+              <textarea class="aceite-emv" id="aceite-chave-emv" readonly rows="4"></textarea>
+              <button class="aceite-copiar" id="aceite-chave-copiar-emv" type="button"></button>
+              <div class="aceite-pix-validade" id="aceite-chave-validade"></div>
+              <div class="aceite-chave-conferencia" id="aceite-chave-conferencia"></div>
             </div>
             <button class="aceite-confirmar" id="aceite-confirmar" type="button" disabled></button>
           </div>
@@ -3005,6 +3029,14 @@
           'aceitePixSemPix',
           'aceitePago',
         ];
+        // Modo chave PIX (#593): textos próprios da fase "chave". NÃO entram em CHAVES (não escondem o botão):
+        // faltando qualquer um, a página mostra o `aceitePixSemPix` no lugar da chave (falha fechado).
+        const CHAVES_MODO_CHAVE = [
+          'aceiteChaveTitulo',
+          'aceiteChaveInstrucao',
+          'aceiteChaveCopiarChave',
+          'aceiteChaveConferencia',
+        ];
         const CONSULTA_MS = 5000; // consulta do pagamento
         const CONSULTA_MAX_MS = 15 * 60 * 1000; // desiste depois de 15 min
         const FORMA = BGL_CONST.PAGAMENTO.PIX; // cartão é a fase 4
@@ -3091,6 +3123,7 @@
             _el(id).style.display = confirmar ? '' : 'none';
           });
           _el('aceite-pix').style.display = fase === 'pix' ? 'block' : 'none';
+          _el('aceite-chave').style.display = fase === 'chave' ? 'block' : 'none';
         }
         function _abrirModal() {
           _aberto = true;
@@ -3200,7 +3233,9 @@
           _mensagem(_txt('aceiteRegistrado', { valor: aceite.valorTexto || '' }));
           _el('aceite-resumo').textContent = _resumo(aceite.plano, aceite.freq);
           const pix = r && r.pix;
-          if (pix && pix.ok && _pixPagavel(pix)) {
+          if (pix && pix.ok && _ehChave(pix) && _pixPagavel(pix)) {
+            _mostrarChave(pix, aceite.valorTexto, aceite.valorCentavos);
+          } else if (pix && pix.ok && !_ehChave(pix) && _pixPagavel(pix)) {
             _mostrarPix(pix);
           } else {
             _fase('nenhuma');
@@ -3209,6 +3244,63 @@
               _mensagem(_txt('aceitePixSemPix'), true);
           }
           _atualizarConfirmar();
+        }
+
+        // ── Modo chave PIX (#593) ─────────────────────────────────────────────────
+        // O servidor manda `modo: 'chave_pix'` no `pix` do POST e no `pagamento` do GET. Modo ausente = provedor.
+        function _ehChave(pg) {
+          return !!pg && pg.modo === BGL_CONST.ACEITE.MODO.CHAVE_PIX;
+        }
+        function _dinheiro(texto, centavos) {
+          if (_texto(texto)) return texto;
+          return Number.isFinite(centavos)
+            ? (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            : '';
+        }
+        function _mostrarChave(pg, valorTexto, valorCentavos) {
+          // Dado incompleto ou texto que falta: nada de chave pela metade, a família fala com a equipe.
+          const exp = pg.expiraEm ? new Date(pg.expiraEm) : null;
+          const completo =
+            CHAVES_MODO_CHAVE.every((k) => _texto(BGL_MESSAGES[k])) &&
+            _texto(pg.chave) &&
+            _texto(pg.recebedor) &&
+            _texto(pg.pixEmv) &&
+            exp &&
+            !isNaN(exp.getTime());
+          if (!completo) {
+            _fase('nenhuma');
+            _mensagem(_txt('aceitePixSemPix'), true);
+            return;
+          }
+          const valor = _dinheiro(valorTexto, valorCentavos);
+          const validade = exp.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+          _fase('chave');
+          _el('aceite-chave-titulo').textContent = _txt('aceiteChaveTitulo');
+          _el('aceite-chave-instrucao').textContent = _txt('aceiteChaveInstrucao', {
+            valor: valor,
+            recebedor: pg.recebedor,
+            chave: pg.chave,
+            validade: validade,
+          });
+          _el('aceite-chave-valor').value = pg.chave;
+          _el('aceite-chave-copiar-chave').textContent = _txt('aceiteChaveCopiarChave');
+          _el('aceite-chave-emv').value = pg.pixEmv;
+          _el('aceite-chave-copiar-emv').textContent = _txt('aceitePixCopiar');
+          _el('aceite-chave-validade').textContent = _txt('aceitePixValidade', {
+            validade: validade,
+          });
+          _el('aceite-chave-conferencia').textContent = _txt('aceiteChaveConferencia');
+        }
+        async function _copiarCampo(campo, botao, chaveTexto) {
+          try {
+            await navigator.clipboard.writeText(campo.value);
+          } catch (_) {
+            campo.select();
+            try {
+              document.execCommand('copy');
+            } catch (__) {}
+          }
+          botao.textContent = _txt(chaveTexto) + ' ✓';
         }
 
         // ── PIX ───────────────────────────────────────────────────────────────────
@@ -3315,17 +3407,27 @@
             if (!pg || !r.aceite) return;
             // PIX vencido (pelo servidor ou pelo relógio local) não se mostra: a página abre normal
             // e o aceite de novo gera um PIX novo.
-            const pendente =
-              pg.status === BGL_CONST.ACEITE.STATUS.PIX_GERADO &&
+            const chave =
+              _ehChave(pg) &&
+              pg.status === BGL_CONST.ACEITE.STATUS.CHAVE_ENVIADA &&
               _texto(pg.pixEmv) &&
               _pixPagavel(pg);
+            const pendente =
+              chave ||
+              (!_ehChave(pg) &&
+                pg.status === BGL_CONST.ACEITE.STATUS.PIX_GERADO &&
+                _texto(pg.pixEmv) &&
+                _pixPagavel(pg));
             if (!pendente && pg.status !== BGL_CONST.ACEITE.STATUS.PAGO) return;
             _fim = true;
             _el('aceite-titulo').textContent = _txt('aceiteTitulo', { versao: _ctx.termos.versao });
             _el('aceite-resumo').textContent = _resumo(r.aceite.plano, r.aceite.freq);
             _el('aceite-valor').textContent = r.aceite.valorTexto || '';
             _abrirModal();
-            if (pendente) {
+            if (chave) {
+              _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
+              _mostrarChave(pg, r.aceite.valorTexto, r.aceite.valorCentavos);
+            } else if (pendente) {
               _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
               _mostrarPix(pg);
             } else {
@@ -3352,6 +3454,20 @@
             _el('aceite-fechar').addEventListener('click', fechar);
             _el('aceite-confirmar').addEventListener('click', confirmar);
             _el('aceite-copiar').addEventListener('click', copiar);
+            _el('aceite-chave-copiar-chave').addEventListener('click', () =>
+              _copiarCampo(
+                _el('aceite-chave-valor'),
+                _el('aceite-chave-copiar-chave'),
+                'aceiteChaveCopiarChave',
+              ),
+            );
+            _el('aceite-chave-copiar-emv').addEventListener('click', () =>
+              _copiarCampo(
+                _el('aceite-chave-emv'),
+                _el('aceite-chave-copiar-emv'),
+                'aceitePixCopiar',
+              ),
+            );
             _el('aceite-check').addEventListener('change', _atualizarConfirmar);
             document.addEventListener('visibilitychange', function () {
               if (_timer && document.visibilityState === 'visible') _consultar();

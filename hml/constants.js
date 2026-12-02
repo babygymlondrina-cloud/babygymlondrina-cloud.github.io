@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.50',
-  APP_DATE: '2026-12-01',
+  APP_VERSION: '3.51',
+  APP_DATE: '2026-12-02',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -25,7 +25,11 @@ const BGL_CONST = {
       PAGO: 'pago',
       EXPIRADO: 'expirado',
       CANCELADO: 'cancelado',
+      // Modo chave PIX (#593): a chave foi entregue; ninguém confere o pagamento por aqui.
+      CHAVE_ENVIADA: 'chave_enviada',
     },
+    // `modo` do pagamento do plano na resposta pública: ausente = provedor (como sempre foi).
+    MODO: { CHAVE_PIX: 'chave_pix' },
     RECUSA: { TERMOS_MUDARAM: 'termos_mudaram', JA_PAGO: 'ja_pago' },
     MOTIVO_PIX: { DESLIGADO: 'desligado' },
   },
@@ -226,6 +230,7 @@ const BGL_CONST = {
       GERAR_PIX: 'gerar_pix',
       PIX_ENVIADO: 'pix_enviado',
       NAO_PAGA: 'nao_paga',
+      CHAVE_PIX: 'chave_pix',
     },
     /**
      * Faixas de idade (em MESES, `de` inclusive e `ate` exclusivo) que SUGEREM a turma

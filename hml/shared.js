@@ -25,7 +25,17 @@ function configDocId(id) {
 // ─── Dados da unidade (issue #527) ───────────────────────────────────────────
 // Campos de config/dadosUnidade que a família vê. Desde a #563 NÃO há padrão no código:
 // o doc é a única fonte, e campo que falta faz a página falhar fechado (ConfigNegocio).
-const BGL_UNIDADE_CAMPOS = ['nome', 'cidade', 'whatsapp', 'address', 'instagram', 'recebedor'];
+// `chavePix` (#593) é a chave PIX da unidade (e-mail, telefone +55…, CPF/CNPJ ou chave aleatória) do modo chave
+// PIX: opcional — vazia, o modo não existe. Mora aqui para a aba ⚙️ Configuração a mostrar e editar.
+const BGL_UNIDADE_CAMPOS = [
+  'nome',
+  'cidade',
+  'whatsapp',
+  'address',
+  'instagram',
+  'recebedor',
+  'chavePix',
+];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
 // vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
@@ -440,6 +450,13 @@ const ConfigNegocio = (function () {
       planos: true,
     },
     pix: { unidade: ['recebedor'], mensagens: [], planos: false },
+    // Modo chave PIX (#593): o que a PE precisa para MANDAR a chave. OPCIONAL (não está em CONSUMIDORES):
+    // enquanto a unidade não escolhe o modo, faltar isto é aviso do diagnóstico, nunca erro.
+    chavePix: {
+      unidade: ['chavePix', 'recebedor', 'cidade'],
+      mensagens: ['chavePixPe'],
+      planos: false,
+    },
   };
   const PLANOS = ['anual', 'semestral', 'trimestral'];
 
@@ -455,7 +472,10 @@ const ConfigNegocio = (function () {
    */
   function faltando(estado, consumidor) {
     const req = REQUISITOS[consumidor] || {
-      unidade: BGL_UNIDADE_CAMPOS,
+      // `chavePix` é opcional: consumidor desconhecido não a exige (só quem usa o modo chave).
+      unidade: BGL_UNIDADE_CAMPOS.filter(function (c) {
+        return c !== 'chavePix';
+      }),
       mensagens: [].concat(REQUISITOS.planos.mensagens, REQUISITOS.proposta.mensagens),
       planos: true,
     };
@@ -481,8 +501,10 @@ const ConfigNegocio = (function () {
     return falta;
   }
 
-  /** Os consumidores que o diagnóstico confere (todos). */
-  const CONSUMIDORES = Object.keys(REQUISITOS);
+  /** Os consumidores que o diagnóstico confere como OBRIGATÓRIOS (as duas páginas e o PIX do servidor). */
+  const CONSUMIDORES = ['planos', 'proposta', 'pix'];
+  /** Os opcionais: o que falta é AVISO (o modo chave PIX só existe com isto preenchido). */
+  const OPCIONAIS = ['chavePix'];
 
-  return { faltando, CONSUMIDORES };
+  return { faltando, CONSUMIDORES, OPCIONAIS };
 })();

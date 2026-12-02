@@ -1950,9 +1950,19 @@
               <label class="ag-opcao">
                 <input type="radio" name="ag-cobranca" value="gerar_pix" />
                 <span>
-                  <strong>Pedir para gerar o PIX</strong>
+                  <strong>PIX pelo provedor (Mercado Pago)</strong>
                   <small id="ag-gerar-dica">
                     O sistema cobra e manda as mensagens do PIX à mãe, pelo WhatsApp.
+                  </small>
+                </span>
+              </label>
+              <label class="ag-opcao">
+                <input type="radio" name="ag-cobranca" value="chave_pix" />
+                <span>
+                  <strong>Chave PIX enviada pelo sistema</strong>
+                  <small>
+                    O sistema manda a chave da unidade e o valor à mãe. Você confere o comprovante e
+                    marca 💰 PE paga.
                   </small>
                 </span>
               </label>
@@ -2015,6 +2025,16 @@
           <!-- Passo 4 — o resultado -->
           <section id="ag-passo-resultado" class="pe-corpo" style="display: none">
             <div class="aviso" id="ag-resultado-texto" style="border: 1px solid var(--line)"></div>
+            <a
+              class="btn-presenca"
+              id="ag-resultado-web"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              style="display: none"
+            >
+              📲 Abrir no WhatsApp Web com as mensagens
+            </a>
             <button
               type="button"
               class="btn-presenca"
@@ -2075,8 +2095,18 @@
               <label class="ag-opcao">
                 <input type="radio" name="rg-cobranca" value="gerar_pix" />
                 <span>
-                  <strong>Gerar um PIX novo</strong>
+                  <strong>PIX novo pelo provedor (Mercado Pago)</strong>
                   <small>O sistema cobra e manda as mensagens do PIX à mãe, pelo WhatsApp.</small>
+                </span>
+              </label>
+              <label class="ag-opcao">
+                <input type="radio" name="rg-cobranca" value="chave_pix" />
+                <span>
+                  <strong>Chave PIX enviada pelo sistema</strong>
+                  <small>
+                    O sistema manda a chave da unidade e o valor à mãe. Você confere o comprovante e
+                    marca 💰 PE paga.
+                  </small>
                 </span>
               </label>
               <label class="ag-opcao">
@@ -2132,6 +2162,16 @@
           <!-- Passo 3 — o resultado -->
           <section id="rg-passo-resultado" class="pe-corpo" style="display: none">
             <div class="aviso" id="rg-resultado-texto" style="border: 1px solid var(--line)"></div>
+            <a
+              class="btn-presenca"
+              id="rg-resultado-web"
+              href="#"
+              target="_blank"
+              rel="noopener"
+              style="display: none"
+            >
+              📲 Abrir no WhatsApp Web com as mensagens
+            </a>
             <button
               type="button"
               class="btn-presenca"
@@ -4350,6 +4390,53 @@
         return { abrir, iniciar };
       })();
 
+      // ─── CobrancaPeOpcoes ────────────────────────────────────────────────
+      // Issue #593: quais cobranças da PE o servidor CONSEGUE fazer agora (`GET /pe/cobranca`). A tela só
+      // esconde a opção que não existe (`gerarPix: false`, `chavePix: false`); quem recusa de verdade é o
+      // servidor. Rota fora do ar ou resposta estranha = mostra tudo e deixa o servidor decidir.
+      const CobrancaPeOpcoes = (function () {
+        const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
+        const _linha = (grupo, valor) => {
+          const r = document.querySelector(
+            'input[name="' + grupo + '-cobranca"][value="' + valor + '"]',
+          );
+          return r ? { radio: r, rotulo: r.closest('label') } : null;
+        };
+
+        function _mostrar(grupo, valor, visivel) {
+          const o = _linha(grupo, valor);
+          if (!o) return;
+          o.rotulo.style.display = visivel ? '' : 'none';
+          if (!visivel && o.radio.checked) o.radio.checked = false;
+        }
+
+        /** Mostra as duas opções (estado inicial, e o que vale se a rota falhar). */
+        function mostrarTodas(grupo) {
+          _mostrar(grupo, COBRANCA.GERAR_PIX, true);
+          _mostrar(grupo, COBRANCA.CHAVE_PIX, true);
+        }
+
+        /** Aplica a resposta do servidor; só `false` esconde. */
+        function aplicar(grupo, r) {
+          const resp = r && typeof r === 'object' ? r : {};
+          _mostrar(grupo, COBRANCA.GERAR_PIX, resp.gerarPix !== false);
+          _mostrar(grupo, COBRANCA.CHAVE_PIX, resp.chavePix !== false);
+        }
+
+        /** Pergunta ao servidor e aplica; `depois` roda ao fim (a tela reavalia o formulário). */
+        async function carregar(grupo, depois) {
+          mostrarTodas(grupo);
+          try {
+            aplicar(grupo, await ApiClient.get('/pe/cobranca'));
+          } catch (e) {
+            if (!e.amigavel) console.warn('[CRM] /pe/cobranca', e);
+          }
+          if (depois) depois();
+        }
+
+        return { mostrarTodas, aplicar, carregar };
+      })();
+
       // ─── AgendarForm ─────────────────────────────────────────────────────
       // Issue #271: a lógica PURA de "criar agendamento pela tela" — sem DOM, para
       // ser testável sozinha. Idade → turma sugerida, o JSON do ChatGPT, o prompt, o
@@ -4459,6 +4546,11 @@
           return { campos };
         }
 
+        /** As duas cobranças em que o SISTEMA cobra (provedor ou chave) usam o valor da oferta da PE. */
+        function _cobraPeNaHora(cobranca) {
+          return cobranca === COBRANCA.GERAR_PIX || cobranca === COBRANCA.CHAVE_PIX;
+        }
+
         /**
          * O que ainda falta para poder revisar — rótulos em linguagem da recepção.
          * `ctx.novo`: família nova (exige também o telefone).
@@ -4483,7 +4575,7 @@
           if (!f.cobranca) falta.push('cobrança da PE');
           // Ofertas carregadas (mesmo a lista vazia): o servidor recusa PIX sem valor, então a tela exige a escolha.
           if (
-            f.cobranca === COBRANCA.GERAR_PIX &&
+            _cobraPeNaHora(f.cobranca) &&
             (ctx.ofertasPendentes || (ctx.ofertasCarregadas && !f.peOfertaId))
           )
             falta.push('valor da PE');
@@ -4544,15 +4636,14 @@
             turma: f.turma,
             comoConheceu: f.comoConheceu.trim(),
             cobranca: f.cobranca,
-            ...(f.cobranca === COBRANCA.GERAR_PIX && f.peOfertaId
-              ? { peOfertaId: f.peOfertaId }
-              : {}),
+            ...(_cobraPeNaHora(f.cobranca) && f.peOfertaId ? { peOfertaId: f.peOfertaId } : {}),
             ...(f.cobranca === COBRANCA.NAO_PAGA ? { justificativa: f.justificativa.trim() } : {}),
           };
         }
 
         const ROTULO_COBRANCA = {
-          [COBRANCA.GERAR_PIX]: 'pedir para gerar o PIX',
+          [COBRANCA.GERAR_PIX]: 'PIX pelo provedor (Mercado Pago)',
+          [COBRANCA.CHAVE_PIX]: 'chave PIX enviada pelo sistema',
           [COBRANCA.PIX_ENVIADO]: 'PIX já enviado',
           [COBRANCA.NAO_PAGA]: 'não vai pagar a PE',
         };
@@ -4579,7 +4670,7 @@
             'Primeira Experiência: ' + quando + ' · ' + ROTULO_TURMA(f.turma),
             'PE: ' + ROTULO_COBRANCA[f.cobranca],
           ];
-          if (f.cobranca === COBRANCA.GERAR_PIX && ctx.peOfertaRotulo)
+          if (_cobraPeNaHora(f.cobranca) && ctx.peOfertaRotulo)
             linhas.push('Valor da PE: ' + ctx.peOfertaRotulo);
           if (f.cobranca === COBRANCA.NAO_PAGA)
             linhas.push('Justificativa: ' + f.justificativa.trim());
@@ -4589,9 +4680,11 @@
 
         /** O que vai acontecer com a MÃE ao gravar — só a cobrança por PIX fala com ela. */
         function avisoDaCobranca(cobranca) {
-          return cobranca === COBRANCA.GERAR_PIX
-            ? 'Ao gravar, o sistema vai gerar o PIX e mandar as mensagens do PIX para a mãe, pelo WhatsApp. Isso não se desfaz.'
-            : '';
+          if (cobranca === COBRANCA.GERAR_PIX)
+            return 'Ao gravar, o sistema vai gerar o PIX e mandar as mensagens do PIX para a mãe, pelo WhatsApp. Isso não se desfaz.';
+          if (cobranca === COBRANCA.CHAVE_PIX)
+            return 'Ao gravar, o sistema vai mandar a chave PIX da unidade e o valor para a mãe, pelo WhatsApp. Isso não se desfaz. O sistema não confere o pagamento: você confere o comprovante e marca 💰 PE paga.';
+          return '';
         }
 
         return {
@@ -4604,6 +4697,7 @@
           resumo,
           rotuloDaOferta,
           avisoDaCobranca,
+          cobraPeNaHora: _cobraPeNaHora,
           rotuloDoHorario,
           proximasDatas,
           dentroDosHorarios,
@@ -4765,7 +4859,7 @@
           const f = _ler();
           _el('ag-justificativa-bloco').style.display =
             f.cobranca === COBRANCA.NAO_PAGA ? 'flex' : 'none';
-          const pedePix = f.cobranca === COBRANCA.GERAR_PIX;
+          const pedePix = AgendarForm.cobraPeNaHora(f.cobranca);
           _el('ag-pe-oferta-bloco').style.display = pedePix ? 'flex' : 'none';
           if (pedePix && !_ofertas && !_ofertasErro && !_ofertasPedida) _carregarOfertas();
           _el('ag-pe-oferta-dica').textContent = !pedePix
@@ -5038,6 +5132,9 @@
           _ofertasErro = false;
           _avisoOferta = '';
           _el('ag-pe-oferta').innerHTML = '';
+          CobrancaPeOpcoes.carregar('ag', () => {
+            if (_el('agendar-modal').style.display === 'flex') _atualizar();
+          });
           for (const k of Object.keys(_pintado)) delete _pintado[k];
           _montarTurmas();
           _zerarFormulario();
@@ -5310,8 +5407,12 @@
           erro_planilha: 'a planilha não respondeu',
           erro_lead: 'o CRM não gravou o PIX',
           desligado: 'a geração de PIX está desligada',
-          // #563: sem o recebedor no config/dadosUnidade nada é cobrado.
-          config_indisponivel: 'falta o recebedor do PIX na aba ⚙️ Configuração',
+          // #563: sem o recebedor no config/dadosUnidade nada é cobrado. #593: a chave PIX e o texto
+          // da mensagem também moram na configuração.
+          config_indisponivel:
+            'falta configuração da unidade (recebedor, chave PIX ou texto da mensagem) na aba ⚙️ Configuração',
+          // #525: o campo `pe` do servidor tem um provedor que não existe (cobrança fechada).
+          provedor_indisponivel: 'o provedor de PIX configurado no servidor não está disponível',
         };
 
         function _mostrarResultado(resposta, f) {
@@ -5324,6 +5425,8 @@
           // "Tentar de novo" só quando repetir resolve: com o PIX já gerado e enviado (mensagens
           // fora do ar) repetir devolveria só "já gerado", sem o link — então não é oferecido.
           const falhou = linhaFalhou || pixFalhou;
+          const chave = pix && pix.modo === BGL_CONST.CRM.COBRANCA_PE.CHAVE_PIX;
+          let textosAMao = [];
           let texto = 'Agendamento de ' + f.bebeNome.trim() + ' criado para ' + quando + '.';
           if (linhaFalhou) {
             texto +=
@@ -5336,7 +5439,25 @@
                 ? '\nA linha já estava na planilha.'
                 : '\nA linha já está na planilha.';
           }
-          if (pix && pix.ok) {
+          if (pix && pix.ok && chave) {
+            // Modo chave (#593): nenhum PIX foi criado. O sistema mandou a chave, e a equipe confere o comprovante.
+            if (pix.jaSolicitado) {
+              texto += '\nA chave PIX já tinha sido enviada para esta linha.';
+            } else if (mensagensFalharam) {
+              textosAMao = Array.isArray(pix.textos) ? pix.textos : [];
+              texto +=
+                '\n\n⚠️ A chave PIX foi registrada, mas as mensagens à mãe NÃO saíram (' +
+                (pix.mensagens.motivo === 'desligado'
+                  ? 'o envio pela Alice está desligado'
+                  : 'erro ao mandar pelo WhatsApp') +
+                '). Mande estas mensagens a ela:' +
+                (textosAMao.length ? '\n\n' + textosAMao.join('\n\n') : ' (sem texto)') +
+                '\n\nNão clique em "Tentar de novo": a chave já foi registrada.';
+            } else {
+              texto +=
+                '\nA chave PIX da unidade e o valor já foram enviados à mãe. Quando ela pagar, confira o comprovante e marque 💰 PE paga.';
+            }
+          } else if (pix && pix.ok) {
             if (pix.jaSolicitado) {
               texto += '\nO PIX já tinha sido gerado para esta linha.';
             } else if (mensagensFalharam) {
@@ -5354,6 +5475,15 @@
               texto +=
                 '\nPIX gerado no Mercado Pago e as mensagens (link e dados do pagamento) já foram enviadas à mãe.';
             }
+          } else if (
+            pixFalhou &&
+            !linhaFalhou &&
+            pix.modo === BGL_CONST.CRM.COBRANCA_PE.CHAVE_PIX
+          ) {
+            texto +=
+              '\n\n⚠️ O agendamento e a linha estão salvos, mas a chave PIX NÃO foi enviada (' +
+              (ROTULO_FALHA_PIX[pix.motivo] || 'erro ao enviar a chave PIX') +
+              '). Clique em "Tentar de novo"; se continuar falhando, avise o Michel e mande a chave à mão (não crie o agendamento de novo).';
           } else if (pixFalhou && !linhaFalhou) {
             texto += ['erro_planilha', 'erro_lead'].includes(pix.motivo)
               ? '\n\n⚠️ O agendamento e a linha estão salvos. O PIX chegou a ser criado no Mercado Pago, mas ' +
@@ -5371,6 +5501,18 @@
           caixa.style.whiteSpace = 'pre-wrap';
           caixa.className = 'aviso ' + (falhou || mensagensFalharam ? 'aviso-info' : '');
           _el('ag-tentar-de-novo').style.display = falhou ? 'block' : 'none';
+          const web = _el('ag-resultado-web');
+          if (textosAMao.length) {
+            const tel = soDigitos(_lead ? _lead.lead.telefone : normalizeTelefone(f.telefone));
+            web.href =
+              'https://api.whatsapp.com/send/?' +
+              (tel ? 'phone=' + tel + '&' : '') +
+              'text=' +
+              encodeURIComponent(textosAMao.join('\n\n'));
+            web.style.display = 'block';
+          } else {
+            web.style.display = 'none';
+          }
           _passo('resultado');
         }
 
@@ -5679,6 +5821,9 @@
           for (const r of document.querySelectorAll('input[name="rg-cobranca"]')) r.checked = false;
           _el('rg-justificativa').value = '';
           _el('rg-email').value = '';
+          CobrancaPeOpcoes.carregar('rg', () => {
+            if (_item === item) _atualizar();
+          });
           const tratada = _peTratada(item);
           _el('rg-cobranca').style.display = tratada ? 'none' : '';
           _el('rg-pix-antigo').style.display = item.pagamentoPE === PE.PIX_GERADO ? '' : 'none';
@@ -5710,6 +5855,8 @@
 
         const ROTULO_COBRANCA = {
           [COBRANCA.GERAR_PIX]: 'um PIX novo será gerado no Mercado Pago e as mensagens vão à mãe',
+          [COBRANCA.CHAVE_PIX]:
+            'o sistema manda a chave PIX da unidade e o valor à mãe (você confere o comprovante e marca 💰 PE paga)',
           [COBRANCA.PIX_ENVIADO]: 'o PIX já foi enviado por você (nenhum PIX novo)',
           [COBRANCA.NAO_PAGA]: 'a PE não será paga',
         };
@@ -5763,8 +5910,12 @@
           erro_planilha: 'a planilha não respondeu',
           erro_lead: 'o CRM não gravou o PIX',
           desligado: 'a geração de PIX está desligada',
-          // #563: sem o recebedor no config/dadosUnidade nada é cobrado.
-          config_indisponivel: 'falta o recebedor do PIX na aba ⚙️ Configuração',
+          // #563: sem o recebedor no config/dadosUnidade nada é cobrado. #593: a chave PIX e o texto
+          // da mensagem também moram na configuração.
+          config_indisponivel:
+            'falta configuração da unidade (recebedor, chave PIX ou texto da mensagem) na aba ⚙️ Configuração',
+          // #525: o campo `pe` do servidor tem um provedor que não existe (cobrança fechada).
+          provedor_indisponivel: 'o provedor de PIX configurado no servidor não está disponível',
         };
 
         function _mostrarResultado(resposta) {
@@ -5789,7 +5940,11 @@
               '\n\n⚠️ O novo horário foi salvo no CRM, mas a linha NÃO entrou na planilha, e a linha antiga ainda NÃO foi encerrada. Clique em "Tentar de novo"; se continuar falhando, avise o Michel (não reagende de novo: o agendamento já existe).';
           } else if (anteriorPixFalhou) {
             texto +=
-              '\n\n⚠️ O PIX ANTIGO não pôde ser cancelado no Mercado Pago, então nenhum PIX novo foi gerado e a linha antiga ainda não foi encerrada (a mãe poderia pagar o antigo). Clique em "Tentar de novo"; se continuar falhando, avise o Michel.';
+              '\n\n⚠️ O PIX ANTIGO não pôde ser cancelado no Mercado Pago, então ' +
+              (pix && pix.modo === COBRANCA.CHAVE_PIX
+                ? 'a chave PIX não foi enviada'
+                : 'nenhum PIX novo foi gerado') +
+              ' e a linha antiga ainda não foi encerrada (a mãe poderia pagar o antigo). Clique em "Tentar de novo"; se continuar falhando, avise o Michel.';
           } else if (anteriorLinhaFalhou) {
             texto +=
               '\n\n⚠️ A linha ANTIGA não foi encerrada na planilha. Clique em "Tentar de novo"; se continuar falhando, avise o Michel.';
@@ -5799,7 +5954,23 @@
           if (rg && rg.pix && rg.pix.ok && rg.pix.cancelado) {
             texto += '\nO PIX antigo foi cancelado no Mercado Pago.';
           }
-          if (pix && pix.ok && !pix.jaSolicitado) {
+          const chave = pix && pix.modo === COBRANCA.CHAVE_PIX;
+          let textosAMao = [];
+          if (pix && pix.ok && chave) {
+            // Modo chave (#593): nenhum PIX foi criado; a equipe confere o comprovante e marca 💰 PE paga.
+            if (pix.jaSolicitado) {
+              texto += '\nA chave PIX já tinha sido enviada para esta linha.';
+            } else if (mensagensFalharam) {
+              textosAMao = Array.isArray(pix.textos) ? pix.textos : [];
+              texto +=
+                '\n\n⚠️ A chave PIX foi registrada, mas as mensagens à mãe NÃO saíram. Mande estas mensagens a ela:' +
+                (textosAMao.length ? '\n\n' + textosAMao.join('\n\n') : ' (sem texto)') +
+                '\n\nNão clique em "Tentar de novo": a chave já foi registrada.';
+            } else {
+              texto +=
+                '\nA chave PIX da unidade e o valor já foram enviados à mãe. Quando ela pagar, confira o comprovante e marque 💰 PE paga.';
+            }
+          } else if (pix && pix.ok && !pix.jaSolicitado) {
             texto += mensagensFalharam
               ? '\n\n⚠️ O PIX novo foi gerado, mas as mensagens à mãe NÃO saíram. Mande este link a ela: ' +
                 (pix.pagamento && pix.pagamento.ticketUrl
@@ -5809,8 +5980,11 @@
               : '\nPIX novo gerado e as mensagens (link e dados do pagamento) já foram enviadas à mãe.';
           } else if (pixFalhou && !linhaFalhou && !anteriorPixFalhou && !anteriorLinhaFalhou) {
             texto +=
-              '\n\n⚠️ O PIX novo NÃO foi gerado (' +
-              (ROTULO_FALHA_PIX[pix.motivo] || 'erro ao gerar o PIX') +
+              (chave
+                ? '\n\n⚠️ A chave PIX NÃO foi enviada ('
+                : '\n\n⚠️ O PIX novo NÃO foi gerado (') +
+              (ROTULO_FALHA_PIX[pix.motivo] ||
+                (chave ? 'erro ao enviar a chave PIX' : 'erro ao gerar o PIX')) +
               '). Clique em "Tentar de novo": o pedido é o mesmo e o sistema não cobra duas vezes.';
           }
           const falhou = linhaFalhou || anteriorPixFalhou || anteriorLinhaFalhou || pixFalhou;
@@ -5819,6 +5993,18 @@
           caixa.style.whiteSpace = 'pre-wrap';
           caixa.className = 'aviso ' + (falhou || mensagensFalharam ? 'aviso-info' : '');
           _el('rg-tentar-de-novo').style.display = falhou ? '' : 'none';
+          const web = _el('rg-resultado-web');
+          if (textosAMao.length) {
+            const tel = soDigitos(_item.telefone);
+            web.href =
+              'https://api.whatsapp.com/send/?' +
+              (tel ? 'phone=' + tel + '&' : '') +
+              'text=' +
+              encodeURIComponent(textosAMao.join('\n\n'));
+            web.style.display = '';
+          } else {
+            web.style.display = 'none';
+          }
           _passo('resultado');
         }
 
@@ -8124,6 +8310,7 @@
           pix_gerado: 'PIX',
           pix_erro: 'PIX (imprevisto)',
           pix_confirmado: 'Confirmação de vaga',
+          chave_pix: 'Chave PIX',
         };
 
         /**

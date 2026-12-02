@@ -209,7 +209,8 @@ const BGL_CRM_AJUDA = {
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
             <ul>
-              <li><b>Pedir para gerar o PIX:</b> o sistema <b>gera o PIX no Mercado Pago</b> e a mãe recebe as duas mensagens pelo WhatsApp (o link do PIX e os dados do pagamento). É o único que fala com ela, e isso não se desfaz: a tela avisa antes de gravar. <b>Vale para qualquer família</b>, também a que você acabou de cadastrar pela tela. <b>Precisa do e-mail do responsável</b> (o Mercado Pago exige): sem ele a tela recusa e nada é criado. <b>O valor da PE</b> aparece num campo logo abaixo: a lista traz os valores que estão <b>valendo hoje</b> (cadastrados com início e fim) e já vem marcado o mais recente; escolha outro se for o caso. O valor que a mãe paga é o escolhido. Se nenhum valor estiver cadastrado, a tela avisa e pede para falar com o Michel. A validade do PIX é calculada pela aula (vence 12 horas antes dela, no mínimo 2 horas depois de gerado). Se o Michel ainda não tiver ligado o PIX por aqui, o sistema recusa ao confirmar e nada é criado.</li>
+              <li><b>PIX pelo provedor (Mercado Pago):</b> o sistema <b>gera o PIX no Mercado Pago</b> e a mãe recebe as duas mensagens pelo WhatsApp (o link do PIX e os dados do pagamento). É o único que fala com ela, e isso não se desfaz: a tela avisa antes de gravar. <b>Vale para qualquer família</b>, também a que você acabou de cadastrar pela tela. <b>Precisa do e-mail do responsável</b> (o Mercado Pago exige): sem ele a tela recusa e nada é criado. <b>O valor da PE</b> aparece num campo logo abaixo: a lista traz os valores que estão <b>valendo hoje</b> (cadastrados com início e fim) e já vem marcado o mais recente; escolha outro se for o caso. O valor que a mãe paga é o escolhido. Se nenhum valor estiver cadastrado, a tela avisa e pede para falar com o Michel. A validade do PIX é calculada pela aula (vence 12 horas antes dela, no mínimo 2 horas depois de gerado). Se o Michel ainda não tiver ligado o PIX por aqui, o sistema recusa ao confirmar e nada é criado.</li>
+              <li><b>Chave PIX enviada pelo sistema:</b> o sistema manda à mãe, pelo WhatsApp, a <b>chave PIX da unidade</b>, o valor e o copia-e-cola, <b>sem taxa de provedor</b>. O valor da PE aparece como na opção do provedor. <b>O sistema não confere o pagamento</b>: quando ela pagar, confira o comprovante e use 💰 Marcar PE paga. A linha fica como "PIX enviado" até lá. Só aparece se a unidade cadastrou a chave PIX na aba ⚙️ Configuração. Também fala com a mãe e não se desfaz.</li>
               <li><b>PIX já enviado:</b> você já mandou o PIX à mãe. Nada sai pelo sistema. Quando ela pagar, use 💰 Marcar PE paga.</li>
               <li><b>Não vai pagar a PE:</b> exige uma <b>justificativa</b> (no mínimo 10 caracteres). A PE fica como dispensada e nunca abate o plano.</li>
             </ul>
@@ -243,7 +244,7 @@ const BGL_CRM_AJUDA = {
             <ul>
               <li>Se a PE <b>já está paga</b>, o pagamento acompanha o novo horário e <b>nada é cobrado de novo</b>. A janela só avisa; você não escolhe nada.</li>
               <li>Se a PE foi <b>enviada por PIX à mão</b> ou está <b>dispensada</b>, continua do mesmo jeito.</li>
-              <li>Se ainda <b>falta pagar</b> (PIX gerado ou esperando), você escolhe, <b>sem opção marcada de início</b>: gerar um PIX novo (o PIX atual é cancelado no Mercado Pago e as mensagens do PIX novo saem à mãe), dizer que o PIX já foi enviado (o atual também é cancelado), ou dizer que ela não vai pagar (exige justificativa).</li>
+              <li>Se ainda <b>falta pagar</b> (PIX gerado ou esperando), você escolhe, <b>sem opção marcada de início</b>: gerar um PIX novo pelo provedor (o PIX atual é cancelado no Mercado Pago e as mensagens do PIX novo saem à mãe), mandar a chave PIX da unidade (o sistema manda a chave e o valor à mãe e você confere o comprovante), dizer que o PIX já foi enviado (o atual também é cancelado), ou dizer que ela não vai pagar (exige justificativa).</li>
             </ul>
           </li>
           <li>Clique em <b>Revisar e confirmar</b>, confira o resumo e clique em <b>✅ Confirmar e reagendar</b>. Reagendar cria uma linha e encerra outra, e a tela não desfaz.</li>
@@ -664,6 +665,21 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.51',
+      data: '2026-12-02',
+      mudancas: {
+        adicionado: [
+          'No ➕ Agendar e no 📅 Reagendar há uma cobrança nova da PE: "Chave PIX enviada pelo sistema". O sistema manda à mãe a chave PIX da unidade, o valor e o copia-e-cola, sem taxa de provedor. Ele não confere o pagamento: você confere o comprovante e marca 💰 PE paga (#593).',
+          'O histórico de comunicações do lead mostra a mensagem "Chave PIX" (#593).',
+        ],
+        alterado: [
+          'A cobrança "Pedir para gerar o PIX" agora se chama "PIX pelo provedor (Mercado Pago)". As opções de cobrança só aparecem quando o servidor consegue fazê-las (#593).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.50',
       data: '2026-12-01',
