@@ -266,8 +266,10 @@ const ApiHttp = (function () {
       }
       if (!res.ok) {
         const motivo = corpo && corpo.erro ? corpo.erro : 'motivo não informado';
+        // `codigo` = o `erro` que a rota devolveu (ex.: `termos_mudaram`, `ja_pago`): a tela decide por ele.
         throw _erro('A API recusou a requisição: ' + motivo, {
           motivo: (corpo && corpo.motivo) || null,
+          codigo: (corpo && corpo.erro) || null,
         });
       }
       return corpo;

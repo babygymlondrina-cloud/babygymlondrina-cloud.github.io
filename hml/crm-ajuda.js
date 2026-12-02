@@ -51,7 +51,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, dados da unidade e Termos do aceite online (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -270,6 +270,7 @@ const BGL_CRM_AJUDA = {
           <li><b>☑️ Só marcar, sem mensagem</b>: marca o Fechou e não manda nada.</li>
           <li><b>Cancelar</b>: não marca nada.</li>
         </ul>
+        <p><b>O Fechou também pode ser marcado sozinho.</b> Quando a família aceita o plano na página de planos e o PIX do plano é pago, o sistema marca o Fechou e manda a mensagem de boas-vindas padrão, sem esta janela. No histórico, a origem aparece como "Pagamento online (PIX do plano)".</p>
         <p>Se a janela não conseguir carregar o texto, o Fechou <b>não é marcado</b> e a tela avisa: tente de novo. Se o envio automático estiver desligado, a janela avisa e oferece <b>📲 Abrir no WhatsApp Web com este texto</b>; marcar então não manda mensagem.</p>
         <p>A mensagem só sai <b>uma vez</b>, no momento em que o agendamento passa de "não fechou" para "fechou": clicar de novo, ou a planilha reenviar a linha, não repete a mensagem (nem a editada).</p>
         <p>Texto enviado (o que está entre colchetes muda por família):</p>
@@ -481,7 +482,7 @@ const BGL_CRM_AJUDA = {
         <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
         <ul>
           <li>É onde se responde "quem mexeu nisso?". A lista mostra a mais nova primeiro: data e hora, o que mudou (com <b>de → para</b> quando há), quem fez e o agendamento.</li>
-          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
+          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Pagamento online (PIX do plano), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
           <li><b>"Planilha" é a porta por onde a mudança chegou, não quem digitou.</b> Uma edição feita à mão na planilha só aparece depois da próxima sincronização, em até cerca de 30 minutos. O que o Make escreve direto na planilha também aparece como "Planilha".</li>
           <li>Nas anotações pós-PE e nos dados corrigidos, o histórico diz <b>qual campo</b> mudou ("Alterou a anotação pós-PE Análise"), nunca o texto novo.</li>
           <li><b>Lista vazia não quer dizer que ninguém mexeu.</b> O histórico só começa quando o registro entrou no ar: o que mudou antes disso não aparece.</li>
@@ -663,6 +664,19 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.50',
+      data: '2026-12-01',
+      mudancas: {
+        adicionado: [
+          'A aba ⚙️ Configuração tem um doc novo, Termos (texto e versão do aceite online). Sem ele, o botão de aceite não aparece na página da família (#541).',
+          'No Histórico de alterações do lead, a origem "Pagamento online (PIX do plano)" mostra o Fechou marcado pelo pagamento do plano (#542).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.49',
       data: '2026-12-01',

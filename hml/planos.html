@@ -1342,6 +1342,180 @@
         color: var(--text-light);
         cursor: pointer;
       }
+
+      /* ── Aceite online (#541, #542) ───────────────────────────────────────────── */
+      .btn-aceitar {
+        width: 100%;
+        margin-bottom: 0.6rem;
+        padding: 0.95rem;
+        border: none;
+        border-radius: 14px;
+        background: var(--purple);
+        color: var(--white);
+        font-family: 'Outfit', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+      }
+      .aceite-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: flex-end;
+        animation: fadeIn 0.2s ease;
+      }
+      .aceite-sheet {
+        position: relative;
+        width: 100%;
+        background: var(--white);
+        border-radius: 20px 20px 0 0;
+        padding: 1.4rem 1.2rem 2rem;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.25s ease;
+      }
+      .aceite-x {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.8rem;
+        border: none;
+        background: none;
+        font-size: 1.6rem;
+        line-height: 1;
+        color: var(--text-light);
+        cursor: pointer;
+      }
+      .aceite-titulo {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.3rem;
+        padding-right: 1.6rem;
+      }
+      .aceite-resumo {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      .aceite-valor {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin: 0.2rem 0 0.8rem;
+      }
+      .aceite-termos {
+        max-height: 30vh;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text);
+        border: 1.5px solid var(--orange-light);
+        border-radius: var(--radius-sm);
+        background: var(--cream);
+        padding: 0.7rem 0.8rem;
+      }
+      .aceite-versao {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        margin: 0.25rem 0 0.7rem;
+      }
+      .aceite-caixa {
+        display: flex;
+        gap: 0.55rem;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.9rem;
+        cursor: pointer;
+      }
+      .aceite-caixa input {
+        width: 1.15rem;
+        height: 1.15rem;
+        margin-top: 0.1rem;
+        accent-color: var(--purple);
+      }
+      .aceite-msg {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        margin-bottom: 0.8rem;
+      }
+      .aceite-msg-erro {
+        color: var(--pink-hot);
+      }
+      .aceite-pix {
+        text-align: center;
+        margin-bottom: 0.8rem;
+      }
+      .aceite-pix-titulo {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.6rem;
+      }
+      .aceite-qr {
+        width: 11rem;
+        height: 11rem;
+        margin: 0 auto 0.6rem;
+      }
+      .aceite-emv {
+        width: 100%;
+        resize: none;
+        font-family: monospace;
+        font-size: 0.7rem;
+        color: var(--text);
+        border: 1.5px solid var(--orange-light);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem;
+        word-break: break-all;
+      }
+      .aceite-copiar {
+        width: 100%;
+        margin: 0.4rem 0;
+        padding: 0.7rem;
+        border: 1.5px solid var(--purple);
+        border-radius: var(--radius-sm);
+        background: none;
+        color: var(--purple-dark);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .aceite-pix-validade {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-light);
+      }
+      .aceite-ticket {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--purple);
+      }
+      .aceite-confirmar {
+        width: 100%;
+        padding: 0.9rem;
+        border: none;
+        border-radius: 14px;
+        background: var(--purple);
+        color: var(--white);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .aceite-confirmar:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
     </style>
     <!-- Configuração do app (inlined — sem dependência de arquivo externo) -->
     <script src="config.js"></script>
@@ -1865,6 +2039,12 @@
                 <div class="cta-hint" id="cta-hint"></div>
                 <div class="cta-title cta-selected" id="cta-title">Ótima escolha! 🎉</div>
                 <div class="cta-sub cta-selected" id="cta-sub" style="margin-bottom: 1rem"></div>
+                <button
+                  class="btn-aceitar"
+                  id="btn-aceitar"
+                  type="button"
+                  style="display: none"
+                ></button>
                 <a
                   class="btn-wpp-client cta-selected"
                   href="#"
@@ -1934,6 +2114,47 @@
         </div>
         <div class="footer-note">
           <!-- preenchido por _initPlanData() com BGL_CONFIG (config/dadosUnidade) -->
+        </div>
+
+        <!-- ACEITE ONLINE MODAL (#541, #542) -->
+        <div
+          class="aceite-overlay"
+          id="aceite-overlay"
+          style="display: none"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="aceite-titulo"
+        >
+          <div class="aceite-sheet">
+            <button class="aceite-x" id="aceite-fechar" type="button" aria-label="Fechar">×</button>
+            <div class="aceite-titulo" id="aceite-titulo"></div>
+            <div class="aceite-resumo" id="aceite-resumo"></div>
+            <div class="aceite-valor" id="aceite-valor"></div>
+            <div id="aceite-termos-bloco">
+              <div class="aceite-termos" id="aceite-termos" tabindex="0"></div>
+              <div class="aceite-versao" id="aceite-versao"></div>
+            </div>
+            <label class="aceite-caixa" id="aceite-caixa">
+              <input type="checkbox" id="aceite-check" />
+              <span id="aceite-caixa-texto"></span>
+            </label>
+            <div class="aceite-msg" id="aceite-msg" role="status" style="display: none"></div>
+            <div class="aceite-pix" id="aceite-pix" style="display: none">
+              <div class="aceite-pix-titulo" id="aceite-pix-titulo"></div>
+              <img class="aceite-qr" id="aceite-qr" alt="QR Code PIX" style="display: none" />
+              <textarea class="aceite-emv" id="aceite-emv" readonly rows="4"></textarea>
+              <button class="aceite-copiar" id="aceite-copiar" type="button"></button>
+              <div class="aceite-pix-validade" id="aceite-pix-validade"></div>
+              <a
+                class="aceite-ticket"
+                id="aceite-ticket"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="display: none"
+              ></a>
+            </div>
+            <button class="aceite-confirmar" id="aceite-confirmar" type="button" disabled></button>
+          </div>
         </div>
 
         <!-- SCHEDULE PICKER MODAL -->
@@ -2664,6 +2885,7 @@
               .scrollIntoView({ behavior: 'smooth', block: 'center' });
           }, 150);
           _attachScheduleInterceptor();
+          AceiteOnline.atualizar();
         }
 
         function _attachScheduleInterceptor() {
@@ -2755,11 +2977,391 @@
           clearSelection();
           document.getElementById('cta-hint').style.display = 'block';
           document.querySelectorAll('.cta-selected').forEach((el) => (el.style.display = 'none'));
+          AceiteOnline.atualizar();
           document
             .querySelector('.section-title')
             .scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         return { clearSelection, select, selectAvulsa, swap };
+      })();
+
+      // ─── AceiteOnline ─────────────────────────────────────────────────────────
+      // Aceite e PIX do plano pela página (issues #541 e #542, épico #539). A regra é do servidor: o
+      // pedido NUNCA leva valor, e o valor que o modal mostra é a prévia que o servidor calcula. Textos
+      // de negócio vêm do `config/messages` (sem padrão aqui); tudo que vem da API entra por textContent.
+      const AceiteOnline = (function () {
+        // Lista fechada das chaves do `config/messages`. Sem alguma, o botão não aparece (falha fechado).
+        const CHAVES = [
+          'aceiteBotao',
+          'aceiteTitulo',
+          'aceiteCaixaTermos',
+          'aceiteConfirmar',
+          'aceiteRegistrado',
+          'aceiteErro',
+          'aceiteJaPago',
+          'aceitePixTitulo',
+          'aceitePixValidade',
+          'aceitePixCopiar',
+          'aceitePixSemPix',
+          'aceitePago',
+        ];
+        const CONSULTA_MS = 5000; // consulta do pagamento
+        const CONSULTA_MAX_MS = 15 * 60 * 1000; // desiste depois de 15 min
+        const FORMA = BGL_CONST.PAGAMENTO.PIX; // cartão é a fase 4
+
+        let _ctx = null; // { proposalId, aceiteOnline, termos }
+        let _api = null;
+        let _aberto = false;
+        let _enviando = false;
+        let _fim = false; // pago ou recusa final: nada mais a confirmar
+        let _timer = null;
+        let _consultaDesde = 0;
+        let _previaOk = false;
+        let _pedido = null; // { plano, freq } do modal aberto
+
+        const _el = (id) => document.getElementById(id);
+        const _txt = (chave, params) => msg(BGL_MESSAGES[chave], params || {});
+
+        // Mesma regra de `flagLiberada` do crm.html: `true` liga, `'hml'` só a página servida em /hml/.
+        function _flagLiberada() {
+          const v = BGL_CONST.FLAG_ACEITE_ONLINE;
+          return v === true || (v === 'hml' && BGL_CONFIG.env === 'hml');
+        }
+        function _texto(v) {
+          return typeof v === 'string' && v.trim() !== '';
+        }
+        function _termosValidos(t) {
+          return !!t && _texto(t.versao) && _texto(t.texto);
+        }
+        function _elegivel() {
+          return !!(
+            _ctx &&
+            _ctx.proposalId &&
+            _ctx.aceiteOnline &&
+            _ctx.aceiteOnline.disponivel === true &&
+            _termosValidos(_ctx.termos) &&
+            CHAVES.every((k) => _texto(BGL_MESSAGES[k])) &&
+            _flagLiberada()
+          );
+        }
+        function _cliente() {
+          if (!_api) _api = ApiHttp.criar({ getToken: null, tag: '[Aceite]' });
+          return _api;
+        }
+        const _caminho = () => '/publico/propostas/' + _ctx.proposalId + '/aceite';
+
+        // ── Botão do CTA: só com plano parcelado selecionado ─────────────────────
+        function atualizar() {
+          const btn = _el('btn-aceitar');
+          if (!btn) return;
+          const sp = AppState.getSelectedPlan();
+          const mostra = _elegivel() && !!sp && sp.plano !== BGL_CONST.PLANO.AVULSA && !!sp.freq;
+          btn.style.display = mostra ? 'block' : 'none';
+          if (mostra) btn.textContent = _txt('aceiteBotao');
+        }
+
+        // ── Modal ─────────────────────────────────────────────────────────────────
+        function _mensagem(texto, erro) {
+          const m = _el('aceite-msg');
+          m.textContent = texto || '';
+          m.classList.toggle('aceite-msg-erro', !!erro);
+          m.style.display = texto ? 'block' : 'none';
+        }
+        function _resumo(plano, freq) {
+          const nome = Analytics.PLANO_NOMES[plano] || plano;
+          const f = (BGL_MESSAGES.wppFreqLabel || {})[freq] || freq || '';
+          return [nome, f, BGL_MESSAGES.wppPagPix].filter(Boolean).join(' · ');
+        }
+        function _pintarTermos() {
+          const t = _ctx.termos;
+          _el('aceite-titulo').textContent = _txt('aceiteTitulo', { versao: t.versao });
+          _el('aceite-termos').textContent = t.texto;
+          _el('aceite-versao').textContent = t.versao;
+          _el('aceite-caixa-texto').textContent = _txt('aceiteCaixaTermos', { versao: t.versao });
+          _el('aceite-confirmar').textContent = _txt('aceiteConfirmar');
+        }
+        function _atualizarConfirmar() {
+          _el('aceite-confirmar').disabled =
+            _fim || _enviando || !_previaOk || !_el('aceite-check').checked;
+        }
+        // Mostra/esconde a parte de "confirmar" (termos, caixa, botão) e a parte do PIX.
+        function _fase(fase) {
+          const confirmar = fase === 'confirmar';
+          ['aceite-termos-bloco', 'aceite-caixa', 'aceite-confirmar'].forEach((id) => {
+            _el(id).style.display = confirmar ? '' : 'none';
+          });
+          _el('aceite-pix').style.display = fase === 'pix' ? 'block' : 'none';
+        }
+        function _abrirModal() {
+          _aberto = true;
+          _el('aceite-overlay').style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+        function fechar() {
+          _aberto = false;
+          _el('aceite-overlay').style.display = 'none';
+          document.body.style.overflow = '';
+        }
+
+        async function abrir() {
+          const sp = AppState.getSelectedPlan();
+          if (!_elegivel() || !sp || !sp.freq) return;
+          _pedido = { plano: sp.plano, freq: sp.freq };
+          _previaOk = false;
+          _enviando = false;
+          _fim = false;
+          _pintarTermos();
+          _el('aceite-check').checked = false;
+          _el('aceite-resumo').textContent = _resumo(sp.plano, sp.freq);
+          _el('aceite-valor').textContent = '';
+          _mensagem('');
+          _fase('confirmar');
+          _atualizarConfirmar();
+          _abrirModal();
+          const meu = _pedido;
+          try {
+            const r = await _cliente().get(_caminho(), {
+              plano: meu.plano,
+              freq: meu.freq,
+              forma: FORMA,
+            });
+            if (_pedido !== meu || !_aberto) return;
+            if (r && r.previa && _texto(r.previa.valorTexto)) {
+              _el('aceite-valor').textContent = r.previa.valorTexto;
+              _previaOk = true;
+            } else {
+              _mensagem(_txt('aceiteErro'), true);
+            }
+          } catch (e) {
+            if (_pedido !== meu || !_aberto) return;
+            _mensagem(_txt('aceiteErro'), true);
+          }
+          _atualizarConfirmar();
+        }
+
+        // Os termos mudaram: recarrega o config (rota que não conta abertura) e reabre o modal.
+        async function _recarregarTermos() {
+          try {
+            const r = await _cliente().get('/publico/config');
+            const t = r && r.config && r.config.termos;
+            if (!_termosValidos(t)) throw new Error('termos');
+            _ctx.termos = t;
+          } catch (_) {
+            _ctx.termos = null; // sem termos válidos o botão some (falha fechado)
+            atualizar();
+            fechar();
+            return;
+          }
+          await abrir();
+        }
+
+        async function confirmar() {
+          if (_enviando || _fim || !_el('aceite-check').checked || !_pedido) return;
+          _enviando = true;
+          _atualizarConfirmar();
+          _mensagem('');
+          try {
+            // Nunca leva valor: só a escolha da família e a versão dos termos que ela viu.
+            const r = await _cliente().post(_caminho(), {
+              plano: _pedido.plano,
+              freq: _pedido.freq,
+              forma: FORMA,
+              termosVersao: _ctx.termos.versao,
+            });
+            _enviando = false;
+            _aceiteRegistrado(r);
+          } catch (e) {
+            _enviando = false;
+            const codigo = e && e.codigo;
+            if (codigo === BGL_CONST.ACEITE.RECUSA.TERMOS_MUDARAM) {
+              await _recarregarTermos();
+              return;
+            }
+            if (codigo === BGL_CONST.ACEITE.RECUSA.JA_PAGO) {
+              _fim = true;
+              _mensagem(_txt('aceiteJaPago'), true);
+              _iniciarConsulta(); // o aviso do pagamento pode chegar a qualquer momento
+            } else {
+              _mensagem(_txt('aceiteErro'), true);
+            }
+            _atualizarConfirmar();
+          }
+        }
+
+        // PIX ainda pagável: tem `expiraEm` no futuro pelo relógio do navegador. Vencido = "expirado".
+        function _pixPagavel(pix) {
+          const t = pix && pix.expiraEm ? new Date(pix.expiraEm).getTime() : NaN;
+          return Number.isFinite(t) && t > Date.now();
+        }
+
+        function _aceiteRegistrado(r) {
+          _fim = true;
+          const aceite = (r && r.aceite) || {};
+          _mensagem(_txt('aceiteRegistrado', { valor: aceite.valorTexto || '' }));
+          _el('aceite-resumo').textContent = _resumo(aceite.plano, aceite.freq);
+          const pix = r && r.pix;
+          if (pix && pix.ok && _pixPagavel(pix)) {
+            _mostrarPix(pix);
+          } else {
+            _fase('nenhuma');
+            // PIX desligado é decisão da unidade, não falha: fica o texto neutro do aceite registrado.
+            if (pix && pix.motivo !== BGL_CONST.ACEITE.MOTIVO_PIX.DESLIGADO)
+              _mensagem(_txt('aceitePixSemPix'), true);
+          }
+          _atualizarConfirmar();
+        }
+
+        // ── PIX ───────────────────────────────────────────────────────────────────
+        const _BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+        function _linkHttps(u) {
+          try {
+            const url = new URL(u);
+            return url.protocol === 'https:' ? url : null;
+          } catch (_) {
+            return null;
+          }
+        }
+        function _mostrarPix(pix) {
+          _fase('pix');
+          _el('aceite-pix-titulo').textContent = _txt('aceitePixTitulo');
+          const qr = _el('aceite-qr');
+          if (_texto(pix.qrCodeBase64) && _BASE64.test(pix.qrCodeBase64)) {
+            qr.src = 'data:image/png;base64,' + pix.qrCodeBase64;
+            qr.style.display = 'block';
+          } else {
+            qr.removeAttribute('src');
+            qr.style.display = 'none';
+          }
+          _el('aceite-emv').value = pix.pixEmv || '';
+          _el('aceite-copiar').textContent = _txt('aceitePixCopiar');
+          const validade = _el('aceite-pix-validade');
+          const exp = pix.expiraEm ? new Date(pix.expiraEm) : null;
+          if (exp && !isNaN(exp.getTime())) {
+            validade.textContent = _txt('aceitePixValidade', {
+              validade: exp.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+            });
+            validade.style.display = 'block';
+          } else {
+            validade.style.display = 'none';
+          }
+          const ticket = _el('aceite-ticket');
+          const url = pix.ticketUrl ? _linkHttps(pix.ticketUrl) : null;
+          if (url) {
+            ticket.href = url.href;
+            ticket.textContent = url.hostname;
+            ticket.style.display = 'block';
+          } else {
+            ticket.removeAttribute('href');
+            ticket.style.display = 'none';
+          }
+          _iniciarConsulta();
+        }
+        async function copiar() {
+          const emv = _el('aceite-emv');
+          try {
+            await navigator.clipboard.writeText(emv.value);
+          } catch (_) {
+            emv.select();
+            try {
+              document.execCommand('copy');
+            } catch (__) {}
+          }
+          _el('aceite-copiar').textContent = _txt('aceitePixCopiar') + ' ✓';
+        }
+        function _pago() {
+          _fim = true;
+          _pararConsulta();
+          _fase('nenhuma');
+          _mensagem(_txt('aceitePago'));
+          _abrirModal(); // a família pode ter fechado o modal enquanto esperava
+          _atualizarConfirmar();
+        }
+        async function _consultar() {
+          if (document.visibilityState === 'hidden') return;
+          if (Date.now() - _consultaDesde > CONSULTA_MAX_MS) return _pararConsulta();
+          try {
+            const r = await _cliente().get(_caminho());
+            const pg = r && r.pagamento;
+            if (pg && pg.status === BGL_CONST.ACEITE.STATUS.PAGO) {
+              _pago();
+            } else if (
+              pg &&
+              (pg.status === BGL_CONST.ACEITE.STATUS.EXPIRADO ||
+                pg.status === BGL_CONST.ACEITE.STATUS.CANCELADO)
+            ) {
+              // PIX vencido: sem QR, e a família pode confirmar de novo para receber um PIX novo.
+              _pararConsulta();
+              if (!_fim || _el('aceite-pix').style.display !== 'none') await abrir();
+            }
+          } catch (_) {
+            // falha de rede: a próxima consulta tenta de novo
+          }
+        }
+        function _iniciarConsulta() {
+          _pararConsulta();
+          _consultaDesde = Date.now();
+          _timer = setInterval(_consultar, CONSULTA_MS);
+        }
+        function _pararConsulta() {
+          if (_timer) clearInterval(_timer);
+          _timer = null;
+        }
+
+        // ── Abertura da página com aceite já feito ────────────────────────────────
+        async function _retomar() {
+          try {
+            const r = await _cliente().get(_caminho());
+            const pg = r && r.pagamento;
+            if (!pg || !r.aceite) return;
+            // PIX vencido (pelo servidor ou pelo relógio local) não se mostra: a página abre normal
+            // e o aceite de novo gera um PIX novo.
+            const pendente =
+              pg.status === BGL_CONST.ACEITE.STATUS.PIX_GERADO &&
+              _texto(pg.pixEmv) &&
+              _pixPagavel(pg);
+            if (!pendente && pg.status !== BGL_CONST.ACEITE.STATUS.PAGO) return;
+            _fim = true;
+            _el('aceite-titulo').textContent = _txt('aceiteTitulo', { versao: _ctx.termos.versao });
+            _el('aceite-resumo').textContent = _resumo(r.aceite.plano, r.aceite.freq);
+            _el('aceite-valor').textContent = r.aceite.valorTexto || '';
+            _abrirModal();
+            if (pendente) {
+              _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
+              _mostrarPix(pg);
+            } else {
+              _fase('nenhuma');
+              _mensagem(_txt('aceitePago'));
+            }
+          } catch (_) {
+            // sem a consulta, a página abre normal e o botão continua disponível
+          }
+        }
+
+        function iniciar(proposta) {
+          _ctx = null;
+          if (!proposta || !proposta.proposalId) return;
+          _ctx = {
+            proposalId: proposta.proposalId,
+            aceiteOnline: proposta.aceiteOnline,
+            termos: proposta.termos,
+          };
+          const btn = _el('btn-aceitar');
+          if (btn && !btn._aceiteLigado) {
+            btn._aceiteLigado = true;
+            btn.addEventListener('click', abrir);
+            _el('aceite-fechar').addEventListener('click', fechar);
+            _el('aceite-confirmar').addEventListener('click', confirmar);
+            _el('aceite-copiar').addEventListener('click', copiar);
+            _el('aceite-check').addEventListener('change', _atualizarConfirmar);
+            document.addEventListener('visibilitychange', function () {
+              if (_timer && document.visibilityState === 'visible') _consultar();
+            });
+          }
+          atualizar();
+          if (_elegivel()) _retomar();
+        }
+
+        return { iniciar, atualizar, abrir, fechar };
       })();
 
       // ─── SchedulePicker ───────────────────────────────────────────────────────
@@ -3198,6 +3800,8 @@
             UIRenderer.renderClient(_hashData);
           }
         }
+        // Aceite online (#541/#542): só o link #proposalId tem proposta no servidor.
+        AceiteOnline.iniciar(_proposta);
       }
       window._bglInitCallback = _bglDoInit;
 
@@ -3311,7 +3915,13 @@
               api.get('/publico/propostas/' + window.location.hash.slice(1), params),
               TIMEOUT_API_MS,
             );
-            proposta = { linkPayload: (resp.proposta || {}).linkPayload };
+            proposta = {
+              linkPayload: (resp.proposta || {}).linkPayload,
+              proposalId: window.location.hash.slice(1),
+              aceiteOnline: resp.aceiteOnline,
+              // Os termos vêm do config/ mesmo no modo de teste que não aplica o resto (BGL_SKIP_REMOTE_CONFIG).
+              termos: (resp.config || {}).termos,
+            };
             if (!window.BGL_SKIP_REMOTE_CONFIG && resp.config) {
               applyRemoteConfig(resp.config);
               _guardarCache(resp.config);
