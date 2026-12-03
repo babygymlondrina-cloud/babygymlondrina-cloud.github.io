@@ -899,6 +899,13 @@
         font-size: 0.68rem;
         color: var(--text-light);
       }
+      .resumo-parcial {
+        display: inline-block;
+        margin-top: 0.1rem;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--neutral);
+      }
       .resumo-var {
         display: inline-block;
         margin-top: 0.1rem;
@@ -1147,6 +1154,11 @@
         /* Acima do .crm-topo (sticky, z-index 100): com o detalhe alto o card
            encosta no topo da janela e a barra cobria o nome e o × (issue #319). */
         z-index: 200;
+      }
+      /* O detalhe do lead abre os diálogos de ação (presença, fechou, PE paga, reagendar; issue #612):
+         eles ficam ACIMA dele, mesmo estando antes dele no DOM. */
+      #lead-modal.modal-backdrop {
+        z-index: 190;
       }
       .modal-card {
         background: var(--surface);
@@ -2928,7 +2940,7 @@
          * (Painel é sempre hoje, Semana inclui hoje, Mês inclui o mês todo),
          * e mutar a cópia errada deixaria a tela visível sem se atualizar.
          */
-        function _itemAgenda(id, bebe, lane) {
+        function _itemAgenda(id, bebe, lane, agendamentoId) {
           // Quadro (#255): o card vira um item com a mesma forma, e mover o item move o card — um só
           // caminho de escrita (os mesmos diálogos e o mesmo PATCH da agenda). `lane` é a do próprio
           // card: o mesmo bebê pode ter um card em Agendado e outro em Compareceu.
@@ -2936,7 +2948,13 @@
             return QuadroController.localizar(id, bebe, lane);
           const dados = CrmState.dados.get(CrmState.ui.getAba());
           const itens = (dados && dados.itens) || [];
-          const item = itens.find((i) => i.id === id && (i.bebe || '') === (bebe || ''));
+          // Com a identidade da linha (#616), só ela vale: o mesmo bebê pode ter duas linhas na lista.
+          const item = itens.find(
+            (i) =>
+              i.id === id &&
+              (i.bebe || '') === (bebe || '') &&
+              (!agendamentoId || i.agendamentoId === agendamentoId),
+          );
           return item ? { itens, item } : null;
         }
 
@@ -2999,6 +3017,43 @@
           return texto;
         }
 
+        function _detalheAbertoDe(id) {
+          const doc = CrmState.lead.getDoc();
+          return !!doc && doc.id === id;
+        }
+
+        /**
+         * O aviso/erro da agenda (`#conteudo`) fica ATRÁS do modal do lead: com o detalhe aberto, o mesmo
+         * texto (e o link, quando há) aparece lá dentro (issue #612). `aviso`: texto ou `{texto, link}`.
+         */
+        function _avisarNoDetalhe(id, aviso) {
+          if (!_detalheAbertoDe(id)) return;
+          CrmState.lead.setAviso(aviso);
+          UIRenderer.renderLead();
+        }
+
+        /**
+         * Depois de uma ação, o detalhe do lead aberto mostra o estado novo (issue #612): busca de novo e
+         * troca só o `lead` do doc, sem apagar propostas, comunicações e auditoria já carregadas. Sem `id`,
+         * vale para o detalhe que estiver aberto (o Reagendar avisa assim). Falha em silêncio: o detalhe
+         * segue como estava e o próximo clique em 🔍 o refaz.
+         */
+        async function recarregarDetalhe(id) {
+          const doc = CrmState.lead.getDoc();
+          if (!doc || (id !== undefined && doc.id !== id)) return;
+          try {
+            const nova = await ApiClient.get('/leads/' + encodeURIComponent(doc.id));
+            if (CrmState.lead.getDoc() === doc && nova && nova.lead) {
+              doc.lead = nova.lead;
+              doc.itensAgenda = nova.itensAgenda;
+              UIRenderer.renderLead();
+            }
+          } catch (e) {
+            if (e.sessaoExpirada) AuthController.expirar(e.message);
+            else if (!e.amigavel) console.error('[CRM]', e);
+          }
+        }
+
         /**
          * `aplicarOtimista`/`reverter` mutam o item já carregado em `CrmState`
          * — o mesmo objeto que os renderers leem — e cada mutação é seguida de
@@ -3021,6 +3076,12 @@
           _pendentes.add(chave);
           aplicarOtimista();
           UIRenderer.render();
+          // Com o detalhe aberto o botão da linha também fica desabilitado durante o PATCH.
+          // O aviso de uma ação ANTERIOR sai do detalhe: senão o erro velho fica lido como desta.
+          if (_detalheAbertoDe(id)) {
+            CrmState.lead.setAviso(null);
+            UIRenderer.renderLead();
+          }
           try {
             const resposta = await ApiClient.patch('/leads/' + encodeURIComponent(id), {
               evento,
@@ -3035,7 +3096,12 @@
             const aviso = _avisoDosEfeitos(resposta, web, evento);
             if (resposta && (resposta.espelho || resposta.whatsapp)) {
               CrmState.ui.setAvisoAcao(aviso);
+              // O aviso da agenda fica ATRÁS do modal: com o detalhe aberto, ele aparece lá dentro.
+              if (_detalheAbertoDe(id)) CrmState.lead.setAviso(aviso);
             }
+            // Espera o detalhe novo antes de soltar o botão (o `finally`): senão um segundo clique
+            // acharia a linha ainda no estado antigo.
+            await recarregarDetalhe(id);
             // O aviso volta junto para quem encadeia outra ação no mesmo
             // clique (a proposta padrão do diálogo de presença) — senão o
             // aviso seguinte apagaria este (revisão da PR #339).
@@ -3051,6 +3117,7 @@
               AuthController.expirar(e.message);
             } else {
               CrmState.ui.setErro({ mensagem: _mensagemErro(e) });
+              _avisarNoDetalhe(id, _mensagemErro(e));
               if (!e.amigavel) console.error('[CRM]', e);
             }
             // A mensagem volta junto: o diálogo da PE paga (#397) fica aberto e
@@ -3059,6 +3126,7 @@
           } finally {
             _pendentes.delete(chave);
             UIRenderer.render();
+            if (_detalheAbertoDe(id)) UIRenderer.renderLead();
           }
         }
 
@@ -3168,6 +3236,7 @@
             );
             if (CrmState.lead.getDoc() === doc && resposta.lead) {
               doc.lead = resposta.lead;
+              doc.itensAgenda = resposta.itensAgenda;
               CrmState.lead.setAviso(_avisoDosDados(resposta, corpo));
               UIRenderer.renderLead();
             }
@@ -3262,7 +3331,11 @@
           const chave = _chave('proposta', item.id, item.bebe);
           if (_pendentes.has(chave)) return;
           _pendentes.add(chave);
-          const avisar = (aviso) => CrmState.ui.setAvisoAcao(_juntarAviso(avisoAnterior, aviso));
+          const avisar = (aviso) => {
+            const junto = _juntarAviso(avisoAnterior, aviso);
+            CrmState.ui.setAvisoAcao(junto);
+            _avisarNoDetalhe(item.id, junto);
+          };
           const web = (texto) => ({
             href: _linkWhatsAppWeb(item.telefone, texto),
             rotulo: 'Enviar pelo WhatsApp',
@@ -3428,10 +3501,10 @@
             if (e.sessaoExpirada) {
               AuthController.expirar(e.message);
             } else {
-              CrmState.ui.setErro({
-                mensagem:
-                  'Não consegui carregar a mensagem de boas-vindas, então não marquei o Fechou. Tente de novo.',
-              });
+              const mensagem =
+                'Não consegui carregar a mensagem de boas-vindas, então não marquei o Fechou. Tente de novo.';
+              CrmState.ui.setErro({ mensagem });
+              _avisarNoDetalhe(item.id, mensagem);
               if (!e.amigavel) console.error('[CRM]', e);
               UIRenderer.render();
             }
@@ -3442,7 +3515,7 @@
           // A prévia pode ter ficado minutos aberta e o polling pode ter trocado
           // a lista: marca o item de AGORA, não o capturado no clique (se ele
           // sumiu da lista, o capturado segue valendo).
-          const local = _itemAgenda(item.id, item.bebe, item.lane);
+          const local = _itemAgenda(item.id, item.bebe, item.lane, item.agendamentoId);
           if (local) item = local.item;
           const antes = item.fechou;
           _executar({
@@ -3500,7 +3573,10 @@
             'Cancelar o agendamento de ' + (item.bebe || 'este bebê') + '? Ele sai da agenda.',
           );
           if (!confirmado) return;
-          const local = _itemAgenda(item.id, item.bebe);
+          // Do detalhe (#612) o item não está em lista nenhuma: não há o que tirar da agenda aqui.
+          const local = item.doDetalhe
+            ? { itens: [] }
+            : _itemAgenda(item.id, item.bebe, undefined, item.agendamentoId);
           if (!local) return;
           const indice = local.itens.indexOf(item);
           _executar({
@@ -3624,6 +3700,10 @@
 
         /** Delegado a partir de `[data-pospe]` no modal — ver `CrmController.iniciar`. */
         function aoClicarNoLead(botao) {
+          if (botao.dataset.acao) {
+            aoClicar(botao);
+            return;
+          }
           if (botao.dataset.unir) {
             const doc = CrmState.lead.getDoc();
             if (doc) UnirDialog.abrir(doc);
@@ -3657,7 +3737,15 @@
             acao === EVENTO.COMPARECEU_DESFEITO ||
             acao === EVENTO.FECHOU_DESFEITO
           ) {
-            const local = _itemAgenda(id, bebe, lane);
+            // Botão do detalhe do lead (#612): traz a `chaveLinha` e o item sai do doc aberto, não da lista.
+            const noDetalhe =
+              botao.dataset.agendamento !== undefined && !!botao.closest('#lead-modal');
+            const local = noDetalhe
+              ? (() => {
+                  const item = LeadDetailRenderer.localizarItem(botao.dataset.agendamento, bebe);
+                  return item ? { itens: [], item } : null;
+                })()
+              : _itemAgenda(id, bebe, lane, botao.dataset.agendamento);
             if (!local) return;
             if (acao === 'compareceu' || acao === 'proposta') PresencaDialog.abrir(local.item);
             else if (acao === 'fechou') marcarFechou(local.item);
@@ -3674,6 +3762,7 @@
 
         return {
           estaPendente,
+          recarregarDetalhe,
           aoClicar,
           aoClicarNoLead,
           digitarPosPE,
@@ -3762,6 +3851,8 @@
             // Ctrl/⌘ o link segue para outra aba do navegador, sem `preventDefault`.
             if (botao.dataset.presenca === 'editar' && PropostaAba.ehCliqueSimples(e)) {
               e.preventDefault();
+              // Aberto pelo detalhe do lead, o detalhe sai da frente (como o 📄 Gerar proposta faz).
+              if (CrmState.lead.getDoc()) CrmController.fecharLead();
               PropostaAba.abrir(botao.getAttribute('href'));
             }
             escolher(botao.dataset.presenca);
@@ -6455,6 +6546,9 @@
         return valor ? ROTULO_PE[valor] || valor : 'PE não paga';
       }
 
+      // Falta a remarcar (#616): o selo da Confirmação diz isso, senão a linha leria "Confirmado".
+      const ROTULO_A_REMARCAR = 'A remarcar';
+
       function badgeConfirmacao(valor) {
         const tom = valor === BGL_CONST.CRM.CONFIRMACAO.CONFIRMADO ? 'ok' : 'warn';
         return badge(rotuloConfirmacao(valor), valor ? tom : 'neutro');
@@ -6473,7 +6567,7 @@
        */
       // `icone` (modo compacto: Mês #465, Semana e Frios #469): o botão vira só o símbolo, e o
       // rótulo (sem o emoji da frente) vai para o tooltip e o `aria-label`.
-      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane }) {
+      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane, agendamento }) {
         const texto = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
         return (
           '<button type="button" class="btn-acao' +
@@ -6485,6 +6579,7 @@
           '"' +
           (bebe ? ' data-bebe="' + esc(bebe) + '"' : '') +
           (lane ? ' data-lane="' + esc(lane) + '"' : '') +
+          (agendamento ? ' data-agendamento="' + esc(agendamento) + '"' : '') +
           (icone ? ' data-tip="' + esc(texto) + '" aria-label="' + esc(texto) + '"' : '') +
           (pendente ? ' disabled' : '') +
           '>' +
@@ -6583,6 +6678,195 @@
         }
 
         /**
+         * As ações de ESCRITA de uma linha (Presença, Fechou, Desfazer, Proposta, PE paga, Reagendar, Cancelar):
+         * condições, flags, `agendamentoId` e permissões moram AQUI, e só aqui. A agenda (`_partesAcoes`) e a
+         * tabela Agendamentos do detalhe do lead (`LeadDetailRenderer`, issue #612) chamam esta função: nunca
+         * copie uma condição para outro lugar. A identidade da linha vira `data-agendamento`: a `chaveLinha` no
+         * detalhe, o `agendamentoId` na agenda (o clique acha o item por ela, não só pelo par id+bebê, que
+         * a falta a remarcar pode dividir com uma linha viva antiga do mesmo bebê — #616).
+         */
+        function partesDeEscrita(item, { compacta = false } = {}) {
+          const ic = (chave) => (compacta ? ICONES_COMPACTOS[chave] : undefined);
+          const linha = item.chaveLinha || item.agendamentoId || undefined;
+          const escritaLigada = BGL_CONST.CRM.FLAG_ACOES_ESCRITA;
+          // Falta a remarcar (#616, `aRemarcar` vem do servidor na Semana e no Mês, e do detalhe): a família
+          // faltou e vai remarcar. Só 💰/✏️ PE paga e 📅 Reagendar; presença e fechou viram só os slots.
+          const escritaPlena = escritaLigada && !item.aRemarcar;
+          const partes = [];
+          if (escritaPlena && !item.compareceu) {
+            partes.push(
+              botaoAcao('compareceu', 'Marcar presença', {
+                icone: ic('compareceu'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                // Também espera um Desfazer ainda no ar: o inverso da corrida do #486.
+                pendente:
+                  AcoesController.estaPendente('compareceu', item.id, item.bebe) ||
+                  AcoesController.estaPendente('compareceu_desfeito', item.id, item.bebe),
+              }),
+            );
+          } else {
+            partes.push(
+              slotT6(
+                'Presença',
+                item.compareceu,
+                ic('compareceu'),
+                item.compareceu ? 'Presença marcada' : 'Presença não marcada',
+                'compareceu',
+              ),
+            );
+          }
+          if (escritaPlena && !item.fechou) {
+            partes.push(
+              botaoAcao('fechou', 'Marcar fechou', {
+                icone: ic('fechou'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente:
+                  AcoesController.estaPendente('fechou', item.id, item.bebe) ||
+                  AcoesController.estaPendente('fechou_desfeito', item.id, item.bebe),
+              }),
+            );
+          } else {
+            partes.push(
+              slotT6(
+                'Fechou',
+                item.fechou,
+                ic('fechou'),
+                item.fechou ? 'Fechou marcado' : 'Fechou não marcado',
+                'fechou',
+              ),
+            );
+          }
+          // Depois da presença e antes do Fechou, a proposta continua a um
+          // clique: o diálogo de presença só abre uma vez (o botão some ao
+          // marcar), e "Editar a proposta" ou um erro na proposta padrão não
+          // podem deixar a equipe sem como enviar a proposta pelo CRM.
+          // Desfazer (issue #398): só a quem a configuração `config_servidor/crm` autoriza (`GET /permissoes`)
+          // e só com `agendamentoId` — sem a identidade da linha o write-back não a acha e a próxima
+          // sincronização da planilha devolveria a marca. Presença só se desfaz com o Fechou já
+          // desfeito (o servidor recusa com 409 também).
+          const podeDesfazer =
+            escritaPlena && item.agendamentoId && CrmState.permissoes.podeDesfazer();
+          if (podeDesfazer && item.compareceu && !item.fechou) {
+            partes.push(
+              botaoAcao('compareceu_desfeito', '↩️ Desfazer presença', {
+                icone: ic('compareceu_desfeito'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                // Enquanto o "marcar" ainda está no ar o desfazer espera: senão ele chega antes,
+                // vira no-op, e a marca grava depois (issue #486).
+                pendente:
+                  AcoesController.estaPendente('compareceu', item.id, item.bebe) ||
+                  AcoesController.estaPendente('compareceu_desfeito', item.id, item.bebe),
+              }),
+            );
+          }
+          if (podeDesfazer && item.fechou) {
+            partes.push(
+              botaoAcao('fechou_desfeito', '↩️ Desfazer fechou', {
+                icone: ic('fechou_desfeito'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente:
+                  AcoesController.estaPendente('fechou', item.id, item.bebe) ||
+                  AcoesController.estaPendente('fechou_desfeito', item.id, item.bebe),
+              }),
+            );
+          }
+          if (escritaPlena && item.compareceu && !item.fechou) {
+            partes.push(
+              botaoAcao('proposta', '📤 Enviar proposta', {
+                icone: ic('proposta'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente: AcoesController.estaPendente('proposta', item.id, item.bebe),
+              }),
+            );
+          }
+          // PE paga à mão (issue #397): some quando a PE já consta como paga. Fica
+          // mesmo com PIX do Make pendente ("PIX gerado") — é justamente o caso
+          // da família que pagou por fora; o diálogo avisa do PIX ainda vivo.
+          // Só com `agendamentoId`: sem a identidade da linha o write-back não
+          // tem onde escrever, e a próxima sincronização da planilha (que ainda
+          // é mestre) devolveria a PE ao estado antigo — mesmo critério da
+          // anotação pós-PE. Agendamento sem UUID se marca direto na planilha.
+          if (
+            escritaLigada &&
+            item.agendamentoId &&
+            item.pagamentoPE !== BGL_CONST.CRM.PAGAMENTO_PE.PAGO
+          ) {
+            partes.push(
+              botaoAcao('pe_paga', '💰 Marcar PE paga', {
+                icone: ic('pe_paga'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
+              }),
+            );
+          }
+          // Corrigir PE já marcada paga (issue #488): valor digitado errado não manda mais a equipe de volta
+          // para a planilha. Só PE que o Mercado Pago NÃO confirmou (o servidor também recusa essa com 409) e
+          // só com `agendamentoId`, pelo mesmo motivo do 💰: sem a identidade da linha o repost desfaz.
+          if (
+            escritaLigada &&
+            item.agendamentoId &&
+            item.peCorrigivel &&
+            item.pagamentoPE === BGL_CONST.CRM.PAGAMENTO_PE.PAGO
+          ) {
+            partes.push(
+              botaoAcao('pe_corrigir', '✏️ Corrigir PE paga', {
+                icone: ic('pe_corrigir'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
+              }),
+            );
+          }
+          // Reagendar (issue #451): só enquanto o agendamento não aconteceu e tem identidade (a
+          // Function fecha a linha antiga pelo UUID). Flag de UI própria, separada da de escrita.
+          if (
+            escritaLigada &&
+            flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR_TELA) &&
+            item.agendamentoId &&
+            !item.compareceu &&
+            !item.fechou
+          ) {
+            partes.push(
+              botaoAcao('reagendar', '📅 Reagendar', {
+                icone: ic('reagendar'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente: ReagendarDialog.estaAberto(),
+              }),
+            );
+          }
+          // Quem já veio (presença marcada) ou já fechou não se cancela: o botão some
+          // (issue #467). O servidor aceita `cancelado` em qualquer agendamento, então a
+          // regra mora só na tela.
+          if (escritaPlena && !item.compareceu && !item.fechou) {
+            partes.push(
+              botaoAcao('cancelado', 'Cancelar', {
+                icone: ic('cancelado'),
+                id: item.id,
+                bebe: item.bebe,
+                agendamento: linha,
+                pendente: AcoesController.estaPendente('cancelado', item.id, item.bebe),
+              }),
+            );
+          }
+          return partes;
+        }
+
+        /**
          * Presença/Fechou/Cancelar — atrás de `BGL_CONST.CRM.FLAG_ACOES_ESCRITA`
          * (T6, decisão D3 do CRM_FASE3_PLANO.md). Com a flag desligada, o
          * comportamento é byte a byte o da T4 (somente leitura): só os slots.
@@ -6603,172 +6887,8 @@
          * chamada, mantendo Detalhe/Conversa.
          */
         function _partesAcoes(item, { proposta, mostrarAcoesDeEscrita = true, compacta = false }) {
-          const ic = (chave) => (compacta ? ICONES_COMPACTOS[chave] : undefined);
-          const escritaLigada = mostrarAcoesDeEscrita && BGL_CONST.CRM.FLAG_ACOES_ESCRITA;
           const partes = [];
-          if (mostrarAcoesDeEscrita) {
-            if (escritaLigada && !item.compareceu) {
-              partes.push(
-                botaoAcao('compareceu', 'Marcar presença', {
-                  icone: ic('compareceu'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  // Também espera um Desfazer ainda no ar: o inverso da corrida do #486.
-                  pendente:
-                    AcoesController.estaPendente('compareceu', item.id, item.bebe) ||
-                    AcoesController.estaPendente('compareceu_desfeito', item.id, item.bebe),
-                }),
-              );
-            } else {
-              partes.push(
-                slotT6(
-                  'Presença',
-                  item.compareceu,
-                  ic('compareceu'),
-                  item.compareceu ? 'Presença marcada' : 'Presença não marcada',
-                  'compareceu',
-                ),
-              );
-            }
-            if (escritaLigada && !item.fechou) {
-              partes.push(
-                botaoAcao('fechou', 'Marcar fechou', {
-                  icone: ic('fechou'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente:
-                    AcoesController.estaPendente('fechou', item.id, item.bebe) ||
-                    AcoesController.estaPendente('fechou_desfeito', item.id, item.bebe),
-                }),
-              );
-            } else {
-              partes.push(
-                slotT6(
-                  'Fechou',
-                  item.fechou,
-                  ic('fechou'),
-                  item.fechou ? 'Fechou marcado' : 'Fechou não marcado',
-                  'fechou',
-                ),
-              );
-            }
-            // Depois da presença e antes do Fechou, a proposta continua a um
-            // clique: o diálogo de presença só abre uma vez (o botão some ao
-            // marcar), e "Editar a proposta" ou um erro na proposta padrão não
-            // podem deixar a equipe sem como enviar a proposta pelo CRM.
-            // Desfazer (issue #398): só a quem a configuração `config_servidor/crm` autoriza (`GET /permissoes`)
-            // e só com `agendamentoId` — sem a identidade da linha o write-back não a acha e a próxima
-            // sincronização da planilha devolveria a marca. Presença só se desfaz com o Fechou já
-            // desfeito (o servidor recusa com 409 também).
-            const podeDesfazer =
-              escritaLigada && item.agendamentoId && CrmState.permissoes.podeDesfazer();
-            if (podeDesfazer && item.compareceu && !item.fechou) {
-              partes.push(
-                botaoAcao('compareceu_desfeito', '↩️ Desfazer presença', {
-                  icone: ic('compareceu_desfeito'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  // Enquanto o "marcar" ainda está no ar o desfazer espera: senão ele chega antes,
-                  // vira no-op, e a marca grava depois (issue #486).
-                  pendente:
-                    AcoesController.estaPendente('compareceu', item.id, item.bebe) ||
-                    AcoesController.estaPendente('compareceu_desfeito', item.id, item.bebe),
-                }),
-              );
-            }
-            if (podeDesfazer && item.fechou) {
-              partes.push(
-                botaoAcao('fechou_desfeito', '↩️ Desfazer fechou', {
-                  icone: ic('fechou_desfeito'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente:
-                    AcoesController.estaPendente('fechou', item.id, item.bebe) ||
-                    AcoesController.estaPendente('fechou_desfeito', item.id, item.bebe),
-                }),
-              );
-            }
-            if (escritaLigada && item.compareceu && !item.fechou) {
-              partes.push(
-                botaoAcao('proposta', '📤 Enviar proposta', {
-                  icone: ic('proposta'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente: AcoesController.estaPendente('proposta', item.id, item.bebe),
-                }),
-              );
-            }
-            // PE paga à mão (issue #397): some quando a PE já consta como paga. Fica
-            // mesmo com PIX do Make pendente ("PIX gerado") — é justamente o caso
-            // da família que pagou por fora; o diálogo avisa do PIX ainda vivo.
-            // Só com `agendamentoId`: sem a identidade da linha o write-back não
-            // tem onde escrever, e a próxima sincronização da planilha (que ainda
-            // é mestre) devolveria a PE ao estado antigo — mesmo critério da
-            // anotação pós-PE. Agendamento sem UUID se marca direto na planilha.
-            if (
-              escritaLigada &&
-              item.agendamentoId &&
-              item.pagamentoPE !== BGL_CONST.CRM.PAGAMENTO_PE.PAGO
-            ) {
-              partes.push(
-                botaoAcao('pe_paga', '💰 Marcar PE paga', {
-                  icone: ic('pe_paga'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
-                }),
-              );
-            }
-            // Corrigir PE já marcada paga (issue #488): valor digitado errado não manda mais a equipe de volta
-            // para a planilha. Só PE que o Mercado Pago NÃO confirmou (o servidor também recusa essa com 409) e
-            // só com `agendamentoId`, pelo mesmo motivo do 💰: sem a identidade da linha o repost desfaz.
-            if (
-              escritaLigada &&
-              item.agendamentoId &&
-              item.peCorrigivel &&
-              item.pagamentoPE === BGL_CONST.CRM.PAGAMENTO_PE.PAGO
-            ) {
-              partes.push(
-                botaoAcao('pe_corrigir', '✏️ Corrigir PE paga', {
-                  icone: ic('pe_corrigir'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
-                }),
-              );
-            }
-            // Reagendar (issue #451): só enquanto o agendamento não aconteceu e tem identidade (a
-            // Function fecha a linha antiga pelo UUID). Flag de UI própria, separada da de escrita.
-            if (
-              escritaLigada &&
-              flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR_TELA) &&
-              item.agendamentoId &&
-              !item.compareceu &&
-              !item.fechou
-            ) {
-              partes.push(
-                botaoAcao('reagendar', '📅 Reagendar', {
-                  icone: ic('reagendar'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente: ReagendarDialog.estaAberto(),
-                }),
-              );
-            }
-            // Quem já veio (presença marcada) ou já fechou não se cancela: o botão some
-            // (issue #467). O servidor aceita `cancelado` em qualquer agendamento, então a
-            // regra mora só na tela.
-            if (escritaLigada && !item.compareceu && !item.fechou) {
-              partes.push(
-                botaoAcao('cancelado', 'Cancelar', {
-                  icone: ic('cancelado'),
-                  id: item.id,
-                  bebe: item.bebe,
-                  pendente: AcoesController.estaPendente('cancelado', item.id, item.bebe),
-                }),
-              );
-            }
-          }
+          if (mostrarAcoesDeEscrita) partes.push(...partesDeEscrita(item, { compacta }));
           // O link de proposta, esse sim, só faz sentido depois da PE — fica na
           // faixa de conferência (D8: "enviar a proposta por WhatsApp").
           if (proposta && item.telefone) {
@@ -6907,7 +7027,9 @@
                 '<td>' +
                 esc(ou(i.telefone)) +
                 '</td>' +
-                celBadge(badgeConfirmacao(i.confirmacao), rotuloConfirmacao(i.confirmacao)) +
+                (i.aRemarcar
+                  ? celBadge(badge(ROTULO_A_REMARCAR, 'warn'), ROTULO_A_REMARCAR)
+                  : celBadge(badgeConfirmacao(i.confirmacao), rotuloConfirmacao(i.confirmacao))) +
                 celBadge(badgePagamentoPE(i.pagamentoPE), rotuloPagamentoPE(i.pagamentoPE)) +
                 '<td><div class="acoes">' +
                 acoesCel.join('') +
@@ -6950,6 +7072,7 @@
           bloco,
           tabela,
           ICONES_COMPACTOS,
+          partesDeEscrita,
           detalheCompacto,
           conversaCompacta,
         };
@@ -7297,8 +7420,10 @@
       //     A regra é uniforme de propósito. Se um dia entrar indicador em que subir é
       //     ruim (churn), ele precisa de uma marca própria em `INDICADORES` — não
       //     generalize esta regra.
-      //  2. Conversão pode passar de 100% (comparecimento não é subconjunto de
-      //     confirmado): nunca clampa, e os dois absolutos ficam ao lado.
+      //  2. Conversão por coorte (#614): o servidor divide números da mesma população, então
+      //     fica entre 0 e 100 e a tela nunca clampa nem recalcula. Os dois absolutos ficam ao lado.
+      //     O mês em andamento vem do servidor com `parcial: true`: a tela o marca "parcial" e
+      //     NÃO mostra variação (seta nem cor) contra o mês fechado.
       //  3. `null` é "sem base de cálculo" e aparece como `—`, nunca `0%`.
       const ResumoRenderer = (function () {
         /** Quantos meses a tela pede: o corrente + 7 fechados (teto do servidor: 12). */
@@ -7312,8 +7437,8 @@
         /**
          * Os 9 indicadores, na ordem da planilha. Conversão traz `num`/`den`
          * (`[campo da view, nome para o texto]`) só para mostrar os absolutos ao lado do
-         * percentual. `meta` em % — só Leads → Agendamentos, Confirmações →
-         * Comparecimento e Comparecimento → Fechamento têm (rótulos da planilha); sem
+         * percentual. `meta` em % — só Leads → Agendamentos, Agendamentos →
+         * Comparecimento e Comparecimento → Fechamento têm; sem
          * `meta`, o bloco nem existe.
          */
         const INDICADORES = [
@@ -7326,23 +7451,23 @@
             id: 'convLeadAgendamento',
             rotulo: 'Leads → Agendamentos',
             tipo: CONVERSAO,
-            num: ['agendadas', 'agendadas'],
+            num: ['leadsAgendados', 'leads com agendamento'],
             den: ['leadsCaptados', 'leads'],
             meta: 40,
           },
           {
-            id: 'convConfirmacaoComparecimento',
-            rotulo: 'Confirmações → Comparecimento',
+            id: 'convAgendamentoComparecimento',
+            rotulo: 'Agendamentos → Comparecimento',
             tipo: CONVERSAO,
-            num: ['comparecimentos', 'comparecimentos'],
-            den: ['confirmados', 'confirmados'],
+            num: ['comparecimentosPassados', 'comparecimentos'],
+            den: ['agendadasPassadas', 'agendamentos'],
             meta: 80,
           },
           {
             id: 'convComparecimentoFechamento',
             rotulo: 'Comparecimento → Fechamento',
             tipo: CONVERSAO,
-            num: ['fechados', 'fechados'],
+            num: ['fechadosCompareceram', 'fechados'],
             den: ['comparecimentos', 'comparecimentos'],
             meta: 40,
           },
@@ -7350,7 +7475,7 @@
             id: 'convLeadFechamento',
             rotulo: 'Lead → Fechamento',
             tipo: CONVERSAO,
-            num: ['fechados', 'fechados'],
+            num: ['leadsFechados', 'leads fechados'],
             den: ['leadsCaptados', 'leads'],
           },
         ];
@@ -7415,7 +7540,7 @@
           );
         }
 
-        /** Os dois absolutos da conversão ("34 comparecimentos ÷ 33 confirmados"). Vazio se faltar um. */
+        /** Os dois absolutos da conversão ("34 comparecimentos ÷ 45 agendamentos"). Vazio se faltar um. */
         function _absolutos(ind, mes) {
           if (ind.tipo !== CONVERSAO || !mes) return '';
           const n = _num(mes[ind.num[0]]);
@@ -7457,7 +7582,10 @@
               'Mês atual',
               _valor(ind, atual && atual[campo]),
               _absolutos(ind, atual) +
-                _variacao(ind, atual && atual[campo], anterior && anterior[campo]),
+                // Mês em andamento (`parcial`, do servidor): marca "parcial" e não compara.
+                (atual && atual.parcial === true
+                  ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
+                  : _variacao(ind, atual && atual[campo], anterior && anterior[campo])),
             ) +
             _bloco(
               'anterior',
@@ -7487,7 +7615,7 @@
           const legenda =
             '<p class="resumo-legenda"><strong>Mês atual:</strong> ' +
             esc(rotulo(corrente)) +
-            ' (em andamento) · <strong>Mês anterior:</strong> ' +
+            ' (em andamento: parcial, sem comparação com o mês fechado) · <strong>Mês anterior:</strong> ' +
             esc(rotulo(anteriorId)) +
             ' · <strong>Média:</strong> os 6 meses fechados, de ' +
             esc(rotulo(idsMedia[0])) +
@@ -7527,6 +7655,10 @@
         /** Cards desenhados por lane antes do "Mostrar todos": a lane Contato não tem teto no servidor. */
         const LIMITE_VISIVEL = 50;
         const _expandidas = new Set();
+        /** Filtro por idade (#613): só de tela, vive no módulo para sobreviver ao novo desenho do polling.
+         *  A aba abre em Quente (pedido do Michel, 2026-12-03): o que a equipe deve atacar primeiro. */
+        const FILTRO_TODOS = 'todos';
+        let _filtroIdade = ENV.FRESCO;
 
         const TITULO = {
           [LANE.CONTATO]: 'Contato',
@@ -7535,9 +7667,9 @@
           [LANE.FECHADO]: 'Fechado',
         };
         const ROTULO_ENV = {
-          [ENV.FRESCO]: 'Fresco',
-          [ENV.ENVELHECIDO]: 'Envelhecido',
-          [ENV.VENCIDO]: 'Vencido',
+          [ENV.FRESCO]: 'Quente',
+          [ENV.ENVELHECIDO]: 'Esfriando',
+          [ENV.VENCIDO]: 'Frio',
         };
 
         function _dias(n) {
@@ -7650,15 +7782,23 @@
           const partes = [];
           if (Number.isFinite(env.recenteDias) && Number.isFinite(env.antigoDias)) {
             partes.push(
-              '<strong>Fresco:</strong> menos de ' +
+              '<strong>' +
+                ROTULO_ENV[ENV.FRESCO] +
+                ':</strong> menos de ' +
                 env.recenteDias +
-                ' dias · <strong>Envelhecido:</strong> de ' +
+                ' dias · <strong>' +
+                ROTULO_ENV[ENV.ENVELHECIDO] +
+                ':</strong> de ' +
                 env.recenteDias +
                 ' a ' +
                 env.antigoDias +
-                ' dias · <strong>Vencido:</strong> mais de ' +
+                ' dias · <strong>' +
+                ROTULO_ENV[ENV.VENCIDO] +
+                ':</strong> mais de ' +
                 env.antigoDias +
-                ' dias, contados do contato (Contato) ou da data do agendamento. Agendamento futuro é fresco.',
+                ' dias, contados do contato (Contato) ou da data do agendamento. Agendamento futuro é ' +
+                ROTULO_ENV[ENV.FRESCO].toLowerCase() +
+                '. Com um filtro de idade ligado, a lane Fechado fica vazia: fechado não envelhece.',
             );
           }
           if (Number.isFinite(resposta && resposta.janelaFechadosDias)) {
@@ -7674,16 +7814,52 @@
           return '<p class="quadro-legenda">' + partes.join(' ') + '</p>';
         }
 
+        function _filtros() {
+          const opcoes = [[FILTRO_TODOS, 'Todos']].concat(Object.entries(ROTULO_ENV));
+          return (
+            '<div class="mes-filtros">' +
+            opcoes
+              .map(
+                ([valor, rotulo]) =>
+                  '<button type="button" class="chip-filtro' +
+                  (_filtroIdade === valor ? ' ativo' : '') +
+                  '" data-quadro-filtro="' +
+                  esc(valor) +
+                  '" aria-pressed="' +
+                  (_filtroIdade === valor) +
+                  '">' +
+                  esc(rotulo) +
+                  '</button>',
+              )
+              .join('') +
+            '</div>'
+          );
+        }
+
+        function _passaNoFiltro(c) {
+          return (
+            _filtroIdade === FILTRO_TODOS || (_envelhece(c) && c.envelhecimento === _filtroIdade)
+          );
+        }
+
+        function filtrar(valor) {
+          if (valor !== FILTRO_TODOS && !ROTULO_ENV[valor]) return;
+          _filtroIdade = valor;
+          UIRenderer.render();
+        }
+
         function render(resposta) {
           const lanes = (resposta && Array.isArray(resposta.lanes) && resposta.lanes) || [];
           const escrita = !!BGL_CONST.CRM.FLAG_ACOES_ESCRITA;
           return (
             _legenda(resposta, escrita) +
+            _filtros() +
             '<div class="quadro">' +
             Object.values(LANE)
               .map((nome) => {
                 const l = lanes.find((x) => x && x.lane === nome);
-                return _lane(nome, (l && Array.isArray(l.itens) && l.itens) || [], escrita);
+                const itens = (l && Array.isArray(l.itens) && l.itens) || [];
+                return _lane(nome, itens.filter(_passaNoFiltro), escrita);
               })
               .join('') +
             '</div>'
@@ -7695,7 +7871,7 @@
           UIRenderer.render();
         }
 
-        return { render, mostrarTodos };
+        return { render, mostrarTodos, filtrar };
       })();
 
       // ─── QuadroController ────────────────────────────────────────────────
@@ -8074,7 +8250,47 @@
           );
         }
 
-        function _agendamento(a) {
+        /**
+         * O item do agendamento no formato da agenda, montado pelo SERVIDOR (`GET /leads/{id}` →
+         * `itensAgenda`, paralelo a `lead.agendamentos`, #619): é isso que os diálogos e o
+         * `AcoesController` esperam. O servidor decide `escreve` (só a linha corrente, não encerrada) e
+         * `aRemarcar` (#616). Sem `itensAgenda` (API antiga), nenhuma linha escreve.
+         */
+        function _itemDe(doc, a) {
+          const lead = (doc && doc.lead) || {};
+          const itens = (doc && doc.itensAgenda) || [];
+          const item = itens[(lead.agendamentos || []).indexOf(a)];
+          // A posição só vale se o item for DESTA linha: `doc.lead` trocado sem `doc.itensAgenda` não pode
+          // pôr na linha os botões de outra (revisão da #619). Fora de par, a linha fica sem botões.
+          const mesmaLinha =
+            item &&
+            (item.agendamentoId || null) === (a.agendamentoId || null) &&
+            (item.bebe || null) === (a.bebe || null);
+          return mesmaLinha && item.escreve ? { ...item, doDetalhe: true } : null;
+        }
+
+        /** Acha o agendamento do detalhe aberto pela `chaveLinha` + bebê (o clique de `[data-acao]`). */
+        function localizarItem(chaveLinha, bebe) {
+          const doc = CrmState.lead.getDoc();
+          const item = ((doc && doc.itensAgenda) || []).find(
+            (x) => x.escreve && x.chaveLinha === chaveLinha && (x.bebe || '') === bebe,
+          );
+          return item ? { ...item, doDetalhe: true } : null;
+        }
+
+        /**
+         * Ações de escrita da linha — a MESMA montagem da agenda (`AgendaRenderer.partesDeEscrita`). Só
+         * os botões: os slots de leitura (Presença/Fechou) repetiriam os selos que a linha já mostra.
+         */
+        function _acoesDaLinha(item) {
+          if (!item) return '';
+          const botoes = AgendaRenderer.partesDeEscrita(item, { compacta: true }).filter((h) =>
+            h.startsWith('<button'),
+          );
+          return botoes.length ? '<div class="acoes">' + botoes.join('') + '</div>' : '';
+        }
+
+        function _agendamento(a, doc) {
           return (
             '<tr>' +
             '<td>' +
@@ -8101,6 +8317,7 @@
             '<td>' +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
+            _acoesDaLinha(_itemDe(doc, a)) +
             '</td>' +
             '</tr>'
           );
@@ -8221,7 +8438,16 @@
 
           return (
             (aviso
-              ? '<div class="aviso aviso-info" id="aviso-lead">' + esc(aviso) + '</div>'
+              ? '<div class="aviso aviso-info" id="aviso-lead">' +
+                esc(typeof aviso === 'string' ? aviso : aviso.texto) +
+                (typeof aviso === 'object' && aviso.link && linkSeguro(aviso.link.href)
+                  ? ' <a href="' +
+                    esc(aviso.link.href) +
+                    '" target="_blank" rel="noopener">' +
+                    esc(aviso.link.rotulo) +
+                    '</a>'
+                  : '') +
+                '</div>'
               : '') +
             '<dl>' +
             _campo(
@@ -8256,7 +8482,7 @@
                 '<th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
                 '<th>Confirmação</th><th>PE</th><th></th>' +
                 '</tr></thead><tbody>' +
-                agendamentos.map(_agendamento).join('') +
+                agendamentos.map((a) => _agendamento(a, resposta)).join('') +
                 '</tbody></table></div>'
               : '<div class="vazio">Nenhum agendamento — este lead nunca agendou.</div>') +
             _observacoes(agendamentos) +
@@ -8579,7 +8805,7 @@
           );
         }
 
-        return { render, hrefProposta };
+        return { render, hrefProposta, localizarItem };
       })();
 
       // ─── AjudaRenderer ───────────────────────────────────────────────────
@@ -9041,7 +9267,12 @@
                   ? { view: VIEW.QUADRO }
                   : aba === ABA.RESUMO
                     ? { view: VIEW.FUNIL, ...ResumoRenderer.janela(Relogio.mesAtual()) }
-                    : { view: VIEW.AGENDA, ...janelaDaAba(aba) };
+                    : {
+                        view: VIEW.AGENDA,
+                        ...janelaDaAba(aba),
+                        // Semana e Mês trazem também a falta a remarcar (#616); o Painel do Dia, não.
+                        ...(aba === ABA.SEMANA || aba === ABA.MES ? { faltas: 1 } : {}),
+                      };
             CrmState.dados.set(aba, await ApiClient.get('/leads', params));
             CrmState.ui.setAtualizadoEm(Date.now());
           } catch (e) {
@@ -9328,6 +9559,11 @@
               AcoesController.aoClicar(botaoAcao);
               return;
             }
+            const filtroQuadro = e.target.closest('[data-quadro-filtro]');
+            if (filtroQuadro) {
+              QuadroRenderer.filtrar(filtroQuadro.dataset.quadroFiltro);
+              return;
+            }
             const maisQuadro = e.target.closest('[data-quadro-mais]');
             if (maisQuadro) {
               QuadroRenderer.mostrarTodos(maisQuadro.dataset.quadroMais);
@@ -9390,7 +9626,12 @@
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
           AgendarDialog.iniciar({ aoCriar: atualizarAgora });
-          ReagendarDialog.iniciar({ aoReagendar: atualizarAgora });
+          ReagendarDialog.iniciar({
+            aoReagendar: () => {
+              atualizarAgora();
+              AcoesController.recarregarDetalhe();
+            },
+          });
           PreviaDialog.iniciar();
           document.getElementById('lead-modal').addEventListener('click', (e) => {
             if (e.target.id === 'lead-modal') fecharLead();
@@ -9407,7 +9648,9 @@
               PropostaAba.abrir(linkProposta.getAttribute('href'));
               return;
             }
-            const botao = e.target.closest('[data-pospe], [data-corrigir], [data-unir]');
+            const botao = e.target.closest(
+              '[data-pospe], [data-corrigir], [data-unir], [data-acao]',
+            );
             if (botao) AcoesController.aoClicarNoLead(botao);
           });
           corpoLead.addEventListener('input', (e) => {
