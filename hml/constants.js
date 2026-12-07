@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.53',
+  APP_VERSION: '3.54',
   APP_DATE: '2026-12-07',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -145,6 +145,7 @@ const BGL_CONST = {
       OBSERVACAO_POS_PE: 'observacao_pos_pe',
       DADO_CORRIGIDO: 'dado_corrigido',
       FAMILIAS_UNIDAS: 'familias_unidas',
+      TELEFONE_INFORMADO: 'telefone_informado',
       TRAVAR_RECUPERACAO: 'travar_recuperacao',
       DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
     },
@@ -330,5 +331,12 @@ const BGL_CONST = {
      * (`GET /permissoes` → `unir`, doc `config_servidor/crm`, `docs/COMANDOS.md`).
      */
     FLAG_UNIR_FAMILIAS: 'hml',
+    /**
+     * ➕ Agendar da família só com `chatID` (issue #634): o formulário pede o telefone primeiro, e o servidor move
+     * o cadastro para ele (ou une à família que já tem o número). Flag PRÓPRIA: mover muda a chave do lead e
+     * reescreve a coluna C da planilha mestre. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
+     * as flags do ➕ Agendar e `BGL_INFORMAR_TELEFONE` no servidor (`docs/COMANDOS.md`).
+     */
+    FLAG_INFORMAR_TELEFONE: 'hml',
   },
 };

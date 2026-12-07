@@ -280,6 +280,8 @@ const ApiHttp = (function () {
         throw _erro('A API recusou a requisição: ' + motivo, {
           motivo: (corpo && corpo.motivo) || null,
           codigo: (corpo && corpo.erro) || null,
+          // O corpo inteiro, para a tela que precisa de um dado da recusa (ex.: a família dona do telefone, #634).
+          corpo: corpo || null,
         });
       }
       return corpo;

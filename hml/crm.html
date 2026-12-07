@@ -2041,6 +2041,25 @@
             </button>
           </section>
 
+          <!-- Passo 3b — o telefone informado já é de outra família (issue #634) -->
+          <section id="ag-passo-mesma" class="pe-corpo" style="display: none">
+            <p class="presenca-pergunta">
+              Este telefone já é de uma família cadastrada. É a mesma família?
+            </p>
+            <div class="ag-resumo" id="ag-mesma-texto"></div>
+            <button type="button" class="btn-presenca" id="ag-mesma-sim" data-ag="mesma-sim">
+              Sim, é a mesma família: unir as duas e agendar
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="ag-mesma-nao"
+              data-ag="mesma-nao"
+            >
+              Não, é outra família: digitar outro telefone
+            </button>
+          </section>
+
           <!-- Passo 4 — o resultado -->
           <section id="ag-passo-resultado" class="pe-corpo" style="display: none">
             <div class="aviso" id="ag-resultado-texto" style="border: 1px solid var(--line)"></div>
@@ -4655,7 +4674,9 @@
          */
         function faltando(f, ctx) {
           const falta = [];
-          if (ctx.novo && !normalizeTelefone(f.telefone)) falta.push('telefone válido');
+          // Família só com `chatID` (#634): o telefone também é obrigatório, e é para ele que o cadastro muda.
+          if ((ctx.novo || ctx.informarTelefone) && !normalizeTelefone(f.telefone))
+            falta.push('telefone válido');
           // Os 9 dados do agendamento são OBRIGATÓRIOS (issues #454 e #463), para família nova ou antiga: o servidor
           // recusa o pedido sem qualquer um deles. O e-mail tem de estar no padrão — é o pagador do PIX
           // e o Mercado Pago recusa o resto (issue #433).
@@ -4821,6 +4842,9 @@
         const _el = (id) => document.getElementById(id);
 
         let _aoCriar = null;
+        let _aoMudarTelefone = null; // o detalhe aberto passa para o id novo (#634)
+        let _mesmaFamiliaId = ''; // "Sim, é a mesma família": o id que a equipe confirmou (#634)
+        let _familiaDoTelefone = '';
         let _lead = null; // { id, lead } da família escolhida; `null` = família nova
         let _telefoneDaBusca = '';
         let _turmaManual = false; // a equipe mexeu na turma: a sugestão para de sobrescrever
@@ -4839,7 +4863,7 @@
         let _pendente = null; // data + hora que o JSON do ChatGPT trouxe, a conferir com a grade
 
         function _passo(nome) {
-          for (const id of ['busca', 'form', 'resumo', 'resultado']) {
+          for (const id of ['busca', 'form', 'resumo', 'mesma', 'resultado']) {
             _el('ag-passo-' + id).style.display = id === nome ? 'flex' : 'none';
           }
         }
@@ -4915,9 +4939,11 @@
               return o ? AgendarForm.rotuloDaOferta(o) : '';
             })(),
             responsavelDoLead: _lead && _lead.lead.responsavel ? _lead.lead.responsavel.nome : '',
-            telefoneExibido: _lead
-              ? _lead.lead.telefone || '(sem telefone)'
-              : normalizeTelefone(f.telefone) || f.telefone,
+            informarTelefone: _informaTelefone(),
+            telefoneExibido:
+              _lead && !_informaTelefone()
+                ? _lead.lead.telefone || '(sem telefone)'
+                : normalizeTelefone(f.telefone) || f.telefone,
           };
         }
 
@@ -5340,13 +5366,16 @@
           }
           _zerarFormulario();
           const lead = _lead.lead;
+          _mesmaFamiliaId = '';
           _el('ag-familia').textContent =
             'Família cadastrada: ' +
             ou(lead.responsavel && lead.responsavel.nome, 'sem nome') +
             ' · ' +
-            ou(lead.telefone, 'sem telefone');
+            (_informaTelefone()
+              ? 'sem telefone — informe o telefone: o cadastro passa para ele'
+              : ou(lead.telefone, 'sem telefone'));
           _el('ag-telefone').value = lead.telefone || '';
-          _el('ag-telefone').readOnly = true;
+          _el('ag-telefone').readOnly = !_informaTelefone();
           // Responsável e e-mail são obrigatórios: se o cadastro antigo não os tem, a equipe os completa.
           _el('ag-responsavel').value = (lead.responsavel && lead.responsavel.nome) || '';
           _el('ag-responsavel').readOnly = !!_el('ag-responsavel').value;
@@ -5362,6 +5391,18 @@
           _preencherBebe(bebes[0] || null);
           _passo('form');
           _atualizar();
+          // Família só com `chatID` (#634): a primeira informação é o telefone.
+          if (_informaTelefone()) _el('ag-telefone').focus();
+        }
+
+        /**
+         * A família aberta não tem telefone e a tela pode informá-lo (#634)? Sem a flag, fica como antes: o
+         * campo travado vazio e o servidor recusa o agendamento (422).
+         */
+        function _informaTelefone() {
+          return (
+            !!_lead && !_lead.lead.telefone && flagLiberada(BGL_CONST.CRM.FLAG_INFORMAR_TELEFONE)
+          );
         }
 
         function novo() {
@@ -5463,12 +5504,25 @@
 
         async function confirmar() {
           if (_enviando) return;
-          const t = _caminhoETentativa();
+          let t = _caminhoETentativa();
           _enviando = true;
           _el('ag-confirmar').disabled = true;
           _el('ag-tentar-de-novo').disabled = true;
           _mostrar('ag-erro', '');
           try {
+            // Família só com `chatID` (#634): primeiro o cadastro passa para o telefone, depois o agendamento
+            // de sempre, já no id novo. Se o agendamento falhar, a mudança fica (o detalhe já mostra o id novo).
+            if (_informaTelefone()) {
+              const unida = await _moverParaTelefone(t.f.telefone);
+              // Uniu com a família que já tinha o telefone: o formulário veio do cadastro da ORIGEM. Ele passa a
+              // mostrar o cadastro unido (responsável, e-mail, "como chegou" e o bebê) e a equipe confirma de novo,
+              // senão o agendamento reescreveria o cadastro do destino com os dados da origem.
+              if (unida) {
+                _aplicarFamiliaUnida();
+                return;
+              }
+              t = _caminhoETentativa();
+            }
             const resposta = await ApiClient.post(t.caminho, t.corpo, {
               'Idempotency-Key': t.chave,
             });
@@ -5478,6 +5532,10 @@
             if (e.sessaoExpirada) {
               fechar();
               AuthController.expirar(e.message);
+              return;
+            }
+            if (e.motivo === 'telefone_ja_cadastrado' && e.corpo && e.corpo.familiaId) {
+              _perguntarMesmaFamilia(e.corpo);
               return;
             }
             if (e.motivo === 'oferta_invalida') {
@@ -5503,6 +5561,90 @@
             _el('ag-confirmar').disabled = false;
             _el('ag-tentar-de-novo').disabled = false;
           }
+        }
+
+        /**
+         * `POST /leads/{id}/telefone` (#634): o cadastro do `chatID` passa para o telefone (ou se une à família
+         * que já o tem, com `mesmaFamiliaId`). Depois, `_lead` é o cadastro novo, e o agendamento vai para ele.
+         */
+        async function _moverParaTelefone(telefone) {
+          const idAntigo = _lead.id;
+          const r = await ApiClient.post('/leads/' + encodeURIComponent(idAntigo) + '/telefone', {
+            telefone: normalizeTelefone(telefone),
+            ...(_mesmaFamiliaId ? { mesmaFamiliaId: _mesmaFamiliaId } : {}),
+          });
+          _lead = { id: r.id, lead: r.lead || {} };
+          _mesmaFamiliaId = '';
+          _el('ag-telefone').readOnly = true;
+          if (_aoMudarTelefone) await _aoMudarTelefone(idAntigo, r.id);
+          return !!r.unida;
+        }
+
+        /** Depois de unir (#634): o formulário com o cadastro unido e o resumo de novo, com o aviso. */
+        function _aplicarFamiliaUnida() {
+          const lead = _lead.lead;
+          const resp = lead.responsavel || {};
+          if (resp.nome) _el('ag-responsavel').value = resp.nome;
+          _el('ag-responsavel').readOnly = !!_el('ag-responsavel').value;
+          if (resp.email) _el('ag-email').value = resp.email;
+          _el('ag-email').readOnly = !!_el('ag-email').value && emailValido(_el('ag-email').value);
+          if (lead.comoConheceu) _el('ag-como').value = lead.comoConheceu;
+          const bebes = lead.bebes || [];
+          const nome = _el('ag-bebe').value.trim().toLowerCase();
+          const i = bebes.findIndex(
+            (b) =>
+              String(b.nome || '')
+                .trim()
+                .toLowerCase() === nome,
+          );
+          _el('ag-bebe-escolha').style.display = bebes.length ? 'flex' : 'none';
+          _el('ag-bebe-select').innerHTML =
+            bebes.map((b, j) => '<option value="' + j + '">' + esc(b.nome) + '</option>').join('') +
+            '<option value="novo">— outro bebê —</option>';
+          _el('ag-bebe-select').value = i >= 0 ? String(i) : 'novo';
+          if (i >= 0) _preencherBebe(bebes[i]);
+          _el('ag-familia').textContent =
+            'Família cadastrada: ' +
+            ou(resp.nome, 'sem nome') +
+            ' · ' +
+            ou(lead.telefone, 'sem telefone');
+          _passo('form');
+          _atualizar();
+          revisar();
+          const aviso =
+            'As duas famílias foram unidas. O formulário agora mostra o cadastro unido: confira e confirme de novo.';
+          if (_el('ag-passo-resumo').style.display !== 'none') {
+            const cobranca = AgendarForm.avisoDaCobranca(_ler().cobranca);
+            _mostrar('ag-resumo-aviso', cobranca ? aviso + ' ' + cobranca : aviso);
+          } else {
+            _el('ag-json-ok').textContent = aviso;
+          }
+        }
+
+        /** O telefone já é de outra família: a equipe decide se é a mesma (une) ou se digita outro. */
+        function _perguntarMesmaFamilia(corpo) {
+          const familia = corpo.familia || {};
+          _familiaDoTelefone = corpo.familiaId;
+          _el('ag-mesma-texto').textContent =
+            'Responsável: ' +
+            ou(familia.responsavel, 'sem nome') +
+            '\nBebês: ' +
+            ((familia.bebes || []).join(', ') || 'nenhum cadastrado');
+          _passo('mesma');
+        }
+
+        function _mesmaSim() {
+          _mesmaFamiliaId = _familiaDoTelefone;
+          _passo('resumo');
+          confirmar();
+        }
+
+        function _mesmaNao() {
+          _mesmaFamiliaId = '';
+          _el('ag-telefone').value = '';
+          _passo('form');
+          _atualizar();
+          _el('ag-telefone').focus();
         }
 
         // Resultado em que o pedido pode ter chegado ao Mercado Pago: repetir é seguro (idempotente).
@@ -5629,8 +5771,9 @@
           _passo('resultado');
         }
 
-        function iniciar({ aoCriar } = {}) {
+        function iniciar({ aoCriar, aoMudarTelefone } = {}) {
           _aoCriar = aoCriar || null;
+          _aoMudarTelefone = aoMudarTelefone || null;
           const botao = _el('btn-agendar');
           // O botão só existe com as DUAS flags: criar agendamento é escrita, e a flag de
           // criação nasce desligada até a validação ao vivo da linha nova na planilha.
@@ -5653,6 +5796,8 @@
             else if (acao === 'voltar-busca') _passo('busca');
             else if (acao === 'voltar-form') _passo('form');
             else if (acao === 'revisar') revisar();
+            else if (acao === 'mesma-sim') _mesmaSim();
+            else if (acao === 'mesma-nao') _mesmaNao();
             else if (acao === 'confirmar' || acao === 'tentar-de-novo') confirmar();
             else if (acao === 'copiar') copiarPrompt();
             else if (acao === 'preencher') preencherPeloJson();
@@ -8210,13 +8355,13 @@
         }
 
         /**
-         * ➕ Agendar (#629): as mesmas flags do botão do topo. Sem telefone não aparece: a tela do CRM não agenda
-         * lead só com `chatID` (o servidor recusa com 422, e o campo do formulário fica travado vazio).
+         * ➕ Agendar (#629): as mesmas flags do botão do topo. Lead só com `chatID` precisa também da
+         * `FLAG_INFORMAR_TELEFONE` (#634): o formulário pede o telefone primeiro e o cadastro passa para ele.
          */
         function _botaoAgendar(lead) {
           if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
           if (!flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR)) return '';
-          if (!lead.telefone) return '';
+          if (!lead.telefone && !flagLiberada(BGL_CONST.CRM.FLAG_INFORMAR_TELEFONE)) return '';
           return '<button type="button" class="btn-acao" data-agendar>➕ Agendar</button>';
         }
 
@@ -8665,6 +8810,7 @@
           [EVENTO_AUD.OBSERVACAO_POS_PE]: 'Alterou a anotação pós-PE',
           [EVENTO_AUD.DADO_CORRIGIDO]: 'Corrigiu o dado',
           [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
+          [EVENTO_AUD.TELEFONE_INFORMADO]: 'Telefone informado',
           [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
           [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
         };
@@ -9669,6 +9815,11 @@
             aoCriar: () => {
               atualizarAgora();
               AcoesController.recarregarDetalhe();
+            },
+            // #634: o cadastro mudou de chave. O detalhe aberto na chave velha reabre na nova.
+            aoMudarTelefone: async (idAntigo, idNovo) => {
+              const doc = CrmState.lead.getDoc();
+              if (doc && doc.id === idAntigo) await abrirLead(idNovo);
             },
           });
           ReagendarDialog.iniciar({

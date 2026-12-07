@@ -484,8 +484,22 @@ const BGL_CRM_AJUDA = {
           <li>Use para a família que ainda não agendou, ou para agendar outro bebê dela, sem procurar a família de novo.</li>
           <li>O botão abre o mesmo diálogo do ➕ Agendar do topo, direto no formulário: telefone, responsável, e-mail, "como chegou" e o primeiro bebê já vêm preenchidos. Família com mais de um bebê: escolha o bebê no formulário.</li>
           <li>Escolha o horário e a cobrança, revise e confirme, como no capítulo "Agendar uma Primeira Experiência". Depois de criar, o detalhe mostra o agendamento novo.</li>
-          <li>O botão só aparece quando o ➕ Agendar do topo aparece. Família sem telefone (só a conversa da Alice) não tem o botão: o CRM não agenda sem telefone.</li>
+          <li>O botão só aparece quando o ➕ Agendar do topo aparece.</li>
         </ul>
+        <h4>Família sem telefone <small>(desde a versão 3.54)</small></h4>
+        <p>A família que só fala pelo Instagram ou por uma conversa sem número (só a conversa da Alice) também tem o ➕ Agendar, quando o Michel libera. A primeira informação é o <b>telefone</b>.</p>
+        <ol>
+          <li>Clique em ➕ Agendar no detalhe. O campo <b>Telefone</b> vem vazio e com o cursor. O resto vem do cadastro.</li>
+          <li>Digite o telefone da família, escolha o horário e a cobrança, revise e confirme.</li>
+          <li>O sistema passa o cadastro da família para o telefone e depois cria o agendamento. O histórico, as propostas e a conversa da Alice continuam na família. A planilha ganha o telefone em todas as linhas dela.</li>
+          <li>Se o telefone já é de outra família cadastrada (também com ou sem o 9º dígito), a tela mostra o responsável e os bebês dela e pergunta se é a mesma família.
+            <ul>
+              <li><b>Sim</b>: o sistema une as duas famílias na do telefone e cria o agendamento nela.</li>
+              <li><b>Não</b>: o formulário volta com o telefone vazio. Digite o telefone certo.</li>
+            </ul>
+          </li>
+          <li>Se o agendamento falhar depois de o telefone ser gravado, o detalhe já mostra a família no telefone novo. Clique em "Tentar de novo".</li>
+        </ol>
         <h4>Gerar proposta</h4>
         <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
@@ -687,6 +701,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.54',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: a família sem telefone (só Instagram ou conversa da Alice) também tem o ➕ Agendar. O formulário pede o telefone primeiro, e o sistema passa o cadastro para ele. Se o telefone já é de outra família, a tela pergunta se é a mesma e une as duas (#634).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.53',
       data: '2026-12-07',
