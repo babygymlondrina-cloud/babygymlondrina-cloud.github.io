@@ -486,7 +486,7 @@
       /* Listas de agenda em linha fina, como a planilha (Mês: issue #465; Semana e Frios: #469): ações só em ícone,
          com o texto no tooltip (hover e foco de teclado). O tooltip abre PARA
          CIMA e alinhado à direita do botão: o `.tabela-wrap` tem overflow e
-         cortaria um balão para baixo ou para fora da última coluna. */
+         cortaria um balão para baixo ou para fora da última coluna. Exceção: a 1ª coluna do detalhe (`.ag-acoes`). */
       .tabela-compacta table {
         font-size: 0.75rem;
         /* Larguras FIXAS e iguais (issue #481): cada dia é uma <table> própria e, com `auto`, o conteúdo de cada
@@ -716,6 +716,13 @@
         font-weight: 600;
         white-space: nowrap;
         pointer-events: none;
+      }
+      /* Exceção (#628): no detalhe do lead as ações ficam na PRIMEIRA coluna, e o balão alinhado à direita
+         sairia pela borda esquerda do `.tabela-wrap` (cortado). Ali ele cresce para a direita. */
+      .ag-acoes .btn-icone[data-tip]:hover::after,
+      .ag-acoes .btn-icone[data-tip]:focus-visible::after {
+        left: 0;
+        right: auto;
       }
       /* ─── BADGES DE ESTADO ─── */
       .badge {
@@ -5213,6 +5220,7 @@
         }
 
         function abrir() {
+          _geracaoUsar++; // descarta um "Usar esta família" ainda no ar
           _lead = null;
           _telefoneDaBusca = '';
           _tentativa = null;
@@ -5239,9 +5247,19 @@
         }
 
         function fechar() {
+          _geracaoUsar++;
           _el('agendar-modal').style.display = 'none';
           _lead = null;
           _enviando = false;
+        }
+
+        /**
+         * ➕ Agendar do detalhe do lead (#629): o diálogo abre direto no formulário da família, com o que o
+         * cadastro tem — o mesmo passo "Usar esta família" da busca. Se o lead não carrega, fica a busca com o erro.
+         */
+        async function abrirFamilia(id) {
+          abrir();
+          await usar(id);
         }
 
         // ── passo 1: procurar ──
@@ -5302,12 +5320,16 @@
             '</button>';
         }
 
+        let _geracaoUsar = 0; // só a família do ÚLTIMO pedido preenche o formulário (#629)
         async function usar(id) {
+          const geracao = ++_geracaoUsar;
           _mostrar('ag-busca-erro', '');
           try {
             const doc = await ApiClient.get('/leads/' + encodeURIComponent(id));
+            if (geracao !== _geracaoUsar) return;
             _lead = { id: doc.id || id, lead: doc.lead || {} };
           } catch (e) {
+            if (geracao !== _geracaoUsar) return;
             if (e.sessaoExpirada) {
               fechar();
               AuthController.expirar(e.message);
@@ -5664,7 +5686,7 @@
           });
         }
 
-        return { iniciar, abrir };
+        return { iniciar, abrir, abrirFamilia };
       })();
 
       // ─── ReagendarDialog ─────────────────────────────────────────────────
@@ -8188,6 +8210,17 @@
         }
 
         /**
+         * ➕ Agendar (#629): as mesmas flags do botão do topo. Sem telefone não aparece: a tela do CRM não agenda
+         * lead só com `chatID` (o servidor recusa com 422, e o campo do formulário fica travado vazio).
+         */
+        function _botaoAgendar(lead) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR)) return '';
+          if (!lead.telefone) return '';
+          return '<button type="button" class="btn-acao" data-agendar>➕ Agendar</button>';
+        }
+
+        /**
          * 🔗 Unir a outra família (issue #512). Só com a flag de escrita, a flag própria, a permissão do login
          * (`GET /permissoes`, que já considera a flag do servidor). As regras de quem pode ser unido a quem (chatID,
          * bebê ativo repetido…) são do servidor: ele recusa com o motivo.
@@ -8291,8 +8324,13 @@
         }
 
         function _agendamento(a, doc) {
+          // As ações vêm na PRIMEIRA coluna (#628): a tabela rola na horizontal em tela estreita, e na
+          // última coluna os botões ficavam fora da vista.
           return (
             '<tr>' +
+            '<td class="ag-acoes">' +
+            _acoesDaLinha(_itemDe(doc, a)) +
+            '</td>' +
             '<td>' +
             esc(dataCurta(a.data)) +
             '</td>' +
@@ -8317,7 +8355,6 @@
             '<td>' +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
-            _acoesDaLinha(_itemDe(doc, a)) +
             '</td>' +
             '</tr>'
           );
@@ -8426,7 +8463,9 @@
               ? '<a class="btn-acao" href="' +
                 esc(wpp) +
                 '" target="_blank" rel="noopener">💬 Abrir conversa</a>'
-              : '') + _botaoUnir(lead);
+              : '') +
+            _botaoAgendar(lead) +
+            _botaoUnir(lead);
           const bebes = lead.bebes || [];
           const agendamentos = (lead.agendamentos || [])
             .slice()
@@ -8479,7 +8518,7 @@
             ')</h3>' +
             (agendamentos.length
               ? '<div class="tabela-wrap"><table><thead><tr>' +
-                '<th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
+                '<th><span class="sr-only">Ações</span></th><th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
                 '<th>Confirmação</th><th>PE</th><th></th>' +
                 '</tr></thead><tbody>' +
                 agendamentos.map((a) => _agendamento(a, resposta)).join('') +
@@ -9625,7 +9664,13 @@
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
-          AgendarDialog.iniciar({ aoCriar: atualizarAgora });
+          // Aberto pelo detalhe do lead (#629), o detalhe também mostra o agendamento novo.
+          AgendarDialog.iniciar({
+            aoCriar: () => {
+              atualizarAgora();
+              AcoesController.recarregarDetalhe();
+            },
+          });
           ReagendarDialog.iniciar({
             aoReagendar: () => {
               atualizarAgora();
@@ -9646,6 +9691,11 @@
               e.preventDefault();
               fecharLead();
               PropostaAba.abrir(linkProposta.getAttribute('href'));
+              return;
+            }
+            if (e.target.closest('[data-agendar]')) {
+              const doc = CrmState.lead.getDoc();
+              if (doc) AgendarDialog.abrirFamilia(doc.id);
               return;
             }
             const botao = e.target.closest(

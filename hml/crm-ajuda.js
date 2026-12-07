@@ -204,7 +204,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>O botão <b>➕ Agendar</b> marca a Primeira Experiência de uma família que você captou e <b>cria a linha na planilha sozinho</b>, no lugar certo. Acabou o "colar a linha": o sistema grava, e você só confere.</p>
         <ol>
-          <li><b>Procure a família primeiro.</b> Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
+          <li><b>Procure a família primeiro.</b> Atalho: no detalhe do lead, o botão <b>➕ Agendar</b> já abre o formulário com a família (desde a versão 3.53). Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
           <li><b>Preencha o formulário.</b> Os <b>9 dados são obrigatórios</b>, para família nova ou antiga, e o sistema <b>não deixa agendar</b> se algum faltar (nem pela tela, nem pela Alice): <b>nome do responsável, e-mail, nome completo do bebê, data de nascimento, sexo do bebê, se possui alguma alergia</b> (escreva "Nenhuma" se não tiver), <b>se é prematuro(a)</b> (Sim ou Não), <b>como chegou até nós</b> e a <b>turma</b>. Se o cadastro antigo da família não tiver o e-mail ou o responsável, o campo vem liberado para você completar. Além disso: telefone (família nova), o <b>horário</b> da Primeira Experiência e a <b>cobrança da PE</b>. A <b>turma é sugerida pelo nascimento</b> (Pitocos 2 a 6 meses, Sapecas 6 a 12, Exploradores 12 a 18, Artistas 18 meses a 2 anos, Atletas 2 a 4 anos). É só uma sugestão: se a turma que cabe no horário for outra, troque, e a sugestão não volta a mexer. Fora das faixas, escolha você.</li>
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
@@ -459,6 +459,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>Dados do responsável</b></td><td>Responsável, telefone, e-mail, canal de entrada, como conheceu a Baby Gym e data do primeiro contato.</td></tr>
             <tr><td><b>Recuperação</b></td><td>Etiquetas "Travado" (a equipe assumiu o lead) e "Reengajável" ou "Não reengajável" (sem telefone para contato).</td></tr>
             <tr><td><b>💬 Abrir conversa</b></td><td>Abre o WhatsApp com a família.</td></tr>
+            <tr><td><b>➕ Agendar</b></td><td>Marca uma Primeira Experiência para esta família, com o cadastro já preenchido (veja abaixo).</td></tr>
             <tr><td><b>Bebês</b></td><td>Um cartão por bebê: nome (👦/👧), nascimento, sexo, prematuro e alergia, quando cadastrados. Cada cartão tem o botão <b>📄 Gerar proposta</b>.</td></tr>
             <tr><td><b>Agendamentos</b></td><td>Todos os agendamentos, do mais recente ao mais antigo: data, hora, bebê, turma, status, confirmação, pagamento da PE, etiquetas Compareceu/Fechou e os botões de ação (veja abaixo).</td></tr>
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
@@ -469,7 +470,7 @@ const BGL_CRM_AJUDA = {
         </table></div>
         <h4>Ações nos agendamentos <small>(desde a versão 3.52)</small></h4>
         <ul>
-          <li>Cada agendamento em andamento tem, na última coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
+          <li>Cada agendamento em andamento tem, na primeira coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
           <li>Os botões seguem as mesmas regras da agenda: o CRM com escrita ligada, a permissão de desfazer e o agendamento com identificação da linha.</li>
           <li>Só o agendamento atual de cada bebê tem botões. Linha antiga não tem.</li>
           <li>Linha marcada "reagendar" (a família faltou e vai remarcar) tem só 💰 PE paga e 📅 Reagendar.</li>
@@ -477,6 +478,13 @@ const BGL_CRM_AJUDA = {
           <li>O clique abre o mesmo diálogo da agenda. Nada é gravado antes de você confirmar.</li>
           <li>Agendamento reagendado ou cancelado não tem botão.</li>
           <li>Depois da ação, o detalhe se atualiza e mostra o estado novo. Erros e avisos da ação, inclusive o link do WhatsApp Web quando a Alice não manda, aparecem dentro do próprio detalhe.</li>
+        </ul>
+        <h4>➕ Agendar pelo detalhe <small>(desde a versão 3.53)</small></h4>
+        <ul>
+          <li>Use para a família que ainda não agendou, ou para agendar outro bebê dela, sem procurar a família de novo.</li>
+          <li>O botão abre o mesmo diálogo do ➕ Agendar do topo, direto no formulário: telefone, responsável, e-mail, "como chegou" e o primeiro bebê já vêm preenchidos. Família com mais de um bebê: escolha o bebê no formulário.</li>
+          <li>Escolha o horário e a cobrança, revise e confirme, como no capítulo "Agendar uma Primeira Experiência". Depois de criar, o detalhe mostra o agendamento novo.</li>
+          <li>O botão só aparece quando o ➕ Agendar do topo aparece. Família sem telefone (só a conversa da Alice) não tem o botão: o CRM não agenda sem telefone.</li>
         </ul>
         <h4>Gerar proposta</h4>
         <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
@@ -679,6 +687,20 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.53',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: botão ➕ Agendar, que abre o formulário de agendamento com os dados da família já preenchidos (#629).',
+        ],
+        alterado: [],
+        corrigido: [
+          'Detalhe do lead: os botões dos agendamentos passam para a primeira coluna da tabela e aparecem sem rolar a tela para o lado (#628).',
+        ],
+        removido: [],
+      },
+    },
     {
       versao: '3.52',
       data: '2026-12-03',
