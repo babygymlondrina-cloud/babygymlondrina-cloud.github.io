@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.54',
+  APP_VERSION: '3.55',
   APP_DATE: '2026-12-07',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -63,12 +63,11 @@ const BGL_CONST = {
    * Londrina, `TZ`) em que o checkbox aparece; some em 2026-12-01.
    */
   /**
-   * Modos do proposta.html dentro do CRM (`?modo=`). `CONFIG` é a aba ⚙️ Configuração (issue #547):
-   * só o Config Editor, aberto sozinho. `HISTORICO` é o "📋 Minhas propostas" da aba 📝 Proposta:
-   * só o histórico. Sem `modo`, o formulário.
+   * Modos do proposta.html dentro do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
+   * 📋 Minhas propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
+   * aba ⚙️ Configuração, nativa.
    */
   PROPOSTA_MODO: {
-    CONFIG: 'config',
     HISTORICO: 'historico',
   },
   PROMO_BABY_FRIDAY: {
