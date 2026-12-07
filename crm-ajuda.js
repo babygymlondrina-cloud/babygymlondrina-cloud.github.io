@@ -51,7 +51,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários e dados da unidade (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, dados da unidade e Termos do aceite online (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -209,7 +209,8 @@ const BGL_CRM_AJUDA = {
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
             <ul>
-              <li><b>Pedir para gerar o PIX:</b> o sistema <b>gera o PIX no Mercado Pago</b> e a mãe recebe as duas mensagens pelo WhatsApp (o link do PIX e os dados do pagamento). É o único que fala com ela, e isso não se desfaz: a tela avisa antes de gravar. <b>Vale para qualquer família</b>, também a que você acabou de cadastrar pela tela. <b>Precisa do e-mail do responsável</b> (o Mercado Pago exige): sem ele a tela recusa e nada é criado. <b>O valor da PE</b> aparece num campo logo abaixo: a lista traz os valores que estão <b>valendo hoje</b> (cadastrados com início e fim) e já vem marcado o mais recente; escolha outro se for o caso. O valor que a mãe paga é o escolhido. Se nenhum valor estiver cadastrado, a tela avisa e pede para falar com o Michel. A validade do PIX é calculada pela aula (vence 12 horas antes dela, no mínimo 2 horas depois de gerado). Se o Michel ainda não tiver ligado o PIX por aqui, o sistema recusa ao confirmar e nada é criado.</li>
+              <li><b>PIX pelo provedor (Mercado Pago):</b> o sistema <b>gera o PIX no Mercado Pago</b> e a mãe recebe as duas mensagens pelo WhatsApp (o link do PIX e os dados do pagamento). É o único que fala com ela, e isso não se desfaz: a tela avisa antes de gravar. <b>Vale para qualquer família</b>, também a que você acabou de cadastrar pela tela. <b>Precisa do e-mail do responsável</b> (o Mercado Pago exige): sem ele a tela recusa e nada é criado. <b>O valor da PE</b> aparece num campo logo abaixo: a lista traz os valores que estão <b>valendo hoje</b> (cadastrados com início e fim) e já vem marcado o mais recente; escolha outro se for o caso. O valor que a mãe paga é o escolhido. Se nenhum valor estiver cadastrado, a tela avisa e pede para falar com o Michel. A validade do PIX é calculada pela aula (vence 12 horas antes dela, no mínimo 2 horas depois de gerado). Se o Michel ainda não tiver ligado o PIX por aqui, o sistema recusa ao confirmar e nada é criado.</li>
+              <li><b>Chave PIX enviada pelo sistema:</b> o sistema manda à mãe, pelo WhatsApp, a <b>chave PIX da unidade</b>, o valor e o copia-e-cola, <b>sem taxa de provedor</b>. O valor da PE aparece como na opção do provedor. <b>O sistema não confere o pagamento</b>: quando ela pagar, confira o comprovante e use 💰 Marcar PE paga. A linha fica como "PIX enviado" até lá. Só aparece se a unidade cadastrou a chave PIX na aba ⚙️ Configuração. Também fala com a mãe e não se desfaz.</li>
               <li><b>PIX já enviado:</b> você já mandou o PIX à mãe. Nada sai pelo sistema. Quando ela pagar, use 💰 Marcar PE paga.</li>
               <li><b>Não vai pagar a PE:</b> exige uma <b>justificativa</b> (no mínimo 10 caracteres). A PE fica como dispensada e nunca abate o plano.</li>
             </ul>
@@ -243,7 +244,7 @@ const BGL_CRM_AJUDA = {
             <ul>
               <li>Se a PE <b>já está paga</b>, o pagamento acompanha o novo horário e <b>nada é cobrado de novo</b>. A janela só avisa; você não escolhe nada.</li>
               <li>Se a PE foi <b>enviada por PIX à mão</b> ou está <b>dispensada</b>, continua do mesmo jeito.</li>
-              <li>Se ainda <b>falta pagar</b> (PIX gerado ou esperando), você escolhe, <b>sem opção marcada de início</b>: gerar um PIX novo (o PIX atual é cancelado no Mercado Pago e as mensagens do PIX novo saem à mãe), dizer que o PIX já foi enviado (o atual também é cancelado), ou dizer que ela não vai pagar (exige justificativa).</li>
+              <li>Se ainda <b>falta pagar</b> (PIX gerado ou esperando), você escolhe, <b>sem opção marcada de início</b>: gerar um PIX novo pelo provedor (o PIX atual é cancelado no Mercado Pago e as mensagens do PIX novo saem à mãe), mandar a chave PIX da unidade (o sistema manda a chave e o valor à mãe e você confere o comprovante), dizer que o PIX já foi enviado (o atual também é cancelado), ou dizer que ela não vai pagar (exige justificativa).</li>
             </ul>
           </li>
           <li>Clique em <b>Revisar e confirmar</b>, confira o resumo e clique em <b>✅ Confirmar e reagendar</b>. Reagendar cria uma linha e encerra outra, e a tela não desfaz.</li>
@@ -270,6 +271,7 @@ const BGL_CRM_AJUDA = {
           <li><b>☑️ Só marcar, sem mensagem</b>: marca o Fechou e não manda nada.</li>
           <li><b>Cancelar</b>: não marca nada.</li>
         </ul>
+        <p><b>O Fechou também pode ser marcado sozinho.</b> Quando a família aceita o plano na página de planos e o PIX do plano é pago, o sistema marca o Fechou e manda a mensagem de boas-vindas padrão, sem esta janela. No histórico, a origem aparece como "Pagamento online (PIX do plano)".</p>
         <p>Se a janela não conseguir carregar o texto, o Fechou <b>não é marcado</b> e a tela avisa: tente de novo. Se o envio automático estiver desligado, a janela avisa e oferece <b>📲 Abrir no WhatsApp Web com este texto</b>; marcar então não manda mensagem.</p>
         <p>A mensagem só sai <b>uma vez</b>, no momento em que o agendamento passa de "não fechou" para "fechou": clicar de novo, ou a planilha reenviar a linha, não repete a mensagem (nem a editada).</p>
         <p>Texto enviado (o que está entre colchetes muda por família):</p>
@@ -370,6 +372,7 @@ const BGL_CRM_AJUDA = {
           <li>Ao entrar na aba, a tela já rola até hoje e deixa uma faixa do dia anterior à vista: role para cima para ver os dias passados.</li>
           <li>Hoje leva o selo <b>hoje</b>. Os dias passados levam o selo <b>já passou</b> e fundo mais apagado.</li>
           <li>Nada é escondido: quem já fechou continua na lista, com o selo Fechou.</li>
+          <li><b>Família que faltou e vai remarcar</b> <small>(desde a versão 3.52)</small>: a linha marcada "reagendar" aparece na Semana e no Mês com o selo <b>A remarcar</b> na coluna Confirmação. Ela só tem 💰 PE paga e 📅 Reagendar e entra na contagem de agendamentos do dia e do mês. O Painel do Dia não a mostra. Depois de reagendar, a linha sai e a nova aparece na data nova.</li>
           <li>Colunas: hora, bebê, mãe, turma, telefone, confirmação, PE e as ações. Cada dia é uma tabela de <b>linha fina, como a do Mês</b>, com as colunas alinhadas de um dia para o outro e a coluna dos botões chamada <b>Ações</b>: as ações são só o símbolo (🔍 Detalhe, ✅ Presença, 🤝 Fechou, 📤 Enviar proposta, 💰 PE paga, 📅 Reagendar, 🚫 Cancelar — só enquanto a presença não foi marcada —, 💬 Conversa), com o nome ao passar o mouse; a linha inteira acende e o cabeçalho de cada dia fica fixo ao descer (em telas a partir de 1200px).</li>
         </ul>
         <h4>Mês</h4>
@@ -391,22 +394,23 @@ const BGL_CRM_AJUDA = {
         <p>A aba <b>📊 Resumo</b> mostra os 9 indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA". Ela só mostra números: não grava nada.</p>
         <h4>O que cada cartão mostra</h4>
         <ul>
-          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Por isso ele quase sempre parece menor que os outros.</li>
+          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>.</li>
           <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
           <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
-          <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Confirmações → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
-          <li>Ao lado do mês atual, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
+          <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Agendamentos → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
+          <li>Num mês fechado, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
         </ul>
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
-          <li><b>Conversões</b>: Leads → Agendamentos, Confirmações → Comparecimento, Comparecimento → Fechamento e Lead → Fechamento.</li>
-          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Agendamento reagendado ou cancelado não conta.</li>
+          <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento e Lead → Fechamento.</li>
+          <li><b>As conversões são por coorte</b> <small>(desde a versão 3.52)</small>. Leads → Agendamentos e Lead → Fechamento olham os leads captados no mês, mesmo que a Primeira Experiência caia no mês seguinte. Agendamentos → Comparecimento olha os agendamentos do mês com data já passada, inclusive a falta que foi remarcada. Por isso toda conversão fica entre 0% e 100%.</li>
+          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Nos volumes, agendamento reagendado ou cancelado não conta. Exceção: na conversão Agendamentos → Comparecimento, a falta remarcada conta como agendamento já passado.</li>
         </ul>
         <h4>Como ler os números</h4>
         <ul>
           <li><b>—</b> quer dizer "sem base para calcular" (por exemplo, nenhum lead no mês). Não é o mesmo que <b>0%</b>.</li>
-          <li>A conversão <b>Confirmações → Comparecimento pode passar de 100%</b>: quem não confirmou no dia anterior também aparece. O número é real. Por isso o cartão mostra os dois valores abaixo do percentual (por exemplo, "34 comparecimentos ÷ 33 confirmados").</li>
+          <li>O cartão de cada conversão mostra os dois valores abaixo do percentual (por exemplo, "30 comparecimentos ÷ 33 agendamentos já passados").</li>
           <li>Os <b>planos fechados</b> do CRM podem ser um pouco mais que os da planilha: a planilha desconta o contrato de R$ 0, e o CRM não conhece o valor do contrato.</li>
           <li>A aba atualiza com o botão <b>↻ Atualizar</b> e sozinha a cada poucos minutos, como as outras.</li>
         </ul>
@@ -428,7 +432,8 @@ const BGL_CRM_AJUDA = {
         <h4>O card</h4>
         <ul>
           <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
-          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Fresco</b> (menos de 15 dias), <b>Envelhecido</b> (de 15 a 90 dias) e <b>Vencido</b> (mais de 90 dias). Os limites são os mesmos da aba Frios. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
+          <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado fica vazia, porque fechado não envelhece.</li>
           <li>Clique no nome para abrir o detalhe da família.</li>
           <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
         </ul>
@@ -455,18 +460,30 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>Recuperação</b></td><td>Etiquetas "Travado" (a equipe assumiu o lead) e "Reengajável" ou "Não reengajável" (sem telefone para contato).</td></tr>
             <tr><td><b>💬 Abrir conversa</b></td><td>Abre o WhatsApp com a família.</td></tr>
             <tr><td><b>Bebês</b></td><td>Um cartão por bebê: nome (👦/👧), nascimento, sexo, prematuro e alergia, quando cadastrados. Cada cartão tem o botão <b>📄 Gerar proposta</b>.</td></tr>
-            <tr><td><b>Agendamentos</b></td><td>Todos os agendamentos, do mais recente ao mais antigo: data, hora, bebê, turma, status, confirmação, pagamento da PE e etiquetas Compareceu/Fechou.</td></tr>
+            <tr><td><b>Agendamentos</b></td><td>Todos os agendamentos, do mais recente ao mais antigo: data, hora, bebê, turma, status, confirmação, pagamento da PE, etiquetas Compareceu/Fechou e os botões de ação (veja abaixo).</td></tr>
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
             <tr><td><b>Propostas</b></td><td>As propostas já geradas para esta família (veja abaixo).</td></tr>
             <tr><td><b>Comunicações</b></td><td>As mensagens que o sistema mandou para a família, com data, tipo, quem mandou, se saiu e o texto (veja abaixo).</td></tr>
             <tr><td><b>Histórico de alterações</b></td><td>Quem mudou o quê neste lead e quando: presença, fechou, pagamento da PE, anotações, dados corrigidos, famílias unidas (veja abaixo).</td></tr>
           </tbody>
         </table></div>
+        <h4>Ações nos agendamentos <small>(desde a versão 3.52)</small></h4>
+        <ul>
+          <li>Cada agendamento em andamento tem, na última coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
+          <li>Os botões seguem as mesmas regras da agenda: o CRM com escrita ligada, a permissão de desfazer e o agendamento com identificação da linha.</li>
+          <li>Só o agendamento atual de cada bebê tem botões. Linha antiga não tem.</li>
+          <li>Linha marcada "reagendar" (a família faltou e vai remarcar) tem só 💰 PE paga e 📅 Reagendar.</li>
+          <li><b>Editar a proposta</b> fecha o detalhe e abre a aba 📝 Proposta.</li>
+          <li>O clique abre o mesmo diálogo da agenda. Nada é gravado antes de você confirmar.</li>
+          <li>Agendamento reagendado ou cancelado não tem botão.</li>
+          <li>Depois da ação, o detalhe se atualiza e mostra o estado novo. Erros e avisos da ação, inclusive o link do WhatsApp Web quando a Alice não manda, aparecem dentro do próprio detalhe.</li>
+        </ul>
         <h4>Gerar proposta</h4>
         <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
+          <li>A coluna <b>Abertura</b> mostra "👀 abriu há 2 h (3×)" (quando foi a última abertura e quantas vezes a família abriu o link) ou "ainda não abriu". O botão <b>🔗 Abrir</b> não conta como abertura da família. Link aberto antes desta versão aparece como "ainda não abriu". O traço "—" quer dizer que a contagem de aberturas está desligada. O link aberto pelo CRM leva <code>?equipe=1</code> na barra de endereço: não copie esse endereço para a família, porque as aberturas dela não contariam.</li>
           <li>A lista carrega depois do resto do detalhe ("Carregando…"). Se falhar, aparece a mensagem na própria seção.</li>
           <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas direto no proposta.html sem passar pelo CRM, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
         </ul>
@@ -480,7 +497,7 @@ const BGL_CRM_AJUDA = {
         <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
         <ul>
           <li>É onde se responde "quem mexeu nisso?". A lista mostra a mais nova primeiro: data e hora, o que mudou (com <b>de → para</b> quando há), quem fez e o agendamento.</li>
-          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
+          <li><b>Quem</b> é o e-mail de quem clicou no CRM. Para o resto aparece a origem: Planilha, Make (Alice), Make (automático), Sistema (automático), Pagamento online (PIX do plano), Carga de dados ou "Origem não identificada". Quando a origem informa um nome de cenário ou script, ele aparece entre parênteses.</li>
           <li><b>"Planilha" é a porta por onde a mudança chegou, não quem digitou.</b> Uma edição feita à mão na planilha só aparece depois da próxima sincronização, em até cerca de 30 minutos. O que o Make escreve direto na planilha também aparece como "Planilha".</li>
           <li>Nas anotações pós-PE e nos dados corrigidos, o histórico diz <b>qual campo</b> mudou ("Alterou a anotação pós-PE Análise"), nunca o texto novo.</li>
           <li><b>Lista vazia não quer dizer que ninguém mexeu.</b> O histórico só começa quando o registro entrou no ar: o que mudou antes disso não aparece.</li>
@@ -662,6 +679,67 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.52',
+      data: '2026-12-03',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: a tabela Agendamentos tem os mesmos botões da agenda (presença, fechou, proposta, PE paga, reagendar, cancelar e desfazer). O detalhe se atualiza depois da ação (#612).',
+          'Quadro: botões Todos, Quente, Esfriando e Frio filtram os cards pela idade. A aba abre em Quente (#613).',
+          'Semana e Mês: a família que faltou e vai remarcar (marcada "reagendar") aparece com o selo A remarcar e os botões 💰 PE paga e 📅 Reagendar. O detalhe do lead tem os mesmos dois botões (#616).',
+        ],
+        alterado: [
+          'Quadro: os rótulos de idade passam de Fresco/Envelhecido/Vencido para Quente/Esfriando/Frio (#613).',
+          'Resumo: as conversões são por coorte, e Confirmações → Comparecimento virou Agendamentos → Comparecimento (#614).',
+        ],
+        corrigido: [
+          'Resumo: acabaram os percentuais acima de 100%. O mês em andamento aparece como parcial, sem seta nem cor de variação (#614).',
+        ],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.51',
+      data: '2026-12-02',
+      mudancas: {
+        adicionado: [
+          'No ➕ Agendar e no 📅 Reagendar há uma cobrança nova da PE: "Chave PIX enviada pelo sistema". O sistema manda à mãe a chave PIX da unidade, o valor e o copia-e-cola, sem taxa de provedor. Ele não confere o pagamento: você confere o comprovante e marca 💰 PE paga (#593).',
+          'O histórico de comunicações do lead mostra a mensagem "Chave PIX" (#593).',
+        ],
+        alterado: [
+          'A cobrança "Pedir para gerar o PIX" agora se chama "PIX pelo provedor (Mercado Pago)". As opções de cobrança só aparecem quando o servidor consegue fazê-las (#593).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.50',
+      data: '2026-12-01',
+      mudancas: {
+        adicionado: [
+          'A aba ⚙️ Configuração tem um doc novo, Termos (texto e versão do aceite online). Sem ele, o botão de aceite não aparece na página da família (#541).',
+          'No Histórico de alterações do lead, a origem "Pagamento online (PIX do plano)" mostra o Fechou marcado pelo pagamento do plano (#542).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.49',
+      data: '2026-12-01',
+      mudancas: {
+        adicionado: [
+          'Na lista Propostas do detalhe do lead, a coluna Abertura mostra se a família abriu o link ("👀 abriu há 2 h (3×)") ou "ainda não abriu". A abertura pelo botão Abrir da equipe não conta (#538).',
+        ],
+        alterado: [
+          'A página de planos da família carrega a proposta pela API do sistema, não mais direto do banco de dados (#534).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.48',
       data: '2026-11-30',

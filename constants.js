@@ -6,8 +6,33 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.49',
-  APP_DATE: '2026-11-30',
+  APP_VERSION: '3.53',
+  APP_DATE: '2026-12-07',
+  /**
+   * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
+   * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
+   * `'hml'` = só a página servida em `/hml/` (nasce assim) · `true` = todos. Também exige o aceite
+   * disponível na API, os termos e os textos `aceite*` do `config/messages`.
+   */
+  FLAG_ACEITE_ONLINE: 'hml',
+  /**
+   * Códigos do aceite online que a `planos.html` compara (issues #541 e #542). Espelham o servidor
+   * (`functions/pix-plano.js` e `functions/aceite.js`); `tests/planos-aceite.spec.js` compara.
+   */
+  ACEITE: {
+    STATUS: {
+      PIX_GERADO: 'pix_gerado',
+      PAGO: 'pago',
+      EXPIRADO: 'expirado',
+      CANCELADO: 'cancelado',
+      // Modo chave PIX (#593): a chave foi entregue; ninguém confere o pagamento por aqui.
+      CHAVE_ENVIADA: 'chave_enviada',
+    },
+    // `modo` do pagamento do plano na resposta pública: ausente = provedor (como sempre foi).
+    MODO: { CHAVE_PIX: 'chave_pix' },
+    RECUSA: { TERMOS_MUDARAM: 'termos_mudaram', JA_PAGO: 'ja_pago' },
+    MOTIVO_PIX: { DESLIGADO: 'desligado' },
+  },
   PLANO: {
     ANUAL: 'anual',
     SEMESTRAL: 'semestral',
@@ -132,6 +157,7 @@ const BGL_CONST = {
       INTEGRACAO: 'integracao',
       BACKFILL: 'backfill',
       API: 'api',
+      PAGAMENTO_ONLINE: 'pagamento_online',
       DESCONHECIDA: 'desconhecida',
     },
     /**
@@ -204,6 +230,7 @@ const BGL_CONST = {
       GERAR_PIX: 'gerar_pix',
       PIX_ENVIADO: 'pix_enviado',
       NAO_PAGA: 'nao_paga',
+      CHAVE_PIX: 'chave_pix',
     },
     /**
      * Faixas de idade (em MESES, `de` inclusive e `ate` exclusivo) que SUGEREM a turma

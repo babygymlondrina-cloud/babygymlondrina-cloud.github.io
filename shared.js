@@ -25,7 +25,17 @@ function configDocId(id) {
 // ─── Dados da unidade (issue #527) ───────────────────────────────────────────
 // Campos de config/dadosUnidade que a família vê. Desde a #563 NÃO há padrão no código:
 // o doc é a única fonte, e campo que falta faz a página falhar fechado (ConfigNegocio).
-const BGL_UNIDADE_CAMPOS = ['nome', 'cidade', 'whatsapp', 'address', 'instagram', 'recebedor'];
+// `chavePix` (#593) é a chave PIX da unidade (e-mail, telefone +55…, CPF/CNPJ ou chave aleatória) do modo chave
+// PIX: opcional — vazia, o modo não existe. Mora aqui para a aba ⚙️ Configuração a mostrar e editar.
+const BGL_UNIDADE_CAMPOS = [
+  'nome',
+  'cidade',
+  'whatsapp',
+  'address',
+  'instagram',
+  'recebedor',
+  'chavePix',
+];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
 // vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
@@ -178,7 +188,9 @@ function apiBaseUrl() {
 //
 // `getToken` é injetado: cada página guarda o ID token de um jeito (o crm.html
 // pelo `AuthController`, o proposta.html direto no `window._fb`). Sem token, é
-// sessão expirada.
+// sessão expirada. `getToken` AUSENTE (`criar({ getToken: null })`) é o pedido
+// PÚBLICO, sem `Authorization` — usado pelo planos.html nas rotas `/publico/*`
+// (issue #534); aí não existe sessão para expirar.
 const ApiHttp = (function () {
   function criar({ getToken, tag = '[API]' }) {
     function _erro(mensagem, extras) {
@@ -204,13 +216,18 @@ const ApiHttp = (function () {
       const url = new URL(base + caminho);
       Object.entries(params || {}).forEach(([k, v]) => url.searchParams.set(k, v));
 
-      const token = await getToken();
-      if (!token) {
-        throw _erro('Sua sessão expirou. Entre de novo com o Google.', { sessaoExpirada: true });
+      let token = null;
+      if (getToken) {
+        token = await getToken();
+        if (!token) {
+          throw _erro('Sua sessão expirou. Entre de novo com o Google.', { sessaoExpirada: true });
+        }
       }
 
       // O Bearer vem DEPOIS dos extras: header extra nunca troca quem assina.
-      const headers = { ...(extras || {}), Authorization: 'Bearer ' + token };
+      // Pedido público (sem `getToken`) não leva `Authorization`.
+      const headers = { ...(extras || {}) };
+      if (token) headers.Authorization = 'Bearer ' + token;
       const init = { method: metodo, headers };
       if (body !== undefined) {
         headers['Content-Type'] = 'application/json; charset=utf-8';
@@ -259,8 +276,10 @@ const ApiHttp = (function () {
       }
       if (!res.ok) {
         const motivo = corpo && corpo.erro ? corpo.erro : 'motivo não informado';
+        // `codigo` = o `erro` que a rota devolveu (ex.: `termos_mudaram`, `ja_pago`): a tela decide por ele.
         throw _erro('A API recusou a requisição: ' + motivo, {
           motivo: (corpo && corpo.motivo) || null,
+          codigo: (corpo && corpo.erro) || null,
         });
       }
       return corpo;
@@ -276,63 +295,6 @@ const ApiHttp = (function () {
   }
 
   return { criar };
-})();
-
-// ─── DiscountStrategy ────────────────────────────────────────────────────────
-// Strategy pattern — resolve qual desconto está ativo e se aplica ao plano.
-// Depende de BGL_CONST (constants.js deve ser carregado antes).
-const DiscountStrategy = (function () {
-  function resolve(data) {
-    const isHoje =
-      data.tipo !== BGL_CONST.TIPO.RENOVACAO &&
-      data.created &&
-      Date.now() - data.created < 86400000;
-    const desc = data.desconto;
-    // `modo` ausente = todas as parcelas (links antigos). Modo desconhecido
-    // ignora o desconto: aplicar um 50% de "1ª parcela" em todas as parcelas
-    // venderia o plano pela metade do preço.
-    const modo = desc && desc.modo ? desc.modo : BGL_CONST.MODO_DESCONTO.TODAS;
-    const modoValido = Object.values(BGL_CONST.MODO_DESCONTO).includes(modo);
-    const especial = desc && desc.exp && Date.now() < desc.exp && desc.pct > 0 && modoValido;
-    return especial
-      ? {
-          pct: desc.pct,
-          motivo: desc.motivo,
-          exp: desc.exp,
-          tipo: BGL_CONST.DESCONTO.ESPECIAL,
-          planos: desc.planos,
-          modo,
-        }
-      : isHoje
-        ? {
-            pct: 5,
-            motivo: 'Primeiro dia',
-            exp: data.created + 86400000,
-            tipo: BGL_CONST.DESCONTO.HOJE,
-          }
-        : null;
-  }
-  function appliesTo(ad, plano) {
-    if (!ad) return false;
-    if (ad.tipo === BGL_CONST.DESCONTO.HOJE)
-      return plano === BGL_CONST.PLANO.ANUAL || plano === BGL_CONST.PLANO.SEMESTRAL;
-    if (ad.tipo === BGL_CONST.DESCONTO.ESPECIAL) return !ad.planos || ad.planos.includes(plano);
-    return false;
-  }
-  /** Desconto no modo "só na 1ª parcela" (issue #496) que se aplica a este plano. */
-  function isPrimeiraParcela(ad, plano) {
-    return !!ad && ad.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA && appliesTo(ad, plano);
-  }
-  /**
-   * O desconto vence o PIX de 5% e dispensa o aviso dele? Em todas as parcelas,
-   * vale quando `pct >= 5`. No modo "1ª parcela" vale sempre: o PIX desse plano
-   * não ganha desconto extra (a equipe dá só se a família pedir).
-   */
-  function substituiPix(ad) {
-    if (!ad) return false;
-    return ad.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA || ad.pct >= 5;
-  }
-  return { resolve, appliesTo, isPrimeiraParcela, substituiPix };
 })();
 
 // ─── AuthSession ─────────────────────────────────────────────────────────────
@@ -419,6 +381,19 @@ const BrowserEnv = (function () {
   return { isIos, isInAppBrowser, browserRecomendado };
 })();
 
+// ─── linkDaEquipe ────────────────────────────────────────────────────────────
+// Issue #538: todo link de `planos.html` que a EQUIPE abre leva `equipe=1` na query (antes do `#`),
+// para a abertura dela não contar como abertura da família. UMA regra só: crm.html e proposta.html.
+function linkDaEquipe(url) {
+  try {
+    const u = new URL(url);
+    u.searchParams.set('equipe', '1');
+    return u.toString();
+  } catch (e) {
+    return url;
+  }
+}
+
 // ─── PropostaNoCrm ───────────────────────────────────────────────────────────
 // Issue #546: a proposta vive dentro do CRM (aba 📝 Proposta, issue #532). O
 // proposta.html aberto direto (link da planilha, link antigo, favorito) vai para
@@ -475,6 +450,13 @@ const ConfigNegocio = (function () {
       planos: true,
     },
     pix: { unidade: ['recebedor'], mensagens: [], planos: false },
+    // Modo chave PIX (#593): o que a PE precisa para MANDAR a chave. OPCIONAL (não está em CONSUMIDORES):
+    // enquanto a unidade não escolhe o modo, faltar isto é aviso do diagnóstico, nunca erro.
+    chavePix: {
+      unidade: ['chavePix', 'recebedor', 'cidade'],
+      mensagens: ['chavePixPe'],
+      planos: false,
+    },
   };
   const PLANOS = ['anual', 'semestral', 'trimestral'];
 
@@ -490,7 +472,10 @@ const ConfigNegocio = (function () {
    */
   function faltando(estado, consumidor) {
     const req = REQUISITOS[consumidor] || {
-      unidade: BGL_UNIDADE_CAMPOS,
+      // `chavePix` é opcional: consumidor desconhecido não a exige (só quem usa o modo chave).
+      unidade: BGL_UNIDADE_CAMPOS.filter(function (c) {
+        return c !== 'chavePix';
+      }),
       mensagens: [].concat(REQUISITOS.planos.mensagens, REQUISITOS.proposta.mensagens),
       planos: true,
     };
@@ -516,8 +501,10 @@ const ConfigNegocio = (function () {
     return falta;
   }
 
-  /** Os consumidores que o diagnóstico confere (todos). */
-  const CONSUMIDORES = Object.keys(REQUISITOS);
+  /** Os consumidores que o diagnóstico confere como OBRIGATÓRIOS (as duas páginas e o PIX do servidor). */
+  const CONSUMIDORES = ['planos', 'proposta', 'pix'];
+  /** Os opcionais: o que falta é AVISO (o modo chave PIX só existe com isto preenchido). */
+  const OPCIONAIS = ['chavePix'];
 
-  return { faltando, CONSUMIDORES };
+  return { faltando, CONSUMIDORES, OPCIONAIS };
 })();

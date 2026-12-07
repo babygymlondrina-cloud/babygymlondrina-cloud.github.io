@@ -1342,12 +1342,202 @@
         color: var(--text-light);
         cursor: pointer;
       }
+
+      /* ── Aceite online (#541, #542) ───────────────────────────────────────────── */
+      .btn-aceitar {
+        width: 100%;
+        margin-bottom: 0.6rem;
+        padding: 0.95rem;
+        border: none;
+        border-radius: 14px;
+        background: var(--purple);
+        color: var(--white);
+        font-family: 'Outfit', sans-serif;
+        font-size: 1rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: var(--shadow-sm);
+      }
+      .aceite-overlay {
+        position: fixed;
+        inset: 0;
+        z-index: 210;
+        background: rgba(0, 0, 0, 0.45);
+        display: flex;
+        align-items: flex-end;
+        animation: fadeIn 0.2s ease;
+      }
+      .aceite-sheet {
+        position: relative;
+        width: 100%;
+        background: var(--white);
+        border-radius: 20px 20px 0 0;
+        padding: 1.4rem 1.2rem 2rem;
+        max-height: 90vh;
+        overflow-y: auto;
+        animation: slideUp 0.25s ease;
+      }
+      .aceite-x {
+        position: absolute;
+        top: 0.6rem;
+        right: 0.8rem;
+        border: none;
+        background: none;
+        font-size: 1.6rem;
+        line-height: 1;
+        color: var(--text-light);
+        cursor: pointer;
+      }
+      .aceite-titulo {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.15rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.3rem;
+        padding-right: 1.6rem;
+      }
+      .aceite-resumo {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      .aceite-valor {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.5rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin: 0.2rem 0 0.8rem;
+      }
+      .aceite-termos {
+        max-height: 30vh;
+        overflow-y: auto;
+        white-space: pre-wrap;
+        font-size: 0.8rem;
+        line-height: 1.45;
+        color: var(--text);
+        border: 1.5px solid var(--orange-light);
+        border-radius: var(--radius-sm);
+        background: var(--cream);
+        padding: 0.7rem 0.8rem;
+      }
+      .aceite-versao {
+        font-size: 0.7rem;
+        color: var(--text-light);
+        margin: 0.25rem 0 0.7rem;
+      }
+      .aceite-caixa {
+        display: flex;
+        gap: 0.55rem;
+        align-items: flex-start;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text);
+        margin-bottom: 0.9rem;
+        cursor: pointer;
+      }
+      .aceite-caixa input {
+        width: 1.15rem;
+        height: 1.15rem;
+        margin-top: 0.1rem;
+        accent-color: var(--purple);
+      }
+      .aceite-msg {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        margin-bottom: 0.8rem;
+      }
+      .aceite-msg-erro {
+        color: var(--pink-hot);
+      }
+      .aceite-pix {
+        text-align: center;
+        margin-bottom: 0.8rem;
+      }
+      .aceite-pix-titulo {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--text);
+        margin-bottom: 0.6rem;
+      }
+      .aceite-qr {
+        width: 11rem;
+        height: 11rem;
+        margin: 0 auto 0.6rem;
+      }
+      .aceite-emv {
+        width: 100%;
+        resize: none;
+        font-family: monospace;
+        font-size: 0.7rem;
+        color: var(--text);
+        border: 1.5px solid var(--orange-light);
+        border-radius: var(--radius-sm);
+        padding: 0.5rem;
+        word-break: break-all;
+      }
+      .aceite-copiar {
+        width: 100%;
+        margin: 0.4rem 0;
+        padding: 0.7rem;
+        border: 1.5px solid var(--purple);
+        border-radius: var(--radius-sm);
+        background: none;
+        color: var(--purple-dark);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .aceite-chave-texto {
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--text);
+        white-space: pre-line;
+        margin-bottom: 0.6rem;
+      }
+      .aceite-chave-conferencia {
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
+      .aceite-pix-validade {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-light);
+      }
+      .aceite-ticket {
+        display: block;
+        margin-top: 0.4rem;
+        font-size: 0.8rem;
+        font-weight: 700;
+        color: var(--purple);
+      }
+      .aceite-confirmar {
+        width: 100%;
+        padding: 0.9rem;
+        border: none;
+        border-radius: 14px;
+        background: var(--purple);
+        color: var(--white);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.95rem;
+        font-weight: 800;
+        cursor: pointer;
+      }
+      .aceite-confirmar:disabled {
+        opacity: 0.4;
+        cursor: not-allowed;
+      }
     </style>
     <!-- Configuração do app (inlined — sem dependência de arquivo externo) -->
     <script src="config.js"></script>
     <script src="constants.js"></script>
+    <script src="crm-config.js"></script>
     <script src="shared.js"></script>
-    <!-- Stubs: preenchidos pelo RemoteConfig (Firestore) antes do render -->
+    <!-- Preço e desconto: fonte única (issue #540), a mesma que as Functions usam -->
+    <script src="functions/preco-plano.js"></script>
+    <!-- Stubs: preenchidos pelo RemoteConfig (API pública) antes do render -->
     <script>
       window.BGL_MESSAGES = window.BGL_MESSAGES || {};
       window.BGL_PLANOS = window.BGL_PLANOS || {};
@@ -1862,6 +2052,12 @@
                 <div class="cta-hint" id="cta-hint"></div>
                 <div class="cta-title cta-selected" id="cta-title">Ótima escolha! 🎉</div>
                 <div class="cta-sub cta-selected" id="cta-sub" style="margin-bottom: 1rem"></div>
+                <button
+                  class="btn-aceitar"
+                  id="btn-aceitar"
+                  type="button"
+                  style="display: none"
+                ></button>
                 <a
                   class="btn-wpp-client cta-selected"
                   href="#"
@@ -1933,6 +2129,58 @@
           <!-- preenchido por _initPlanData() com BGL_CONFIG (config/dadosUnidade) -->
         </div>
 
+        <!-- ACEITE ONLINE MODAL (#541, #542) -->
+        <div
+          class="aceite-overlay"
+          id="aceite-overlay"
+          style="display: none"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="aceite-titulo"
+        >
+          <div class="aceite-sheet">
+            <button class="aceite-x" id="aceite-fechar" type="button" aria-label="Fechar">×</button>
+            <div class="aceite-titulo" id="aceite-titulo"></div>
+            <div class="aceite-resumo" id="aceite-resumo"></div>
+            <div class="aceite-valor" id="aceite-valor"></div>
+            <div id="aceite-termos-bloco">
+              <div class="aceite-termos" id="aceite-termos" tabindex="0"></div>
+              <div class="aceite-versao" id="aceite-versao"></div>
+            </div>
+            <label class="aceite-caixa" id="aceite-caixa">
+              <input type="checkbox" id="aceite-check" />
+              <span id="aceite-caixa-texto"></span>
+            </label>
+            <div class="aceite-msg" id="aceite-msg" role="status" style="display: none"></div>
+            <div class="aceite-pix" id="aceite-pix" style="display: none">
+              <div class="aceite-pix-titulo" id="aceite-pix-titulo"></div>
+              <img class="aceite-qr" id="aceite-qr" alt="QR Code PIX" style="display: none" />
+              <textarea class="aceite-emv" id="aceite-emv" readonly rows="4"></textarea>
+              <button class="aceite-copiar" id="aceite-copiar" type="button"></button>
+              <div class="aceite-pix-validade" id="aceite-pix-validade"></div>
+              <a
+                class="aceite-ticket"
+                id="aceite-ticket"
+                target="_blank"
+                rel="noopener noreferrer"
+                style="display: none"
+              ></a>
+            </div>
+            <!-- Modo chave PIX (#593): a chave da unidade, sem QR, sem link e sem conferência automática -->
+            <div class="aceite-pix" id="aceite-chave" style="display: none">
+              <div class="aceite-pix-titulo" id="aceite-chave-titulo"></div>
+              <div class="aceite-chave-texto" id="aceite-chave-instrucao"></div>
+              <input class="aceite-emv" id="aceite-chave-valor" type="text" readonly />
+              <button class="aceite-copiar" id="aceite-chave-copiar-chave" type="button"></button>
+              <textarea class="aceite-emv" id="aceite-chave-emv" readonly rows="4"></textarea>
+              <button class="aceite-copiar" id="aceite-chave-copiar-emv" type="button"></button>
+              <div class="aceite-pix-validade" id="aceite-chave-validade"></div>
+              <div class="aceite-chave-conferencia" id="aceite-chave-conferencia"></div>
+            </div>
+            <button class="aceite-confirmar" id="aceite-confirmar" type="button" disabled></button>
+          </div>
+        </div>
+
         <!-- SCHEDULE PICKER MODAL -->
         <div class="schedule-overlay" id="schedule-overlay" style="display: none">
           <div class="schedule-sheet" id="schedule-sheet">
@@ -1959,36 +2207,7 @@
       </div>
     </div>
     <script>
-      // msg() e DiscountStrategy definidos em shared.js
-
-      // ─── PriceFormatter ───────────────────────────────────────────────────────
-      // Utilitários puros de parse/format BRL. Sem dependências de negócio.
-      const PriceFormatter = (function () {
-        function parseBRL(str) {
-          return parseFloat(str.replace(/\./g, '').replace(',', '.'));
-        }
-        function formatBRL(n) {
-          // toLocaleString em vez de toFixed().replace() — o antigo não colocava
-          // separador de milhar (achado 20/09/2026: calcPixEfetivo já usava o
-          // jeito certo, formatBRL não).
-          return n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-        }
-        function parseInstallments(str) {
-          const m = str.match(/(\d+)x de R\$([\d,.]+)/);
-          if (!m) return null;
-          return { n: parseInt(m[1]), val: parseBRL(m[2]) };
-        }
-        function parsePorAula(str) {
-          const m = str.match(/R\$([\d,.]+)/);
-          if (!m) return null;
-          return parseBRL(m[1]);
-        }
-        // Valor da PE nos textos: inteiro fica "47", promoção fica "23,50" (não "23.5").
-        function formatPE(n) {
-          return Number.isInteger(n) ? String(n) : formatBRL(n);
-        }
-        return { parseBRL, formatBRL, formatPE, parseInstallments, parsePorAula };
-      })();
+      // msg() definido em shared.js; preço e desconto (BGL_PRECO) em functions/preco-plano.js
 
       // ─── AppState ─────────────────────────────────────────────────────────────
       // Singleton com getters/setters internos e namespaces (lead, discount, ui).
@@ -2105,8 +2324,6 @@
         return { gaEvent, gaId, trackFechamento, PLANO_NOMES };
       })();
 
-      // DiscountStrategy definido em shared.js
-
       // ─── LinkEncoder ──────────────────────────────────────────────────────────
       // Kill switch + encode/decode Base64 + encurtamento is.gd.
       const LinkEncoder = (function () {
@@ -2132,143 +2349,22 @@
       })();
 
       // ─── PriceCalculator ──────────────────────────────────────────────────────
-      // Facade de cálculos de preço. Delega parsing a PriceFormatter e lógica de
-      // desconto a DiscountStrategy.
+      // Só a parte com DOM: lê os data-* do botão e o estado da página e delega
+      // a regra ao BGL_PRECO (functions/preco-plano.js, fonte única de preço).
       const PriceCalculator = (function () {
-        function calcDescontoAula(porAulaStr, pct) {
-          const val = PriceFormatter.parsePorAula(porAulaStr);
-          if (val === null) return porAulaStr;
-          const novoVal = val * (1 - pct / 100);
-          return 'R$' + PriceFormatter.formatBRL(novoVal) + '/aula';
-        }
-        function calcDesconto(precoStr, pct) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          const novoValor = parsed.val * (1 - pct / 100);
-          return {
-            preco: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoValor),
-            label: '-' + pct + '%',
-          };
-        }
-        // Desconto especial "só na 1ª parcela" (issue #496). Trabalha com NÚMEROS e
-        // nunca relê o texto que ele mesmo gera: "1ª de R$X + 5x de R$Y" casaria a
-        // regex de parseInstallments com 5 parcelas. A PE paga entra aqui: abate do
-        // total, divide por n e só então desconta a 1ª parcela. `pctTotal` é o %
-        // equivalente sobre o total (pct ÷ n) — é ele que calcDescontoAula espera.
-        function calcPrimeiraParcela(precoStr, pct, peValor) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          // Em centavos inteiros: meio centavo sobe sempre (1ª parcela de
-          // R$169,585 vira R$169,59) e o total fecha com as parcelas mostradas.
-          const baseC = Math.round((peValor ? parsed.val - peValor / parsed.n : parsed.val) * 100);
-          const primeiraC = Math.round((baseC * (100 - pct)) / 100);
-          const base = baseC / 100;
-          const primeira = primeiraC / 100;
-          const total = (primeiraC + (parsed.n - 1) * baseC) / 100;
-          // formatPE: inteiro sem centavos, fracionário com 2 casas (mesma regra)
-          const preco =
-            '1ª de R$' +
-            PriceFormatter.formatPE(primeira) +
-            ' + ' +
-            (parsed.n - 1) +
-            'x de R$' +
-            PriceFormatter.formatPE(base);
-          return { n: parsed.n, base, primeira, total, preco, pctTotal: pct / parsed.n };
-        }
-        function calcPixEfetivo(btn, peValor) {
-          const ad = AppState.getActiveDiscount();
-          // Primeiro: o `pct > 5` abaixo leria os 50% da 1ª parcela como 50% do total.
-          if (DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano) && btn.dataset.preco) {
-            const pp = calcPrimeiraParcela(btn.dataset.preco, ad.pct, peValor);
-            if (pp) {
-              return {
-                valor: 'R$' + PriceFormatter.formatBRL(pp.total),
-                pct: ad.pct,
-                especial: true,
-                primeiraParcela: true,
-              };
-            }
-          }
-          if (
-            ad &&
-            ad.tipo === BGL_CONST.DESCONTO.ESPECIAL &&
-            ad.pct > 5 &&
-            DiscountStrategy.appliesTo(ad, btn.dataset.plano)
-          ) {
-            const parsed = PriceFormatter.parseInstallments(btn.dataset.preco);
-            if (parsed) {
-              const total = parsed.n * parsed.val;
-              const novoTotal = total * (1 - ad.pct / 100);
-              const fmt =
-                'R$' +
-                novoTotal.toLocaleString('pt-BR', {
-                  minimumFractionDigits: 2,
-                  maximumFractionDigits: 2,
-                });
-              return { valor: fmt, pct: ad.pct, especial: true };
-            }
-          }
-          return { valor: btn.dataset.pix, pct: 5, especial: false };
-        }
-        function calcDeducaoPE(precoStr, peValor) {
-          const parsed = PriceFormatter.parseInstallments(precoStr);
-          if (!parsed) return null;
-          const novoVal = parsed.val - peValor / parsed.n;
-          return { precoNovo: parsed.n + 'x de R$' + PriceFormatter.formatBRL(novoVal) };
-        }
-        function calcPixComPE(pixStr, peValor) {
-          const base = PriceFormatter.parseBRL(pixStr.replace('R$', ''));
-          const novo = base - peValor;
-          return (
-            'R$' +
-            novo.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+        function getPrecoEfetivo(btn) {
+          return BGL_PRECO.precoEfetivo(
+            {
+              plano: btn.dataset.plano,
+              preco: btn.dataset.preco,
+              pix: btn.dataset.pix,
+              porAula: btn.dataset.porAula,
+            },
+            AppState.getActiveDiscount(),
+            AppState.getPagamento(),
           );
         }
-        function getPrecoEfetivo(btn) {
-          const isPix = AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX;
-          if (isPix) {
-            return btn.dataset.pix
-              ? { preco: btn.dataset.pix, porAula: null, tipo: BGL_CONST.PAGAMENTO.PIX }
-              : null;
-          }
-          const ad = AppState.getActiveDiscount();
-          if (DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano) && btn.dataset.preco) {
-            const pp = calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
-            if (pp)
-              return {
-                preco: pp.preco,
-                porAula: btn.dataset.porAula,
-                tipo: 'desconto',
-                label: '1ª parcela -' + ad.pct + '%',
-                pctTotal: pp.pctTotal,
-                primeiraParcela: true,
-              };
-          }
-          if (ad && btn.dataset.preco && DiscountStrategy.appliesTo(ad, btn.dataset.plano)) {
-            const calc = calcDesconto(btn.dataset.preco, ad.pct);
-            if (calc)
-              return {
-                preco: calc.preco,
-                porAula: btn.dataset.porAula,
-                tipo: 'desconto',
-                label: calc.label,
-              };
-          }
-          return {
-            preco: btn.dataset.preco,
-            porAula: btn.dataset.porAula,
-            tipo: BGL_CONST.PAGAMENTO.CARTAO,
-          };
-        }
-        return {
-          calcDescontoAula,
-          calcDesconto,
-          calcPrimeiraParcela,
-          calcPixEfetivo,
-          calcDeducaoPE,
-          calcPixComPE,
-          getPrecoEfetivo,
-        };
+        return { getPrecoEfetivo };
       })();
 
       // ─── UIRenderer ───────────────────────────────────────────────────────────
@@ -2277,7 +2373,7 @@
         // Passo reutilizado por renderClient e setPagamento (elimina duplicação)
         function _updatePixNoteVisibility(ad) {
           const el = document.querySelector('.pix-note');
-          if (el) el.style.display = DiscountStrategy.substituiPix(ad) ? 'none' : 'block';
+          if (el) el.style.display = BGL_PRECO.DiscountStrategy.substituiPix(ad) ? 'none' : 'block';
         }
         function _renderHero(data, artigo, isRenovacao, turmaConf, apelido) {
           document.getElementById('hero-greeting').textContent = msg(BGL_MESSAGES.heroSaudacao, {
@@ -2330,7 +2426,7 @@
           document.getElementById('cta-sub').textContent = isRenovacao
             ? BGL_MESSAGES.ctaSubInicialRenovacao
             : BGL_MESSAGES.ctaSubInicialPrimeira;
-          if (data.avulsa) {
+          if (BGL_PRECO.ofereceAvulsa(data)) {
             document.getElementById('card-avulsa').style.display = 'flex';
           }
         }
@@ -2486,7 +2582,7 @@
           if (!el) return;
           if (pePaga && BGL_PLANOS.primeiraExp) {
             el.textContent = msg(BGL_MESSAGES.peNote, {
-              valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
+              valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
             });
             el.style.display = 'block';
           } else {
@@ -2510,7 +2606,11 @@
             ? (BGL_CONFIG.turmas || []).find((t) => t.id === data.turma) || null
             : null;
           const apelido = turmaConf ? (sexoM ? turmaConf.apelidoM : turmaConf.apelidoF) : null;
+          // O instante do render fica congelado: banner, notas e CTA leem o mesmo desconto.
+          const agora = Date.now();
           AppState.setBgData({
+            linkData: data,
+            agora,
             artigo,
             filho: data.filho,
             mae: data.mae,
@@ -2523,7 +2623,7 @@
           });
           _renderHero(data, artigo, isRenovacao, turmaConf, apelido);
           _renderExtras(data);
-          const ad = DiscountStrategy.resolve(data);
+          const ad = BGL_PRECO.DiscountStrategy.resolve(data, agora);
           AppState.setActiveDiscount(ad);
           _renderBanner(ad);
           _renderPlanNotes(ad);
@@ -2549,7 +2649,10 @@
           const isPix = AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX;
           const ad = AppState.getActiveDiscount();
           if (isPix && btn.dataset.pix) {
-            const pix = PriceCalculator.calcPixEfetivo(btn);
+            const pix = BGL_PRECO.calcPixEfetivo(
+              { plano: btn.dataset.plano, preco: btn.dataset.preco, pix: btn.dataset.pix },
+              ad,
+            );
             const icon = pix.especial ? '\uD83C\uDF81' : '\u26A1';
             priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${pix.valor} \u00e0 vista ${icon}</span>`;
             perEl.textContent = pix.primeiraParcela
@@ -2559,15 +2662,15 @@
             !isPix &&
             ad &&
             btn.dataset.preco &&
-            DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano)
+            BGL_PRECO.DiscountStrategy.isPrimeiraParcela(ad, btn.dataset.plano)
           ) {
             // Desconto s\u00F3 na 1\u00AA parcela (#496): sem tachado \u2014 o texto novo j\u00E1 traz
             // "5x de R$347" e a 1\u00AA parcela com desconto.
-            const pp = PriceCalculator.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
+            const pp = BGL_PRECO.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
             if (pp) {
               priceEl.innerHTML = `<span style="color:var(--purple-dark)">${pp.preco} \uD83C\uDF81</span>`;
               perEl.textContent =
-                PriceCalculator.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
                 ' (1\u00AA parcela -' +
                 ad.pct +
                 '%)';
@@ -2579,19 +2682,16 @@
             !isPix &&
             ad &&
             btn.dataset.preco &&
-            DiscountStrategy.appliesTo(ad, btn.dataset.plano)
+            BGL_PRECO.DiscountStrategy.appliesTo(ad, btn.dataset.plano)
           ) {
-            const calc = PriceCalculator.calcDesconto(btn.dataset.preco, ad.pct);
+            const calc = BGL_PRECO.calcDesconto(btn.dataset.preco, ad.pct);
             if (calc) {
               const icon = ad.tipo === BGL_CONST.DESCONTO.HOJE ? '\u2746' : '\uD83C\uDF81';
               priceEl.innerHTML =
                 `<span style="font-size:0.72rem;color:#bbb;text-decoration:line-through;font-weight:600;">${btn.dataset.preco}</span>` +
                 ` <span style="color:var(--purple-dark)">${calc.preco} ${icon}</span>`;
               perEl.textContent =
-                PriceCalculator.calcDescontoAula(btn.dataset.porAula, ad.pct) +
-                ' (' +
-                calc.label +
-                ')';
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, ad.pct) + ' (' + calc.label + ')';
             } else {
               priceEl.innerHTML = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
@@ -2624,7 +2724,7 @@
           } else {
             note.style.display = 'none';
           }
-          const descontoSuperaPix = DiscountStrategy.substituiPix(ad);
+          const descontoSuperaPix = BGL_PRECO.DiscountStrategy.substituiPix(ad);
           document.querySelectorAll('.freq-day1-note').forEach((n) => {
             n.style.display =
               descontoSuperaPix || tipo === BGL_CONST.PAGAMENTO.CARTAO ? 'block' : 'none';
@@ -2661,16 +2761,20 @@
           if (!sp) return null;
           const d = AppState.getBgData() || { artigo: 'o', filho: 'seu beb\u00ea' };
           const { plano, freq } = sp;
-          let preco = sp.preco;
-          if (plano !== BGL_CONST.PLANO.AVULSA) {
-            const activeBtn = document.querySelector(
-              `.freq-btn[data-plano="${plano}"][data-freq="${freq}"]`,
-            );
-            if (activeBtn) {
-              const ef = PriceCalculator.getPrecoEfetivo(activeBtn);
-              if (ef) preco = ef.preco;
-            }
+          // O valor que a família vê vem do BGL_PRECO (a mesma regra do servidor).
+          const _vf = BGL_PRECO.valorFinal({
+            planos: BGL_PLANOS,
+            data: d.linkData || {},
+            plano,
+            freq,
+            forma: AppState.getPagamento(),
+            agora: d.agora,
+          });
+          // Sem valor calculado (config inválida), a página cai no preço do botão; avise no console.
+          if (!_vf && plano !== BGL_CONST.PLANO.AVULSA) {
+            console.warn('[BGL preço]', 'valorFinal devolveu null', { plano, freq });
           }
+          let preco = _vf ? _vf.texto : sp.preco;
           const nPlano = Analytics.PLANO_NOMES[plano];
           if (plano === BGL_CONST.PLANO.AVULSA) {
             const avulsaLinhas = [
@@ -2702,49 +2806,23 @@
               ? BGL_MESSAGES.wppPagPix
               : BGL_MESSAGES.wppPagCartao;
           const _ad = AppState.getActiveDiscount();
-          const activeBtn = document.querySelector(
-            `.freq-btn[data-plano="${plano}"][data-freq="${freq}"]`,
-          );
           const _isPePaga = d.pePaga && BGL_PLANOS.primeiraExp && plano !== BGL_CONST.PLANO.AVULSA;
-          const _peValor = _isPePaga ? BGL_PLANOS.primeiraExp.valor : 0;
-          // Desconto só na 1ª parcela (#496): a PE paga já está dentro da conta
-          // (abate do total, divide por n, desconta a 1ª parcela) e o PIX é a
-          // soma das parcelas, sem 5% extra. Por isso pula o abatimento abaixo.
-          const _pp =
-            activeBtn && DiscountStrategy.isPrimeiraParcela(_ad, plano)
-              ? PriceCalculator.calcPrimeiraParcela(activeBtn.dataset.preco, _ad.pct, _peValor)
-              : null;
+          // Só o RÓTULO do desconto sai daqui; o valor já veio do valorFinal.
           let diaLabel;
-          if (_pp) {
+          if (BGL_PRECO.DiscountStrategy.isPrimeiraParcela(_ad, plano)) {
             diaLabel = msg(BGL_MESSAGES.wppDiaPrimeiraParcela, {
               pct: _ad.pct,
               motivo: _ad.motivo,
             });
-            preco =
-              AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX
-                ? PriceCalculator.calcPixEfetivo(activeBtn, _peValor).valor
-                : _pp.preco;
           } else if (AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX) {
-            const pix = activeBtn
-              ? PriceCalculator.calcPixEfetivo(activeBtn)
-              : { valor: preco, pct: 5 };
-            diaLabel = msg(BGL_MESSAGES.wppDiaPix, { pct: pix.pct });
-            preco = pix.valor;
-          } else if (_ad && DiscountStrategy.appliesTo(_ad, plano)) {
+            diaLabel = msg(BGL_MESSAGES.wppDiaPix, { pct: _vf ? _vf.pctPix : 5 });
+          } else if (_ad && BGL_PRECO.DiscountStrategy.appliesTo(_ad, plano)) {
             diaLabel =
               _ad.tipo === BGL_CONST.DESCONTO.HOJE
                 ? BGL_MESSAGES.wppDiaIsHoje
                 : msg(BGL_MESSAGES.wppDiaEspecial, { pct: _ad.pct, motivo: _ad.motivo });
           } else {
             diaLabel = null;
-          }
-          if (_isPePaga && !_pp) {
-            if (AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX) {
-              preco = PriceCalculator.calcPixComPE(preco, _peValor);
-            } else {
-              const _pe = PriceCalculator.calcDeducaoPE(preco, _peValor);
-              if (_pe) preco = _pe.precoNovo;
-            }
           }
           const abertura = msg(
             d.tipo === BGL_CONST.TIPO.RENOVACAO
@@ -2764,7 +2842,7 @@
           if (_isPePaga) {
             linhas.push(
               msg(BGL_MESSAGES.wppLinhaPeAbatido, {
-                valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
+                valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor),
               }),
             );
           }
@@ -2806,7 +2884,7 @@
             : BGL_MESSAGES.ctaSubPrimeira;
           const peHtml =
             isPePaga && BGL_PLANOS.primeiraExp
-              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor) })}</span>`
+              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor) })}</span>`
               : '';
           document.getElementById('cta-sub').innerHTML =
             `<strong>${subText}</strong>${peHtml}<br>${ctaSubTexto}`;
@@ -2831,6 +2909,7 @@
               .scrollIntoView({ behavior: 'smooth', block: 'center' });
           }, 150);
           _attachScheduleInterceptor();
+          AceiteOnline.atualizar();
         }
 
         function _attachScheduleInterceptor() {
@@ -2922,11 +3001,483 @@
           clearSelection();
           document.getElementById('cta-hint').style.display = 'block';
           document.querySelectorAll('.cta-selected').forEach((el) => (el.style.display = 'none'));
+          AceiteOnline.atualizar();
           document
             .querySelector('.section-title')
             .scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
         return { clearSelection, select, selectAvulsa, swap };
+      })();
+
+      // ─── AceiteOnline ─────────────────────────────────────────────────────────
+      // Aceite e PIX do plano pela página (issues #541 e #542, épico #539). A regra é do servidor: o
+      // pedido NUNCA leva valor, e o valor que o modal mostra é a prévia que o servidor calcula. Textos
+      // de negócio vêm do `config/messages` (sem padrão aqui); tudo que vem da API entra por textContent.
+      const AceiteOnline = (function () {
+        // Lista fechada das chaves do `config/messages`. Sem alguma, o botão não aparece (falha fechado).
+        const CHAVES = [
+          'aceiteBotao',
+          'aceiteTitulo',
+          'aceiteCaixaTermos',
+          'aceiteConfirmar',
+          'aceiteRegistrado',
+          'aceiteErro',
+          'aceiteJaPago',
+          'aceitePixTitulo',
+          'aceitePixValidade',
+          'aceitePixCopiar',
+          'aceitePixSemPix',
+          'aceitePago',
+        ];
+        // Modo chave PIX (#593): textos próprios da fase "chave". NÃO entram em CHAVES (não escondem o botão):
+        // faltando qualquer um, a página mostra o `aceitePixSemPix` no lugar da chave (falha fechado).
+        const CHAVES_MODO_CHAVE = [
+          'aceiteChaveTitulo',
+          'aceiteChaveInstrucao',
+          'aceiteChaveCopiarChave',
+          'aceiteChaveConferencia',
+        ];
+        const CONSULTA_MS = 5000; // consulta do pagamento
+        const CONSULTA_MAX_MS = 15 * 60 * 1000; // desiste depois de 15 min
+        const FORMA = BGL_CONST.PAGAMENTO.PIX; // cartão é a fase 4
+
+        let _ctx = null; // { proposalId, aceiteOnline, termos }
+        let _api = null;
+        let _aberto = false;
+        let _enviando = false;
+        let _fim = false; // pago ou recusa final: nada mais a confirmar
+        let _timer = null;
+        let _consultaDesde = 0;
+        let _previaOk = false;
+        let _pedido = null; // { plano, freq } do modal aberto
+
+        const _el = (id) => document.getElementById(id);
+        const _txt = (chave, params) => msg(BGL_MESSAGES[chave], params || {});
+
+        // Mesma regra de `flagLiberada` do crm.html: `true` liga, `'hml'` só a página servida em /hml/.
+        function _flagLiberada() {
+          const v = BGL_CONST.FLAG_ACEITE_ONLINE;
+          return v === true || (v === 'hml' && BGL_CONFIG.env === 'hml');
+        }
+        function _texto(v) {
+          return typeof v === 'string' && v.trim() !== '';
+        }
+        function _termosValidos(t) {
+          return !!t && _texto(t.versao) && _texto(t.texto);
+        }
+        function _elegivel() {
+          return !!(
+            _ctx &&
+            _ctx.proposalId &&
+            _ctx.aceiteOnline &&
+            _ctx.aceiteOnline.disponivel === true &&
+            _termosValidos(_ctx.termos) &&
+            CHAVES.every((k) => _texto(BGL_MESSAGES[k])) &&
+            _flagLiberada()
+          );
+        }
+        function _cliente() {
+          if (!_api) _api = ApiHttp.criar({ getToken: null, tag: '[Aceite]' });
+          return _api;
+        }
+        const _caminho = () => '/publico/propostas/' + _ctx.proposalId + '/aceite';
+
+        // ── Botão do CTA: só com plano parcelado selecionado ─────────────────────
+        function atualizar() {
+          const btn = _el('btn-aceitar');
+          if (!btn) return;
+          const sp = AppState.getSelectedPlan();
+          const mostra = _elegivel() && !!sp && sp.plano !== BGL_CONST.PLANO.AVULSA && !!sp.freq;
+          btn.style.display = mostra ? 'block' : 'none';
+          if (mostra) btn.textContent = _txt('aceiteBotao');
+        }
+
+        // ── Modal ─────────────────────────────────────────────────────────────────
+        function _mensagem(texto, erro) {
+          const m = _el('aceite-msg');
+          m.textContent = texto || '';
+          m.classList.toggle('aceite-msg-erro', !!erro);
+          m.style.display = texto ? 'block' : 'none';
+        }
+        function _resumo(plano, freq) {
+          const nome = Analytics.PLANO_NOMES[plano] || plano;
+          const f = (BGL_MESSAGES.wppFreqLabel || {})[freq] || freq || '';
+          return [nome, f, BGL_MESSAGES.wppPagPix].filter(Boolean).join(' · ');
+        }
+        function _pintarTermos() {
+          const t = _ctx.termos;
+          _el('aceite-titulo').textContent = _txt('aceiteTitulo', { versao: t.versao });
+          _el('aceite-termos').textContent = t.texto;
+          _el('aceite-versao').textContent = t.versao;
+          _el('aceite-caixa-texto').textContent = _txt('aceiteCaixaTermos', { versao: t.versao });
+          _el('aceite-confirmar').textContent = _txt('aceiteConfirmar');
+        }
+        function _atualizarConfirmar() {
+          _el('aceite-confirmar').disabled =
+            _fim || _enviando || !_previaOk || !_el('aceite-check').checked;
+        }
+        // Mostra/esconde a parte de "confirmar" (termos, caixa, botão) e a parte do PIX.
+        function _fase(fase) {
+          const confirmar = fase === 'confirmar';
+          ['aceite-termos-bloco', 'aceite-caixa', 'aceite-confirmar'].forEach((id) => {
+            _el(id).style.display = confirmar ? '' : 'none';
+          });
+          _el('aceite-pix').style.display = fase === 'pix' ? 'block' : 'none';
+          _el('aceite-chave').style.display = fase === 'chave' ? 'block' : 'none';
+        }
+        function _abrirModal() {
+          _aberto = true;
+          _el('aceite-overlay').style.display = 'flex';
+          document.body.style.overflow = 'hidden';
+        }
+        function fechar() {
+          _aberto = false;
+          _el('aceite-overlay').style.display = 'none';
+          document.body.style.overflow = '';
+        }
+
+        async function abrir() {
+          const sp = AppState.getSelectedPlan();
+          if (!_elegivel() || !sp || !sp.freq) return;
+          _pedido = { plano: sp.plano, freq: sp.freq };
+          _previaOk = false;
+          _enviando = false;
+          _fim = false;
+          _pintarTermos();
+          _el('aceite-check').checked = false;
+          _el('aceite-resumo').textContent = _resumo(sp.plano, sp.freq);
+          _el('aceite-valor').textContent = '';
+          _mensagem('');
+          _fase('confirmar');
+          _atualizarConfirmar();
+          _abrirModal();
+          const meu = _pedido;
+          try {
+            const r = await _cliente().get(_caminho(), {
+              plano: meu.plano,
+              freq: meu.freq,
+              forma: FORMA,
+            });
+            if (_pedido !== meu || !_aberto) return;
+            if (r && r.previa && _texto(r.previa.valorTexto)) {
+              _el('aceite-valor').textContent = r.previa.valorTexto;
+              _previaOk = true;
+            } else {
+              _mensagem(_txt('aceiteErro'), true);
+            }
+          } catch (e) {
+            if (_pedido !== meu || !_aberto) return;
+            _mensagem(_txt('aceiteErro'), true);
+          }
+          _atualizarConfirmar();
+        }
+
+        // Os termos mudaram: recarrega o config (rota que não conta abertura) e reabre o modal.
+        async function _recarregarTermos() {
+          try {
+            const r = await _cliente().get('/publico/config');
+            const t = r && r.config && r.config.termos;
+            if (!_termosValidos(t)) throw new Error('termos');
+            _ctx.termos = t;
+          } catch (_) {
+            _ctx.termos = null; // sem termos válidos o botão some (falha fechado)
+            atualizar();
+            fechar();
+            return;
+          }
+          await abrir();
+        }
+
+        async function confirmar() {
+          if (_enviando || _fim || !_el('aceite-check').checked || !_pedido) return;
+          _enviando = true;
+          _atualizarConfirmar();
+          _mensagem('');
+          try {
+            // Nunca leva valor: só a escolha da família e a versão dos termos que ela viu.
+            const r = await _cliente().post(_caminho(), {
+              plano: _pedido.plano,
+              freq: _pedido.freq,
+              forma: FORMA,
+              termosVersao: _ctx.termos.versao,
+            });
+            _enviando = false;
+            _aceiteRegistrado(r);
+          } catch (e) {
+            _enviando = false;
+            const codigo = e && e.codigo;
+            if (codigo === BGL_CONST.ACEITE.RECUSA.TERMOS_MUDARAM) {
+              await _recarregarTermos();
+              return;
+            }
+            if (codigo === BGL_CONST.ACEITE.RECUSA.JA_PAGO) {
+              _fim = true;
+              _mensagem(_txt('aceiteJaPago'), true);
+              _iniciarConsulta(); // o aviso do pagamento pode chegar a qualquer momento
+            } else {
+              _mensagem(_txt('aceiteErro'), true);
+            }
+            _atualizarConfirmar();
+          }
+        }
+
+        // PIX ainda pagável: tem `expiraEm` no futuro pelo relógio do navegador. Vencido = "expirado".
+        function _pixPagavel(pix) {
+          const t = pix && pix.expiraEm ? new Date(pix.expiraEm).getTime() : NaN;
+          return Number.isFinite(t) && t > Date.now();
+        }
+
+        function _aceiteRegistrado(r) {
+          _fim = true;
+          const aceite = (r && r.aceite) || {};
+          _mensagem(_txt('aceiteRegistrado', { valor: aceite.valorTexto || '' }));
+          _el('aceite-resumo').textContent = _resumo(aceite.plano, aceite.freq);
+          const pix = r && r.pix;
+          if (pix && pix.ok && _ehChave(pix) && _pixPagavel(pix)) {
+            _mostrarChave(pix, aceite.valorTexto, aceite.valorCentavos);
+          } else if (pix && pix.ok && !_ehChave(pix) && _pixPagavel(pix)) {
+            _mostrarPix(pix);
+          } else {
+            _fase('nenhuma');
+            // PIX desligado é decisão da unidade, não falha: fica o texto neutro do aceite registrado.
+            if (pix && pix.motivo !== BGL_CONST.ACEITE.MOTIVO_PIX.DESLIGADO)
+              _mensagem(_txt('aceitePixSemPix'), true);
+          }
+          _atualizarConfirmar();
+        }
+
+        // ── Modo chave PIX (#593) ─────────────────────────────────────────────────
+        // O servidor manda `modo: 'chave_pix'` no `pix` do POST e no `pagamento` do GET. Modo ausente = provedor.
+        function _ehChave(pg) {
+          return !!pg && pg.modo === BGL_CONST.ACEITE.MODO.CHAVE_PIX;
+        }
+        function _dinheiro(texto, centavos) {
+          if (_texto(texto)) return texto;
+          return Number.isFinite(centavos)
+            ? (centavos / 100).toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' })
+            : '';
+        }
+        function _mostrarChave(pg, valorTexto, valorCentavos) {
+          // Dado incompleto ou texto que falta: nada de chave pela metade, a família fala com a equipe.
+          const exp = pg.expiraEm ? new Date(pg.expiraEm) : null;
+          const completo =
+            CHAVES_MODO_CHAVE.every((k) => _texto(BGL_MESSAGES[k])) &&
+            _texto(pg.chave) &&
+            _texto(pg.recebedor) &&
+            _texto(pg.pixEmv) &&
+            exp &&
+            !isNaN(exp.getTime());
+          if (!completo) {
+            _fase('nenhuma');
+            _mensagem(_txt('aceitePixSemPix'), true);
+            return;
+          }
+          const valor = _dinheiro(valorTexto, valorCentavos);
+          const validade = exp.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
+          _fase('chave');
+          _el('aceite-chave-titulo').textContent = _txt('aceiteChaveTitulo');
+          _el('aceite-chave-instrucao').textContent = _txt('aceiteChaveInstrucao', {
+            valor: valor,
+            recebedor: pg.recebedor,
+            chave: pg.chave,
+            validade: validade,
+          });
+          _el('aceite-chave-valor').value = pg.chave;
+          _el('aceite-chave-copiar-chave').textContent = _txt('aceiteChaveCopiarChave');
+          _el('aceite-chave-emv').value = pg.pixEmv;
+          _el('aceite-chave-copiar-emv').textContent = _txt('aceitePixCopiar');
+          _el('aceite-chave-validade').textContent = _txt('aceitePixValidade', {
+            validade: validade,
+          });
+          _el('aceite-chave-conferencia').textContent = _txt('aceiteChaveConferencia');
+        }
+        async function _copiarCampo(campo, botao, chaveTexto) {
+          try {
+            await navigator.clipboard.writeText(campo.value);
+          } catch (_) {
+            campo.select();
+            try {
+              document.execCommand('copy');
+            } catch (__) {}
+          }
+          botao.textContent = _txt(chaveTexto) + ' ✓';
+        }
+
+        // ── PIX ───────────────────────────────────────────────────────────────────
+        const _BASE64 = /^[A-Za-z0-9+/]+={0,2}$/;
+        function _linkHttps(u) {
+          try {
+            const url = new URL(u);
+            return url.protocol === 'https:' ? url : null;
+          } catch (_) {
+            return null;
+          }
+        }
+        function _mostrarPix(pix) {
+          _fase('pix');
+          _el('aceite-pix-titulo').textContent = _txt('aceitePixTitulo');
+          const qr = _el('aceite-qr');
+          if (_texto(pix.qrCodeBase64) && _BASE64.test(pix.qrCodeBase64)) {
+            qr.src = 'data:image/png;base64,' + pix.qrCodeBase64;
+            qr.style.display = 'block';
+          } else {
+            qr.removeAttribute('src');
+            qr.style.display = 'none';
+          }
+          _el('aceite-emv').value = pix.pixEmv || '';
+          _el('aceite-copiar').textContent = _txt('aceitePixCopiar');
+          const validade = _el('aceite-pix-validade');
+          const exp = pix.expiraEm ? new Date(pix.expiraEm) : null;
+          if (exp && !isNaN(exp.getTime())) {
+            validade.textContent = _txt('aceitePixValidade', {
+              validade: exp.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }),
+            });
+            validade.style.display = 'block';
+          } else {
+            validade.style.display = 'none';
+          }
+          const ticket = _el('aceite-ticket');
+          const url = pix.ticketUrl ? _linkHttps(pix.ticketUrl) : null;
+          if (url) {
+            ticket.href = url.href;
+            ticket.textContent = url.hostname;
+            ticket.style.display = 'block';
+          } else {
+            ticket.removeAttribute('href');
+            ticket.style.display = 'none';
+          }
+          _iniciarConsulta();
+        }
+        async function copiar() {
+          const emv = _el('aceite-emv');
+          try {
+            await navigator.clipboard.writeText(emv.value);
+          } catch (_) {
+            emv.select();
+            try {
+              document.execCommand('copy');
+            } catch (__) {}
+          }
+          _el('aceite-copiar').textContent = _txt('aceitePixCopiar') + ' ✓';
+        }
+        function _pago() {
+          _fim = true;
+          _pararConsulta();
+          _fase('nenhuma');
+          _mensagem(_txt('aceitePago'));
+          _abrirModal(); // a família pode ter fechado o modal enquanto esperava
+          _atualizarConfirmar();
+        }
+        async function _consultar() {
+          if (document.visibilityState === 'hidden') return;
+          if (Date.now() - _consultaDesde > CONSULTA_MAX_MS) return _pararConsulta();
+          try {
+            const r = await _cliente().get(_caminho());
+            const pg = r && r.pagamento;
+            if (pg && pg.status === BGL_CONST.ACEITE.STATUS.PAGO) {
+              _pago();
+            } else if (
+              pg &&
+              (pg.status === BGL_CONST.ACEITE.STATUS.EXPIRADO ||
+                pg.status === BGL_CONST.ACEITE.STATUS.CANCELADO)
+            ) {
+              // PIX vencido: sem QR, e a família pode confirmar de novo para receber um PIX novo.
+              _pararConsulta();
+              if (!_fim || _el('aceite-pix').style.display !== 'none') await abrir();
+            }
+          } catch (_) {
+            // falha de rede: a próxima consulta tenta de novo
+          }
+        }
+        function _iniciarConsulta() {
+          _pararConsulta();
+          _consultaDesde = Date.now();
+          _timer = setInterval(_consultar, CONSULTA_MS);
+        }
+        function _pararConsulta() {
+          if (_timer) clearInterval(_timer);
+          _timer = null;
+        }
+
+        // ── Abertura da página com aceite já feito ────────────────────────────────
+        async function _retomar() {
+          try {
+            const r = await _cliente().get(_caminho());
+            const pg = r && r.pagamento;
+            if (!pg || !r.aceite) return;
+            // PIX vencido (pelo servidor ou pelo relógio local) não se mostra: a página abre normal
+            // e o aceite de novo gera um PIX novo.
+            const chave =
+              _ehChave(pg) &&
+              pg.status === BGL_CONST.ACEITE.STATUS.CHAVE_ENVIADA &&
+              _texto(pg.pixEmv) &&
+              _pixPagavel(pg);
+            const pendente =
+              chave ||
+              (!_ehChave(pg) &&
+                pg.status === BGL_CONST.ACEITE.STATUS.PIX_GERADO &&
+                _texto(pg.pixEmv) &&
+                _pixPagavel(pg));
+            if (!pendente && pg.status !== BGL_CONST.ACEITE.STATUS.PAGO) return;
+            _fim = true;
+            _el('aceite-titulo').textContent = _txt('aceiteTitulo', { versao: _ctx.termos.versao });
+            _el('aceite-resumo').textContent = _resumo(r.aceite.plano, r.aceite.freq);
+            _el('aceite-valor').textContent = r.aceite.valorTexto || '';
+            _abrirModal();
+            if (chave) {
+              _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
+              _mostrarChave(pg, r.aceite.valorTexto, r.aceite.valorCentavos);
+            } else if (pendente) {
+              _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
+              _mostrarPix(pg);
+            } else {
+              _fase('nenhuma');
+              _mensagem(_txt('aceitePago'));
+            }
+          } catch (_) {
+            // sem a consulta, a página abre normal e o botão continua disponível
+          }
+        }
+
+        function iniciar(proposta) {
+          _ctx = null;
+          if (!proposta || !proposta.proposalId) return;
+          _ctx = {
+            proposalId: proposta.proposalId,
+            aceiteOnline: proposta.aceiteOnline,
+            termos: proposta.termos,
+          };
+          const btn = _el('btn-aceitar');
+          if (btn && !btn._aceiteLigado) {
+            btn._aceiteLigado = true;
+            btn.addEventListener('click', abrir);
+            _el('aceite-fechar').addEventListener('click', fechar);
+            _el('aceite-confirmar').addEventListener('click', confirmar);
+            _el('aceite-copiar').addEventListener('click', copiar);
+            _el('aceite-chave-copiar-chave').addEventListener('click', () =>
+              _copiarCampo(
+                _el('aceite-chave-valor'),
+                _el('aceite-chave-copiar-chave'),
+                'aceiteChaveCopiarChave',
+              ),
+            );
+            _el('aceite-chave-copiar-emv').addEventListener('click', () =>
+              _copiarCampo(
+                _el('aceite-chave-emv'),
+                _el('aceite-chave-copiar-emv'),
+                'aceitePixCopiar',
+              ),
+            );
+            _el('aceite-check').addEventListener('change', _atualizarConfirmar);
+            document.addEventListener('visibilitychange', function () {
+              if (_timer && document.visibilityState === 'visible') _consultar();
+            });
+          }
+          atualizar();
+          if (_elegivel()) _retomar();
+        }
+
+        return { iniciar, atualizar, abrir, fechar };
       })();
 
       // ─── SchedulePicker ───────────────────────────────────────────────────────
@@ -3229,39 +3780,16 @@
       })();
 
       // ─── INIT ─────────────────────────────────────────────────────────────────
-      async function _bglDoInit() {
+      async function _bglDoInit(_proposta) {
         var _ls = document.getElementById('bgl-loading');
 
         // ── Aplica snapshot de preços do hash em BGL_PLANOS (antes de _initPlanData) ──
         function applyPriceSnapshot(precos) {
-          if (!precos || typeof precos !== 'object') return;
-          [BGL_CONST.PLANO.ANUAL, BGL_CONST.PLANO.SEMESTRAL, BGL_CONST.PLANO.TRIMESTRAL].forEach(
-            function (plano) {
-              var snap = precos[plano];
-              var cfg = BGL_PLANOS[plano];
-              if (!snap || !cfg || !snap.frequencias) return;
-              if (snap.parcelas !== undefined) cfg.parcelas = snap.parcelas;
-              snap.frequencias.forEach(function (sf) {
-                var f = cfg.frequencias.find(function (x) {
-                  return x.freq === sf.freq;
-                });
-                if (!f) return;
-                if (sf.preco !== undefined) f.preco = sf.preco;
-                if (sf.pix !== undefined) f.pix = sf.pix;
-                if (sf.porAula !== undefined) f.porAula = sf.porAula;
-              });
-            },
-          );
-          if (precos.avulsa && BGL_PLANOS.avulsa && precos.avulsa.preco !== undefined) {
-            BGL_PLANOS.avulsa.preco = precos.avulsa.preco;
-          }
-          if (precos.primeiraExp && precos.primeiraExp.valor !== undefined) {
-            BGL_PLANOS.primeiraExp = BGL_PLANOS.primeiraExp || {};
-            BGL_PLANOS.primeiraExp.valor = precos.primeiraExp.valor;
-          }
+          // A regra é do BGL_PRECO (pura, devolve cópia); aqui só se grava no BGL_PLANOS.
+          Object.assign(BGL_PLANOS, BGL_PRECO.mesclarPrecos(BGL_PLANOS, precos));
         }
 
-        // ── Decodifica hash ou busca proposta no Firestore ──
+        // ── Decodifica hash ou usa a proposta que a API devolveu ──
         var _hashData = null;
         var _hashRaw = window.location.hash;
         if (_hashRaw && _hashRaw.startsWith('#data=')) {
@@ -3273,47 +3801,28 @@
             _hashData = null;
           }
         } else if (_hashRaw && /^#[a-z0-9]{10,}$/i.test(_hashRaw)) {
-          var _proposalId = _hashRaw.slice(1);
-          var _fb = window._fb;
-          if (!_fb) {
-            document.getElementById('bgl-loading-icon').textContent = '❌';
-            document.getElementById('bgl-loading-msg').textContent =
-              'Este link requer conexão com o banco de dados.';
-            return;
-          } else {
-            try {
-              document.getElementById('bgl-loading-msg').textContent = 'Carregando proposta…';
-              var _col = BGL_CONFIG.env === 'hml' ? 'propostas_hml' : 'propostas';
-              var _snap = await _fb.getDoc(_fb.doc(_fb.db, _col, _proposalId));
-              if (!_snap.exists()) {
-                document.getElementById('bgl-loading-icon').textContent = '❌';
-                document.getElementById('bgl-loading-msg').textContent = 'Link não encontrado.';
-                return;
-              }
-              _hashData = _snap.data().linkPayload;
-              if (_hashData && _hashData.precos) applyPriceSnapshot(_hashData.precos);
-              if (_ls) _ls.style.display = 'none';
-            } catch (_e) {
-              console.warn('[BGL proposalId]', _e);
+          // A proposta (e o config/) já foi pedida à API pelo módulo RemoteConfig (#534): uma chamada só.
+          if (!_proposta || !_proposta.linkPayload) {
+            if (_proposta && _proposta.naoEncontrada) {
+              document.getElementById('bgl-loading-icon').textContent = '❌';
+              document.getElementById('bgl-loading-msg').textContent = 'Link não encontrado.';
+            } else {
               document.getElementById('bgl-loading-icon').textContent = '⚠️';
               document.getElementById('bgl-loading-msg').textContent =
                 'Não foi possível carregar o link. Verifique sua conexão.';
               document.getElementById('bgl-loading-retry').style.display = 'inline-block';
-              return;
             }
+            return;
           }
+          _hashData = _proposta.linkPayload;
+          if (_hashData && _hashData.precos) applyPriceSnapshot(_hashData.precos);
+          if (_ls) _ls.style.display = 'none';
         } else {
           if (_ls) _ls.style.display = 'none';
         }
 
         // ── Inicializa preços e configurações a partir de BGL_PLANOS / BGL_CONFIG ──
         function _initPlanData() {
-          function fmtBRL(n) {
-            return (
-              'R$' +
-              n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-            );
-          }
           [BGL_CONST.PLANO.ANUAL, BGL_CONST.PLANO.SEMESTRAL, BGL_CONST.PLANO.TRIMESTRAL].forEach(
             function (plano) {
               var cfg = BGL_PLANOS[plano];
@@ -3329,12 +3838,13 @@
                   '.freq-btn[data-plano="' + plano + '"][data-freq="' + f.freq + '"]',
                 );
                 if (!btn) return;
-                btn.dataset.preco = cfg.parcelas + 'x de R$' + f.preco;
-                btn.dataset.pix = fmtBRL(f.pix);
-                btn.dataset.porAula = fmtBRL(f.porAula) + '/aula';
+                var t = BGL_PRECO.textosDoPlano(BGL_PLANOS, plano, f.freq);
+                btn.dataset.preco = t.preco;
+                btn.dataset.pix = t.pix;
+                btn.dataset.porAula = t.porAula;
                 var priceEl = btn.querySelector('.freq-price');
                 var perEl = btn.querySelector('.freq-per');
-                if (priceEl) priceEl.textContent = cfg.parcelas + '\xd7 de R$' + f.preco;
+                if (priceEl) priceEl.textContent = t.rotulo;
                 if (perEl) perEl.textContent = btn.dataset.porAula;
               });
             },
@@ -3388,7 +3898,7 @@
             Analytics.gaEvent('link_outdated', {
               id: Analytics.gaId(_hashData.mae, _hashData.filho, _hashData.sexo),
             });
-          } else if (_hashData.exp && Date.now() > _hashData.exp) {
+          } else if (BGL_PRECO.linkExpirado(_hashData, Date.now())) {
             const screen = document.getElementById('expired-screen');
             screen.style.display = 'flex';
             Analytics.gaEvent('link_expirado', {
@@ -3406,6 +3916,8 @@
             UIRenderer.renderClient(_hashData);
           }
         }
+        // Aceite online (#541/#542): só o link #proposalId tem proposta no servidor.
+        AceiteOnline.iniciar(_proposta);
       }
       window._bglInitCallback = _bglDoInit;
 
@@ -3429,7 +3941,7 @@
       window.pularHorarios = () => SchedulePicker.skip();
     </script>
 
-    <!-- ══════════════════════════════ REMOTE CONFIG (Firestore) ══ -->
+    <!-- ══════════════════════════════ REMOTE CONFIG (API pública, #534) ══ -->
     <script type="module">
       const CACHE_KEY = configDocId('bgl_rc_v1');
       const CACHE_TTL = 60 * 60 * 1000; // 1h
@@ -3473,72 +3985,108 @@
         }
       }
 
-      // Usa import() dinâmico para que falha de rede não quebre o módulo inteiro
-      async function loadRemoteConfig() {
-        if (window.BGL_SKIP_REMOTE_CONFIG) return true;
+      // Tempo limite único da API pública: a proposta e o config/ sem cache pegam a Function fria
+      // na primeira abertura (cold start, #534).
+      var TIMEOUT_API_MS = 10000;
 
-        // Verificar cache no sessionStorage
-        var fromCache = false;
+      // Cliente HTTP único (shared.js:ApiHttp), sem token: as rotas /publico/* não têm login.
+      function _comTimeout(promessa, ms) {
+        return Promise.race([
+          promessa,
+          new Promise(function (_, rej) {
+            setTimeout(function () {
+              rej(new Error('timeout'));
+            }, ms);
+          }),
+        ]);
+      }
+
+      // A equipe abre a proposta pelo CRM com ?equipe=1: a API não conta essa abertura (#538).
+      function _veioDaEquipe() {
+        try {
+          return new URLSearchParams(window.location.search).get('equipe') === '1';
+        } catch (_) {
+          return false;
+        }
+      }
+
+      function _guardarCache(data) {
+        try {
+          sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
+        } catch (_) {}
+      }
+
+      // Devolve { ok, proposta? }. `proposta` só existe em link #proposalId:
+      // { linkPayload } | { naoEncontrada: true } | { erro: true }.
+      async function loadRemoteConfig() {
+        var _isProposalId = window.location.hash && /^#[a-z0-9]{10,}$/i.test(window.location.hash);
+        var api = ApiHttp.criar({ getToken: null, tag: '[Publico]' });
+        var proposta = null;
+
+        // Proposta: uma chamada só, que traz o config/ junto (aplicado abaixo, salvo no modo de teste).
+        if (_isProposalId) {
+          try {
+            var params = _veioDaEquipe() ? { equipe: '1' } : undefined;
+            var resp = await _comTimeout(
+              api.get('/publico/propostas/' + window.location.hash.slice(1), params),
+              TIMEOUT_API_MS,
+            );
+            proposta = {
+              linkPayload: (resp.proposta || {}).linkPayload,
+              proposalId: window.location.hash.slice(1),
+              aceiteOnline: resp.aceiteOnline,
+              // Os termos vêm do config/ mesmo no modo de teste que não aplica o resto (BGL_SKIP_REMOTE_CONFIG).
+              termos: (resp.config || {}).termos,
+            };
+            if (!window.BGL_SKIP_REMOTE_CONFIG && resp.config) {
+              applyRemoteConfig(resp.config);
+              _guardarCache(resp.config);
+            }
+          } catch (e) {
+            if (e && e.naoEncontrado) {
+              proposta = { naoEncontrada: true };
+            } else {
+              console.warn('[BGL proposalId]', e && e.message);
+              proposta = { erro: true };
+            }
+          }
+          if (window.BGL_SKIP_REMOTE_CONFIG) return { ok: true, proposta: proposta };
+          return { ok: !proposta.erro && !proposta.naoEncontrada, proposta: proposta };
+        }
+
+        if (window.BGL_SKIP_REMOTE_CONFIG) return { ok: true };
+
+        // #data= e página sem hash: cache do sessionStorage ou GET /publico/config
         try {
           var raw = sessionStorage.getItem(CACHE_KEY);
           if (raw) {
             var cached = JSON.parse(raw);
             if (Date.now() - cached.ts < CACHE_TTL) {
               applyRemoteConfig(cached.data);
-              fromCache = true;
+              return { ok: true };
             }
           }
         } catch (_) {}
 
-        // Links #data= com cache válido não precisam do Firebase para renderizar
-        var _isProposalId = window.location.hash && /^#[a-z0-9]{10,}$/i.test(window.location.hash);
-        if (fromCache && !_isProposalId) return true;
-
-        // Inicializar Firebase SDK (fetch de config ou links proposalId)
         try {
-          var fbApp = await import('https://www.gstatic.com/firebasejs/12.10.0/firebase-app.js');
-          var fbFs =
-            await import('https://www.gstatic.com/firebasejs/12.10.0/firebase-firestore.js');
-          var existingApp = fbApp.getApps().find(function (a) {
-            return a.name === 'bgl-rc';
-          });
-          var app = existingApp || fbApp.initializeApp(BGL_CONFIG.firebaseConfig, 'bgl-rc');
-          var db = fbFs.getFirestore(app);
-          window._fb = window._fb || {};
-          window._fb.db = db;
-          window._fb.doc = fbFs.doc;
-          window._fb.getDoc = fbFs.getDoc;
-          if (fromCache) return true; // proposalId com cache: Firebase pronto, config já aplicada
-          var docIds = ['messages', 'planos', 'horarios', 'faq', 'dadosUnidade', 'turmas'];
-          var timeout = new Promise(function (_, rej) {
-            return setTimeout(function () {
-              return rej(new Error('timeout'));
-            }, 3000);
-          });
-          var snaps = await Promise.race([
-            Promise.all(
-              docIds.map(function (id) {
-                return fbFs.getDoc(fbFs.doc(db, 'config', configDocId(id)));
-              }),
-            ),
-            timeout,
-          ]);
-          var data = {};
-          snaps.forEach(function (snap, i) {
-            if (snap.exists()) data[docIds[i]] = snap.data();
-          });
-          applyRemoteConfig(data);
-          try {
-            sessionStorage.setItem(CACHE_KEY, JSON.stringify({ ts: Date.now(), data: data }));
-          } catch (_) {}
-          return true; // sucesso
+          var cfg = await _comTimeout(api.get('/publico/config'), TIMEOUT_API_MS);
+          applyRemoteConfig(cfg.config || {});
+          _guardarCache(cfg.config || {});
+          return { ok: true };
         } catch (e) {
-          console.warn('[RemoteConfig] erro ao buscar Firestore:', e.message);
-          return false; // falha
+          console.warn('[RemoteConfig] erro ao buscar a API:', e && e.message);
+          return { ok: false };
         }
       }
 
-      loadRemoteConfig().then(function (ok) {
+      loadRemoteConfig().then(function (res) {
+        var ok = res.ok;
+        var proposta = res.proposta;
+        // Proposta que não abriu (não existe ou API fora): a página mostra a mensagem do link, não a de config.
+        if (proposta && !proposta.linkPayload) {
+          window._bglInitCallback(proposta);
+          return;
+        }
         // Configuração de negócio sem cópia no código (#563): leu, mas falta algo (doc ausente ou
         // incompleto) = a mesma tela de erro da falha de rede. Nunca preço ou texto inventado.
         var falta =
@@ -3556,7 +4104,7 @@
             'Não foi possível carregar as informações. Verifique sua conexão e tente novamente.';
           document.getElementById('bgl-loading-retry').style.display = 'inline-block';
         } else {
-          window._bglInitCallback();
+          window._bglInitCallback(proposta);
         }
       });
     </script>
