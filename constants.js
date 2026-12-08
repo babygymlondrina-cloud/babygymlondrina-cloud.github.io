@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.56',
+  APP_VERSION: '3.58',
   APP_DATE: '2026-12-08',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
