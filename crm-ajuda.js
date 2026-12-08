@@ -50,8 +50,8 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
-            <tr><td><b>📝 Proposta</b></td><td>O proposta.html dentro do CRM: gera o link de planos, com o histórico de propostas. Busque a família pelo nome ou telefone, clique em <b>Escolher</b> e, se houver mais de um bebê, escolha o bebê: o formulário abre preenchido. O <b>📄 Gerar proposta</b> e o <b>Editar a proposta</b> também abrem aqui. <b>↩️ Trocar lead</b> volta para a busca. O que você digitou continua lá ao passar por outra aba. Os links de proposta da planilha e os links antigos também abrem aqui, já preenchidos. Para ver as propostas que você gerou, use <b>📋 Minhas propostas</b>.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, dados da unidade e Termos do aceite online (o Config Editor). Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📝 Proposta mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Clique em <b>✨ Gerar link personalizado</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade e Termos do aceite online (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
           </tbody>
         </table></div>
@@ -157,7 +157,7 @@ const BGL_CRM_AJUDA = {
         <p>Ao clicar em <b>Marcar presença</b> abre o diálogo "Presença de [bebê]" com a pergunta "Marcar presença e…". Clicar fora do diálogo ou em Cancelar não marca nada.</p>
         <ol>
           <li><b>📤 Revisar e enviar a proposta padrão pelo WhatsApp</b>: marca a presença e o sistema monta a proposta com as configurações padrão (plano em destaque Semestral, validade de 30 dias, Primeira Experiência, nome da mãe, nome do bebê, sexo e turma do cadastro). O texto da mensagem e os preços vêm das configurações do Config Editor, o mesmo que o proposta.html usa: mudou um preço lá, a proposta padrão acompanha. <b>Nada sai sozinho:</b> abre uma janela com o texto numa caixa que você pode editar, e só o botão <b>📤 Enviar pela Alice</b> manda. Só existe uma proposta padrão por agendamento; se já foi enviada, a tela avisa "já tinha sido enviada, não mandei de novo" com um link "Ver proposta".</li>
-          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>🤖 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
+          <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o formulário na aba <b>📋 Minhas propostas</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>📤 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
           <li><b>✅ Só marcar presença, sem proposta.</b></li>
         </ol>
         <p><b>Depois de marcar a presença</b>, o botão <b>📤 Enviar proposta</b> aparece na linha do bebê (até o Fechou) e reabre o diálogo só com as opções de proposta: <b>revisar e enviar a proposta padrão</b> ou <b>editar a proposta</b>. Ele não marca a presença de novo. Use quando você escolheu "Editar a proposta" e saiu sem enviar, escolheu "Só marcar presença" e mudou de ideia, ou quando a proposta padrão não foi gerada.</p>
@@ -204,7 +204,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>O botão <b>➕ Agendar</b> marca a Primeira Experiência de uma família que você captou e <b>cria a linha na planilha sozinho</b>, no lugar certo. Acabou o "colar a linha": o sistema grava, e você só confere.</p>
         <ol>
-          <li><b>Procure a família primeiro.</b> Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
+          <li><b>Procure a família primeiro.</b> Atalho: no detalhe do lead, o botão <b>➕ Agendar</b> já abre o formulário com a família (desde a versão 3.53). Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
           <li><b>Preencha o formulário.</b> Os <b>9 dados são obrigatórios</b>, para família nova ou antiga, e o sistema <b>não deixa agendar</b> se algum faltar (nem pela tela, nem pela Alice): <b>nome do responsável, e-mail, nome completo do bebê, data de nascimento, sexo do bebê, se possui alguma alergia</b> (escreva "Nenhuma" se não tiver), <b>se é prematuro(a)</b> (Sim ou Não), <b>como chegou até nós</b> e a <b>turma</b>. Se o cadastro antigo da família não tiver o e-mail ou o responsável, o campo vem liberado para você completar. Além disso: telefone (família nova), o <b>horário</b> da Primeira Experiência e a <b>cobrança da PE</b>. A <b>turma é sugerida pelo nascimento</b> (Pitocos 2 a 6 meses, Sapecas 6 a 12, Exploradores 12 a 18, Artistas 18 meses a 2 anos, Atletas 2 a 4 anos). É só uma sugestão: se a turma que cabe no horário for outra, troque, e a sugestão não volta a mexer. Fora das faixas, escolha você.</li>
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
@@ -361,6 +361,41 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'proposta',
+      titulo: 'Aba 📋 Minhas propostas',
+      desde: '3.55',
+      html: `
+        <p>É o formulário da proposta de planos, dentro do CRM. Ele grava a proposta pelo servidor: o servidor confere os campos e calcula preço e texto. A tela só mostra o erro debaixo do campo errado.</p>
+        <ol>
+          <li>A aba abre em <b>📋 Minhas propostas</b>. Para gerar uma proposta, ache a família na aba 🔎 Buscar e use <b>📄 Gerar proposta</b> no detalhe do lead (ou <b>Editar a proposta</b> na agenda). O formulário abre como painel desta aba, já preenchido.</li>
+          <li>Ajuste o que precisar: tipo de link, PE paga e valor pago, nomes, turma, plano em destaque, validade, desconto especial e itens extras. O que você digitou nunca é trocado pelo preenchimento automático.</li>
+          <li>Clique em <b>✨ Gerar link personalizado</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
+          <li>Abre a janela com o texto da mensagem. Edite o texto, se quiser, e clique em <b>📤 Enviar pela Alice</b>. Nada sai sozinho. Se a Alice não mandar, use <b>📲 Abrir no WhatsApp Web</b>.</li>
+        </ol>
+        <p>Gerar duas vezes seguidas no mesmo clique não cria duas propostas. Sem lead cadastrado a tela avisa e não gera: cadastre a família em ➕ Agendar e abra a proposta a partir dela.</p>
+        <h4>Minhas propostas</h4>
+        <p><b>📋 Minhas propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga, com data, responsável e o link <b>Abrir</b>. A proposta gerada por outro operador não aparece aqui. No formulário, o botão de voltar leva a esta lista.</p>
+      `,
+    },
+    {
+      id: 'configuracao',
+      titulo: 'Aba ⚙️ Configuração',
+      desde: '3.55',
+      html: `
+        <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
+        <ol>
+          <li>Escolha a seção: Mensagens, Planos, Horários, FAQ, Dados da Unidade, Turmas ou Termos.</li>
+          <li>Edite os campos. Cada campo tem o seu tipo: texto, valor em reais, número, data, sim ou não, ou lista com adicionar e remover. Nas Mensagens, a tela mostra ao lado as variáveis entre colchetes que o texto usa.</li>
+          <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
+        </ol>
+        <h4>Tirar uma turma da grade</h4>
+        <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
+        <h4>Histórico e Restaurar</h4>
+        <p>Cada Salvar guarda no histórico a versão que existia <b>antes</b> dele. <b>↩️ Restaurar</b> só carrega aquela versão no formulário: nada muda até você clicar em <b>Salvar</b>. O histórico mostra quem salvou e quando.</p>
+        <p>Itens de configuração que a tela ainda não conhece não são apagados ao salvar.</p>
+      `,
+    },
+    {
       id: 'semana-mes',
       titulo: 'Semana e Mês',
       desde: '3.8',
@@ -459,6 +494,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>Dados do responsável</b></td><td>Responsável, telefone, e-mail, canal de entrada, como conheceu a Baby Gym e data do primeiro contato.</td></tr>
             <tr><td><b>Recuperação</b></td><td>Etiquetas "Travado" (a equipe assumiu o lead) e "Reengajável" ou "Não reengajável" (sem telefone para contato).</td></tr>
             <tr><td><b>💬 Abrir conversa</b></td><td>Abre o WhatsApp com a família.</td></tr>
+            <tr><td><b>➕ Agendar</b></td><td>Marca uma Primeira Experiência para esta família, com o cadastro já preenchido (veja abaixo).</td></tr>
             <tr><td><b>Bebês</b></td><td>Um cartão por bebê: nome (👦/👧), nascimento, sexo, prematuro e alergia, quando cadastrados. Cada cartão tem o botão <b>📄 Gerar proposta</b>.</td></tr>
             <tr><td><b>Agendamentos</b></td><td>Todos os agendamentos, do mais recente ao mais antigo: data, hora, bebê, turma, status, confirmação, pagamento da PE, etiquetas Compareceu/Fechou e os botões de ação (veja abaixo).</td></tr>
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
@@ -469,17 +505,38 @@ const BGL_CRM_AJUDA = {
         </table></div>
         <h4>Ações nos agendamentos <small>(desde a versão 3.52)</small></h4>
         <ul>
-          <li>Cada agendamento em andamento tem, na última coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
+          <li>Cada agendamento em andamento tem, na primeira coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
           <li>Os botões seguem as mesmas regras da agenda: o CRM com escrita ligada, a permissão de desfazer e o agendamento com identificação da linha.</li>
           <li>Só o agendamento atual de cada bebê tem botões. Linha antiga não tem.</li>
           <li>Linha marcada "reagendar" (a família faltou e vai remarcar) tem só 💰 PE paga e 📅 Reagendar.</li>
-          <li><b>Editar a proposta</b> fecha o detalhe e abre a aba 📝 Proposta.</li>
+          <li><b>Editar a proposta</b> fecha o detalhe e abre a aba 📋 Minhas propostas.</li>
           <li>O clique abre o mesmo diálogo da agenda. Nada é gravado antes de você confirmar.</li>
           <li>Agendamento reagendado ou cancelado não tem botão.</li>
           <li>Depois da ação, o detalhe se atualiza e mostra o estado novo. Erros e avisos da ação, inclusive o link do WhatsApp Web quando a Alice não manda, aparecem dentro do próprio detalhe.</li>
         </ul>
+        <h4>➕ Agendar pelo detalhe <small>(desde a versão 3.53)</small></h4>
+        <ul>
+          <li>Use para a família que ainda não agendou, ou para agendar outro bebê dela, sem procurar a família de novo.</li>
+          <li>O botão abre o mesmo diálogo do ➕ Agendar do topo, direto no formulário: telefone, responsável, e-mail, "como chegou" e o primeiro bebê já vêm preenchidos. Família com mais de um bebê: escolha o bebê no formulário.</li>
+          <li>Escolha o horário e a cobrança, revise e confirme, como no capítulo "Agendar uma Primeira Experiência". Depois de criar, o detalhe mostra o agendamento novo.</li>
+          <li>O botão só aparece quando o ➕ Agendar do topo aparece.</li>
+        </ul>
+        <h4>Família sem telefone <small>(desde a versão 3.54)</small></h4>
+        <p>A família que só fala pelo Instagram ou por uma conversa sem número (só a conversa da Alice) também tem o ➕ Agendar, quando o Michel libera. A primeira informação é o <b>telefone</b>.</p>
+        <ol>
+          <li>Clique em ➕ Agendar no detalhe. O campo <b>Telefone</b> vem vazio e com o cursor. O resto vem do cadastro.</li>
+          <li>Digite o telefone da família, escolha o horário e a cobrança, revise e confirme.</li>
+          <li>O sistema passa o cadastro da família para o telefone e depois cria o agendamento. O histórico, as propostas e a conversa da Alice continuam na família. A planilha ganha o telefone em todas as linhas dela.</li>
+          <li>Se o telefone já é de outra família cadastrada (também com ou sem o 9º dígito), a tela mostra o responsável e os bebês dela e pergunta se é a mesma família.
+            <ul>
+              <li><b>Sim</b>: o sistema une as duas famílias na do telefone e cria o agendamento nela.</li>
+              <li><b>Não</b>: o formulário volta com o telefone vazio. Digite o telefone certo.</li>
+            </ul>
+          </li>
+          <li>Se o agendamento falhar depois de o telefone ser gravado, o detalhe já mostra a família no telefone novo. Clique em "Tentar de novo".</li>
+        </ol>
         <h4>Gerar proposta</h4>
-        <p>Fecha o detalhe e abre o proposta.html na aba <b>📝 Proposta</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
+        <p>Fecha o detalhe e abre o formulário da aba <b>📋 Minhas propostas</b> do CRM, já preenchido com mãe, bebê, sexo, turma, telefone, se a PE está paga e <b>quanto a família pagou na PE</b> (campo "valor pago", que aparece com "PE foi paga" marcado; dá para corrigir antes de gerar, e vazio usa o valor padrão da PE). O abatimento no plano é esse valor, não o preço do dia. Como o botão é por bebê, a família com dois filhos em turmas diferentes recebe a proposta certa de cada um. Gere o link e envie; a proposta gerada volta a aparecer na lista Propostas do lead. Prefere outra aba do navegador? Use Ctrl+clique (⌘+clique no Mac) no botão.</p>
         <h4>Lista de Propostas <small>(desde a versão 3.12)</small></h4>
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
@@ -679,6 +736,54 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.55',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Aba 📋 Minhas propostas: o botão ↩️ Voltar à proposta em edição traz de volta o formulário que você deixou ao trocar de aba, com o que foi digitado (#536).',
+          'A aba 📝 Proposta agora se chama 📋 Minhas propostas e abre direto na lista das suas propostas. O formulário só abre a partir de um lead (📄 Gerar proposta ou Editar a proposta), como painel da aba. A busca de lead é só a da aba 🔎 Buscar (#536).',
+          'Aba 📋 Minhas propostas: o formulário agora é do próprio CRM, sem a tela antiga embutida. A proposta é gravada pelo servidor, que confere os campos: o erro aparece debaixo do campo e nada é gravado (#535, #536).',
+          'Depois de gerar o link, a janela de revisão do texto abre e o 📤 Enviar pela Alice só manda quando você confirma. O 📲 Abrir no WhatsApp Web fica como alternativa (#536).',
+          'O 📋 Minhas propostas é uma lista do CRM com as propostas que você gerou, com data, responsável e link (#535, #536).',
+          'Aba ⚙️ Configuração: cada seção é um formulário com campos, sem código. O servidor confere os valores e mostra o erro debaixo do campo. Itens que a tela não conhece são mantidos ao salvar (#568).',
+        ],
+        alterado: [
+          'Aba ⚙️ Configuração: o histórico guarda a versão de antes de cada Salvar. O ↩️ Restaurar só carrega a versão no formulário, e só o Salvar grava. O selo PROD ou HML mostra o ambiente (#568).',
+          'Aba ⚙️ Configuração, Horários: o 🗑 Remover tira uma turma da grade, e a turma deixa de receber agendamento (#568).',
+        ],
+        corrigido: [],
+        removido: [
+          'O formulário antigo do proposta.html deixou de abrir pelo CRM, e o Config Editor saiu dele. O link de proposta da planilha e os links antigos continuam abrindo a aba 📋 Minhas propostas (#536, #568).',
+        ],
+      },
+    },
+    {
+      versao: '3.54',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: a família sem telefone (só Instagram ou conversa da Alice) também tem o ➕ Agendar. O formulário pede o telefone primeiro, e o sistema passa o cadastro para ele. Se o telefone já é de outra família, a tela pergunta se é a mesma e une as duas (#634).',
+        ],
+        alterado: [],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.53',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: botão ➕ Agendar, que abre o formulário de agendamento com os dados da família já preenchidos (#629).',
+        ],
+        alterado: [],
+        corrigido: [
+          'Detalhe do lead: os botões dos agendamentos passam para a primeira coluna da tabela e aparecem sem rolar a tela para o lado (#628).',
+        ],
+        removido: [],
+      },
+    },
     {
       versao: '3.52',
       data: '2026-12-03',

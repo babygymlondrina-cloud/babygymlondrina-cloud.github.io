@@ -53,16 +53,6 @@ function aplicarDadosUnidade(config, dados) {
   return config;
 }
 
-// O doc que o Config Editor mostra: todos os campos (vazios quando BGL_CONFIG não os tem),
-// completados pelo que o doc já tem, para a equipe ver e preencher o que falta.
-function dadosUnidadeParaEditor(config, doc) {
-  var base = {};
-  BGL_UNIDADE_CAMPOS.forEach(function (campo) {
-    base[campo] = config[campo] || '';
-  });
-  return Object.assign(base, doc || {});
-}
-
 // ─── normalizeTelefone ───────────────────────────────────────────────────────
 // "43 99651-7182" → "5543996517182" | "+55 (43) 3025-0000" → "554330250000"
 // `null` quando não dá para normalizar com segurança.
@@ -265,7 +255,17 @@ const ApiHttp = (function () {
         throw _erro('Não encontrado.', { naoEncontrado: true });
       }
       if (res.status >= 500) {
-        throw _erro('A API do CRM está fora do ar. Tente de novo em alguns minutos.');
+        // `codigo` (ex.: `config_indisponivel`) deixa a tela explicar um 503 que não é "API fora do ar".
+        let falha = null;
+        try {
+          falha = await res.json();
+        } catch {
+          // corpo ilegível: vale a frase padrão.
+        }
+        throw _erro('A API do CRM está fora do ar. Tente de novo em alguns minutos.', {
+          status: res.status,
+          codigo: (falha && falha.erro) || null,
+        });
       }
 
       let corpo;
@@ -280,6 +280,11 @@ const ApiHttp = (function () {
         throw _erro('A API recusou a requisição: ' + motivo, {
           motivo: (corpo && corpo.motivo) || null,
           codigo: (corpo && corpo.erro) || null,
+          // `erros` = lista por campo do 422 (`[{campo, mensagem}]`): a tela mostra debaixo do campo.
+          erros: (corpo && Array.isArray(corpo.erros) && corpo.erros) || null,
+          status: res.status,
+          // O corpo inteiro, para a tela que precisa de um dado da recusa (ex.: a família dona do telefone, #634).
+          corpo: corpo || null,
         });
       }
       return corpo;
@@ -422,6 +427,106 @@ const PropostaNoCrm = (function () {
   }
 
   return { urlDoCrm, queryDoCrm };
+})();
+
+// ─── PropostaPrefill ─────────────────────────────────────────────────────────
+// Issues #323 e #536: o que o formulário da proposta SUGERE a partir do lead e do
+// link. Sem DOM — o `crm-proposta.js` (formulário nativo do CRM) e o
+// `proposta.html` (formulário antigo, até a #537) usam esta única cópia.
+// Nome sai pelo PRIMEIRO nome, como o link do CRM e da planilha (#343); o nome
+// completo fica no cadastro.
+const PropostaPrefill = (function () {
+  /**
+   * Elo com o lead, vindo só do LINK (nunca do que a equipe digita): `?lead=`
+   * vence; sem ele, o telefone do link normalizado é o docId de todo lead
+   * com telefone (#313). Sem nenhum dos dois, `null`.
+   */
+  function leadIdDoLink(params) {
+    return (
+      (params.get('lead') || '').trim() || normalizeTelefone(params.get('telefone') || '') || null
+    );
+  }
+
+  function _primeiroNome(nome) {
+    return (
+      String(nome || '')
+        .trim()
+        .split(/\s+/)[0] || ''
+    );
+  }
+
+  const _chave = (nome) =>
+    String(nome || '')
+      .trim()
+      .toLowerCase();
+
+  /** Sugestão do formulário para o agendamento `ag` do lead, ou `null` sem ele. */
+  function sugestaoDe(lead, agendamentoId) {
+    const id = String(agendamentoId || '').trim();
+    if (!lead || !id) return null;
+    const ag = (lead.agendamentos || []).find((a) => String(a.agendamentoId || '').trim() === id);
+    if (!ag) return null;
+    const bebe = (lead.bebes || []).find((b) => _chave(b.nome) === _chave(ag.bebe));
+    const sexoCru = _chave(bebe && bebe.sexo);
+    const turma = _chave(ag.turma);
+    const pg = ag.pagamentoPE || {};
+    const pePaga = _chave(pg.status) === 'pago';
+    return {
+      mae: _primeiroNome((lead.responsavel && lead.responsavel.nome) || lead.nomeWhatsApp),
+      filho: _primeiroNome(ag.bebe),
+      sexo: sexoCru.startsWith('m') ? 'm' : sexoCru.startsWith('f') ? 'f' : '',
+      turma: BGL_CONST.TURMAS.includes(turma) ? turma : '',
+      pePaga,
+      valorPE: pePaga ? parseValorPE(pg.valor) : null,
+    };
+  }
+
+  return { leadIdDoLink, sugestaoDe };
+})();
+
+// ─── PropostaForm ────────────────────────────────────────────────────────────
+// Issue #536: monta o corpo `edicao` do `POST /leads/{id}/propostas` a partir dos
+// valores crus do formulário. Sem DOM e SEM validação: o servidor decide (422 com
+// `erros: [{campo, mensagem}]`, que a tela mostra debaixo do campo). Aqui só
+// entram a conversão de tipo e a regra de visibilidade do formulário (renovação
+// não leva PE nem extras; desconto desligado manda `null`).
+const PropostaForm = (function () {
+  /**
+   * @param {object} v valores do formulário: `mae, filho, sexo, turma, tipo, destaque,
+   *   validadeDias, avulsa, extras[], pe, peValor` (texto) e `desconto` (`null` ou
+   *   `{pct, motivo, dias, planos[], modo}`, com `pct` e `dias` em texto)
+   */
+  function corpo(v) {
+    const renovacao = v.tipo === BGL_CONST.TIPO.RENOVACAO;
+    const pe = !renovacao && !!v.pe;
+    const peTxt = String(v.peValor == null ? '' : v.peValor).trim();
+    const d = v.desconto;
+    return {
+      mae: String(v.mae || '').trim(),
+      filho: String(v.filho || '').trim(),
+      sexo: v.sexo,
+      turma: v.turma,
+      tipo: v.tipo,
+      destaque: v.destaque,
+      validadeDias: Number(v.validadeDias),
+      avulsa: !renovacao && !!v.avulsa,
+      extras: renovacao ? [] : (v.extras || []).slice(),
+      pe,
+      // Texto cru: o servidor lê pelo `parseValorPE` e recusa o ilegível (422).
+      peValor: pe && peTxt ? peTxt : null,
+      desconto: d
+        ? {
+            pct: String(d.pct == null ? '' : d.pct).trim() === '' ? null : Number(d.pct),
+            motivo: String(d.motivo || '').trim(),
+            dias: Number(d.dias),
+            planos: (d.planos || []).slice(),
+            modo: d.modo,
+          }
+        : null,
+    };
+  }
+
+  return { corpo };
 })();
 
 // ─── ConfigNegocio (issue #563, épico #428) ──────────────────────────────────

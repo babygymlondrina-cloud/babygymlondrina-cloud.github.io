@@ -14,7 +14,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap"
       rel="stylesheet"
     />
     <style>
@@ -486,7 +486,7 @@
       /* Listas de agenda em linha fina, como a planilha (Mês: issue #465; Semana e Frios: #469): ações só em ícone,
          com o texto no tooltip (hover e foco de teclado). O tooltip abre PARA
          CIMA e alinhado à direita do botão: o `.tabela-wrap` tem overflow e
-         cortaria um balão para baixo ou para fora da última coluna. */
+         cortaria um balão para baixo ou para fora da última coluna. Exceção: a 1ª coluna do detalhe (`.ag-acoes`). */
       .tabela-compacta table {
         font-size: 0.75rem;
         /* Larguras FIXAS e iguais (issue #481): cada dia é uma <table> própria e, com `auto`, o conteúdo de cada
@@ -716,6 +716,13 @@
         font-weight: 600;
         white-space: nowrap;
         pointer-events: none;
+      }
+      /* Exceção (#628): no detalhe do lead as ações ficam na PRIMEIRA coluna, e o balão alinhado à direita
+         sairia pela borda esquerda do `.tabela-wrap` (cortado). Ali ele cresce para a direita. */
+      .ag-acoes .btn-icone[data-tip]:hover::after,
+      .ag-acoes .btn-icone[data-tip]:focus-visible::after {
+        left: 0;
+        right: auto;
       }
       /* ─── BADGES DE ESTADO ─── */
       .badge {
@@ -1511,6 +1518,336 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+      /* ─── ABA CONFIGURAÇÃO (issue #568) ─── */
+      /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Visual do proposta.html:
+         Baloo 2 nos títulos, Outfit no texto, fundo creme, tokens do :root. */
+      #config-aba[hidden] {
+        display: none;
+      }
+      #config-aba .cfg-editor {
+        max-width: 980px;
+        background: var(--cream);
+        font-family: 'Outfit', sans-serif;
+        color: var(--text);
+      }
+      #config-aba .cfg-cabeca {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.8rem;
+        padding: 0.9rem 1.2rem;
+        background: var(--purple-dark);
+        color: var(--white);
+        border-radius: var(--radius) var(--radius) 0 0;
+      }
+      #config-aba .cfg-cabeca h2,
+      #config-aba .cfg-titulo,
+      #config-aba .cfg-historico h4 {
+        font-family: 'Baloo 2', cursive;
+        font-weight: 800;
+        margin: 0;
+      }
+      #config-aba .cfg-cabeca h2 {
+        font-size: 1.1rem;
+      }
+      #config-aba #cfg-env-badge {
+        font-size: 0.68rem;
+        font-weight: 800;
+        letter-spacing: 0.03em;
+        padding: 0.15rem 0.55rem;
+        border-radius: 999px;
+        background: var(--tint-white-soft);
+      }
+      #config-aba #cfg-env-badge.hml {
+        background: var(--orange);
+        color: var(--text);
+      }
+      #config-aba .cfg-corpo {
+        display: flex;
+        align-items: flex-start;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-top: 0;
+        border-radius: 0 0 var(--radius) var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+      #config-aba .cfg-nav {
+        display: flex;
+        flex-direction: column;
+        width: 11rem;
+        flex-shrink: 0;
+        padding: 0.8rem 0;
+        background: var(--surface-muted);
+        border-right: 1px solid var(--line);
+      }
+      #config-aba .cfg-secao-btn {
+        background: none;
+        border: 0;
+        text-align: left;
+        padding: 0.55rem 1rem;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text-light);
+        cursor: pointer;
+      }
+      #config-aba .cfg-secao-btn:hover {
+        background: var(--tint-purple);
+        color: var(--purple-dark);
+      }
+      #config-aba .cfg-secao-btn.ativa {
+        background: var(--purple-dark);
+        color: var(--white);
+      }
+      #config-aba .cfg-principal {
+        flex: 1;
+        min-width: 0;
+        padding: 1rem 1.2rem 1.4rem;
+      }
+      #config-aba .cfg-titulo-linha {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        margin-bottom: 0.6rem;
+      }
+      #config-aba .cfg-titulo {
+        font-size: 1.2rem;
+        color: var(--purple-dark);
+      }
+      #config-aba .cfg-sujo {
+        font-size: 0.72rem;
+        font-weight: 700;
+        padding: 0.1rem 0.55rem;
+        border-radius: 999px;
+        background: var(--warn-bg);
+        border: 1px solid var(--orange);
+        color: var(--warn);
+      }
+      #config-aba .cfg-sujo[hidden],
+      #config-aba .cfg-aviso[hidden] {
+        display: none;
+      }
+      #config-aba .cfg-aviso {
+        padding: 0.7rem 1rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        margin-bottom: 0.8rem;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+      }
+      #config-aba .cfg-aviso.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #config-aba .cfg-aviso.erro {
+        background: var(--danger-bg);
+        border: 1px solid var(--danger);
+        color: var(--danger);
+      }
+      #config-aba .cfg-form {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      #config-aba .cfg-campo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+      #config-aba .cfg-campo.cfg-simNao {
+        flex-direction: row;
+        align-items: center;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      #config-aba .cfg-rotulo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-prefixo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-reais-linha {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+      }
+      #config-aba input[type='text'],
+      #config-aba input[type='number'],
+      #config-aba input[type='date'],
+      #config-aba textarea {
+        width: 100%;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        padding: 0.5rem 0.7rem;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--white);
+        color: var(--text);
+      }
+      #config-aba textarea {
+        resize: vertical;
+        line-height: 1.45;
+      }
+      #config-aba input:focus,
+      #config-aba textarea:focus {
+        outline: none;
+        border-color: var(--purple);
+      }
+      #config-aba .cfg-erro {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--danger);
+      }
+      #config-aba .cfg-erro:empty {
+        display: none;
+      }
+      #config-aba .cfg-grupo,
+      #config-aba .cfg-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+        padding: 0.8rem 0.9rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--cream);
+      }
+      #config-aba .cfg-grupo-cabeca {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+        font-family: 'Baloo 2', cursive;
+        color: var(--purple-dark);
+      }
+      #config-aba .cfg-grupo-corpo,
+      #config-aba .cfg-linha-campos,
+      #config-aba .cfg-mapa {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+      }
+      #config-aba .cfg-linha {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+        padding: 0.7rem;
+        border: 1px dashed var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+      }
+      #config-aba .cfg-linha-simples {
+        flex-direction: row;
+        align-items: flex-end;
+        border: 0;
+        padding: 0;
+        background: none;
+      }
+      #config-aba .cfg-linha-simples .cfg-campo {
+        flex: 1;
+      }
+      #config-aba .cfg-vars,
+      #config-aba .cfg-nota {
+        font-size: 0.75rem;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-vars code {
+        margin-left: 0.3rem;
+        padding: 0.05rem 0.35rem;
+        border-radius: 6px;
+        background: var(--tint-purple);
+        color: var(--purple-dark);
+      }
+      #config-aba .cfg-btn,
+      #config-aba .cfg-salvar {
+        align-self: flex-start;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.78rem;
+        font-weight: 700;
+        padding: 0.3rem 0.8rem;
+        border: 1.5px solid var(--teal-dark);
+        border-radius: 999px;
+        background: none;
+        color: var(--teal-dark);
+        cursor: pointer;
+      }
+      #config-aba .cfg-btn:hover {
+        background: var(--teal-dark);
+        color: var(--white);
+      }
+      #config-aba .cfg-btn.cfg-perigo {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      #config-aba .cfg-btn.cfg-perigo:hover {
+        background: var(--danger);
+        color: var(--white);
+      }
+      #config-aba .cfg-salvar {
+        padding: 0.5rem 1.4rem;
+        font-size: 0.9rem;
+        border-color: var(--purple-dark);
+        background: var(--purple-dark);
+        color: var(--white);
+      }
+      #config-aba .cfg-salvar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      #config-aba .cfg-rodape {
+        margin-top: 1rem;
+      }
+      #config-aba .cfg-adicionar-chave {
+        display: flex;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      #config-aba .cfg-historico {
+        margin-top: 1.6rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--line);
+      }
+      #config-aba .cfg-hist-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+      }
+      #config-aba .cfg-hist-item {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        font-size: 0.82rem;
+      }
+      #config-aba .cfg-hist-quem {
+        font-weight: 700;
+      }
+      #config-aba .cfg-hist-quando {
+        color: var(--text-light);
+      }
+      @media (max-width: 640px) {
+        #config-aba .cfg-corpo {
+          flex-direction: column;
+        }
+        #config-aba .cfg-nav {
+          width: 100%;
+          flex-direction: row;
+          overflow-x: auto;
+          border-right: 0;
+          border-bottom: 1px solid var(--line);
+          padding: 0.4rem;
+        }
+        #config-aba .cfg-secao-btn {
+          white-space: nowrap;
+        }
+        #config-aba .cfg-principal {
+          width: 100%;
+        }
+      }
       /* ─── ABA PROPOSTA (issue #532) ─── */
       /* O proposta.html dentro do CRM. Altura da tela menos o topo fixo: os
          modais do proposta.html são `position: fixed` e ficam presos ao iframe. */
@@ -1527,17 +1864,7 @@
       .proposta-aba [hidden] {
         display: none;
       }
-      /* Escolha do lead (issue #545): a aba não abre formulário em branco. */
-      .proposta-escolha {
-        display: flex;
-        flex-direction: column;
-        gap: 0.6rem;
-        max-width: 640px;
-      }
-      .proposta-escolha label {
-        font-weight: 700;
-        font-size: 0.85rem;
-      }
+      /* Barra do formulário aberto a partir do lead (issues #545 e #536). */
       .proposta-escolhida {
         display: flex;
         flex-wrap: wrap;
@@ -1546,6 +1873,197 @@
         gap: 0.5rem;
         margin-bottom: 0.6rem;
         font-size: 0.85rem;
+      }
+      /* ─── FORMULÁRIO NATIVO DA PROPOSTA (issues #535 e #536) ─── */
+      /* R1: aparência do proposta.html (Baloo 2 nos títulos, Outfit no texto, fundo creme).
+         Tudo escopado sob #proposta-form / #proposta-hist: nada aqui muda o resto do CRM. */
+      #proposta-form,
+      #proposta-hist {
+        max-width: 640px;
+        background: var(--cream);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        padding: 1.2rem 1.2rem 1.4rem;
+        font-family: 'Outfit', sans-serif;
+      }
+      #proposta-hist {
+        max-width: 960px;
+      }
+      #proposta-form .pf-titulo,
+      #proposta-hist .pf-titulo {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.25rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin-bottom: 0.9rem;
+      }
+      #proposta-form .pf-campo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        margin-bottom: 0.9rem;
+        flex: 1;
+      }
+      #proposta-form .pf-campo > label,
+      #proposta-form .pf-rotulo {
+        font-size: 0.75rem;
+        font-weight: 700;
+        color: var(--text-light);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+      }
+      #proposta-form .pf-linha {
+        display: flex;
+        gap: 0.7rem;
+        flex-wrap: wrap;
+      }
+      #proposta-form .pf-estreito {
+        flex: 0 0 6rem;
+      }
+      #proposta-form .pf-pe,
+      #proposta-form .pf-opcao {
+        display: flex;
+        align-items: center;
+        gap: 0.55rem;
+        padding: 0.5rem 0.7rem;
+        background: var(--surface);
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+      }
+      #proposta-form .pf-pe {
+        margin-top: 0.4rem;
+        background: var(--tint-purple);
+        border-color: transparent;
+        flex-wrap: wrap;
+      }
+      #proposta-form .pf-pe label,
+      #proposta-form .pf-opcao label {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--text);
+        cursor: pointer;
+        text-transform: none;
+        letter-spacing: 0;
+      }
+      #proposta-form .pf-pe-valor {
+        width: 8rem;
+      }
+      #proposta-form input[type='checkbox'] {
+        width: 1.1rem;
+        height: 1.1rem;
+        accent-color: var(--purple);
+        cursor: pointer;
+      }
+      #proposta-form .pf-desc {
+        margin-top: 0.5rem;
+        background: var(--surface);
+        border: 2px solid var(--pink);
+        border-radius: var(--radius-sm);
+        padding: 0.9rem 1rem 0.4rem;
+      }
+      #proposta-form .pf-chips {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+      }
+      #proposta-form .pf-chip {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.4rem 0.7rem;
+        border: 2px solid var(--line);
+        border-radius: 8px;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        background: var(--surface);
+      }
+      #proposta-form .pf-dica {
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--pink-hot);
+        margin-bottom: 0.6rem;
+      }
+      #proposta-form .pf-erro {
+        font-size: 0.78rem;
+        font-weight: 600;
+        color: var(--danger);
+      }
+      #proposta-form .pf-botoes {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.6rem;
+      }
+      #proposta-form .pf-gerar {
+        background: var(--purple);
+        border-color: var(--purple);
+        color: var(--white);
+        font-family: 'Baloo 2', cursive;
+        font-size: 1rem;
+        text-align: center;
+      }
+      #proposta-form .pf-gerar:hover {
+        background: var(--purple-dark);
+        border-color: var(--purple-dark);
+      }
+      #proposta-form .pf-gerar:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+      #proposta-form .pf-resultado {
+        margin-top: 1.2rem;
+        padding: 0.9rem 1rem;
+        background: var(--surface);
+        border: 2px solid var(--teal-dark);
+        border-radius: var(--radius-sm);
+      }
+      #proposta-form .pf-status {
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--ok);
+        margin-bottom: 0.5rem;
+      }
+      #proposta-form .pf-link-linha {
+        font-size: 0.8rem;
+        word-break: break-all;
+        margin-bottom: 0.4rem;
+      }
+      #proposta-hist .pf-hist-filtro {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.8rem;
+      }
+      #proposta-hist .pf-hist-filtro .pe-input {
+        width: auto;
+      }
+      #proposta-hist .pf-hist-tabela {
+        overflow-x: auto;
+      }
+      #proposta-hist .pf-hist {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.82rem;
+        background: var(--surface);
+      }
+      #proposta-hist .pf-hist th,
+      #proposta-hist .pf-hist td {
+        text-align: left;
+        padding: 0.45rem 0.6rem;
+        border-bottom: 1px solid var(--line);
+      }
+      #proposta-hist .pf-hist th {
+        font-size: 0.72rem;
+        text-transform: uppercase;
+        color: var(--text-light);
+      }
+      /* `hidden` tem de vencer o `display` das regras acima. */
+      #proposta-form [hidden],
+      #proposta-hist [hidden] {
+        display: none;
       }
       /* ─── ABA AJUDA ─── */
       .ajuda-topo {
@@ -1623,8 +2141,10 @@
     <!-- URLs da API de leads — arquivo carregado SÓ por esta página (Fase 3, T3) -->
     <script src="crm-config.js"></script>
     <script src="crm-ajuda.js"></script>
+    <script src="crm-proposta.js"></script>
     <script src="constants.js"></script>
     <script src="shared.js"></script>
+    <script src="crm-config-editor.js"></script>
     <script>
       // Detecta HML pelo URL — mesmo critério do planos.html/proposta.html, e é
       // dele que `configDocId()` e `apiBaseUrl()` (shared.js) tiram o ambiente.
@@ -1707,36 +2227,23 @@
         <!-- Fora do #conteudo de propósito (issue #532): o render() reescreve o
              #conteudo a cada polling e apagaria o formulário em edição. -->
         <div id="proposta-aba" class="proposta-aba" hidden>
-          <!-- Sem formulário em branco (issue #545): primeiro o lead, depois o bebê. -->
-          <section id="proposta-escolha" class="proposta-escolha">
-            <label for="proposta-busca">Para qual família é a proposta?</label>
-            <button type="button" class="btn-acao" id="proposta-historico">
-              📋 Minhas propostas
-            </button>
-            <form id="proposta-form-busca" class="ag-busca">
-              <input
-                type="text"
-                id="proposta-busca"
-                class="pe-input"
-                autocomplete="off"
-                placeholder="43 99999-0000 ou nome"
-                aria-label="Telefone ou nome"
-              />
-              <button type="submit" class="btn-presenca" id="proposta-buscar">🔎 Buscar</button>
-            </form>
-            <div class="aviso aviso-erro" id="proposta-busca-erro" style="display: none"></div>
-            <div class="ag-lista" id="proposta-resultados"></div>
-          </section>
           <div id="proposta-escolhida" class="proposta-escolhida" hidden>
             <span id="proposta-escolhida-nome"></span>
-            <button type="button" class="btn-acao" id="proposta-trocar">↩️ Trocar lead</button>
+            <button type="button" class="btn-acao" id="proposta-voltar">↩️ Minhas propostas</button>
           </div>
-          <iframe id="proposta-frame" title="Gerar proposta" hidden></iframe>
+          <!-- Sair da aba só esconde o formulário: este botão o traz de volta, com o que foi digitado. -->
+          <div id="proposta-retomar-barra" class="proposta-escolhida" hidden>
+            <button type="button" class="btn-acao" id="proposta-retomar">
+              ↩️ Voltar à proposta em edição
+            </button>
+            <span id="proposta-retomar-nome"></span>
+          </div>
+          <!-- Formulário nativo (issues #535 e #536): montado pelo crm-proposta.js. -->
+          <div id="proposta-form" class="proposta-form" hidden></div>
+          <div id="proposta-hist" class="proposta-form" hidden></div>
         </div>
         <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
-        <div id="config-aba" class="proposta-aba" hidden>
-          <iframe id="config-frame" title="Configuração"></iframe>
-        </div>
+        <div id="config-aba" class="config-aba" hidden></div>
       </main>
     </div>
 
@@ -2031,6 +2538,25 @@
             </button>
             <button type="button" class="btn-presenca-cancelar" data-ag="voltar-form">
               ← Voltar ao formulário
+            </button>
+          </section>
+
+          <!-- Passo 3b — o telefone informado já é de outra família (issue #634) -->
+          <section id="ag-passo-mesma" class="pe-corpo" style="display: none">
+            <p class="presenca-pergunta">
+              Este telefone já é de uma família cadastrada. É a mesma família?
+            </p>
+            <div class="ag-resumo" id="ag-mesma-texto"></div>
+            <button type="button" class="btn-presenca" id="ag-mesma-sim" data-ag="mesma-sim">
+              Sim, é a mesma família: unir as duas e agendar
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="ag-mesma-nao"
+              data-ag="mesma-nao"
+            >
+              Não, é outra família: digitar outro telefone
             </button>
           </section>
 
@@ -3772,6 +4298,7 @@
           corrigirDados,
           unirFamilias,
           enviarPropostaPadrao,
+          linkWhatsAppWeb: _linkWhatsAppWeb,
         };
       })();
 
@@ -3830,7 +4357,7 @@
           fechar();
           if (!item || opcao === 'cancelar') return;
           // Presença já marcada: nada de PATCH, só a proposta ("editar" já abriu a
-          // aba 📝 Proposta no clique, ou outra aba do navegador com Ctrl/⌘).
+          // aba 📋 Minhas propostas no clique, ou outra aba do navegador com Ctrl/⌘).
           if (item.compareceu) {
             if (opcao === 'padrao') {
               await AcoesController.enviarPropostaPadrao(item, null, { reaberta: true });
@@ -3847,7 +4374,7 @@
             if (e.target.id === 'presenca-modal') return escolher('cancelar');
             const botao = e.target.closest('[data-presenca]');
             if (!botao) return;
-            // "Editar": clique comum abre na aba 📝 Proposta (issue #532); com
+            // "Editar": clique comum abre na aba 📋 Minhas propostas (issue #532); com
             // Ctrl/⌘ o link segue para outra aba do navegador, sem `preventDefault`.
             if (botao.dataset.presenca === 'editar' && PropostaAba.ehCliqueSimples(e)) {
               e.preventDefault();
@@ -4648,7 +5175,9 @@
          */
         function faltando(f, ctx) {
           const falta = [];
-          if (ctx.novo && !normalizeTelefone(f.telefone)) falta.push('telefone válido');
+          // Família só com `chatID` (#634): o telefone também é obrigatório, e é para ele que o cadastro muda.
+          if ((ctx.novo || ctx.informarTelefone) && !normalizeTelefone(f.telefone))
+            falta.push('telefone válido');
           // Os 9 dados do agendamento são OBRIGATÓRIOS (issues #454 e #463), para família nova ou antiga: o servidor
           // recusa o pedido sem qualquer um deles. O e-mail tem de estar no padrão — é o pagador do PIX
           // e o Mercado Pago recusa o resto (issue #433).
@@ -4814,6 +5343,9 @@
         const _el = (id) => document.getElementById(id);
 
         let _aoCriar = null;
+        let _aoMudarTelefone = null; // o detalhe aberto passa para o id novo (#634)
+        let _mesmaFamiliaId = ''; // "Sim, é a mesma família": o id que a equipe confirmou (#634)
+        let _familiaDoTelefone = '';
         let _lead = null; // { id, lead } da família escolhida; `null` = família nova
         let _telefoneDaBusca = '';
         let _turmaManual = false; // a equipe mexeu na turma: a sugestão para de sobrescrever
@@ -4832,7 +5364,7 @@
         let _pendente = null; // data + hora que o JSON do ChatGPT trouxe, a conferir com a grade
 
         function _passo(nome) {
-          for (const id of ['busca', 'form', 'resumo', 'resultado']) {
+          for (const id of ['busca', 'form', 'resumo', 'mesma', 'resultado']) {
             _el('ag-passo-' + id).style.display = id === nome ? 'flex' : 'none';
           }
         }
@@ -4908,9 +5440,11 @@
               return o ? AgendarForm.rotuloDaOferta(o) : '';
             })(),
             responsavelDoLead: _lead && _lead.lead.responsavel ? _lead.lead.responsavel.nome : '',
-            telefoneExibido: _lead
-              ? _lead.lead.telefone || '(sem telefone)'
-              : normalizeTelefone(f.telefone) || f.telefone,
+            informarTelefone: _informaTelefone(),
+            telefoneExibido:
+              _lead && !_informaTelefone()
+                ? _lead.lead.telefone || '(sem telefone)'
+                : normalizeTelefone(f.telefone) || f.telefone,
           };
         }
 
@@ -5213,6 +5747,7 @@
         }
 
         function abrir() {
+          _geracaoUsar++; // descarta um "Usar esta família" ainda no ar
           _lead = null;
           _telefoneDaBusca = '';
           _tentativa = null;
@@ -5239,9 +5774,19 @@
         }
 
         function fechar() {
+          _geracaoUsar++;
           _el('agendar-modal').style.display = 'none';
           _lead = null;
           _enviando = false;
+        }
+
+        /**
+         * ➕ Agendar do detalhe do lead (#629): o diálogo abre direto no formulário da família, com o que o
+         * cadastro tem — o mesmo passo "Usar esta família" da busca. Se o lead não carrega, fica a busca com o erro.
+         */
+        async function abrirFamilia(id) {
+          abrir();
+          await usar(id);
         }
 
         // ── passo 1: procurar ──
@@ -5302,12 +5847,16 @@
             '</button>';
         }
 
+        let _geracaoUsar = 0; // só a família do ÚLTIMO pedido preenche o formulário (#629)
         async function usar(id) {
+          const geracao = ++_geracaoUsar;
           _mostrar('ag-busca-erro', '');
           try {
             const doc = await ApiClient.get('/leads/' + encodeURIComponent(id));
+            if (geracao !== _geracaoUsar) return;
             _lead = { id: doc.id || id, lead: doc.lead || {} };
           } catch (e) {
+            if (geracao !== _geracaoUsar) return;
             if (e.sessaoExpirada) {
               fechar();
               AuthController.expirar(e.message);
@@ -5318,13 +5867,16 @@
           }
           _zerarFormulario();
           const lead = _lead.lead;
+          _mesmaFamiliaId = '';
           _el('ag-familia').textContent =
             'Família cadastrada: ' +
             ou(lead.responsavel && lead.responsavel.nome, 'sem nome') +
             ' · ' +
-            ou(lead.telefone, 'sem telefone');
+            (_informaTelefone()
+              ? 'sem telefone — informe o telefone: o cadastro passa para ele'
+              : ou(lead.telefone, 'sem telefone'));
           _el('ag-telefone').value = lead.telefone || '';
-          _el('ag-telefone').readOnly = true;
+          _el('ag-telefone').readOnly = !_informaTelefone();
           // Responsável e e-mail são obrigatórios: se o cadastro antigo não os tem, a equipe os completa.
           _el('ag-responsavel').value = (lead.responsavel && lead.responsavel.nome) || '';
           _el('ag-responsavel').readOnly = !!_el('ag-responsavel').value;
@@ -5340,6 +5892,18 @@
           _preencherBebe(bebes[0] || null);
           _passo('form');
           _atualizar();
+          // Família só com `chatID` (#634): a primeira informação é o telefone.
+          if (_informaTelefone()) _el('ag-telefone').focus();
+        }
+
+        /**
+         * A família aberta não tem telefone e a tela pode informá-lo (#634)? Sem a flag, fica como antes: o
+         * campo travado vazio e o servidor recusa o agendamento (422).
+         */
+        function _informaTelefone() {
+          return (
+            !!_lead && !_lead.lead.telefone && flagLiberada(BGL_CONST.CRM.FLAG_INFORMAR_TELEFONE)
+          );
         }
 
         function novo() {
@@ -5441,12 +6005,25 @@
 
         async function confirmar() {
           if (_enviando) return;
-          const t = _caminhoETentativa();
+          let t = _caminhoETentativa();
           _enviando = true;
           _el('ag-confirmar').disabled = true;
           _el('ag-tentar-de-novo').disabled = true;
           _mostrar('ag-erro', '');
           try {
+            // Família só com `chatID` (#634): primeiro o cadastro passa para o telefone, depois o agendamento
+            // de sempre, já no id novo. Se o agendamento falhar, a mudança fica (o detalhe já mostra o id novo).
+            if (_informaTelefone()) {
+              const unida = await _moverParaTelefone(t.f.telefone);
+              // Uniu com a família que já tinha o telefone: o formulário veio do cadastro da ORIGEM. Ele passa a
+              // mostrar o cadastro unido (responsável, e-mail, "como chegou" e o bebê) e a equipe confirma de novo,
+              // senão o agendamento reescreveria o cadastro do destino com os dados da origem.
+              if (unida) {
+                _aplicarFamiliaUnida();
+                return;
+              }
+              t = _caminhoETentativa();
+            }
             const resposta = await ApiClient.post(t.caminho, t.corpo, {
               'Idempotency-Key': t.chave,
             });
@@ -5456,6 +6033,10 @@
             if (e.sessaoExpirada) {
               fechar();
               AuthController.expirar(e.message);
+              return;
+            }
+            if (e.motivo === 'telefone_ja_cadastrado' && e.corpo && e.corpo.familiaId) {
+              _perguntarMesmaFamilia(e.corpo);
               return;
             }
             if (e.motivo === 'oferta_invalida') {
@@ -5481,6 +6062,90 @@
             _el('ag-confirmar').disabled = false;
             _el('ag-tentar-de-novo').disabled = false;
           }
+        }
+
+        /**
+         * `POST /leads/{id}/telefone` (#634): o cadastro do `chatID` passa para o telefone (ou se une à família
+         * que já o tem, com `mesmaFamiliaId`). Depois, `_lead` é o cadastro novo, e o agendamento vai para ele.
+         */
+        async function _moverParaTelefone(telefone) {
+          const idAntigo = _lead.id;
+          const r = await ApiClient.post('/leads/' + encodeURIComponent(idAntigo) + '/telefone', {
+            telefone: normalizeTelefone(telefone),
+            ...(_mesmaFamiliaId ? { mesmaFamiliaId: _mesmaFamiliaId } : {}),
+          });
+          _lead = { id: r.id, lead: r.lead || {} };
+          _mesmaFamiliaId = '';
+          _el('ag-telefone').readOnly = true;
+          if (_aoMudarTelefone) await _aoMudarTelefone(idAntigo, r.id);
+          return !!r.unida;
+        }
+
+        /** Depois de unir (#634): o formulário com o cadastro unido e o resumo de novo, com o aviso. */
+        function _aplicarFamiliaUnida() {
+          const lead = _lead.lead;
+          const resp = lead.responsavel || {};
+          if (resp.nome) _el('ag-responsavel').value = resp.nome;
+          _el('ag-responsavel').readOnly = !!_el('ag-responsavel').value;
+          if (resp.email) _el('ag-email').value = resp.email;
+          _el('ag-email').readOnly = !!_el('ag-email').value && emailValido(_el('ag-email').value);
+          if (lead.comoConheceu) _el('ag-como').value = lead.comoConheceu;
+          const bebes = lead.bebes || [];
+          const nome = _el('ag-bebe').value.trim().toLowerCase();
+          const i = bebes.findIndex(
+            (b) =>
+              String(b.nome || '')
+                .trim()
+                .toLowerCase() === nome,
+          );
+          _el('ag-bebe-escolha').style.display = bebes.length ? 'flex' : 'none';
+          _el('ag-bebe-select').innerHTML =
+            bebes.map((b, j) => '<option value="' + j + '">' + esc(b.nome) + '</option>').join('') +
+            '<option value="novo">— outro bebê —</option>';
+          _el('ag-bebe-select').value = i >= 0 ? String(i) : 'novo';
+          if (i >= 0) _preencherBebe(bebes[i]);
+          _el('ag-familia').textContent =
+            'Família cadastrada: ' +
+            ou(resp.nome, 'sem nome') +
+            ' · ' +
+            ou(lead.telefone, 'sem telefone');
+          _passo('form');
+          _atualizar();
+          revisar();
+          const aviso =
+            'As duas famílias foram unidas. O formulário agora mostra o cadastro unido: confira e confirme de novo.';
+          if (_el('ag-passo-resumo').style.display !== 'none') {
+            const cobranca = AgendarForm.avisoDaCobranca(_ler().cobranca);
+            _mostrar('ag-resumo-aviso', cobranca ? aviso + ' ' + cobranca : aviso);
+          } else {
+            _el('ag-json-ok').textContent = aviso;
+          }
+        }
+
+        /** O telefone já é de outra família: a equipe decide se é a mesma (une) ou se digita outro. */
+        function _perguntarMesmaFamilia(corpo) {
+          const familia = corpo.familia || {};
+          _familiaDoTelefone = corpo.familiaId;
+          _el('ag-mesma-texto').textContent =
+            'Responsável: ' +
+            ou(familia.responsavel, 'sem nome') +
+            '\nBebês: ' +
+            ((familia.bebes || []).join(', ') || 'nenhum cadastrado');
+          _passo('mesma');
+        }
+
+        function _mesmaSim() {
+          _mesmaFamiliaId = _familiaDoTelefone;
+          _passo('resumo');
+          confirmar();
+        }
+
+        function _mesmaNao() {
+          _mesmaFamiliaId = '';
+          _el('ag-telefone').value = '';
+          _passo('form');
+          _atualizar();
+          _el('ag-telefone').focus();
         }
 
         // Resultado em que o pedido pode ter chegado ao Mercado Pago: repetir é seguro (idempotente).
@@ -5607,8 +6272,9 @@
           _passo('resultado');
         }
 
-        function iniciar({ aoCriar } = {}) {
+        function iniciar({ aoCriar, aoMudarTelefone } = {}) {
           _aoCriar = aoCriar || null;
+          _aoMudarTelefone = aoMudarTelefone || null;
           const botao = _el('btn-agendar');
           // O botão só existe com as DUAS flags: criar agendamento é escrita, e a flag de
           // criação nasce desligada até a validação ao vivo da linha nova na planilha.
@@ -5631,6 +6297,8 @@
             else if (acao === 'voltar-busca') _passo('busca');
             else if (acao === 'voltar-form') _passo('form');
             else if (acao === 'revisar') revisar();
+            else if (acao === 'mesma-sim') _mesmaSim();
+            else if (acao === 'mesma-nao') _mesmaNao();
             else if (acao === 'confirmar' || acao === 'tentar-de-novo') confirmar();
             else if (acao === 'copiar') copiarPrompt();
             else if (acao === 'preencher') preencherPeloJson();
@@ -5664,7 +6332,7 @@
           });
         }
 
-        return { iniciar, abrir };
+        return { iniciar, abrir, abrirFamilia };
       })();
 
       // ─── ReagendarDialog ─────────────────────────────────────────────────
@@ -6314,20 +6982,24 @@
       })();
 
       // ─── PropostaAba ─────────────────────────────────────────────────────
-      // Issue #532: a aba 📝 Proposta mostra o proposta.html num iframe. Só DOM:
-      // quem grava a proposta é o próprio proposta.html (o CRM continua sem
-      // falar com o Firestore), e o login é o mesmo (`AuthSession`, mesma
-      // chave de `localStorage`). O iframe vive fora do `#conteudo`, então o
-      // `render()` do polling não apaga o formulário em edição.
+      // Issue #532: a aba 📋 Minhas propostas. Desde as issues #535 e #536 o formulário é NATIVO
+      // (`crm-proposta.js`, sem iframe) e grava pela API (`POST /leads/{id}/propostas` com
+      // `edicao`): o CRM continua sem falar com o Firestore. Só DOM aqui: a
+      // troca entre formulário e "Minhas propostas". O formulário vive
+      // fora do `#conteudo`, então o `render()` do polling não apaga o que está em edição.
       //
-      // Issue #545: sem formulário em branco. A aba abre com a busca de lead
-      // (`view=busca`, a mesma do ➕ Agendar) e o bebê escolhido abre o MESMO
-      // link do 📄 Gerar proposta (`LeadDetailRenderer.hrefProposta`).
+      // Issue #536: a aba abre direto em "📋 Minhas propostas" (sem busca de lead: a busca é a da
+      // aba 🔎 Buscar). O formulário só abre a partir do lead (📄 Gerar proposta, "Editar proposta"
+      // da agenda) ou do link `crm.html?proposta=`, sempre pelo `LeadDetailRenderer.hrefProposta`.
       const PropostaAba = (function () {
         const _el = (id) => document.getElementById(id);
-        // Só a resposta da ÚLTIMA busca/escolha desenha: uma busca lenta não
-        // pode cobrir a lista de uma busca mais nova.
-        let _pedido = 0;
+        // Formulário nativo e "Minhas propostas" (`crm-proposta.js`); criado em `iniciar`.
+        let _tela = null;
+        let _ativa = false;
+        // `abrir` vai para a aba e já escolhe o que mostrar: a entrada pelo menu não pode sobrescrever.
+        let _abrindo = false;
+        // Já existe um formulário aberto (escondido ou não) que a equipe pode retomar.
+        let _emEdicao = false;
 
         /** Clique comum: Ctrl/⌘/Shift/botão do meio seguem o `href` para outra aba do navegador. */
         function ehCliqueSimples(e) {
@@ -6336,173 +7008,94 @@
 
         /** Abre a aba com o formulário do lead (`href` do `LinkBuilder.proposta`). */
         function abrir(href) {
-          _carregar(href);
-          CrmController.irPara(ABA.PROPOSTA);
+          _abrindo = true;
+          try {
+            _carregar(href);
+            CrmController.irPara(ABA.PROPOSTA);
+          } finally {
+            _abrindo = false;
+          }
         }
 
-        /** Chamado pelo `UIRenderer.render()`. */
+        /** Chamado pelo `UIRenderer.render()`. Entrar na aba pelo menu mostra a lista. */
         function mostrar(ativa) {
           _el('proposta-aba').hidden = !ativa;
+          if (ativa && !_ativa && !_abrindo) _historico();
+          _ativa = ativa;
+        }
+
+        function _historico() {
+          _el('proposta-form').hidden = true;
+          _el('proposta-escolhida').hidden = true;
+          _el('proposta-hist').hidden = false;
+          // O formulário escondido guarda o que foi digitado até abrir a proposta de outro lead.
+          _el('proposta-retomar-barra').hidden = !_emEdicao;
+          _el('proposta-retomar-nome').textContent = _emEdicao
+            ? _el('proposta-escolhida-nome').textContent
+            : '';
+          _tela.listarHistorico();
+        }
+
+        /** Volta ao formulário escondido, sem recarregar: nada do que foi digitado se perde. */
+        function _retomar() {
+          if (!_emEdicao) return;
+          _el('proposta-retomar-barra').hidden = true;
+          _el('proposta-hist').hidden = true;
+          _el('proposta-form').hidden = false;
+          _el('proposta-escolhida').hidden = false;
         }
 
         function _carregar(href) {
-          // Qualquer abertura nova descarta a resposta pendente de uma busca/escolha anterior: sem isso,
-          // um "Escolher" lento trocaria o formulário que a equipe abriu depois (revisão da PR, achado 🟠).
-          _pedido++;
           const url = new URL(href, window.location.href);
           const p = url.searchParams;
-          // O Config Editor é da aba ⚙️ Configuração, que tem permissão (#547). Um link com `modo=config`
-          // (favorito antigo, link montado à mão) abre aqui só o formulário.
-          if (p.get('modo') === BGL_CONST.PROPOSTA_MODO.CONFIG) {
-            p.delete('modo');
-            href = url.pathname + url.search;
-          }
+          if (p.get('modo') === BGL_CONST.PROPOSTA_MODO.HISTORICO) return _historico();
           _el('proposta-escolhida-nome').textContent =
-            p.get('modo') === BGL_CONST.PROPOSTA_MODO.HISTORICO
-              ? 'Minhas propostas'
-              : 'Proposta de ' +
-                ou(p.get('filho'), 'bebê sem nome') +
-                ' · ' +
-                ou(p.get('mae'), 'mãe sem nome');
-          _el('proposta-frame').src = href;
-          _el('proposta-frame').hidden = false;
+            'Proposta de ' +
+            ou(p.get('filho'), 'bebê sem nome') +
+            ' · ' +
+            ou(p.get('mae'), 'mãe sem nome');
+          // Formulário nativo (issues #535 e #536): o `crm-proposta.js` lê os parâmetros do link.
+          _el('proposta-hist').hidden = true;
+          _el('proposta-retomar-barra').hidden = true;
+          _el('proposta-form').hidden = false;
+          _tela.abrir(href);
+          _emEdicao = true;
           _el('proposta-escolhida').hidden = false;
-          _el('proposta-escolha').hidden = true;
-        }
-
-        function _trocar() {
-          _el('proposta-frame').hidden = true;
-          _el('proposta-escolhida').hidden = true;
-          _el('proposta-escolha').hidden = false;
-          _el('proposta-busca').focus();
-        }
-
-        function _erro(texto) {
-          const caixa = _el('proposta-busca-erro');
-          caixa.textContent = texto;
-          caixa.style.display = texto ? 'block' : 'none';
-        }
-
-        /** Chamada à API da aba: sessão expirada devolve ao login; o resto vira aviso. */
-        async function _get(caminho, params, falha) {
-          try {
-            return await ApiClient.get(caminho, params);
-          } catch (e) {
-            if (e.sessaoExpirada) AuthController.expirar(e.message);
-            else _erro(e.amigavel ? e.message : falha);
-            if (!e.amigavel && !e.sessaoExpirada) console.error('[CRM]', e);
-            return null;
-          }
-        }
-
-        async function _buscar() {
-          const termo = _el('proposta-busca').value.trim();
-          _erro('');
-          if (termo.length < BGL_CONST.CRM.MIN_CARACTERES_BUSCA) {
-            _erro('Digite ao menos 2 caracteres: telefone ou nome.');
-            return;
-          }
-          const pedido = ++_pedido;
-          _el('proposta-buscar').disabled = true;
-          const r = await _get(
-            '/leads',
-            { view: BGL_CONST.CRM.VIEW.BUSCA, q: termo },
-            'Não consegui buscar agora. Tente de novo.',
-          );
-          _el('proposta-buscar').disabled = false;
-          if (pedido !== _pedido || !r) return;
-          const itens = r.itens || [];
-          _el('proposta-resultados').innerHTML = itens.length
-            ? itens
-                .map(
-                  (i) =>
-                    '<div class="ag-candidato"><div><div class="ag-candidato-nome">' +
-                    esc(ou(i.nome, 'Sem nome')) +
-                    '</div><div class="ag-candidato-info">' +
-                    esc(ou(i.telefone, 'sem telefone')) +
-                    (i.bebeCasado ? ' · bebê ' + esc(i.bebeCasado) : '') +
-                    (i.turma ? ' · ' + esc(i.turma) : '') +
-                    '</div></div><button type="button" class="btn-acao" data-proposta-lead="' +
-                    esc(i.id) +
-                    '">Escolher</button></div>',
-                )
-                .join('')
-            : '<div class="pe-dica" id="proposta-sem-resultado">Nenhuma família encontrada com esse termo.</div>';
-        }
-
-        /** Lead escolhido: um bebê abre direto; mais de um, a equipe escolhe. */
-        async function _escolherLead(id) {
-          _erro('');
-          const pedido = ++_pedido;
-          const doc = await _get(
-            '/leads/' + encodeURIComponent(id),
-            undefined,
-            'Não consegui abrir essa família.',
-          );
-          if (pedido !== _pedido || !doc) return;
-          const lead = doc.lead || {};
-          const leadId = doc.id || id;
-          const bebes = lead.bebes || [];
-          if (!bebes.length) {
-            _erro('Esta família não tem bebê cadastrado. Corrija os dados no detalhe do lead.');
-            return;
-          }
-          const hrefs = bebes.map((b) => LeadDetailRenderer.hrefProposta(lead, b, leadId));
-          if (hrefs.length === 1) {
-            _carregar(hrefs[0]);
-            return;
-          }
-          _el('proposta-resultados').innerHTML =
-            '<div class="pe-dica">Escolha o bebê de ' +
-            esc(ou(lead.responsavel && lead.responsavel.nome, 'Sem nome')) +
-            ':</div>' +
-            bebes
-              .map(
-                (b, k) =>
-                  '<button type="button" class="btn-presenca" data-proposta-href="' +
-                  esc(hrefs[k]) +
-                  '">' +
-                  (emojiSexo(b.sexo) ? emojiSexo(b.sexo) + ' ' : '') +
-                  esc(ou(b.nome, 'Bebê sem nome')) +
-                  '</button>',
-              )
-              .join('');
         }
 
         /** Liga os ouvintes. Quem chama é o `CrmController`, UMA vez (issue #471). */
         function iniciar() {
-          _el('proposta-form-busca').addEventListener('submit', (e) => {
-            e.preventDefault();
-            _buscar();
+          _tela = CrmProposta.criar({
+            raiz: _el('proposta-form'),
+            raizHistorico: _el('proposta-hist'),
+            api: ApiClient,
+            esc,
+            ou,
+            linkSeguro,
+            linkDaEquipe,
+            dataHoraBr,
+            previa: PreviaDialog,
+            linkWhatsApp: AcoesController.linkWhatsAppWeb,
+            expirar: (mensagem) => AuthController.expirar(mensagem),
           });
-          _el('proposta-trocar').addEventListener('click', _trocar);
-          _el('proposta-historico').addEventListener('click', () =>
-            _carregar(LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.HISTORICO)),
-          );
-          _el('proposta-resultados').addEventListener('click', (e) => {
-            const lead = e.target.closest('[data-proposta-lead]');
-            if (lead) return _escolherLead(lead.dataset.propostaLead);
-            const bebe = e.target.closest('[data-proposta-href]');
-            if (bebe) _carregar(bebe.dataset.propostaHref);
-          });
+          _el('proposta-voltar').addEventListener('click', _historico);
+          _el('proposta-retomar').addEventListener('click', _retomar);
         }
 
         return { ehCliqueSimples, abrir, mostrar, iniciar };
       })();
 
       // ─── ConfigAba ───────────────────────────────────────────────────────
-      // Issue #547: a aba ⚙️ Configuração é o Config Editor do proposta.html
-      // (`?modo=config`) num iframe próprio. Só DOM. A aba só aparece com a
-      // permissão (`GET /permissoes` → `configurar`), mas quem RECUSA a gravação
-      // é o firestore.rules: o Config Editor grava o `config/` direto.
+      // Issues #547 e #568: a aba ⚙️ Configuração é o Config Editor nativo (`crm-config-editor.js`).
+      // Só DOM aqui. Lê e grava pela API (`GET/POST /config/{nome}`, pelo `ApiClient`); a validação
+      // é do servidor. A aba só aparece com a permissão (`GET /permissoes` → `configurar`), e quem
+      // RECUSA a gravação é a rota (`podeConfigurar`).
       const ConfigAba = (function () {
-        /** Chamado pelo `UIRenderer.render()`. Carrega o editor na primeira entrada. */
+        /** Chamado pelo `UIRenderer.render()`. Monta o editor na primeira entrada. */
         function mostrar(ativa) {
-          const frame = document.getElementById('config-frame');
-          document.getElementById('config-aba').hidden = !ativa;
-          if (ativa && !frame.getAttribute('src')) {
-            frame.src = LinkBuilder.propostaDaQuery('modo=' + BGL_CONST.PROPOSTA_MODO.CONFIG);
-          }
+          const aba = document.getElementById('config-aba');
+          aba.hidden = !ativa;
+          if (ativa) CrmConfigEditor.montar(aba, { api: ApiClient, env: BGL_CONFIG.env });
         }
 
         return { mostrar };
@@ -8188,6 +8781,17 @@
         }
 
         /**
+         * ➕ Agendar (#629): as mesmas flags do botão do topo. Lead só com `chatID` precisa também da
+         * `FLAG_INFORMAR_TELEFONE` (#634): o formulário pede o telefone primeiro e o cadastro passa para ele.
+         */
+        function _botaoAgendar(lead) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR)) return '';
+          if (!lead.telefone && !flagLiberada(BGL_CONST.CRM.FLAG_INFORMAR_TELEFONE)) return '';
+          return '<button type="button" class="btn-acao" data-agendar>➕ Agendar</button>';
+        }
+
+        /**
          * 🔗 Unir a outra família (issue #512). Só com a flag de escrita, a flag própria, a permissão do login
          * (`GET /permissoes`, que já considera a flag do servidor). As regras de quem pode ser unido a quem (chatID,
          * bebê ativo repetido…) são do servidor: ele recusa com o motivo.
@@ -8200,7 +8804,7 @@
         }
 
         /**
-         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📝 Proposta
+         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Minhas propostas
          * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
          */
         function hrefProposta(lead, bebe, telefoneFallback) {
@@ -8291,8 +8895,13 @@
         }
 
         function _agendamento(a, doc) {
+          // As ações vêm na PRIMEIRA coluna (#628): a tabela rola na horizontal em tela estreita, e na
+          // última coluna os botões ficavam fora da vista.
           return (
             '<tr>' +
+            '<td class="ag-acoes">' +
+            _acoesDaLinha(_itemDe(doc, a)) +
+            '</td>' +
             '<td>' +
             esc(dataCurta(a.data)) +
             '</td>' +
@@ -8317,7 +8926,6 @@
             '<td>' +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
-            _acoesDaLinha(_itemDe(doc, a)) +
             '</td>' +
             '</tr>'
           );
@@ -8426,7 +9034,9 @@
               ? '<a class="btn-acao" href="' +
                 esc(wpp) +
                 '" target="_blank" rel="noopener">💬 Abrir conversa</a>'
-              : '') + _botaoUnir(lead);
+              : '') +
+            _botaoAgendar(lead) +
+            _botaoUnir(lead);
           const bebes = lead.bebes || [];
           const agendamentos = (lead.agendamentos || [])
             .slice()
@@ -8479,7 +9089,7 @@
             ')</h3>' +
             (agendamentos.length
               ? '<div class="tabela-wrap"><table><thead><tr>' +
-                '<th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
+                '<th><span class="sr-only">Ações</span></th><th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
                 '<th>Confirmação</th><th>PE</th><th></th>' +
                 '</tr></thead><tbody>' +
                 agendamentos.map((a) => _agendamento(a, resposta)).join('') +
@@ -8626,6 +9236,7 @@
           [EVENTO_AUD.OBSERVACAO_POS_PE]: 'Alterou a anotação pós-PE',
           [EVENTO_AUD.DADO_CORRIGIDO]: 'Corrigiu o dado',
           [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
+          [EVENTO_AUD.TELEFONE_INFORMADO]: 'Telefone informado',
           [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
           [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
         };
@@ -8943,7 +9554,7 @@
           { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
           { id: ABA.FRIOS, rotulo: '❄️ Frios' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
-          { id: ABA.PROPOSTA, rotulo: '📝 Proposta' },
+          { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
           { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: true },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
@@ -9625,7 +10236,18 @@
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
-          AgendarDialog.iniciar({ aoCriar: atualizarAgora });
+          // Aberto pelo detalhe do lead (#629), o detalhe também mostra o agendamento novo.
+          AgendarDialog.iniciar({
+            aoCriar: () => {
+              atualizarAgora();
+              AcoesController.recarregarDetalhe();
+            },
+            // #634: o cadastro mudou de chave. O detalhe aberto na chave velha reabre na nova.
+            aoMudarTelefone: async (idAntigo, idNovo) => {
+              const doc = CrmState.lead.getDoc();
+              if (doc && doc.id === idAntigo) await abrirLead(idNovo);
+            },
+          });
           ReagendarDialog.iniciar({
             aoReagendar: () => {
               atualizarAgora();
@@ -9640,12 +10262,17 @@
           // escrita da agenda, dentro do modal.
           const corpoLead = document.getElementById('lead-modal-body');
           corpoLead.addEventListener('click', (e) => {
-            // 📄 Gerar proposta abre na aba 📝 Proposta (issue #532).
+            // 📄 Gerar proposta abre na aba 📋 Minhas propostas (issue #532).
             const linkProposta = e.target.closest('a[data-proposta]');
             if (linkProposta && PropostaAba.ehCliqueSimples(e)) {
               e.preventDefault();
               fecharLead();
               PropostaAba.abrir(linkProposta.getAttribute('href'));
+              return;
+            }
+            if (e.target.closest('[data-agendar]')) {
+              const doc = CrmState.lead.getDoc();
+              if (doc) AgendarDialog.abrirFamilia(doc.id);
               return;
             }
             const botao = e.target.closest(
@@ -9705,7 +10332,7 @@
           Atualizador.iniciar();
         }
 
-        /** Abre a aba 📝 Proposta com a query do link; sem query, a aba abre na busca de lead. */
+        /** Abre a aba 📋 Minhas propostas com a query do link; sem query, a aba abre em Minhas propostas. */
         function _abrirPropostaDoLink(query) {
           // Tira o parâmetro da URL: recarregar a página não reabre o formulário por cima do trabalho.
           window.history.replaceState(null, '', window.location.pathname);
