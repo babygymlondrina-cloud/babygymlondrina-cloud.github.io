@@ -250,6 +250,17 @@
         cursor: pointer;
         white-space: nowrap;
       }
+      /* Ação principal do topo (#640): o mesmo degradê do botão principal das telas novas (#638). */
+      #btn-agendar {
+        background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+        border-color: transparent;
+        color: var(--white);
+        box-shadow: var(--shadow-sm);
+      }
+      #btn-agendar:hover:not(:disabled) {
+        background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+        filter: brightness(1.08);
+      }
       .btn-bar:disabled {
         opacity: 0.45;
         cursor: not-allowed;
@@ -486,7 +497,7 @@
       /* Listas de agenda em linha fina, como a planilha (Mês: issue #465; Semana e Frios: #469): ações só em ícone,
          com o texto no tooltip (hover e foco de teclado). O tooltip abre PARA
          CIMA e alinhado à direita do botão: o `.tabela-wrap` tem overflow e
-         cortaria um balão para baixo ou para fora da última coluna. Exceção: a 1ª coluna do detalhe (`.ag-acoes`). */
+         cortaria um balão para baixo ou para fora da última coluna. */
       .tabela-compacta table {
         font-size: 0.75rem;
         /* Larguras FIXAS e iguais (issue #481): cada dia é uma <table> própria e, com `auto`, o conteúdo de cada
@@ -541,7 +552,8 @@
       /* A tabela do Mês e as da Semana são largas (9 e 8 colunas) e não cabem nos 900px do `main`:
          nessas abas o container abre mais (a rolagem horizontal escondia as primeiras colunas
          justo ao chegar nos ícones). A Frios (`tabela-estreita`) não abre. */
-      main:has(.tabela-compacta:not(.tabela-estreita)) {
+      main:has(.tabela-compacta:not(.tabela-estreita)),
+      main:has(.quadro) {
         max-width: 1200px;
       }
       .tabela-compacta .cel-corte {
@@ -598,6 +610,64 @@
       }
       .tabela-compacta.sem-reagendar a.btn-icone {
         grid-column: 7;
+      }
+      /* Rótulo curto ao lado do ícone (issue #641): só a partir de 1024px, com as ações em fluxo (abaixo). Entre
+         600px e 1024px a tabela volta a só ícone, em colunas fixas; até 600px a linha vira cartão (issue #642). */
+      .btn-icone .rot,
+      .slot-icone .rot {
+        display: none;
+      }
+      @media (min-width: 1024px) {
+        .tabela-compacta col.c-pe {
+          width: 8rem;
+        }
+        .tabela-compacta col.c-turma {
+          width: 6rem;
+        }
+        .tabela-compacta col.c-tel {
+          width: 7.2rem;
+        }
+        .tabela-compacta:not(.tabela-estreita) col.c-data {
+          width: 4rem;
+        }
+        .tabela-compacta:not(.tabela-estreita) col.c-acoes,
+        .tabela-compacta.sem-reagendar:not(.tabela-estreita) col.c-acoes {
+          width: 18.9rem;
+        }
+        /* Sem espaço reservado para ação ausente (devolução da #641): as ações em fluxo, na ordem fixa do markup,
+           alinhadas à esquerda; quebram em duas fileiras quando não cabem. */
+        .tabela-compacta:not(.tabela-estreita) .acoes,
+        .tabela-compacta.sem-reagendar:not(.tabela-estreita) .acoes {
+          display: flex;
+          flex-wrap: wrap;
+          justify-content: flex-start;
+          align-items: center;
+          gap: 0.25rem 0.35rem;
+        }
+        .tabela-compacta .btn-icone,
+        .tabela-compacta .slot-icone {
+          width: auto;
+          min-width: 0;
+          gap: 0.2rem;
+          padding: 0 0.25rem;
+          font-size: 0.66rem;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+        .tabela-compacta .btn-icone .rot,
+        .tabela-compacta .slot-icone .rot {
+          display: inline;
+        }
+        .tabela-compacta .btn-icone .ico,
+        .tabela-compacta .slot-icone .ico {
+          font-size: 0.8rem;
+        }
+        .tabela-compacta.tabela-estreita col.c-acoes {
+          width: 16.5rem;
+        }
+        .tabela-compacta.tabela-estreita .acoes {
+          grid-template-columns: repeat(3, 5.2rem);
+        }
       }
       .btn-icone,
       .slot-icone {
@@ -717,12 +787,134 @@
         white-space: nowrap;
         pointer-events: none;
       }
-      /* Exceção (#628): no detalhe do lead as ações ficam na PRIMEIRA coluna, e o balão alinhado à direita
-         sairia pela borda esquerda do `.tabela-wrap` (cortado). Ali ele cresce para a direita. */
-      .ag-acoes .btn-icone[data-tip]:hover::after,
-      .ag-acoes .btn-icone[data-tip]:focus-visible::after {
-        left: 0;
-        right: auto;
+      /* Celular (issue #642): até 600px cada linha da Semana, do Mês e de Frios vira um CARTÃO. Só CSS: o DOM de
+         tabela (`tr`, `td`, `data-*`) fica, e o rótulo de cada campo vem do `data-rotulo` do `td` (`::before`).
+         As ações ficam embaixo, com rótulo, em fluxo e quebrando linha (sem espaço para ação ausente). */
+      @media (max-width: 600px) {
+        .tabela-wrap.tabela-compacta {
+          overflow: visible;
+          border: none;
+          background: none;
+        }
+        .tabela-wrap.tabela-compacta table,
+        .tabela-wrap.tabela-compacta tbody {
+          display: block;
+          min-width: 0;
+          width: 100%;
+        }
+        .tabela-compacta colgroup,
+        .tabela-compacta thead {
+          display: none;
+        }
+        .tabela-compacta tbody tr {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 0.15rem 0.5rem;
+          margin-bottom: 0.6rem;
+          padding: 0.6rem 0.75rem;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: var(--surface);
+        }
+        .tabela-compacta td {
+          display: flex;
+          flex: 1 1 100%;
+          align-items: baseline;
+          gap: 0.5rem;
+          min-width: 0;
+          padding: 0;
+          white-space: normal;
+          font-size: 0.8rem;
+        }
+        .tabela-compacta td::before {
+          content: attr(data-rotulo);
+          flex: 0 0 5.2rem;
+          color: var(--text-light);
+          font-size: 0.7rem;
+          font-weight: 700;
+        }
+        .tabela-compacta td:empty {
+          display: none;
+        }
+        .tabela-compacta .cel-corte {
+          max-width: none;
+          overflow: visible;
+        }
+        .tabela-compacta td[data-rotulo='Bebê'],
+        .tabela-compacta td[data-rotulo='Nome'] {
+          order: -2;
+          font-family: 'Baloo 2', cursive;
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: var(--purple-dark);
+        }
+        .tabela-compacta td[data-rotulo='Bebê']::before,
+        .tabela-compacta td[data-rotulo='Nome']::before,
+        .tabela-compacta td[data-rotulo='Ações']::before {
+          display: none;
+        }
+        .tabela-compacta td[data-rotulo='Ações'] {
+          order: 9;
+          margin-top: 0.4rem;
+          padding-top: 0.5rem;
+          border-top: 1px solid var(--line);
+        }
+        .tabela-wrap.tabela-compacta .acoes {
+          display: flex;
+          flex-wrap: wrap;
+          align-items: center;
+          gap: 0.4rem;
+          width: 100%;
+        }
+        .tabela-wrap.tabela-compacta .btn-icone,
+        .tabela-wrap.tabela-compacta .slot-icone {
+          width: auto;
+          min-width: 0;
+          height: 2.1rem;
+          gap: 0.3rem;
+          padding: 0 0.65rem;
+          font-size: 0.75rem;
+          font-weight: 600;
+          white-space: nowrap;
+        }
+        .tabela-wrap.tabela-compacta .btn-icone .rot,
+        .tabela-wrap.tabela-compacta .slot-icone .rot {
+          display: inline;
+        }
+        .tabela-wrap.tabela-compacta .btn-icone .ico,
+        .tabela-wrap.tabela-compacta .slot-icone .ico {
+          font-size: 0.9rem;
+        }
+        /* Sem passar o mouse no toque: o rótulo já está escrito no botão. */
+        .btn-icone[data-tip]:hover::after,
+        .btn-icone[data-tip]:focus-visible::after,
+        .slot-icone[data-tip]:hover::after,
+        .slot-icone[data-tip]:focus-visible::after {
+          content: none;
+        }
+        .tabela-compacta tbody tr:hover td {
+          background: none;
+        }
+        /* Abas: mais compactas e com um degradê na borda direita que avisa que há mais abas. */
+        .tabs {
+          position: relative;
+          gap: 0;
+          padding: 0.4rem 0.3rem 0;
+        }
+        .tab {
+          padding: 0.5rem 0.55rem;
+          font-size: 0.74rem;
+        }
+        .tabs::after {
+          content: '';
+          position: sticky;
+          right: 0;
+          flex: 0 0 1.75rem;
+          margin-left: -1.75rem;
+          align-self: stretch;
+          background: linear-gradient(to right, transparent, var(--surface-muted));
+          pointer-events: none;
+        }
       }
       /* ─── BADGES DE ESTADO ─── */
       .badge {
@@ -754,8 +946,10 @@
       }
       /* ─── TABELA / LISTA COMPLETA ─── */
       .secao-titulo {
-        font-size: 0.95rem;
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.15rem;
         font-weight: 800;
+        color: var(--purple-dark);
         margin: 1.4rem 0 0.5rem;
       }
       .tabela-wrap {
@@ -905,6 +1099,45 @@
         display: block;
         font-size: 0.68rem;
         color: var(--text-light);
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      .resumo-num {
+        min-width: 0;
+      }
+      .resumo-num[data-col='atual'] {
+        grid-column: 1 / -1;
+      }
+      .resumo-num[data-col='atual'] .resumo-valor {
+        font-family: 'Baloo 2', cursive;
+        font-size: 2.2rem;
+        line-height: 1.1;
+        color: var(--purple-dark);
+      }
+      .resumo-barra {
+        position: relative;
+        display: block;
+        height: 0.5rem;
+        margin: 0.35rem 0 0.2rem;
+        border-radius: 999px;
+        background: var(--tint-purple);
+      }
+      .resumo-barra-valor {
+        position: absolute;
+        left: 0;
+        top: 0;
+        bottom: 0;
+        border-radius: 999px;
+        background: var(--purple);
+      }
+      .resumo-barra-meta {
+        position: absolute;
+        top: -0.2rem;
+        bottom: -0.2rem;
+        width: 2px;
+        margin-left: -1px;
+        background: var(--purple-dark);
       }
       .resumo-parcial {
         display: inline-block;
@@ -934,7 +1167,7 @@
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .resumo-nums {
-          grid-template-columns: repeat(4, minmax(0, 1fr));
+          grid-template-columns: repeat(3, minmax(0, 1fr));
         }
       }
       /* ─── ABA QUADRO (issue #255) ─── */
@@ -943,6 +1176,33 @@
         color: var(--text-light);
         margin-bottom: 0.6rem;
         line-height: 1.5;
+      }
+      .quadro-chips {
+        display: inline-flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-right: 0.3rem;
+        vertical-align: middle;
+      }
+      .quadro-chip {
+        border-radius: 999px;
+        padding: 0.1rem 0.55rem;
+        font-size: 0.72rem;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+        white-space: nowrap;
+      }
+      .quadro-chip[data-legenda-env='fresco'] {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .quadro-chip[data-legenda-env='envelhecido'] {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      .quadro-chip[data-legenda-env='vencido'] {
+        background: var(--danger-bg);
+        color: var(--danger);
       }
       .quadro-dica-arrastar {
         display: none;
@@ -1203,6 +1463,72 @@
       .modal-body {
         padding: 1rem;
         overflow-y: auto;
+      }
+      /* ─── DETALHE DO LEAD: PAINEL LATERAL (issue #643) ───
+         Só o #lead-modal: os outros .modal-card (presença, agendar…) seguem centralizados.
+         Celular: tela cheia. Desktop (≥ 900px): painel à direita, altura total, rolagem própria. */
+      #lead-modal.modal-backdrop {
+        align-items: stretch;
+        justify-content: flex-end;
+        padding: 0;
+      }
+      #lead-modal .modal-card {
+        width: 100%;
+        max-width: none;
+        max-height: none;
+        height: 100%;
+        border-radius: 0;
+      }
+      @media (min-width: 900px) {
+        #lead-modal .modal-card {
+          width: min(720px, 92vw);
+          border-radius: var(--radius) 0 0 var(--radius);
+        }
+      }
+      #lead-modal .modal-header h2 {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.2rem;
+      }
+      #lead-modal .modal-body {
+        background: var(--cream);
+      }
+      #lead-modal .bebe-card,
+      #lead-modal .pospe-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+      }
+      .ag-lista {
+        display: flex;
+        flex-direction: column;
+        gap: 0.6rem;
+      }
+      .ag-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+        padding: 0.7rem 0.85rem;
+        min-width: 0;
+      }
+      .ag-titulo {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.05rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        line-height: 1.3;
+      }
+      .ag-bebe {
+        font-size: 0.82rem;
+        color: var(--text-light);
+        overflow-wrap: anywhere;
+      }
+      .ag-selos {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-top: 0.4rem;
       }
       /* ─── Diálogo do Marcar presença (issue #331) ─── */
       .presenca-card {
@@ -1518,77 +1844,97 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
-      /* ─── ABA CONFIGURAÇÃO (issue #568) ─── */
-      /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Visual do proposta.html:
-         Baloo 2 nos títulos, Outfit no texto, fundo creme, tokens do :root. */
+      /* ─── ABA CONFIGURAÇÃO (issues #568 e #638) ─── */
+      /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Design system (#630):
+         Baloo 2 nos títulos, Outfit no texto, fundo creme, cartões brancos, tokens do :root. */
       #config-aba[hidden] {
         display: none;
       }
+      /* Configuração e Minhas propostas usam mais largura que as listas (#638). */
+      main:has(#config-aba:not([hidden])),
+      main:has(#proposta-aba:not([hidden])) {
+        max-width: 1200px;
+      }
       #config-aba .cfg-editor {
-        max-width: 980px;
-        background: var(--cream);
+        max-width: 1160px;
         font-family: 'Outfit', sans-serif;
         color: var(--text);
       }
       #config-aba .cfg-cabeca {
         display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        justify-content: space-between;
-        gap: 0.8rem;
-        padding: 0.9rem 1.2rem;
-        background: var(--purple-dark);
-        color: var(--white);
-        border-radius: var(--radius) var(--radius) 0 0;
+        gap: 0.6rem 0.8rem;
+        margin-bottom: 1.2rem;
       }
       #config-aba .cfg-cabeca h2,
       #config-aba .cfg-titulo,
-      #config-aba .cfg-historico h4 {
+      #config-aba .cfg-historico h4,
+      #config-aba .cfg-cartao-titulo,
+      #config-aba .cfg-grupo-cabeca strong {
         font-family: 'Baloo 2', cursive;
         font-weight: 800;
         margin: 0;
+        color: var(--purple-dark);
       }
       #config-aba .cfg-cabeca h2 {
-        font-size: 1.1rem;
+        font-size: 1.9rem;
+        line-height: 1.1;
       }
       #config-aba #cfg-env-badge {
-        font-size: 0.68rem;
+        font-size: 0.72rem;
         font-weight: 800;
-        letter-spacing: 0.03em;
-        padding: 0.15rem 0.55rem;
+        letter-spacing: 0.05em;
+        padding: 0.2rem 0.65rem;
         border-radius: 999px;
-        background: var(--tint-white-soft);
+        background: var(--pink-hot);
+        color: var(--white);
       }
       #config-aba #cfg-env-badge.hml {
         background: var(--orange);
         color: var(--text);
       }
+      #config-aba .cfg-ir-historico {
+        margin-left: auto;
+        font-size: 0.85rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
       #config-aba .cfg-corpo {
         display: flex;
+        flex-wrap: wrap;
         align-items: flex-start;
-        background: var(--surface);
-        border: 1px solid var(--line);
-        border-top: 0;
-        border-radius: 0 0 var(--radius) var(--radius);
-        box-shadow: var(--shadow-sm);
+        gap: 1.5rem;
       }
       #config-aba .cfg-nav {
         display: flex;
         flex-direction: column;
-        width: 11rem;
-        flex-shrink: 0;
-        padding: 0.8rem 0;
-        background: var(--surface-muted);
-        border-right: 1px solid var(--line);
+        flex: 1 1 12rem;
+        max-width: 15rem;
+        position: sticky;
+        top: calc(var(--crm-topo-h, 7rem) + 0.8rem);
+      }
+      #config-aba .cfg-nav-grupo {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: var(--text-light);
+        padding: 1rem 0.9rem 0.35rem;
+      }
+      #config-aba .cfg-nav-grupo:first-child {
+        padding-top: 0;
       }
       #config-aba .cfg-secao-btn {
         background: none;
         border: 0;
+        border-radius: var(--radius-sm);
         text-align: left;
-        padding: 0.55rem 1rem;
+        padding: 0.55rem 0.9rem;
         font-family: 'Outfit', sans-serif;
-        font-size: 0.85rem;
-        font-weight: 700;
-        color: var(--text-light);
+        font-size: 0.95rem;
+        font-weight: 600;
+        color: var(--text);
         cursor: pointer;
       }
       #config-aba .cfg-secao-btn:hover {
@@ -1600,38 +1946,20 @@
         color: var(--white);
       }
       #config-aba .cfg-principal {
-        flex: 1;
+        flex: 999 1 36rem;
         min-width: 0;
-        padding: 1rem 1.2rem 1.4rem;
       }
       #config-aba .cfg-titulo-linha {
-        display: flex;
-        align-items: center;
-        gap: 0.8rem;
-        margin-bottom: 0.6rem;
+        margin-bottom: 0.8rem;
       }
       #config-aba .cfg-titulo {
-        font-size: 1.2rem;
-        color: var(--purple-dark);
-      }
-      #config-aba .cfg-sujo {
-        font-size: 0.72rem;
-        font-weight: 700;
-        padding: 0.1rem 0.55rem;
-        border-radius: 999px;
-        background: var(--warn-bg);
-        border: 1px solid var(--orange);
-        color: var(--warn);
-      }
-      #config-aba .cfg-sujo[hidden],
-      #config-aba .cfg-aviso[hidden] {
-        display: none;
+        font-size: 1.5rem;
       }
       #config-aba .cfg-aviso {
         padding: 0.7rem 1rem;
         border-radius: var(--radius-sm);
-        font-size: 0.85rem;
-        margin-bottom: 0.8rem;
+        font-size: 0.9rem;
+        margin-bottom: 0.9rem;
         background: var(--neutral-bg);
         color: var(--neutral);
       }
@@ -1647,26 +1975,38 @@
       #config-aba .cfg-form {
         display: flex;
         flex-direction: column;
-        gap: 0.9rem;
+        gap: 1rem;
       }
       #config-aba .cfg-campo {
         display: flex;
         flex-direction: column;
-        gap: 0.25rem;
+        gap: 0.3rem;
+        min-width: 0;
       }
       #config-aba .cfg-campo.cfg-simNao {
         flex-direction: row;
         align-items: center;
-        gap: 0.5rem;
+        gap: 0.55rem;
         flex-wrap: wrap;
       }
+      #config-aba .cfg-campo.cfg-simNao input {
+        width: 1.2rem;
+        height: 1.2rem;
+        accent-color: var(--purple-dark);
+      }
       #config-aba .cfg-rotulo {
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         font-weight: 700;
+        color: var(--text);
+      }
+      #config-aba .cfg-mapa .cfg-rotulo {
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        font-size: 0.78rem;
+        font-weight: 500;
         color: var(--text-light);
       }
       #config-aba .cfg-prefixo {
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         font-weight: 700;
         color: var(--text-light);
       }
@@ -1678,15 +2018,29 @@
       #config-aba input[type='text'],
       #config-aba input[type='number'],
       #config-aba input[type='date'],
+      #config-aba input[type='search'],
       #config-aba textarea {
         width: 100%;
+        min-height: 2.6rem;
         font-family: 'Outfit', sans-serif;
-        font-size: 0.9rem;
-        padding: 0.5rem 0.7rem;
+        font-size: 0.95rem;
+        padding: 0.55rem 0.75rem;
         border: 1.5px solid var(--line);
         border-radius: var(--radius-sm);
         background: var(--white);
         color: var(--text);
+      }
+      #config-aba input[type='number'] {
+        text-align: right;
+        font-variant-numeric: tabular-nums;
+      }
+      #config-aba .cfg-campo.cfg-numero input,
+      #config-aba .cfg-campo.cfg-reais .cfg-reais-linha {
+        max-width: 14rem;
+      }
+      #config-aba .cfg-linha-tabela .cfg-campo .cfg-reais-linha,
+      #config-aba .cfg-linha-tabela .cfg-campo input {
+        max-width: none;
       }
       #config-aba textarea {
         resize: vertical;
@@ -1696,48 +2050,80 @@
       #config-aba textarea:focus {
         outline: none;
         border-color: var(--purple);
+        box-shadow: 0 0 0 3px var(--tint-purple-strong);
+      }
+      /* Campo alterado e ainda não salvo (#638). */
+      #config-aba .cfg-mudou input,
+      #config-aba .cfg-mudou textarea {
+        border-color: var(--orange);
+        background: var(--warn-bg);
+      }
+      #config-aba .cfg-antes {
+        font-size: 0.75rem;
+        color: var(--warn);
       }
       #config-aba .cfg-erro {
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 600;
         color: var(--danger);
       }
       #config-aba .cfg-erro:empty {
         display: none;
       }
-      #config-aba .cfg-grupo,
-      #config-aba .cfg-lista {
+      /* Plano, grupo e lista: cartões brancos. Dentro de um cartão, o subgrupo é uma faixa lilás. */
+      #config-aba .cfg-form > .cfg-grupo,
+      #config-aba .cfg-form > .cfg-lista,
+      #config-aba .cfg-cartao {
         display: flex;
         flex-direction: column;
-        gap: 0.6rem;
-        padding: 0.8rem 0.9rem;
+        gap: 0.8rem;
+        padding: 1.1rem 1.35rem;
         border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+      #config-aba .cfg-grupo .cfg-grupo,
+      #config-aba .cfg-grupo .cfg-lista,
+      #config-aba .cfg-lista .cfg-grupo,
+      #config-aba .cfg-mapa .cfg-mapa .cfg-grupo,
+      #config-aba .cfg-cartao .cfg-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.7rem;
+        padding: 0.8rem 0.95rem;
         border-radius: var(--radius-sm);
-        background: var(--cream);
+        background: var(--surface-muted);
       }
       #config-aba .cfg-grupo-cabeca {
         display: flex;
         align-items: center;
         justify-content: space-between;
         gap: 0.5rem;
-        font-family: 'Baloo 2', cursive;
-        color: var(--purple-dark);
+      }
+      #config-aba .cfg-form > .cfg-grupo > .cfg-grupo-cabeca strong,
+      #config-aba .cfg-form > .cfg-lista > .cfg-grupo-cabeca strong {
+        font-size: 1.25rem;
+      }
+      #config-aba .cfg-grupo-cabeca strong {
+        font-size: 1.05rem;
       }
       #config-aba .cfg-grupo-corpo,
       #config-aba .cfg-linha-campos,
-      #config-aba .cfg-mapa {
+      #config-aba .cfg-mapa,
+      #config-aba .cfg-cartao-corpo {
         display: flex;
         flex-direction: column;
-        gap: 0.7rem;
+        gap: 0.85rem;
       }
       #config-aba .cfg-linha {
         display: flex;
         flex-direction: column;
-        gap: 0.5rem;
-        padding: 0.7rem;
-        border: 1px dashed var(--line);
+        gap: 0.55rem;
+        padding: 0.8rem;
+        border: 1px solid var(--line);
         border-radius: var(--radius-sm);
-        background: var(--surface);
+        background: var(--white);
       }
       #config-aba .cfg-linha-simples {
         flex-direction: row;
@@ -1749,56 +2135,250 @@
       #config-aba .cfg-linha-simples .cfg-campo {
         flex: 1;
       }
-      #config-aba .cfg-vars,
-      #config-aba .cfg-nota {
-        font-size: 0.75rem;
+      /* Lista em tabela (frequências dos planos, #638): uma linha por item, cabeçalho único. */
+      #config-aba .cfg-tabela-cabeca,
+      #config-aba .cfg-linha-tabela {
+        display: grid;
+        grid-template-columns: repeat(var(--cfg-colunas, 4), minmax(0, 1fr)) 2.5rem;
+        gap: 0.6rem;
+        align-items: start;
+      }
+      #config-aba .cfg-tabela-cabeca {
+        padding: 0 0.1rem;
+        font-size: 0.78rem;
+        font-weight: 800;
         color: var(--text-light);
       }
-      #config-aba .cfg-vars code {
-        margin-left: 0.3rem;
-        padding: 0.05rem 0.35rem;
-        border-radius: 6px;
-        background: var(--tint-purple);
-        color: var(--purple-dark);
+      #config-aba .cfg-linha-tabela {
+        padding: 0;
+        border: 0;
+        background: none;
       }
-      #config-aba .cfg-btn,
-      #config-aba .cfg-salvar {
+      #config-aba .cfg-linha-tabela .cfg-rotulo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      #config-aba .cfg-linha-tabela > .cfg-btn {
+        width: 2.5rem;
+        height: 2.5rem;
+        padding: 0;
+        font-size: 1.1rem;
+        line-height: 1;
+        align-self: start;
+      }
+      #config-aba .cfg-linha-tabela > .cfg-confere,
+      #config-aba .cfg-linha-tabela > .cfg-erro {
+        grid-column: 1 / -1;
+      }
+      #config-aba .cfg-confere {
+        font-size: 0.8rem;
+        font-weight: 600;
+        padding: 0.3rem 0.65rem;
+        border-radius: var(--radius-sm);
+      }
+      #config-aba .cfg-confere.ok {
+        color: var(--ok);
+        background: var(--ok-bg);
+      }
+      #config-aba .cfg-confere.aviso {
+        color: var(--warn);
+        background: var(--warn-bg);
+      }
+      /* Mensagens (#638): cartões por assunto, busca e prévia ao lado. */
+      #config-aba .cfg-msg-layout {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        align-items: flex-start;
+      }
+      #config-aba .cfg-msg-coluna {
+        flex: 999 1 22rem;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      #config-aba .cfg-busca-linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 0.9rem;
+      }
+      #config-aba .cfg-busca {
+        flex: 1 1 14rem;
+        width: auto;
+      }
+      #config-aba .cfg-busca-contagem {
+        font-size: 0.85rem;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-cartao-titulo {
+        font-size: 1.25rem;
+      }
+      /* Grupo de textos curtos (ex.: wppFreqLabel) lado a lado. */
+      #config-aba .cfg-cartao .cfg-grupo > .cfg-mapa {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+      }
+      #config-aba .cfg-cartao-desc {
+        margin: -0.55rem 0 0;
+        font-size: 0.88rem;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-previa {
+        flex: 1 1 15rem;
+        max-width: 20rem;
+        position: sticky;
+        top: calc(var(--crm-topo-h, 7rem) + 0.8rem);
+      }
+      #config-aba .cfg-previa-titulo {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+        margin-bottom: 0.5rem;
+      }
+      #config-aba .cfg-previa-caixa {
+        border-radius: 24px;
+        overflow: hidden;
+        border: 1px solid var(--line);
+        background: var(--purple-dark);
+        color: var(--white);
+        padding: 1.3rem 1.2rem 1.5rem;
+        text-align: center;
+        box-shadow: var(--shadow);
+      }
+      #config-aba .cfg-previa-chave {
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        font-size: 0.72rem;
+        opacity: 0.75;
+        margin-bottom: 0.4rem;
+      }
+      #config-aba .cfg-previa-texto {
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.2rem;
+        font-weight: 700;
+        line-height: 1.3;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+      }
+      #config-aba .cfg-previa-texto.cfg-previa-vazia {
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 500;
+        opacity: 0.85;
+      }
+      #config-aba .cfg-vars,
+      #config-aba .cfg-nota {
+        font-size: 0.8rem;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-vars {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      #config-aba .cfg-var {
+        padding: 0.15rem 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        background: var(--surface-muted);
+        color: var(--purple-dark);
+        font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
+        font-size: 0.75rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #config-aba .cfg-var:hover {
+        background: var(--tint-purple);
+      }
+      #config-aba .cfg-btn {
         align-self: flex-start;
         font-family: 'Outfit', sans-serif;
-        font-size: 0.78rem;
+        font-size: 0.85rem;
         font-weight: 700;
-        padding: 0.3rem 0.8rem;
-        border: 1.5px solid var(--teal-dark);
-        border-radius: 999px;
-        background: none;
-        color: var(--teal-dark);
+        padding: 0.45rem 0.9rem;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--white);
+        color: var(--purple-dark);
         cursor: pointer;
       }
       #config-aba .cfg-btn:hover {
-        background: var(--teal-dark);
-        color: var(--white);
+        border-color: var(--purple);
+        background: var(--tint-purple-soft);
       }
       #config-aba .cfg-btn.cfg-perigo {
-        border-color: var(--danger);
         color: var(--danger);
       }
       #config-aba .cfg-btn.cfg-perigo:hover {
-        background: var(--danger);
-        color: var(--white);
+        border-color: var(--danger);
+        background: var(--danger-bg);
+      }
+      /* Barra de salvar fixa no rodapé da tela (#638). */
+      #config-aba .cfg-rodape {
+        position: sticky;
+        bottom: 0;
+        z-index: 2;
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem 0.9rem;
+        margin-top: 1.2rem;
+        padding: 0.75rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius) var(--radius) 0 0;
+        background: var(--white);
+        box-shadow: var(--shadow-lg);
+      }
+      #config-aba .cfg-sujo {
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--warn);
+      }
+      #config-aba .cfg-sem-mudanca {
+        font-size: 0.9rem;
+        color: var(--text-light);
+      }
+      #config-aba .cfg-espaco {
+        flex: 1;
+      }
+      #config-aba .cfg-descartar {
+        height: 2.75rem;
+        padding: 0 1.1rem;
+        border: 1.5px solid var(--line);
+        border-radius: 14px;
+        background: var(--white);
+        color: var(--text-light);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
       }
       #config-aba .cfg-salvar {
-        padding: 0.5rem 1.4rem;
-        font-size: 0.9rem;
-        border-color: var(--purple-dark);
-        background: var(--purple-dark);
+        height: 2.75rem;
+        padding: 0 1.5rem;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--purple), var(--purple-dark));
         color: var(--white);
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.05rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: var(--shadow);
       }
-      #config-aba .cfg-salvar:disabled {
-        opacity: 0.5;
+      #config-aba .cfg-salvar:disabled,
+      #config-aba .cfg-descartar:disabled {
+        background: var(--neutral-bg);
+        color: var(--text-light);
+        box-shadow: none;
         cursor: not-allowed;
-      }
-      #config-aba .cfg-rodape {
-        margin-top: 1rem;
       }
       #config-aba .cfg-adicionar-chave {
         display: flex;
@@ -1807,8 +2387,14 @@
       }
       #config-aba .cfg-historico {
         margin-top: 1.6rem;
-        padding-top: 1rem;
-        border-top: 1px solid var(--line);
+        padding: 1.1rem 1.35rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        background: var(--surface);
+        scroll-margin-top: calc(var(--crm-topo-h, 7rem) + 1rem);
+      }
+      #config-aba .cfg-historico h4 {
+        font-size: 1.2rem;
       }
       #config-aba .cfg-hist-lista {
         display: flex;
@@ -1821,7 +2407,7 @@
         align-items: center;
         gap: 0.8rem;
         flex-wrap: wrap;
-        font-size: 0.82rem;
+        font-size: 0.88rem;
       }
       #config-aba .cfg-hist-quem {
         font-weight: 700;
@@ -1829,241 +2415,571 @@
       #config-aba .cfg-hist-quando {
         color: var(--text-light);
       }
+      /* `hidden` vence o `display` das classes acima. */
+      #config-aba .cfg-editor [hidden] {
+        display: none;
+      }
       @media (max-width: 640px) {
-        #config-aba .cfg-corpo {
-          flex-direction: column;
-        }
         #config-aba .cfg-nav {
-          width: 100%;
+          max-width: none;
           flex-direction: row;
+          flex-wrap: nowrap;
           overflow-x: auto;
-          border-right: 0;
-          border-bottom: 1px solid var(--line);
-          padding: 0.4rem;
+          position: static;
+          gap: 0.3rem;
+        }
+        #config-aba .cfg-nav-grupo {
+          display: none;
         }
         #config-aba .cfg-secao-btn {
           white-space: nowrap;
         }
-        #config-aba .cfg-principal {
-          width: 100%;
+        #config-aba .cfg-ir-historico {
+          margin-left: 0;
+        }
+        /* Celular: cada frequência vira um bloco com os rótulos de volta. */
+        #config-aba .cfg-tabela-cabeca {
+          display: none;
+        }
+        #config-aba .cfg-linha-tabela {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          padding: 0.7rem;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: var(--white);
+        }
+        #config-aba .cfg-linha-tabela .cfg-rotulo {
+          position: static;
+          width: auto;
+          height: auto;
+          clip: auto;
+        }
+        #config-aba .cfg-linha-tabela > .cfg-btn {
+          grid-column: 1 / -1;
+          justify-self: end;
+        }
+        #config-aba .cfg-previa {
+          max-width: none;
+          position: static;
+        }
+        #config-aba .cfg-espaco {
+          display: none;
+        }
+        #config-aba .cfg-descartar,
+        #config-aba .cfg-salvar {
+          flex: 1;
         }
       }
-      /* ─── ABA PROPOSTA (issue #532) ─── */
-      /* O proposta.html dentro do CRM. Altura da tela menos o topo fixo: os
-         modais do proposta.html são `position: fixed` e ficam presos ao iframe. */
-      .proposta-aba iframe {
-        display: block;
-        width: 100%;
-        height: calc(100vh - var(--crm-topo-h, 7rem) - 3.5rem);
-        min-height: 480px;
-        border: 1px solid var(--line);
-        border-radius: 12px;
-        background: var(--white);
-      }
+      /* ─── ABA PROPOSTA (issues #532 e #638) ─── */
       /* `hidden` tem de vencer o `display` das classes abaixo. */
       .proposta-aba [hidden] {
         display: none;
       }
-      /* Barra do formulário aberto a partir do lead (issues #545 e #536). */
+      /* Cabeçalho do formulário aberto a partir do lead (issues #545, #536 e #638). */
       .proposta-escolhida {
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.3rem;
+        margin: 0.4rem 0 1.2rem;
+      }
+      .proposta-voltar {
+        border: 0;
+        background: none;
+        padding: 0;
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        cursor: pointer;
+      }
+      .proposta-voltar:hover {
+        text-decoration: underline;
+      }
+      .proposta-escolhida-nome {
+        margin: 0;
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.8rem;
+        font-weight: 800;
+        line-height: 1.1;
+        color: var(--purple-dark);
+      }
+      #proposta-retomar-barra {
+        flex-direction: row;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.6rem;
+        padding: 0.7rem 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        font-size: 0.9rem;
+      }
+      /* ─── FORMULÁRIO NATIVO DA PROPOSTA (issues #535, #536 e #638) ─── */
+      /* Design system (#630): cartões brancos sobre o creme, Baloo 2 nos títulos, Outfit no texto.
+         Tudo escopado sob #proposta-form / #proposta-hist: nada aqui muda o resto do CRM. */
+      #proposta-form,
+      #proposta-hist {
+        font-family: 'Outfit', sans-serif;
+        color: var(--text);
+      }
+      #proposta-form .pf-colunas {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 1.25rem;
+        align-items: flex-start;
+      }
+      #proposta-form .pf-principal {
+        flex: 999 1 30rem;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+      }
+      #proposta-form .pf-lado {
+        flex: 1 1 18rem;
+        max-width: 22rem;
+        position: sticky;
+        top: calc(var(--crm-topo-h, 7rem) + 0.8rem);
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      #proposta-form .pf-cartao {
+        display: flex;
+        flex-direction: column;
+        gap: 0.9rem;
+        padding: 1.1rem 1.35rem;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
+      }
+      #proposta-form .pf-cartao-cabeca {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
         justify-content: space-between;
-        gap: 0.5rem;
-        margin-bottom: 0.6rem;
-        font-size: 0.85rem;
+        gap: 0.5rem 1rem;
       }
-      /* ─── FORMULÁRIO NATIVO DA PROPOSTA (issues #535 e #536) ─── */
-      /* R1: aparência do proposta.html (Baloo 2 nos títulos, Outfit no texto, fundo creme).
-         Tudo escopado sob #proposta-form / #proposta-hist: nada aqui muda o resto do CRM. */
-      #proposta-form,
-      #proposta-hist {
-        max-width: 640px;
-        background: var(--cream);
-        border: 1px solid var(--line);
-        border-radius: var(--radius);
-        padding: 1.2rem 1.2rem 1.4rem;
-        font-family: 'Outfit', sans-serif;
-      }
-      #proposta-hist {
-        max-width: 960px;
-      }
-      #proposta-form .pf-titulo,
+      #proposta-form .pf-cartao-titulo,
       #proposta-hist .pf-titulo {
+        margin: 0;
         font-family: 'Baloo 2', cursive;
-        font-size: 1.25rem;
         font-weight: 800;
         color: var(--purple-dark);
-        margin-bottom: 0.9rem;
+      }
+      #proposta-form .pf-cartao-titulo {
+        font-size: 1.25rem;
+      }
+      #proposta-form .pf-grade {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.9rem;
       }
       #proposta-form .pf-campo {
         display: flex;
         flex-direction: column;
-        gap: 0.3rem;
-        margin-bottom: 0.9rem;
-        flex: 1;
+        gap: 0.35rem;
+        min-width: 0;
       }
       #proposta-form .pf-campo > label,
       #proposta-form .pf-rotulo {
-        font-size: 0.75rem;
-        font-weight: 700;
-        color: var(--text-light);
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
-      }
-      #proposta-form .pf-linha {
-        display: flex;
-        gap: 0.7rem;
-        flex-wrap: wrap;
-      }
-      #proposta-form .pf-estreito {
-        flex: 0 0 6rem;
-      }
-      #proposta-form .pf-pe,
-      #proposta-form .pf-opcao {
-        display: flex;
-        align-items: center;
-        gap: 0.55rem;
-        padding: 0.5rem 0.7rem;
-        background: var(--surface);
-        border: 1.5px solid var(--line);
-        border-radius: var(--radius-sm);
-      }
-      #proposta-form .pf-pe {
-        margin-top: 0.4rem;
-        background: var(--tint-purple);
-        border-color: transparent;
-        flex-wrap: wrap;
-      }
-      #proposta-form .pf-pe label,
-      #proposta-form .pf-opcao label {
         font-size: 0.85rem;
         font-weight: 700;
-        color: var(--text);
+        color: var(--text-light);
+      }
+      #proposta-form .pe-input {
+        width: 100%;
+        min-height: 2.65rem;
+        border-radius: var(--radius-sm);
+      }
+      /* Botões segmentados (#638): o select fica fora da vista, mas continua no DOM. */
+      #proposta-form .pf-seg-nativo {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        min-height: 0;
+        padding: 0;
+        border: 0;
+        overflow: hidden;
+        clip: rect(0 0 0 0);
+        white-space: nowrap;
+      }
+      #proposta-form .pf-seg {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.25rem;
+        padding: 0.25rem;
+        border-radius: 14px;
+        background: var(--surface-muted);
+      }
+      #proposta-form .pf-seg-btn {
+        flex: 1 1 auto;
+        min-height: 2.4rem;
+        padding: 0 0.9rem;
+        border: 0;
+        border-radius: 10px;
+        background: transparent;
+        color: var(--text-light);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
         cursor: pointer;
-        text-transform: none;
-        letter-spacing: 0;
+      }
+      #proposta-form .pf-seg-btn:hover {
+        color: var(--purple-dark);
+      }
+      #proposta-form .pf-seg-btn[aria-pressed='true'] {
+        background: var(--white);
+        color: var(--purple-dark);
+        font-weight: 800;
+        box-shadow: var(--shadow-sm);
+      }
+      #proposta-form .pf-pe {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem 0.75rem;
+        padding: 0.75rem 0.9rem;
+        border-radius: 14px;
+        background: var(--surface-muted);
+      }
+      #proposta-form .pf-pe label {
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      #proposta-form .pf-pe label[for='pf-pe-paga'] {
+        flex: 1 1 14rem;
+      }
+      #proposta-form .pf-pe-valor-rotulo {
+        font-weight: 500;
+        color: var(--text-light);
       }
       #proposta-form .pf-pe-valor {
-        width: 8rem;
+        width: 7.5rem;
+        text-align: right;
       }
       #proposta-form input[type='checkbox'] {
-        width: 1.1rem;
-        height: 1.1rem;
-        accent-color: var(--purple);
+        width: 1.15rem;
+        height: 1.15rem;
+        accent-color: var(--purple-dark);
+        flex-shrink: 0;
+      }
+      #proposta-form .pf-interruptor {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        min-height: 2.4rem;
+        padding: 0 0.9rem;
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+        font-size: 0.9rem;
+        font-weight: 700;
+        color: var(--purple-dark);
         cursor: pointer;
       }
       #proposta-form .pf-desc {
-        margin-top: 0.5rem;
-        background: var(--surface);
-        border: 2px solid var(--pink);
-        border-radius: var(--radius-sm);
-        padding: 0.9rem 1rem 0.4rem;
-      }
-      #proposta-form .pf-chips {
         display: flex;
-        gap: 0.5rem;
+        flex-direction: column;
+        gap: 0.9rem;
+      }
+      #proposta-form .pf-pilulas {
+        display: flex;
         flex-wrap: wrap;
+        gap: 0.5rem;
       }
-      #proposta-form .pf-chip {
-        display: flex;
+      #proposta-form .pf-pilula {
+        display: inline-flex;
         align-items: center;
-        gap: 0.4rem;
-        padding: 0.4rem 0.7rem;
-        border: 2px solid var(--line);
-        border-radius: 8px;
-        font-size: 0.82rem;
-        font-weight: 700;
+        gap: 0.45rem;
+        min-height: 2.5rem;
+        padding: 0 1rem;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--text-light);
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #proposta-form .pf-pilula:has(input:checked) {
+        border-color: var(--purple);
+        background: var(--tint-purple-soft);
         color: var(--purple-dark);
-        background: var(--surface);
+        font-weight: 700;
       }
       #proposta-form .pf-dica {
-        font-size: 0.72rem;
-        font-weight: 600;
-        color: var(--pink-hot);
-        margin-bottom: 0.6rem;
+        margin: 0;
+        font-size: 0.85rem;
+        color: var(--text-light);
       }
       #proposta-form .pf-erro {
-        font-size: 0.78rem;
+        font-size: 0.8rem;
         font-weight: 600;
         color: var(--danger);
+      }
+      /* Resumo "A família vai ver" e o botão Gerar (#638). */
+      #proposta-form .pf-resumo-cartao {
+        box-shadow: var(--shadow);
+      }
+      #proposta-form .pf-resumo-titulo {
+        font-size: 0.72rem;
+        font-weight: 800;
+        letter-spacing: 0.05em;
+        color: var(--text-light);
+      }
+      #proposta-form .pf-resumo {
+        margin: 0;
+        display: grid;
+        grid-template-columns: auto minmax(0, 1fr);
+        gap: 0.5rem 0.9rem;
+        font-size: 0.88rem;
+      }
+      #proposta-form .pf-resumo dt {
+        color: var(--text-light);
+      }
+      #proposta-form .pf-resumo dd {
+        margin: 0;
+        font-weight: 600;
+        overflow-wrap: anywhere;
+      }
+      #proposta-form .pf-gerar {
+        width: 100%;
+        height: 3.1rem;
+        border: 0;
+        border-radius: 14px;
+        background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+        color: var(--white);
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.15rem;
+        font-weight: 800;
+        cursor: pointer;
+        box-shadow: var(--shadow);
+      }
+      #proposta-form .pf-gerar:hover {
+        filter: brightness(1.08);
+      }
+      #proposta-form .pf-gerar:disabled {
+        background: var(--neutral-bg);
+        color: var(--text-light);
+        box-shadow: none;
+        cursor: not-allowed;
+        filter: none;
+      }
+      #proposta-form .pf-resumo-nota {
+        margin: -0.3rem 0 0;
+        font-size: 0.8rem;
+        text-align: center;
+        color: var(--text-light);
+      }
+      #proposta-form .pf-limpar {
+        height: 2.5rem;
+        border: 0;
+        background: transparent;
+        color: var(--text-light);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.9rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #proposta-form .pf-limpar:hover {
+        color: var(--danger);
+      }
+      #proposta-form .pf-resultado {
+        border-color: var(--teal);
+        background: var(--tint-teal);
+      }
+      #proposta-form .pf-status {
+        font-weight: 700;
+        color: var(--ok);
+      }
+      #proposta-form .pf-link-linha {
+        font-size: 0.85rem;
+        overflow-wrap: anywhere;
       }
       #proposta-form .pf-botoes {
         display: flex;
         flex-wrap: wrap;
+        gap: 0.5rem;
+      }
+      /* ─── MINHAS PROPOSTAS (#536 e #638) ─── */
+      #proposta-hist .pf-hist-cabeca {
+        margin-bottom: 1.1rem;
+      }
+      #proposta-hist .pf-titulo {
+        font-size: 1.9rem;
+        line-height: 1.1;
+      }
+      #proposta-hist .pf-sub {
+        margin: 0.35rem 0 0;
+        color: var(--text-light);
+        font-size: 0.95rem;
+      }
+      #proposta-hist .pf-hist-barra {
+        display: flex;
+        flex-wrap: wrap;
         align-items: center;
-        gap: 0.6rem;
-        margin-top: 0.6rem;
+        gap: 0.6rem 1rem;
+        margin-bottom: 0.9rem;
       }
-      #proposta-form .pf-gerar {
-        background: var(--purple);
-        border-color: var(--purple);
-        color: var(--white);
-        font-family: 'Baloo 2', cursive;
-        font-size: 1rem;
-        text-align: center;
+      #proposta-hist .pf-chips-periodo {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        flex: 1 1 auto;
       }
-      #proposta-form .pf-gerar:hover {
-        background: var(--purple-dark);
+      #proposta-hist .pf-chip-periodo {
+        min-height: 2.4rem;
+        padding: 0 0.95rem;
+        border: 1.5px solid var(--line);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--text-light);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.88rem;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      #proposta-hist .pf-chip-periodo[aria-pressed='true'] {
         border-color: var(--purple-dark);
-      }
-      #proposta-form .pf-gerar:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-      }
-      #proposta-form .pf-resultado {
-        margin-top: 1.2rem;
-        padding: 0.9rem 1rem;
-        background: var(--surface);
-        border: 2px solid var(--teal-dark);
-        border-radius: var(--radius-sm);
-      }
-      #proposta-form .pf-status {
-        font-size: 0.85rem;
+        background: var(--purple-dark);
+        color: var(--white);
         font-weight: 700;
-        color: var(--ok);
-        margin-bottom: 0.5rem;
       }
-      #proposta-form .pf-link-linha {
-        font-size: 0.8rem;
-        word-break: break-all;
-        margin-bottom: 0.4rem;
+      #proposta-hist .pf-hist-busca {
+        flex: 0 1 16rem;
+        min-height: 2.5rem;
+        border-radius: var(--radius-sm);
       }
       #proposta-hist .pf-hist-filtro {
         display: flex;
         flex-wrap: wrap;
         align-items: center;
-        gap: 0.5rem;
-        margin-bottom: 0.8rem;
+        gap: 0.5rem 0.7rem;
+        margin-bottom: 0.9rem;
+        padding: 0.75rem 1rem;
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        font-size: 0.88rem;
+        font-weight: 700;
+        color: var(--text-light);
       }
       #proposta-hist .pf-hist-filtro .pe-input {
         width: auto;
       }
+      #proposta-hist .pf-filtrar {
+        min-height: 2.4rem;
+        padding: 0 1.1rem;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: var(--purple-dark);
+        color: var(--white);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        cursor: pointer;
+      }
       #proposta-hist .pf-hist-tabela {
         overflow-x: auto;
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius);
+        box-shadow: var(--shadow-sm);
       }
       #proposta-hist .pf-hist {
         width: 100%;
+        min-width: 40rem;
         border-collapse: collapse;
-        font-size: 0.82rem;
-        background: var(--surface);
-      }
-      #proposta-hist .pf-hist th,
-      #proposta-hist .pf-hist td {
-        text-align: left;
-        padding: 0.45rem 0.6rem;
-        border-bottom: 1px solid var(--line);
       }
       #proposta-hist .pf-hist th {
-        font-size: 0.72rem;
+        padding: 0.75rem 0.9rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        font-size: 0.75rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
         text-transform: uppercase;
         color: var(--text-light);
       }
-      /* `hidden` tem de vencer o `display` das regras acima. */
+      #proposta-hist .pf-hist td {
+        padding: 0.75rem 0.9rem;
+        border-bottom: 1px solid var(--neutral-bg);
+        font-size: 0.92rem;
+        vertical-align: middle;
+      }
+      #proposta-hist .pf-hist tr:last-child td {
+        border-bottom: 0;
+      }
+      #proposta-hist .pf-hist .pf-hist-acoes {
+        text-align: right;
+        white-space: nowrap;
+      }
+      #proposta-hist .pf-forte {
+        font-weight: 700;
+      }
+      #proposta-hist .pf-fraco {
+        font-size: 0.82rem;
+        color: var(--text-light);
+      }
+      #proposta-hist .pf-estado {
+        display: inline-block;
+        padding: 0.2rem 0.65rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+      #proposta-hist .pf-estado-neutro {
+        background: var(--neutral-bg);
+        color: var(--text-light);
+      }
+      #proposta-hist .pf-estado-ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #proposta-hist .pf-estado-aviso {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      #proposta-hist .pf-acao {
+        display: inline-flex;
+        align-items: center;
+        height: 2.25rem;
+        padding: 0 0.75rem;
+        border: 1.5px solid var(--line);
+        border-radius: 10px;
+        background: var(--white);
+        color: var(--purple-dark);
+        font-family: 'Outfit', sans-serif;
+        font-size: 0.82rem;
+        font-weight: 700;
+        text-decoration: none;
+        cursor: pointer;
+      }
+      #proposta-hist .pf-acao:hover {
+        border-color: var(--purple);
+      }
+      #proposta-hist .pf-hist-contagem {
+        margin: 0.7rem 0.3rem 0;
+        font-size: 0.82rem;
+        color: var(--text-light);
+      }
       #proposta-form [hidden],
       #proposta-hist [hidden] {
         display: none;
+      }
+      @media (max-width: 640px) {
+        #proposta-form .pf-grade {
+          grid-template-columns: minmax(0, 1fr);
+        }
+        #proposta-form .pf-lado {
+          max-width: none;
+          position: static;
+        }
+        #proposta-hist .pf-hist-busca {
+          flex: 1 1 100%;
+        }
       }
       /* ─── ABA AJUDA ─── */
       .ajuda-topo {
@@ -2083,6 +2999,68 @@
         flex-wrap: wrap;
         gap: 0.4rem;
         margin-bottom: 1rem;
+      }
+      .ajuda-indice [hidden],
+      .ajuda-secao[hidden] {
+        display: none;
+      }
+      .ajuda-busca {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.3rem 0.6rem;
+        margin-bottom: 0.7rem;
+      }
+      .ajuda-busca label {
+        font-family: 'Baloo 2', cursive;
+        font-weight: 700;
+        color: var(--purple-dark);
+        flex: 1 1 100%;
+      }
+      .ajuda-busca input {
+        flex: 1 1 12rem;
+        min-width: 0;
+        padding: 0.45rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        font: inherit;
+        font-size: 0.86rem;
+        background: var(--surface);
+      }
+      .ajuda-busca-contagem {
+        font-size: 0.76rem;
+        color: var(--text-light);
+      }
+      @media (min-width: 1024px) {
+        main:has(.ajuda-layout) {
+          max-width: 1200px;
+        }
+        .ajuda-layout {
+          display: grid;
+          grid-template-columns: 15rem minmax(0, 1fr);
+          gap: 1.4rem;
+          align-items: start;
+        }
+        .ajuda-lateral {
+          position: sticky;
+          top: calc(var(--crm-topo-h, 7rem) + 0.8rem);
+          max-height: calc(100vh - var(--crm-topo-h, 7rem) - 1.6rem);
+          overflow-y: auto;
+          background: var(--surface);
+          border: 1px solid var(--line);
+          border-radius: var(--radius);
+          padding: 0.8rem;
+        }
+        .ajuda-lateral .ajuda-indice {
+          flex-direction: column;
+          flex-wrap: nowrap;
+          gap: 0.2rem;
+          margin-bottom: 0;
+        }
+        .ajuda-lateral .ajuda-indice .chip-filtro {
+          text-align: left;
+          border-radius: var(--radius-sm);
+        }
       }
       .ajuda-secao,
       .ajuda-versao {
@@ -2144,6 +3122,8 @@
     <script src="crm-proposta.js"></script>
     <script src="constants.js"></script>
     <script src="shared.js"></script>
+    <!-- Preço (fonte única, #540): a conferência do PIX da aba ⚙️ Configuração usa o pixEsperado (#638). -->
+    <script src="functions/preco-plano.js"></script>
     <script src="crm-config-editor.js"></script>
     <script>
       // Detecta HML pelo URL — mesmo critério do planos.html/proposta.html, e é
@@ -2228,8 +3208,10 @@
              #conteudo a cada polling e apagaria o formulário em edição. -->
         <div id="proposta-aba" class="proposta-aba" hidden>
           <div id="proposta-escolhida" class="proposta-escolhida" hidden>
-            <span id="proposta-escolhida-nome"></span>
-            <button type="button" class="btn-acao" id="proposta-voltar">↩️ Minhas propostas</button>
+            <button type="button" class="proposta-voltar" id="proposta-voltar">
+              ← Minhas propostas
+            </button>
+            <h2 id="proposta-escolhida-nome" class="proposta-escolhida-nome"></h2>
           </div>
           <!-- Sair da aba só esconde o formulário: este botão o traz de volta, com o que foi digitado. -->
           <div id="proposta-retomar-barra" class="proposta-escolhida" hidden>
@@ -3042,6 +4024,15 @@
        * `agendamento.bebe` com `lead.bebes[].nome` do lado do servidor, sem
        * exigir uma busca extra por agendamento; `functions/views-agenda.js`).
        */
+      /** `masculino`/`feminino` → `menino`/`menina` (só exibição); outro valor volta como veio. */
+      function rotuloSexo(sexo) {
+        const s = String(sexo || '')
+          .trim()
+          .toLowerCase();
+        if (!s) return 'sexo não informado';
+        return s.startsWith('m') ? 'menino' : s.startsWith('f') ? 'menina' : String(sexo);
+      }
+
       function emojiSexo(sexo) {
         const s = String(sexo || '')
           .trim()
@@ -4844,7 +5835,7 @@
             '</div><div class="item-sub">' +
             esc(ou(lead.responsavel && lead.responsavel.nome, 'Sem nome')) +
             ' · ' +
-            esc(ou(lead.telefone || doc.id)) +
+            esc(ou(telefoneParaExibir(lead.telefone || doc.id))) +
             '</div><div class="item-sub">👶 ' +
             (bebes || 'nenhum bebê') +
             ' · ' +
@@ -7077,6 +8068,8 @@
             previa: PreviaDialog,
             linkWhatsApp: AcoesController.linkWhatsAppWeb,
             expirar: (mensagem) => AuthController.expirar(mensagem),
+            hoje: Relogio.hojeISO,
+            somaDias: Relogio.somaDias,
           });
           _el('proposta-voltar').addEventListener('click', _historico);
           _el('proposta-retomar').addEventListener('click', _retomar);
@@ -7160,6 +8153,25 @@
        */
       // `icone` (modo compacto: Mês #465, Semana e Frios #469): o botão vira só o símbolo, e o
       // rótulo (sem o emoji da frente) vai para o tooltip e o `aria-label`.
+      // Rótulo curto visível ao lado do ícone (issue #641; só a partir de 1024px, abaixo disso o CSS esconde `.rot`).
+      const ROTULO_CURTO = {
+        detalhe: 'Detalhe',
+        compareceu: 'Presença',
+        fechou: 'Fechou',
+        compareceu_desfeito: 'Desfazer',
+        fechou_desfeito: 'Desfazer',
+        proposta: 'Proposta',
+        pe_paga: 'PE paga',
+        pe_corrigir: 'Corrigir',
+        reagendar: 'Reagendar',
+        cancelado: 'Cancelar',
+        conversa: 'Conversa',
+        travar: 'Travar',
+        destravar: 'Destravar',
+      };
+      function rotCurto(chave) {
+        return '<span class="rot">' + esc(ROTULO_CURTO[chave] || '') + '</span>';
+      }
       function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane, agendamento }) {
         const texto = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
         return (
@@ -7176,7 +8188,18 @@
           (icone ? ' data-tip="' + esc(texto) + '" aria-label="' + esc(texto) + '"' : '') +
           (pendente ? ' disabled' : '') +
           '>' +
-          (icone ? '<span class="ico">' + esc(icone) + '</span>' : esc(rotulo)) +
+          (icone
+            ? '<span class="ico">' +
+              esc(icone) +
+              '</span>' +
+              rotCurto(
+                acao === 'recuperacao'
+                  ? rotulo.startsWith('Destravar')
+                    ? 'destravar'
+                    : 'travar'
+                  : acao,
+              )
+            : esc(rotulo)) +
           '</button>'
         );
       }
@@ -7222,7 +8245,10 @@
             '<button type="button" class="btn-acao btn-icone" data-lead="' +
             esc(telefone) +
             '" data-tip="Detalhe" aria-label="Detalhe">' +
+            '<span class="ico">' +
             ICONES_COMPACTOS.detalhe +
+            '</span>' +
+            rotCurto('detalhe') +
             '</button>'
           );
         }
@@ -7233,7 +8259,10 @@
             esc(wpp) +
             '" target="_blank" rel="noopener" data-tip="Conversa no WhatsApp"' +
             ' aria-label="Conversa no WhatsApp">' +
+            '<span class="ico">' +
             ICONES_COMPACTOS.conversa +
+            '</span>' +
+            rotCurto('conversa') +
             '</a>'
           );
         }
@@ -7256,7 +8285,10 @@
               '" aria-label="' +
               esc(tip) +
               '">' +
+              '<span class="ico">' +
               esc(icone) +
+              '</span>' +
+              rotCurto(chave) +
               '</span>'
             );
           }
@@ -7542,7 +8574,7 @@
             '<div class="bloco">' +
             '<div class="bloco-hora">' +
             esc(grupo.hora) +
-            (turma ? '<span class="bloco-turma">' + esc(turma) + '</span>' : '') +
+            (turma ? '<span class="bloco-turma">' + esc(rotuloTurma(turma)) + '</span>' : '') +
             '<small>' +
             n +
             (n === 1 ? ' agendamento' : ' agendamentos') +
@@ -7594,37 +8626,50 @@
               }
               // Modo compacto: nome comprido não quebra a linha — corta com reticências
               // e o texto inteiro fica no `title`.
-              const celCorte = (texto) =>
+              // `data-rotulo` é o rótulo do campo no cartão do celular (issue #642, só CSS: `td::before`).
+              const celCorte = (texto, rotulo) =>
                 compacta
-                  ? '<td class="cel-corte" title="' +
+                  ? '<td class="cel-corte" data-rotulo="' +
+                    rotulo +
+                    '" title="' +
                     esc(ou(texto)) +
                     '">' +
                     esc(ou(texto)) +
                     '</td>'
-                  : '<td>' + esc(ou(texto)) + '</td>';
+                  : '<td data-rotulo="' + rotulo + '">' + esc(ou(texto)) + '</td>';
               // Rótulo longo ("Aguardando pagamento", "PE paga (passou para o novo horário)") não alarga a
               // coluna: as colunas são FIXAS e iguais em todas as tabelas (issue #481); o texto inteiro vai no `title`.
-              const celBadge = (html, rotulo) =>
+              const celBadge = (html, rotulo, campo) =>
                 compacta
-                  ? '<td class="cel-corte" title="' + esc(rotulo) + '">' + html + '</td>'
-                  : '<td>' + html + '</td>';
+                  ? '<td class="cel-corte" data-rotulo="' +
+                    campo +
+                    '" title="' +
+                    esc(rotulo) +
+                    '">' +
+                    html +
+                    '</td>'
+                  : '<td data-rotulo="' + campo + '">' + html + '</td>';
               return (
                 '<tr>' +
-                (comData ? '<td>' + esc(dataCurta(i.data)) + '</td>' : '') +
-                '<td>' +
+                (comData ? '<td data-rotulo="Data">' + esc(dataCurta(i.data)) + '</td>' : '') +
+                '<td data-rotulo="Hora">' +
                 esc(ou(i.hora)) +
                 '</td>' +
-                celCorte(i.bebe) +
-                celCorte(i.nome) +
-                celCorte(i.turma) +
-                '<td>' +
-                esc(ou(i.telefone)) +
+                celCorte(i.bebe, 'Bebê') +
+                celCorte(i.nome, 'Mãe') +
+                celCorte(i.turma ? rotuloTurma(i.turma) : i.turma, 'Turma') +
+                '<td data-rotulo="Telefone">' +
+                esc(ou(telefoneParaExibir(i.telefone))) +
                 '</td>' +
                 (i.aRemarcar
-                  ? celBadge(badge(ROTULO_A_REMARCAR, 'warn'), ROTULO_A_REMARCAR)
-                  : celBadge(badgeConfirmacao(i.confirmacao), rotuloConfirmacao(i.confirmacao))) +
-                celBadge(badgePagamentoPE(i.pagamentoPE), rotuloPagamentoPE(i.pagamentoPE)) +
-                '<td><div class="acoes">' +
+                  ? celBadge(badge(ROTULO_A_REMARCAR, 'warn'), ROTULO_A_REMARCAR, 'Confirmação')
+                  : celBadge(
+                      badgeConfirmacao(i.confirmacao),
+                      rotuloConfirmacao(i.confirmacao),
+                      'Confirmação',
+                    )) +
+                celBadge(badgePagamentoPE(i.pagamentoPE), rotuloPagamentoPE(i.pagamentoPE), 'PE') +
+                '<td data-rotulo="Ações"><div class="acoes">' +
                 acoesCel.join('') +
                 '</div></td>' +
                 '</tr>'
@@ -7937,8 +8982,14 @@
             return '<div class="vazio">Nenhum lead na lista de recuperação.</div>';
           }
           const { ICONES_COMPACTOS: ICONES } = AgendaRenderer;
-          const celCorte = (texto) =>
-            '<td class="cel-corte" title="' + esc(texto) + '">' + esc(texto) + '</td>';
+          const celCorte = (texto, rotulo) =>
+            '<td class="cel-corte" data-rotulo="' +
+            rotulo +
+            '" title="' +
+            esc(texto) +
+            '">' +
+            esc(texto) +
+            '</td>';
           const linhas = itens
             .map((i) => {
               const wpp = LinkBuilder.conversa(i.telefone);
@@ -7968,16 +9019,16 @@
               }
               return (
                 '<tr>' +
-                celCorte(ou(i.nome)) +
-                celCorte(ROTULO_MOTIVO_FRIO[i.motivo] || ou(i.motivo)) +
-                '<td>' +
+                celCorte(ou(i.nome), 'Nome') +
+                celCorte(ROTULO_MOTIVO_FRIO[i.motivo] || ou(i.motivo), 'Motivo') +
+                '<td data-rotulo="Data">' +
                 esc(dataCurta(i.data)) +
                 '</td>' +
-                '<td>' +
+                '<td data-rotulo="Situação">' +
                 (i.travado ? badge('Travado', 'warn') : '') +
                 (i.reengajavel === false ? badge('Sem telefone', 'neutro') : '') +
                 '</td>' +
-                '<td><div class="acoes">' +
+                '<td data-rotulo="Ações"><div class="acoes">' +
                 acoes.join('') +
                 '</div></td>' +
                 '</tr>'
@@ -8139,10 +9190,25 @@
           const n = _num(mes[ind.num[0]]);
           const d = _num(mes[ind.den[0]]);
           if (n === null || d === null) return '';
+          const texto = n + ' ' + ind.num[1] + ' ÷ ' + d + ' ' + ind.den[1];
+          return '<span class="resumo-abs" title="' + esc(texto) + '">' + esc(texto) + '</span>';
+        }
+
+        /**
+         * Barra de 0% a 100% (#644): preenchida até o percentual ATUAL e com um marcador na META.
+         * As duas posições são os percentuais do servidor e da tabela de metas, sem conta nova;
+         * só limita a 100 para a barra não sair da caixa. `null` = barra vazia.
+         */
+        function _barra(ind, mes) {
+          if (ind.tipo !== CONVERSAO || ind.meta === undefined) return '';
+          const v = _num(mes && mes[ind.id]);
+          const pos = (x) => Math.max(0, Math.min(100, x));
           return (
-            '<span class="resumo-abs">' +
-            esc(n + ' ' + ind.num[1] + ' ÷ ' + d + ' ' + ind.den[1]) +
-            '</span>'
+            '<span class="resumo-barra" aria-hidden="true"><span class="resumo-barra-valor" style="width:' +
+            (v === null ? 0 : pos(v)) +
+            '%"></span><span class="resumo-barra-meta" style="left:' +
+            pos(ind.meta) +
+            '%"></span></span>'
           );
         }
 
@@ -8175,6 +9241,7 @@
               'Mês atual',
               _valor(ind, atual && atual[campo]),
               _absolutos(ind, atual) +
+                _barra(ind, atual) +
                 // Mês em andamento (`parcial`, do servidor): marca "parcial" e não compara.
                 (atual && atual.parcial === true
                   ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
@@ -8275,7 +9342,8 @@
         }
 
         function _envelhecimento(c) {
-          if (!_envelhece(c)) return '';
+          // O selo repete o filtro de idade; só o "Todos" precisa dele (a borda do card fica).
+          if (!_envelhece(c) || _filtroIdade !== FILTRO_TODOS) return '';
           const dias = Number.isFinite(c.dias) && c.dias > 0 ? ' · ' + _dias(c.dias) : '';
           return (
             '<span class="quadro-env" data-envelhecimento="' +
@@ -8372,39 +9440,39 @@
 
         function _legenda(resposta, escrita) {
           const env = (resposta && resposta.envelhecimento) || {};
-          const partes = [];
+          let html = '';
           if (Number.isFinite(env.recenteDias) && Number.isFinite(env.antigoDias)) {
-            partes.push(
-              '<strong>' +
-                ROTULO_ENV[ENV.FRESCO] +
-                ':</strong> menos de ' +
-                env.recenteDias +
-                ' dias · <strong>' +
-                ROTULO_ENV[ENV.ENVELHECIDO] +
-                ':</strong> de ' +
-                env.recenteDias +
-                ' a ' +
-                env.antigoDias +
-                ' dias · <strong>' +
-                ROTULO_ENV[ENV.VENCIDO] +
-                ':</strong> mais de ' +
-                env.antigoDias +
-                ' dias, contados do contato (Contato) ou da data do agendamento. Agendamento futuro é ' +
-                ROTULO_ENV[ENV.FRESCO].toLowerCase() +
-                '. Com um filtro de idade ligado, a lane Fechado fica vazia: fechado não envelhece.',
-            );
+            const chip = (faixa, texto) =>
+              '<span class="quadro-chip" data-legenda-env="' +
+              faixa +
+              '"><strong>' +
+              ROTULO_ENV[faixa] +
+              '</strong> ' +
+              texto +
+              '</span>';
+            html +=
+              '<span class="quadro-chips">' +
+              chip(ENV.FRESCO, 'menos de ' + env.recenteDias + ' dias') +
+              chip(ENV.ENVELHECIDO, env.recenteDias + ' a ' + env.antigoDias + ' dias') +
+              chip(ENV.VENCIDO, 'mais de ' + env.antigoDias + ' dias') +
+              '</span>';
           }
+          const notas = [
+            'Dias contados do contato ou do agendamento (agendamento futuro é ' +
+              ROTULO_ENV[ENV.FRESCO] +
+              ').',
+          ];
           if (Number.isFinite(resposta && resposta.janelaFechadosDias)) {
-            partes.push('Fechado mostra os últimos ' + resposta.janelaFechadosDias + ' dias.');
+            notas.push('Fechado mostra os últimos ' + resposta.janelaFechadosDias + ' dias.');
           }
+          notas.push('Fechado não tem idade, então fica vazio com filtro de idade.');
+          html += ' <span class="quadro-nota">' + notas.join(' ') + '</span>';
           if (escrita) {
-            partes.push(
-              '<span class="quadro-dica-arrastar">Arraste um card de Agendado para Compareceu, ou de Compareceu para Fechado, ' +
-                'ou use o botão do card. Não existe arrastar para trás.</span>' +
-                '<span class="quadro-dica-botao">Use o botão do card para marcar a presença ou o fechou.</span>',
-            );
+            html +=
+              ' <span class="quadro-dica-arrastar">Arraste um card para a coluna seguinte (não volta) ou use o botão do card.</span>' +
+              '<span class="quadro-dica-botao">Use o botão do card para marcar a presença ou o fechou.</span>';
           }
-          return '<p class="quadro-legenda">' + partes.join(' ') + '</p>';
+          return '<p class="quadro-legenda">' + html + '</p>';
         }
 
         function _filtros() {
@@ -8837,9 +9905,9 @@
             esc(ou(bebe.nome, 'Bebê sem nome')) +
             '</div>' +
             '<div class="item-sub">' +
-            esc(ou(bebe.nascimento, 'nascimento não informado')) +
+            esc(ou(dataBR(bebe.nascimento), 'nascimento não informado')) +
             ' · ' +
-            esc(ou(bebe.sexo, 'sexo não informado')) +
+            esc(rotuloSexo(bebe.sexo)) +
             (bebe.prematuro ? ' · prematuro' : '') +
             (bebe.alergia ? ' · alergia: ' + esc(bebe.alergia) : '') +
             '</div>' +
@@ -8888,46 +9956,37 @@
          */
         function _acoesDaLinha(item) {
           if (!item) return '';
-          const botoes = AgendaRenderer.partesDeEscrita(item, { compacta: true }).filter((h) =>
+          const botoes = AgendaRenderer.partesDeEscrita(item, { compacta: false }).filter((h) =>
             h.startsWith('<button'),
           );
           return botoes.length ? '<div class="acoes">' + botoes.join('') + '</div>' : '';
         }
 
         function _agendamento(a, doc) {
-          // As ações vêm na PRIMEIRA coluna (#628): a tabela rola na horizontal em tela estreita, e na
-          // última coluna os botões ficavam fora da vista.
+          // Cartão (#643): data · hora · turma no título, selos de estado e botões com rótulo.
+          // Em tela estreita nada fica fora da vista, sem tabela que rola para o lado.
           return (
-            '<tr>' +
-            '<td class="ag-acoes">' +
-            _acoesDaLinha(_itemDe(doc, a)) +
-            '</td>' +
-            '<td>' +
+            '<article class="ag-card">' +
+            '<div class="ag-titulo">' +
+            '<span class="ag-data">' +
             esc(dataCurta(a.data)) +
-            '</td>' +
-            '<td>' +
+            '</span> · <span class="ag-hora">' +
             esc(ou(a.hora)) +
-            '</td>' +
-            '<td>' +
+            '</span> · <span class="ag-turma">' +
+            esc(ou(a.turma ? rotuloTurma(a.turma) : a.turma)) +
+            '</span></div>' +
+            '<div class="ag-bebe">' +
             esc(ou(a.bebe)) +
-            '</td>' +
-            '<td>' +
-            esc(ou(a.turma)) +
-            '</td>' +
-            '<td>' +
-            esc(ou(a.status)) +
-            '</td>' +
-            '<td>' +
+            '</div>' +
+            '<div class="ag-selos">' +
+            badge(ou(a.status), 'neutro') +
             badgeConfirmacao(a.confirmacao && a.confirmacao.status) +
-            '</td>' +
-            '<td>' +
             badgePagamentoPE(a.pagamentoPE && a.pagamentoPE.status) +
-            '</td>' +
-            '<td>' +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
-            '</td>' +
-            '</tr>'
+            '</div>' +
+            _acoesDaLinha(_itemDe(doc, a)) +
+            '</article>'
           );
         }
 
@@ -9064,7 +10123,7 @@
               'Responsável',
               ou((lead.responsavel && lead.responsavel.nome) || lead.nomeWhatsApp),
             ) +
-            _campo('Telefone', ou(lead.telefone || resposta.id)) +
+            _campo('Telefone', ou(telefoneParaExibir(lead.telefone || resposta.id))) +
             _campo('E-mail', ou(lead.responsavel && lead.responsavel.email)) +
             _campo('Canal', ou(lead.canal)) +
             _campo('Como conheceu', ou(lead.comoConheceu)) +
@@ -9088,12 +10147,9 @@
             agendamentos.length +
             ')</h3>' +
             (agendamentos.length
-              ? '<div class="tabela-wrap"><table><thead><tr>' +
-                '<th><span class="sr-only">Ações</span></th><th>Data</th><th>Hora</th><th>Bebê</th><th>Turma</th><th>Status</th>' +
-                '<th>Confirmação</th><th>PE</th><th></th>' +
-                '</tr></thead><tbody>' +
+              ? '<div class="ag-lista">' +
                 agendamentos.map((a) => _agendamento(a, resposta)).join('') +
-                '</tbody></table></div>'
+                '</div>'
               : '<div class="vazio">Nenhum agendamento — este lead nunca agendou.</div>') +
             _observacoes(agendamentos) +
             _propostas() +
@@ -9437,6 +10493,7 @@
         // Visão escolhida: estado de apresentação, vive só enquanto a página
         // está aberta (mesmo critério do `_horaDesenhada` do UIRenderer).
         let _visao = VISAO.MANUAL;
+        let _busca = '';
 
         function _chip(visao, rotulo) {
           return (
@@ -9476,9 +10533,50 @@
                 '</div></section>',
             )
             .join('');
+          const busca =
+            '<div class="ajuda-busca"><label for="ajuda-busca">Buscar no manual</label>' +
+            '<input type="search" id="ajuda-busca" autocomplete="off" placeholder="Ex.: PIX, presença" value="' +
+            esc(_busca) +
+            '"><span id="ajuda-busca-contagem" class="ajuda-busca-contagem" aria-live="polite"></span></div>';
           return (
-            '<nav class="ajuda-indice" aria-label="Índice do manual">' + indice + '</nav>' + secoes
+            '<div class="ajuda-layout"><aside class="ajuda-lateral">' +
+            busca +
+            '<nav class="ajuda-indice" aria-label="Índice do manual">' +
+            indice +
+            '</nav></aside><div class="ajuda-conteudo">' +
+            secoes +
+            '</div></div>'
           );
+        }
+
+        /** Sem acento e sem caixa: "configuracao" acha "Configuração". */
+        function _normalizar(t) {
+          return String(t || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase();
+        }
+
+        /** Filtra as seções (título e texto) no próprio DOM: não redesenha, não chama a API. */
+        function _aplicarBusca() {
+          const termo = _normalizar(_busca).trim();
+          let visiveis = 0;
+          document.querySelectorAll('.ajuda-secao').forEach((sec) => {
+            const bate = !termo || _normalizar(sec.textContent).includes(termo);
+            sec.hidden = !bate;
+            if (bate) visiveis++;
+            const atalho = document.querySelector(
+              '.ajuda-indice [data-ajuda-ir="' + sec.id.replace(/^ajuda-/, '') + '"]',
+            );
+            if (atalho) atalho.hidden = !bate;
+          });
+          const contagem = document.getElementById('ajuda-busca-contagem');
+          if (contagem) contagem.textContent = visiveis + (visiveis === 1 ? ' seção' : ' seções');
+        }
+
+        function buscar(texto) {
+          _busca = String(texto || '');
+          _aplicarBusca();
         }
 
         function _novidades(ajuda) {
@@ -9527,6 +10625,11 @@
           );
         }
 
+        /** Chamado depois de cada desenho da aba: reaplica a busca que o novo HTML perdeu. */
+        function aoDesenhar() {
+          if (_visao === VISAO.MANUAL) _aplicarBusca();
+        }
+
         function mostrar(visao) {
           if (visao !== VISAO.MANUAL && visao !== VISAO.NOVIDADES) return;
           _visao = visao;
@@ -9539,7 +10642,7 @@
           if (alvo) alvo.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
-        return { render, mostrar, irPara };
+        return { render, mostrar, irPara, buscar, aoDesenhar };
       })();
 
       // ─── UIRenderer ──────────────────────────────────────────────────────
@@ -9562,6 +10665,8 @@
         // Hora cheia usada no último desenho do painel — o tique só redesenha
         // quando ela muda, para não sacudir a tela a cada minuto à toa.
         let _horaDesenhada = null;
+        // Última aba trazida para a vista na barra de abas (issue #642).
+        let _abaRolada = null;
 
         function renderTabs() {
           const nav = document.getElementById('tabs');
@@ -9601,7 +10706,13 @@
         function render() {
           const aba = CrmState.ui.getAba();
           document.querySelectorAll('#tabs .tab').forEach((b) => {
-            b.setAttribute('aria-selected', String(b.dataset.aba === aba));
+            const ativa = b.dataset.aba === aba;
+            b.setAttribute('aria-selected', String(ativa));
+            // Só quando a aba muda (issue #642): a barra rola e a aba ativa fica à vista no celular.
+            if (ativa && aba !== _abaRolada && typeof b.scrollIntoView === 'function') {
+              _abaRolada = aba;
+              b.scrollIntoView({ inline: 'center', block: 'nearest' });
+            }
           });
           document.getElementById('status-linha').textContent = _status();
           // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
@@ -9662,6 +10773,7 @@
             html = '<div class="vazio">Carregando…</div>';
           }
           document.getElementById('conteudo').innerHTML = html;
+          if (aba === ABA.AJUDA) AjudaRenderer.aoDesenhar();
           _horaDesenhada = Relogio.horaCorrente();
         }
 
@@ -10282,6 +11394,9 @@
           });
           corpoLead.addEventListener('input', (e) => {
             if (e.target.id === 'pospe-editor') AcoesController.digitarPosPE(e.target.value);
+          });
+          document.addEventListener('input', (e) => {
+            if (e.target.id === 'ajuda-busca') AjudaRenderer.buscar(e.target.value);
           });
         }
 

@@ -12,7 +12,7 @@
 //  - o envio ao cliente: a MESMA prévia (`PreviaDialog`) e a mesma rota `…/enviar`
 //    da proposta padrão. Nunca um segundo envio.
 //
-// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `PropostaPrefill`,
+// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `parseValorPE`, `PropostaPrefill`,
 // `PropostaForm` (shared.js e constants.js, carregados antes de `criar` rodar).
 //
 // Nunca commite sem rodar: npm run lint && npm test
@@ -27,40 +27,27 @@ const CrmProposta = (function () {
     const turmas = BGL_CONST.TURMAS.map(
       (t) => '<option value="' + t + '">' + ROTULO_TURMA(t) + '</option>',
     ).join('');
+    const pilula = (id, texto) =>
+      '<label class="pf-pilula"><input type="checkbox" id="' + id + '" /> ' + texto + '</label>';
     return (
       '<div id="pf-sem-lead" class="aviso aviso-info" hidden>' +
       'Esta proposta não está ligada a um lead. Busque a família ou cadastre-a em ➕ Agendar, ' +
       'e abra a proposta a partir dela. Sem lead, a proposta não é gerada.' +
       '</div>' +
       '<form id="pf-form" class="pf-form" novalidate>' +
-      '<h2 class="pf-titulo">🎟️ Gerar link de planos personalizado</h2>' +
-      // Tipo e PE
+      '<div class="pf-colunas">' +
+      '<div class="pf-principal">' +
+      // ── Família ──
+      '<section class="pf-cartao" aria-labelledby="pf-t-familia">' +
+      '<h3 id="pf-t-familia" class="pf-cartao-titulo">Família</h3>' +
+      '<div class="pf-grade">' +
       '<div class="pf-campo">' +
-      '<label for="pf-tipo">Tipo de link</label>' +
-      '<select id="pf-tipo" class="pe-input">' +
-      '<option value="primeira">🎀 Primeira Experiência</option>' +
-      '<option value="renovacao">🔄 Renovação</option>' +
-      '</select>' +
-      '<div class="pf-erro" data-erro="tipo" hidden></div>' +
-      '<div id="pf-pe-linha" class="pf-pe">' +
-      '<input type="checkbox" id="pf-pe-paga" />' +
-      '<label for="pf-pe-paga">PE foi paga — valor da PE abatido no plano</label>' +
-      '<input type="text" id="pf-pe-valor" class="pe-input pf-pe-valor" inputmode="decimal" ' +
-      'placeholder="valor pago" autocomplete="off" ' +
-      'title="Valor que a família PAGOU na PE (R$). Vazio = valor padrão da PE na configuração." />' +
-      '</div>' +
-      '<div class="pf-erro" data-erro="pe" hidden></div>' +
-      '<div class="pf-erro" data-erro="peValor" hidden></div>' +
-      '</div>' +
-      // Nomes
-      '<div class="pf-campo">' +
-      '<label for="pf-mae">Nome do pai / mãe</label>' +
+      '<label for="pf-mae">Pai ou mãe</label>' +
       '<input type="text" id="pf-mae" class="pe-input" placeholder="Ex: Ana Paula" autocomplete="off" />' +
       '<div class="pf-erro" data-erro="mae" hidden></div>' +
       '</div>' +
-      '<div class="pf-linha">' +
       '<div class="pf-campo">' +
-      '<label for="pf-filho">Nome do bebê</label>' +
+      '<label for="pf-filho">Bebê</label>' +
       '<input type="text" id="pf-filho" class="pe-input" placeholder="Ex: Pedro" autocomplete="off" />' +
       '<div class="pf-erro" data-erro="filho" hidden></div>' +
       '</div>' +
@@ -71,7 +58,6 @@ const CrmProposta = (function () {
       '</select>' +
       '<div class="pf-erro" data-erro="sexo" hidden></div>' +
       '</div>' +
-      '</div>' +
       '<div class="pf-campo">' +
       '<label for="pf-turma">Turma</label>' +
       '<select id="pf-turma" class="pe-input"><option value="">— Sem turma —</option>' +
@@ -79,17 +65,40 @@ const CrmProposta = (function () {
       '</select>' +
       '<div class="pf-erro" data-erro="turma" hidden></div>' +
       '</div>' +
+      '</div>' +
+      '</section>' +
+      // ── O link ──
+      '<section class="pf-cartao" aria-labelledby="pf-t-link">' +
+      '<h3 id="pf-t-link" class="pf-cartao-titulo">O link</h3>' +
+      '<div class="pf-campo">' +
+      '<label for="pf-tipo">Tipo</label>' +
+      '<select id="pf-tipo" class="pe-input">' +
+      '<option value="primeira">Primeira Experiência</option>' +
+      '<option value="renovacao">Renovação</option>' +
+      '</select>' +
+      '<div class="pf-erro" data-erro="tipo" hidden></div>' +
+      '</div>' +
+      '<div id="pf-pe-linha" class="pf-pe">' +
+      '<input type="checkbox" id="pf-pe-paga" />' +
+      '<label for="pf-pe-paga">Primeira Experiência paga — abater do plano</label>' +
+      '<label class="pf-pe-valor-rotulo" for="pf-pe-valor">valor</label>' +
+      '<input type="text" id="pf-pe-valor" class="pe-input pf-pe-valor" inputmode="decimal" ' +
+      'placeholder="padrão" autocomplete="off" ' +
+      'title="Valor que a família PAGOU na PE (R$). Vazio = valor padrão da PE na configuração." />' +
+      '</div>' +
+      '<div class="pf-erro" data-erro="pe" hidden></div>' +
+      '<div class="pf-erro" data-erro="peValor" hidden></div>' +
       '<div class="pf-campo">' +
       '<label for="pf-destaque">Plano em destaque</label>' +
       '<select id="pf-destaque" class="pe-input">' +
-      '<option value="semestral">Semestral — O Mais Escolhido</option>' +
-      '<option value="anual">Anual — Melhor Custo-Benefício</option>' +
+      '<option value="semestral">Semestral</option>' +
+      '<option value="anual">Anual</option>' +
       '<option value="trimestral">Trimestral</option>' +
       '</select>' +
       '<div class="pf-erro" data-erro="destaque" hidden></div>' +
       '</div>' +
       '<div class="pf-campo">' +
-      '<label for="pf-validade">Link válido por</label>' +
+      '<label for="pf-validade">Link vale por</label>' +
       '<select id="pf-validade" class="pe-input">' +
       '<option value="1">1 dia</option><option value="5">5 dias</option>' +
       '<option value="7">7 dias</option><option value="15">15 dias</option>' +
@@ -97,65 +106,76 @@ const CrmProposta = (function () {
       '</select>' +
       '<div class="pf-erro" data-erro="validadeDias" hidden></div>' +
       '</div>' +
-      // Desconto especial
-      '<div class="pf-campo">' +
-      '<div class="pf-opcao"><input type="checkbox" id="pf-desc-ligar" />' +
-      '<label for="pf-desc-ligar">🎁 Desconto especial</label></div>' +
+      '</section>' +
+      // ── Desconto especial ──
+      '<section class="pf-cartao" aria-labelledby="pf-t-desc">' +
+      '<div class="pf-cartao-cabeca">' +
+      '<h3 id="pf-t-desc" class="pf-cartao-titulo">Desconto especial</h3>' +
+      '<label class="pf-interruptor"><input type="checkbox" id="pf-desc-ligar" /> Dar desconto especial</label>' +
+      '</div>' +
+      '<p id="pf-desc-padrao" class="pf-dica">Sem desconto especial, vale o de quem fecha em 24 h: ' +
+      '5% no Anual e no Semestral.</p>' +
       '<div id="pf-desc-campos" class="pf-desc" hidden>' +
-      '<div class="pf-linha">' +
-      '<div class="pf-campo pf-estreito"><label for="pf-desc-pct">% Off</label>' +
+      '<div class="pf-grade">' +
+      '<div class="pf-campo"><label for="pf-desc-pct">% de desconto</label>' +
       '<input type="number" id="pf-desc-pct" class="pe-input" placeholder="Ex: 10" />' +
       '<div class="pf-erro" data-erro="desconto.pct" hidden></div></div>' +
-      '<div class="pf-campo"><label for="pf-desc-motivo">Código / Motivo</label>' +
+      '<div class="pf-campo"><label for="pf-desc-motivo">Código ou motivo</label>' +
       '<input type="text" id="pf-desc-motivo" class="pe-input" placeholder="Ex: BEMVINDO10" autocomplete="off" />' +
       '<div class="pf-erro" data-erro="desconto.motivo" hidden></div></div>' +
-      '</div>' +
       '<div class="pf-campo"><label for="pf-desc-modo">Aplicar o % em</label>' +
       '<select id="pf-desc-modo" class="pe-input">' +
       '<option value="todas" selected>Todas as parcelas</option>' +
       '<option value="primeira_parcela">Só na 1ª parcela</option>' +
       '</select>' +
       '<div class="pf-erro" data-erro="desconto.modo" hidden></div></div>' +
-      '<div class="pf-campo"><label for="pf-desc-dias">Válido por (dias)</label>' +
+      '<div class="pf-campo"><label for="pf-desc-dias">Desconto vale por</label>' +
       '<select id="pf-desc-dias" class="pe-input">' +
       '<option value="1">1 dia</option><option value="5">5 dias</option>' +
       '<option value="7" selected>7 dias</option><option value="15">15 dias</option>' +
       '<option value="30">30 dias</option>' +
       '</select>' +
       '<div class="pf-erro" data-erro="desconto.dias" hidden></div></div>' +
-      '<div class="pf-campo"><span class="pf-rotulo">Aplicar em</span>' +
-      '<div class="pf-chips">' +
-      '<label class="pf-chip"><input type="checkbox" id="pf-desc-anual" checked /> Anual</label>' +
-      '<label class="pf-chip"><input type="checkbox" id="pf-desc-semestral" checked /> Semestral</label>' +
-      '<label class="pf-chip"><input type="checkbox" id="pf-desc-trimestral" /> Trimestral</label>' +
+      '</div>' +
+      '<div class="pf-campo"><span class="pf-rotulo">Vale nos planos</span>' +
+      '<div class="pf-pilulas">' +
+      pilula('pf-desc-anual', 'Anual') +
+      pilula('pf-desc-semestral', 'Semestral') +
+      pilula('pf-desc-trimestral', 'Trimestral') +
       '</div>' +
       '<div class="pf-erro" data-erro="desconto.planos" hidden></div></div>' +
-      '<div class="pf-dica">⚠️ Substitui o 5% do primeiro dia · Não cumulativo com PIX</div>' +
+      '<div class="pf-dica">Substitui os 5% do primeiro dia e não soma com o desconto do PIX.</div>' +
       '<div class="pf-erro" data-erro="desconto" hidden></div>' +
       '</div>' +
+      '</section>' +
+      // ── Itens extras e aula avulsa ──
+      '<section id="pf-extras-cartao" class="pf-cartao" aria-labelledby="pf-t-extras">' +
+      '<h3 id="pf-t-extras" class="pf-cartao-titulo">Itens extras</h3>' +
+      '<div class="pf-pilulas">' +
+      '<div id="pf-extras" class="pf-pilulas">' +
+      pilula('pf-extra-avental', '🧥 Avental') +
+      pilula('pf-extra-camiseta', '👚 Camiseta') +
+      pilula('pf-extra-meia', '🧦 Meia antiderrapante (mãe)') +
       '</div>' +
-      // Avulsa e extras
-      '<div id="pf-avulsa-linha" class="pf-campo"><div class="pf-opcao">' +
-      '<input type="checkbox" id="pf-avulsa" />' +
-      '<label for="pf-avulsa">Mostrar opção de aula avulsa</label></div>' +
-      '<div class="pf-erro" data-erro="avulsa" hidden></div></div>' +
-      '<div id="pf-extras" class="pf-campo"><span class="pf-rotulo">🛍️ Itens adicionais (opcional)</span>' +
-      '<div class="pf-opcao"><input type="checkbox" id="pf-extra-avental" />' +
-      '<label for="pf-extra-avental">🧥 Avental (criança)</label></div>' +
-      '<div class="pf-opcao"><input type="checkbox" id="pf-extra-camiseta" />' +
-      '<label for="pf-extra-camiseta">👚 Camiseta (criança)</label></div>' +
-      '<div class="pf-opcao"><input type="checkbox" id="pf-extra-meia" />' +
-      '<label for="pf-extra-meia">🧦 Meia antiderrapante (mamãe)</label></div>' +
-      '<div class="pf-erro" data-erro="extras" hidden></div></div>' +
+      '<div id="pf-avulsa-linha" class="pf-pilulas">' +
+      pilula('pf-avulsa', 'Aula avulsa') +
+      '</div>' +
+      '</div>' +
+      '<div class="pf-erro" data-erro="extras" hidden></div>' +
+      '<div class="pf-erro" data-erro="avulsa" hidden></div>' +
+      '</section>' +
       '<div class="pf-erro" data-erro="edicao" hidden></div>' +
       '<div class="aviso aviso-erro" id="pf-aviso" role="alert" hidden></div>' +
-      '<div class="pf-botoes">' +
-      '<button type="submit" class="btn-presenca pf-gerar" id="pf-gerar">✨ Gerar link personalizado</button>' +
-      '<button type="button" class="btn-presenca-cancelar" id="pf-limpar">🗑️ Limpar formulário</button>' +
       '</div>' +
-      '</form>' +
-      // Resultado
-      '<div id="pf-resultado" class="pf-resultado" hidden>' +
+      // ── Resumo, Gerar e resultado ──
+      '<aside class="pf-lado" aria-label="Resumo da proposta">' +
+      '<div class="pf-cartao pf-resumo-cartao">' +
+      '<div class="pf-resumo-titulo">A FAMÍLIA VAI VER</div>' +
+      '<dl id="pf-resumo" class="pf-resumo"></dl>' +
+      '<button type="submit" class="pf-gerar" id="pf-gerar">✨ Gerar link</button>' +
+      '<p class="pf-resumo-nota">Depois você revê a mensagem e envia pela Alice.</p>' +
+      '</div>' +
+      '<div id="pf-resultado" class="pf-cartao pf-resultado" hidden>' +
       '<div class="pf-status" id="pf-status" role="status"></div>' +
       '<div class="pf-link-linha">🔗 <a id="pf-link" target="_blank" rel="noopener noreferrer"></a>' +
       '<span id="pf-link-texto"></span></div>' +
@@ -165,24 +185,53 @@ const CrmProposta = (function () {
       '<a class="btn-acao" id="pf-whatsapp" target="_blank" rel="noopener noreferrer" hidden>' +
       '📲 Abrir no WhatsApp Web</a>' +
       '</div>' +
-      '</div>'
+      '</div>' +
+      '<button type="button" class="pf-limpar" id="pf-limpar">Limpar formulário</button>' +
+      '</aside>' +
+      '</div>' +
+      '</form>'
     );
   }
 
   /** Markup estático de "Minhas propostas". */
   function _htmlHistorico() {
+    const chip = (periodo, texto, pressionado) =>
+      '<button type="button" class="pf-chip-periodo" data-periodo="' +
+      periodo +
+      '" aria-pressed="' +
+      (pressionado ? 'true' : 'false') +
+      '">' +
+      texto +
+      '</button>';
     return (
-      '<h2 class="pf-titulo">📋 Minhas propostas</h2>' +
-      '<form id="pf-hist-form" class="pf-hist-filtro" novalidate>' +
+      '<div class="pf-hist-cabeca">' +
+      '<h2 class="pf-titulo">Minhas propostas</h2>' +
+      '<p class="pf-sub">Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
+      '📄 Gerar proposta.</p>' +
+      '</div>' +
+      '<div class="pf-hist-barra">' +
+      '<div class="pf-chips-periodo" role="group" aria-label="Período">' +
+      chip('todas', 'Todas', true) +
+      chip('hoje', 'Hoje') +
+      chip('7', '7 dias') +
+      chip('30', '30 dias') +
+      chip('escolher', 'Escolher período') +
+      '</div>' +
+      '<input type="search" id="pf-hist-busca" class="pe-input pf-hist-busca" ' +
+      'placeholder="Buscar por nome…" aria-label="Buscar por nome da mãe ou do bebê" autocomplete="off" />' +
+      '</div>' +
+      '<form id="pf-hist-form" class="pf-hist-filtro" novalidate hidden>' +
       '<label for="pf-hist-de">De</label><input type="date" id="pf-hist-de" class="pe-input" />' +
       '<label for="pf-hist-ate">Até</label><input type="date" id="pf-hist-ate" class="pe-input" />' +
-      '<button type="submit" class="btn-presenca" id="pf-hist-filtrar">Filtrar</button>' +
+      '<button type="submit" class="pf-filtrar" id="pf-hist-filtrar">Filtrar</button>' +
       '</form>' +
       '<div class="aviso aviso-erro" id="pf-hist-erro" role="alert" hidden></div>' +
-      '<div class="pe-dica" id="pf-hist-vazio" hidden>Nenhuma proposta neste período.</div>' +
+      '<div class="pe-dica" id="pf-hist-vazio" hidden></div>' +
       '<div class="pf-hist-tabela"><table class="pf-hist" id="pf-hist-tabela" hidden>' +
-      '<thead><tr><th>Quando</th><th>Mãe</th><th>Bebê</th><th>Aberturas</th><th>Vale até</th><th>Link</th></tr></thead>' +
-      '<tbody id="pf-hist-linhas"></tbody></table></div>'
+      '<thead><tr><th>Criada</th><th>Família</th><th>Abriu o link</th><th>Link vale até</th>' +
+      '<th class="pf-hist-acoes">Ações</th></tr></thead>' +
+      '<tbody id="pf-hist-linhas"></tbody></table></div>' +
+      '<p class="pf-hist-contagem" id="pf-hist-contagem" role="status"></p>'
     );
   }
 
@@ -199,6 +248,8 @@ const CrmProposta = (function () {
    * @param {{abrir: Function}} deps.previa  `PreviaDialog`
    * @param {Function} deps.linkWhatsApp   `(telefone, texto) → href do WhatsApp Web`
    * @param {Function} deps.expirar        sessão expirada → volta ao login
+   * @param {Function} deps.hoje           `() → YYYY-MM-DD` na data de Londrina (`Relogio.hojeISO`)
+   * @param {Function} deps.somaDias       `(YYYY-MM-DD, n) → YYYY-MM-DD` (`Relogio.somaDias`)
    */
   function criar(deps) {
     const { raiz, raizHistorico, api, esc, ou, linkSeguro, linkDaEquipe, dataHoraBr, previa } =
@@ -285,6 +336,7 @@ const CrmProposta = (function () {
       $('pf-pe-linha').hidden = renovacao;
       $('pf-avulsa-linha').hidden = renovacao;
       $('pf-extras').hidden = renovacao;
+      $('pf-extras-cartao').hidden = renovacao;
       if (renovacao) {
         $('pf-pe-paga').checked = false;
         $('pf-pe-valor').value = '';
@@ -294,7 +346,9 @@ const CrmProposta = (function () {
         });
       }
       $('pf-desc-campos').hidden = !$('pf-desc-ligar').checked;
+      $('pf-desc-padrao').hidden = renovacao || $('pf-desc-ligar').checked;
       _sincronizarDescDias();
+      _atualizarResumo();
     }
 
     /** Os dias do desconto nunca passam da validade do link. */
@@ -312,6 +366,108 @@ const CrmProposta = (function () {
           if (livres.length) sel.value = livres[livres.length - 1].value;
         }
       }
+    }
+
+    // ── Botões segmentados (#638): o `<select>` continua sendo a fonte do valor ──
+    // Os botões só mudam o select e disparam o `change` dele: nenhuma regra muda de lugar.
+    const SEGMENTADOS = ['pf-tipo', 'pf-sexo', 'pf-destaque', 'pf-validade'];
+    function _segmentar(id) {
+      const sel = $(id);
+      const grupo = document.createElement('div');
+      grupo.className = 'pf-seg';
+      grupo.setAttribute('role', 'group');
+      grupo.setAttribute('aria-labelledby', id + '-rotulo');
+      grupo.dataset.seg = id;
+      Array.from(sel.options).forEach((o) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.className = 'pf-seg-btn';
+        b.dataset.valor = o.value;
+        b.textContent = o.textContent;
+        b.addEventListener('click', () => {
+          if (sel.value === o.value) return;
+          sel.value = o.value;
+          sel.dispatchEvent(new Event('change', { bubbles: true }));
+        });
+        grupo.appendChild(b);
+      });
+      const rotulo = raiz.querySelector('label[for="' + id + '"]');
+      if (rotulo) rotulo.id = id + '-rotulo';
+      sel.classList.add('pf-seg-nativo');
+      sel.tabIndex = -1;
+      sel.setAttribute('aria-hidden', 'true');
+      sel.insertAdjacentElement('afterend', grupo);
+    }
+    function _sincronizarSegmentos() {
+      SEGMENTADOS.forEach((id) => {
+        const valor = $(id).value;
+        raiz.querySelectorAll('[data-seg="' + id + '"] .pf-seg-btn').forEach((b) => {
+          b.setAttribute('aria-pressed', b.dataset.valor === valor ? 'true' : 'false');
+        });
+      });
+    }
+
+    // ── Resumo "A família vai ver" (#638): descreve o formulário, sem calcular preço ──
+    const _textoDaOpcao = (id) => {
+      const o = $(id).selectedOptions[0];
+      return o ? o.textContent : '';
+    };
+    /** Valor digitado da PE no formato da tela; ilegível fica como veio (o servidor recusa). */
+    const _reais = (texto) => {
+      const n = parseValorPE(texto);
+      return n === null
+        ? 'R$ ' + texto.trim()
+        : 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    };
+    function _atualizarResumo() {
+      _sincronizarSegmentos();
+      const d = _ler();
+      const primeira = d.tipo !== BGL_CONST.TIPO.RENOVACAO;
+      const nomePlano = (p) => p.charAt(0).toUpperCase() + p.slice(1);
+      const linhas = [
+        ['Família', (d.mae.trim() || '—') + ' · bebê ' + (d.filho.trim() || '—')],
+        ['Tipo', _textoDaOpcao('pf-tipo')],
+        ['Turma', d.turma ? ROTULO_TURMA(d.turma) : 'Sem turma'],
+        ['Destaque', _textoDaOpcao('pf-destaque')],
+      ];
+      let desconto = 'Nenhum';
+      if (d.desconto) {
+        desconto =
+          (String(d.desconto.pct).trim() || '?') +
+          '% ' +
+          (d.desconto.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA
+            ? 'só na 1ª parcela'
+            : 'em todas as parcelas') +
+          ' · ' +
+          (d.desconto.planos.length
+            ? d.desconto.planos.map(nomePlano).join(', ')
+            : 'nenhum plano') +
+          ' · por ' +
+          _textoDaOpcao('pf-desc-dias');
+      } else if (primeira) {
+        desconto = '5% no Anual e no Semestral se fechar em 24 h';
+      }
+      linhas.push(['Desconto', desconto]);
+      if (primeira) {
+        linhas.push([
+          'PE abatida',
+          d.pe ? (d.peValor.trim() ? _reais(d.peValor) : 'valor padrão da configuração') : 'Não',
+        ]);
+        const extras = Array.from(raiz.querySelectorAll('#pf-extras-cartao input:checked')).map(
+          (x) => x.parentElement.textContent.trim(),
+        );
+        linhas.push(['Extras', extras.length ? extras.join(', ') : 'Nenhum']);
+      }
+      linhas.push(['Link vale', _textoDaOpcao('pf-validade')]);
+      const dl = $('pf-resumo');
+      dl.textContent = '';
+      linhas.forEach(([rotulo, valor]) => {
+        const dt = document.createElement('dt');
+        dt.textContent = rotulo;
+        const dd = document.createElement('dd');
+        dd.textContent = valor;
+        dl.append(dt, dd);
+      });
     }
 
     // ── Erros ──
@@ -415,6 +571,7 @@ const CrmProposta = (function () {
         if (sug.valorPE !== null && _livre('pf-pe-valor'))
           $('pf-pe-valor').value = String(sug.valorPE);
       }
+      _atualizarResumo();
     }
 
     async function _carregarLead(pedido) {
@@ -593,27 +750,128 @@ const CrmProposta = (function () {
     }
 
     // ── Minhas propostas ──
+    // A lista do último GET: a busca por nome filtra esta lista, sem pedir de novo à API.
+    let _propostas = [];
+    let _periodo = 'todas';
+
+    const _semAcento = (t) =>
+      String(t || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+
+    /** `YYYY-MM-DD` → "Hoje", "Ontem" ou "dd/mm" (ano só quando não é o atual). */
+    function _diaCurto(iso) {
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(String(iso || ''))) return ou(iso);
+      const hoje = deps.hoje();
+      if (iso === hoje) return 'Hoje';
+      if (iso === deps.somaDias(hoje, -1)) return 'Ontem';
+      const dm = iso.slice(8, 10) + '/' + iso.slice(5, 7);
+      return iso.slice(0, 4) === hoje.slice(0, 4) ? dm : dm + '/' + iso.slice(0, 4);
+    }
+
+    function _chip(texto, tipo) {
+      return '<span class="pf-estado pf-estado-' + tipo + '">' + esc(texto) + '</span>';
+    }
+
     function _linhaHistorico(p) {
-      const link = linkSeguro(p.linkUrl)
-        ? '<a href="' +
+      const seguro = linkSeguro(p.linkUrl);
+      const acoes = seguro
+        ? '<a class="pf-acao" href="' +
           esc(linkDaEquipe(p.linkUrl)) +
-          '" target="_blank" rel="noopener noreferrer">Abrir</a>'
+          '" target="_blank" rel="noopener noreferrer">Abrir</a> ' +
+          '<button type="button" class="pf-acao" data-copiar="' +
+          esc(p.linkUrl) +
+          '">Copiar link</button>'
         : '—';
+      const n = p.aberturas;
+      const abriu =
+        n === null || n === undefined
+          ? '—'
+          : n === 0
+            ? _chip('Ainda não', 'neutro')
+            : _chip(n === 1 ? '1 vez' : n + ' vezes', 'ok');
+      const venceu = p.linkExp && p.linkExp < deps.hoje();
+      const vale = !p.linkExp
+        ? '—'
+        : venceu
+          ? _chip('Venceu ' + dataHoraBr(p.linkExp).slice(0, 5), 'aviso')
+          : esc(dataHoraBr(p.linkExp));
       return (
-        '<tr><td>' +
-        esc(ou(dataHoraBr(p.criadoEm, p.criadoEmHora))) +
-        '</td><td>' +
+        '<tr><td><div class="pf-forte">' +
+        esc(_diaCurto(p.criadoEm)) +
+        '</div><div class="pf-fraco">' +
+        esc(ou(p.criadoEmHora, '')) +
+        '</div></td><td><div class="pf-forte">' +
         esc(ou(p.mae)) +
-        '</td><td>' +
+        '</div><div class="pf-fraco">bebê ' +
         esc(ou(p.filho)) +
+        '</div></td><td>' +
+        abriu +
         '</td><td>' +
-        esc(p.aberturas === null || p.aberturas === undefined ? '—' : String(p.aberturas)) +
-        '</td><td>' +
-        esc(ou(p.linkExp ? dataHoraBr(p.linkExp) : null)) +
-        '</td><td>' +
-        link +
+        vale +
+        '</td><td class="pf-hist-acoes">' +
+        acoes +
         '</td></tr>'
       );
+    }
+
+    const ROTULO_PERIODO = {
+      todas: 'mais recentes',
+      hoje: 'de hoje',
+      7: 'nos últimos 7 dias',
+      30: 'nos últimos 30 dias',
+      escolher: 'no período escolhido',
+    };
+
+    /** Desenha a lista carregada, filtrada pelo nome da mãe ou do bebê (sem acento, sem caixa). */
+    function _desenharHistorico() {
+      const termo = _semAcento($('pf-hist-busca').value);
+      const itens = termo
+        ? _propostas.filter((p) => _semAcento(p.mae + ' ' + p.filho).includes(termo))
+        : _propostas;
+      $('pf-hist-linhas').innerHTML = itens.map(_linhaHistorico).join('');
+      $('pf-hist-tabela').hidden = !itens.length;
+      const vazio = $('pf-hist-vazio');
+      vazio.hidden = !!itens.length;
+      vazio.textContent = termo
+        ? 'Nenhuma proposta com esse nome.'
+        : 'Nenhuma proposta neste período.';
+      const total = _propostas.length;
+      const rotulo = ROTULO_PERIODO[_periodo] || '';
+      $('pf-hist-contagem').textContent = !total
+        ? ''
+        : termo
+          ? itens.length +
+            ' de ' +
+            total +
+            (total === 1 ? ' proposta ' : ' propostas ') +
+            rotulo +
+            '.'
+          : total + (total === 1 ? ' proposta ' : ' propostas ') + rotulo + '.';
+    }
+
+    /** Chips de período: Todas (sem filtro), Hoje, 7 e 30 dias contam a partir de hoje em Londrina. */
+    function _escolherPeriodo(periodo) {
+      _periodo = periodo;
+      raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.periodo === periodo ? 'true' : 'false');
+      });
+      $('pf-hist-form').hidden = periodo !== 'escolher';
+      if (periodo === 'escolher') {
+        $('pf-hist-de').focus();
+        return;
+      }
+      const hoje = deps.hoje();
+      $('pf-hist-ate').value = periodo === 'todas' ? '' : hoje;
+      $('pf-hist-de').value =
+        periodo === 'todas'
+          ? ''
+          : periodo === 'hoje'
+            ? hoje
+            : deps.somaDias(hoje, -(Number(periodo) - 1));
+      listarHistorico();
     }
 
     async function listarHistorico() {
@@ -627,10 +885,8 @@ const CrmProposta = (function () {
       $('pf-hist-filtrar').disabled = true;
       try {
         const r = await api.get('/propostas', Object.keys(params).length ? params : undefined);
-        const itens = (r && r.propostas) || [];
-        $('pf-hist-linhas').innerHTML = itens.map(_linhaHistorico).join('');
-        $('pf-hist-tabela').hidden = !itens.length;
-        $('pf-hist-vazio').hidden = !!itens.length;
+        _propostas = (r && r.propostas) || [];
+        _desenharHistorico();
       } catch (e) {
         if (e.sessaoExpirada) deps.expirar(e.message);
         else {
@@ -643,7 +899,23 @@ const CrmProposta = (function () {
       }
     }
 
+    async function _copiarDaLista(botao) {
+      const original = botao.textContent;
+      try {
+        await navigator.clipboard.writeText(botao.dataset.copiar);
+        botao.textContent = 'Copiado ✓';
+      } catch (e) {
+        botao.textContent = 'Não copiou';
+      }
+      setTimeout(() => {
+        botao.textContent = original;
+      }, 2000);
+    }
+
     // ── Ouvintes (UMA vez) ──
+    SEGMENTADOS.forEach(_segmentar);
+    $('pf-form').addEventListener('input', _atualizarResumo);
+    $('pf-form').addEventListener('change', _atualizarResumo);
     CAMPOS_EDITAVEIS.forEach((id) => {
       const marcar = () => _editados.add(id);
       $(id).addEventListener('input', marcar);
@@ -668,6 +940,15 @@ const CrmProposta = (function () {
       e.preventDefault();
       listarHistorico();
     });
+    raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+      b.addEventListener('click', () => _escolherPeriodo(b.dataset.periodo));
+    });
+    $('pf-hist-busca').addEventListener('input', _desenharHistorico);
+    $('pf-hist-linhas').addEventListener('click', (e) => {
+      const b = e.target.closest('button[data-copiar]');
+      if (b) _copiarDaLista(b);
+    });
+    _atualizarResumo();
 
     return { abrir, listarHistorico };
   }

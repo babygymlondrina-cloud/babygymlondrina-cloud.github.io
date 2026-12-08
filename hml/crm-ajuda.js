@@ -38,7 +38,7 @@ const BGL_CRM_AJUDA = {
           <li>Se o seu e-mail não tiver acesso, fale com o Michel: o e-mail precisa ser liberado no servidor, não só no login.</li>
         </ol>
         <h4>O topo da tela</h4>
-        <p>Mostra o seu e-mail, o ambiente (produção ou homologação), a versão da tela, o botão <b>↻ Atualizar</b> e o botão <b>Sair</b>. O topo e as abas acompanham a rolagem.</p>
+        <p>Mostra o seu e-mail, o ambiente (produção ou homologação), a versão da tela, o botão <b>↻ Atualizar</b> e o botão <b>Sair</b>. O topo e as abas acompanham a rolagem. No celular as abas ficam mais compactas e a barra rola de lado: a aba aberta vem para o meio da barra, e o degradê na borda direita avisa que há mais abas.</p>
         <h4>As abas</h4>
         <div class="tabela-wrap"><table>
           <thead><tr><th>Aba</th><th>Para que usar</th></tr></thead>
@@ -50,9 +50,9 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
-            <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Clique em <b>✨ Gerar link personalizado</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
+            <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
             <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade e Termos do aceite online (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
-            <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão.</td></tr>
+            <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
       `,
@@ -368,13 +368,20 @@ const BGL_CRM_AJUDA = {
         <p>É o formulário da proposta de planos, dentro do CRM. Ele grava a proposta pelo servidor: o servidor confere os campos e calcula preço e texto. A tela só mostra o erro debaixo do campo errado.</p>
         <ol>
           <li>A aba abre em <b>📋 Minhas propostas</b>. Para gerar uma proposta, ache a família na aba 🔎 Buscar e use <b>📄 Gerar proposta</b> no detalhe do lead (ou <b>Editar a proposta</b> na agenda). O formulário abre como painel desta aba, já preenchido.</li>
-          <li>Ajuste o que precisar: tipo de link, PE paga e valor pago, nomes, turma, plano em destaque, validade, desconto especial e itens extras. O que você digitou nunca é trocado pelo preenchimento automático.</li>
-          <li>Clique em <b>✨ Gerar link personalizado</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
+          <li>Ajuste o que precisar nos cartões <b>Família</b>, <b>O link</b>, <b>Desconto especial</b> e <b>Itens extras</b>. Tipo, sexo, plano em destaque e validade são botões: toque na opção. O que você digitou nunca é trocado pelo preenchimento automático.</li>
+          <li>Confira o resumo <b>A família vai ver</b>, ao lado. Ele descreve o que você escolheu, sem calcular preço: quem calcula é o servidor.</li>
+          <li>Clique em <b>✨ Gerar link</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
           <li>Abre a janela com o texto da mensagem. Edite o texto, se quiser, e clique em <b>📤 Enviar pela Alice</b>. Nada sai sozinho. Se a Alice não mandar, use <b>📲 Abrir no WhatsApp Web</b>.</li>
         </ol>
         <p>Gerar duas vezes seguidas no mesmo clique não cria duas propostas. Sem lead cadastrado a tela avisa e não gera: cadastre a família em ➕ Agendar e abra a proposta a partir dela.</p>
         <h4>Minhas propostas</h4>
-        <p><b>📋 Minhas propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga, com data, responsável e o link <b>Abrir</b>. A proposta gerada por outro operador não aparece aqui. No formulário, o botão de voltar leva a esta lista.</p>
+        <p><b>📋 Minhas propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outro operador não aparece aqui. No formulário, o botão <b>← Minhas propostas</b> leva a esta lista.</p>
+        <ul>
+          <li>Escolha o período: <b>Todas</b>, <b>Hoje</b>, <b>7 dias</b>, <b>30 dias</b> ou <b>Escolher período</b> (datas de e até).</li>
+          <li>Use <b>Buscar por nome</b> para achar a mãe ou o bebê na lista. A busca ignora acento e maiúscula.</li>
+          <li>A coluna <b>Abriu o link</b> mostra quantas vezes a família abriu a proposta. <b>Venceu</b> aparece quando o link não vale mais.</li>
+          <li><b>Abrir</b> mostra a página da família. <b>Copiar link</b> copia o link para você colar onde precisar.</li>
+        </ul>
       `,
     },
     {
@@ -384,10 +391,15 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção: Mensagens, Planos, Horários, FAQ, Dados da Unidade, Turmas ou Termos.</li>
-          <li>Edite os campos. Cada campo tem o seu tipo: texto, valor em reais, número, data, sim ou não, ou lista com adicionar e remover. Nas Mensagens, a tela mostra ao lado as variáveis entre colchetes que o texto usa.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários.</li>
+          <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
+          <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
         </ol>
+        <h4>Planos e preços: conferência do PIX</h4>
+        <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
+        <h4>Mensagens: grupos, busca e prévia</h4>
+        <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -408,16 +420,16 @@ const BGL_CRM_AJUDA = {
           <li>Hoje leva o selo <b>hoje</b>. Os dias passados levam o selo <b>já passou</b> e fundo mais apagado.</li>
           <li>Nada é escondido: quem já fechou continua na lista, com o selo Fechou.</li>
           <li><b>Família que faltou e vai remarcar</b> <small>(desde a versão 3.52)</small>: a linha marcada "reagendar" aparece na Semana e no Mês com o selo <b>A remarcar</b> na coluna Confirmação. Ela só tem 💰 PE paga e 📅 Reagendar e entra na contagem de agendamentos do dia e do mês. O Painel do Dia não a mostra. Depois de reagendar, a linha sai e a nova aparece na data nova.</li>
-          <li>Colunas: hora, bebê, mãe, turma, telefone, confirmação, PE e as ações. Cada dia é uma tabela de <b>linha fina, como a do Mês</b>, com as colunas alinhadas de um dia para o outro e a coluna dos botões chamada <b>Ações</b>: as ações são só o símbolo (🔍 Detalhe, ✅ Presença, 🤝 Fechou, 📤 Enviar proposta, 💰 PE paga, 📅 Reagendar, 🚫 Cancelar — só enquanto a presença não foi marcada —, 💬 Conversa), com o nome ao passar o mouse; a linha inteira acende e o cabeçalho de cada dia fica fixo ao descer (em telas a partir de 1200px).</li>
+          <li>Colunas: hora, bebê, mãe, turma, telefone, confirmação, PE e as ações. Cada dia é uma tabela de <b>linha fina, como a do Mês</b>, com as colunas alinhadas de um dia para o outro e a coluna dos botões chamada <b>Ações</b>: as ações são 🔍 Detalhe, ✅ Presença, 🤝 Fechou, 📤 Enviar proposta, 💰 PE paga, 📅 Reagendar, 🚫 Cancelar (só enquanto a presença não foi marcada) e 💬 Conversa. Em telas a partir de 1024px cada ação mostra o símbolo <b>e um nome curto</b>, na mesma ordem, e quebra linha quando não cabe: a ação que não vale para a linha não deixa espaço vazio. Entre 600px e 1024px fica só o símbolo, cada um na sua coluna, com o nome ao passar o mouse; a linha inteira acende e o cabeçalho de cada dia fica fixo ao descer (em telas a partir de 1200px).</li>
         </ul>
         <h4>Mês</h4>
         <ul>
           <li>O mês inteiro numa tabela só, com a coluna <b>Data</b> primeiro. As setas <b>◀ ▶</b> trocam o mês.</li>
           <li>Chips de filtro: <b>Compareceu</b>, <b>Fechou</b>, <b>PE paga</b>, <b>Confirmado</b> e <b>Pesquisa enviada</b> (a pesquisa de satisfação já foi enviada; a resposta não aparece).</li>
           <li>Os chips se combinam: a linha precisa atender a todos os chips marcados. O número em cada chip é sempre o total do mês, não do filtro.</li>
-          <li>Cada agendamento é <b>uma linha fina</b>, como na planilha, e as ações são só o <b>símbolo</b>. Passe o mouse (ou use o Tab) sobre o ícone para ler o nome da ação. Cada ação fica sempre na mesma coluna: 🔍 Detalhe, ✅ Presença, 🤝 Fechou, 📤 Enviar proposta, 💰 Marcar PE paga, 📅 Reagendar, 🚫 Cancelar e 💬 Conversa.</li>
+          <li>Cada agendamento é <b>uma linha fina</b>, como na planilha, e, em telas a partir de 1024px, cada ação mostra o <b>símbolo e um nome curto</b> (Detalhe, Presença, Fechou, Proposta, PE paga, Reagendar, Cancelar, Conversa). Em telas entre 600px e 1024px fica só o símbolo: passe o mouse (ou use o Tab) sobre o ícone para ler o nome da ação, e cada ação fica sempre na mesma coluna. A partir de 1024px as ações seguem a mesma ordem, sem espaço vazio para a ação que não vale: 🔍 Detalhe, ✅ Presença, 🤝 Fechou, 📤 Enviar proposta, 💰 Marcar PE paga, 📅 Reagendar, 🚫 Cancelar e 💬 Conversa.</li>
           <li>Ao descer a lista, o <b>cabeçalho da tabela fica fixo</b> abaixo das abas (em telas a partir de 1200px; em tela menor a tabela rola para o lado e o cabeçalho não gruda). A linha inteira acende ao passar o mouse. ✅ e 🤝 ainda não marcados aparecem em <b>cinza</b> (e ganham cor ao passar o mouse); ficam <b>verdes e sem clique</b> quando a presença ou o fechamento já foram marcados. Nomes compridos são cortados com reticências; o nome inteiro aparece ao passar o mouse.</li>
-          <li>As ações são as mesmas da Semana, só que sem o texto no botão. No celular não existe "passar o mouse": use o Painel do Dia ou a Semana, que mantêm o texto.</li>
+          <li>No celular (até 600px) cada agendamento vira um <b>cartão</b>: bebê no título, depois hora, mãe, turma, telefone, confirmação e PE, e embaixo todas as ações com o nome escrito. A tabela não rola para o lado.</li>
         </ul>
       `,
     },
@@ -433,6 +445,8 @@ const BGL_CRM_AJUDA = {
           <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
           <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
           <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Agendamentos → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
+          <li>O número do <b>mês atual</b> aparece grande. Mês anterior, média e meta ficam menores.</li>
+          <li>Nas conversões com meta, uma <b>barra de 0% a 100%</b> mostra até onde o mês atual chegou. O risco na barra marca a meta. Sem número no mês, a barra fica vazia.</li>
           <li>Num mês fechado, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
         </ul>
         <h4>Os indicadores</h4>
@@ -467,7 +481,7 @@ const BGL_CRM_AJUDA = {
         <h4>O card</h4>
         <ul>
           <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
-          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios, e a legenda acima do quadro mostra esses dias. O texto da idade no card só aparece com o botão <b>Todos</b>: com Quente, Esfriando ou Frio ele repetiria o filtro, e só a borda colorida do card fica. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
           <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado fica vazia, porque fechado não envelhece.</li>
           <li>Clique no nome para abrir o detalhe da família.</li>
           <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
@@ -487,7 +501,7 @@ const BGL_CRM_AJUDA = {
       titulo: 'Detalhe do lead',
       desde: '3.8',
       html: `
-        <p>O botão <b>📄</b> abre uma janela com tudo o que o CRM sabe da família. Fecha no × do canto ou clicando fora. De cima para baixo:</p>
+        <p>O botão <b>📄</b> abre um painel à direita (em tela cheia no celular) com tudo o que o CRM sabe da família. Fecha no × do canto ou clicando fora. De cima para baixo:</p>
         <div class="tabela-wrap"><table>
           <thead><tr><th>Bloco</th><th>O que mostra</th></tr></thead>
           <tbody>
@@ -496,7 +510,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>💬 Abrir conversa</b></td><td>Abre o WhatsApp com a família.</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Marca uma Primeira Experiência para esta família, com o cadastro já preenchido (veja abaixo).</td></tr>
             <tr><td><b>Bebês</b></td><td>Um cartão por bebê: nome (👦/👧), nascimento, sexo, prematuro e alergia, quando cadastrados. Cada cartão tem o botão <b>📄 Gerar proposta</b>.</td></tr>
-            <tr><td><b>Agendamentos</b></td><td>Todos os agendamentos, do mais recente ao mais antigo: data, hora, bebê, turma, status, confirmação, pagamento da PE, etiquetas Compareceu/Fechou e os botões de ação (veja abaixo).</td></tr>
+            <tr><td><b>Agendamentos</b></td><td>Um cartão por agendamento, do mais recente ao mais antigo: data, hora e turma no título, o bebê, selos de status, confirmação, pagamento da PE e Compareceu/Fechou, e os botões de ação com o nome escrito (veja abaixo).</td></tr>
             <tr><td><b>Anotações pós-PE</b></td><td>Três campos de texto livre por agendamento (veja abaixo).</td></tr>
             <tr><td><b>Propostas</b></td><td>As propostas já geradas para esta família (veja abaixo).</td></tr>
             <tr><td><b>Comunicações</b></td><td>As mensagens que o sistema mandou para a família, com data, tipo, quem mandou, se saiu e o texto (veja abaixo).</td></tr>
@@ -505,7 +519,7 @@ const BGL_CRM_AJUDA = {
         </table></div>
         <h4>Ações nos agendamentos <small>(desde a versão 3.52)</small></h4>
         <ul>
-          <li>Cada agendamento em andamento tem, na primeira coluna, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
+          <li>Cada agendamento em andamento tem, no próprio cartão, os mesmos botões da agenda: marcar presença, marcar fechou, enviar proposta, marcar ou corrigir PE paga, reagendar, cancelar e desfazer.</li>
           <li>Os botões seguem as mesmas regras da agenda: o CRM com escrita ligada, a permissão de desfazer e o agendamento com identificação da linha.</li>
           <li>Só o agendamento atual de cada bebê tem botões. Linha antiga não tem.</li>
           <li>Linha marcada "reagendar" (a família faltou e vai remarcar) tem só 💰 PE paga e 📅 Reagendar.</li>
@@ -584,7 +598,7 @@ const BGL_CRM_AJUDA = {
             <tr><td>Não fechou</td><td>Compareceu e não fechou.</td></tr>
           </tbody>
         </table></div>
-        <p>Etiquetas: <b>Travado</b> (a equipe assumiu o lead) e <b>Sem telefone</b> (não dá para reengajar). A lista é de <b>linha fina, como a do Mês</b> (a linha inteira acende e o cabeçalho fica fixo ao descer, em telas a partir de 760px). As ações são só o símbolo, com o nome ao passar o mouse: <b>🔍 Detalhe</b>, <b>🔒 Travar recuperação</b> (vira <b>🔓 Destravar recuperação</b> quando já está travado) e <b>💬 Conversa</b>.</p>
+        <p>Etiquetas: <b>Travado</b> (a equipe assumiu o lead) e <b>Sem telefone</b> (não dá para reengajar). A lista é de <b>linha fina, como a do Mês</b> (a linha inteira acende e o cabeçalho fica fixo ao descer, em telas a partir de 760px). Em telas a partir de 1024px cada ação mostra o símbolo e um nome curto (abaixo disso, só o símbolo, com o nome ao passar o mouse): <b>🔍 Detalhe</b>, <b>🔒 Travar recuperação</b> (vira <b>🔓 Destravar recuperação</b> quando já está travado) e <b>💬 Conversa</b>. No celular (até 600px) cada lead vira um <b>cartão</b>, com as ações escritas embaixo.</p>
         <div class="aviso aviso-info"><b>Travar vale dinheiro:</b> travar significa que você assumiu o lead. Se ele fechar um dia, <b>sem prazo</b>, a comissão de quem travou dobra. Só trave um lead que você está de fato trabalhando. O lead que fecha sai da lista de Frios.</div>
       `,
     },
@@ -736,6 +750,46 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.57',
+      data: '2026-12-08',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo: o número do mês atual aparece grande, e as conversões com meta ganham uma barra de 0% a 100% com um risco na meta (#644).',
+          'Aba 📖 Ajuda: o índice fica fixo ao lado do manual em telas largas, e o campo Buscar no manual esconde as seções que não têm o que você digitou (#645).',
+          'Aba 🗂️ Quadro: a legenda de Quente, Esfriando e Frio aparece em selos coloridos (#645).',
+        ],
+        alterado: [
+          'Visual do CRM: títulos das seções na fonte da marca, telefone formatado, nome da turma e datas no formato brasileiro. As abas largas usam a mesma largura (#640).',
+          'Abas 🗓️ Semana, 📅 Mês e ❄️ Frios: em telas a partir de 1024px cada ação mostra o símbolo e um nome curto. Os botões quebram linha sem deixar buracos (#641).',
+          'Abas 🗓️ Semana, 📅 Mês e ❄️ Frios: no celular cada agendamento vira um cartão, com as ações embaixo e o nome escrito. As abas ficam mais compactas, e a aba aberta rola para a vista (#642).',
+          'Detalhe do lead: abre num painel à direita (tela cheia no celular), e cada agendamento é um cartão com os botões de ação com o nome escrito (#643).',
+          'Aba 🗂️ Quadro: o selo de idade do card só aparece com o filtro Todos (#645).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
+    {
+      versao: '3.56',
+      data: '2026-12-07',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, Planos e preços: cada frequência mostra se o Total no PIX bate com parcelas × parcela − 5%, ou o valor esperado. É só aviso (#638).',
+          'Aba ⚙️ Configuração, Mensagens: textos em grupos por assunto, busca por nome ou conteúdo, botões para inserir a variável no cursor e a prévia do texto com o exemplo Ana e Pedro (#638).',
+          'Aba ⚙️ Configuração: a barra do rodapé conta as alterações não salvas, o campo alterado mostra o valor de antes, e o Descartar volta ao que está gravado (#638).',
+          'Aba 📋 Minhas propostas: períodos Todas, Hoje, 7 dias, 30 dias ou escolhido, busca por nome da mãe ou do bebê e o botão Copiar link (#638).',
+          'Formulário da proposta: o resumo A família vai ver, ao lado do botão Gerar link (#638).',
+        ],
+        alterado: [
+          'Aba ⚙️ Configuração: visual novo, com menu em dois grupos (Página dos planos e Unidade), cartões e as frequências dos planos em tabela (#638).',
+          'Formulário da proposta: visual novo em cartões. Tipo, sexo, plano em destaque e validade viraram botões, e os itens extras viraram pílulas (#638).',
+          'Aba 📋 Minhas propostas: a lista mostra quando foi criada (Hoje, Ontem ou a data), a família, quantas vezes o link foi aberto e se o link venceu (#638).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.55',
       data: '2026-12-07',

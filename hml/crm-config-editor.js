@@ -7,7 +7,12 @@
 //
 // SEÇÃO NOVA (#564 a #567): acrescente UMA entrada em `SECOES` abaixo, com a lista de campos.
 // O renderizador não muda. Tipos de campo: texto, textoLongo, reais, numero, data, simNao,
-// grupo, lista e mapa.
+// grupo, lista e mapa. Opções de apresentação (issue #638), todas opcionais:
+//  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai)` → `{ok, texto}` (só AVISO;
+//    quem recusa é o servidor);
+//  - `mapa`: `grupos` (cartões por prefixo da chave), `busca: true` e `previa: true` (texto do campo
+//    em foco pelo `msg()` do shared.js, com o exemplo `EXEMPLO_PREVIA`).
+// O menu agrupa as seções por `GRUPOS_NAV`; seção fora dele cai em "Outros".
 //
 // O editor parte de uma CÓPIA PROFUNDA do doc lido e só escreve nos caminhos que mostra: campo
 // desconhecido sobrevive e o `POST` leva o doc inteiro. Tudo que vem do servidor entra por
@@ -28,6 +33,102 @@ const CrmConfigEditor = (function () {
     email: 'E-mail',
   };
 
+  /**
+   * Conferência do PIX de uma frequência (issue #638): o total no PIX bate com
+   * `parcelas × parcela − 5%`? A conta é do `BGL_PRECO.pixEsperado` (functions/preco-plano.js,
+   * a fonte única de preço). Só aviso: a família vê o PIX gravado, e quem valida é o servidor.
+   */
+  function conferirPix(item, plano) {
+    if (typeof BGL_PRECO === 'undefined' || !ehObjeto(item) || !ehObjeto(plano)) return null;
+    const esperado = BGL_PRECO.pixEsperado(plano.parcelas, item.preco);
+    if (esperado === null || typeof item.pix !== 'number') return null;
+    const brl = BGL_PRECO.PriceFormatter.formatBRL;
+    const conta =
+      plano.parcelas + ' × R$ ' + brl(Number(item.preco)) + ' − ' + BGL_PRECO.PCT_PIX + '%';
+    return Math.abs(item.pix - esperado) < 0.005
+      ? { ok: true, texto: '✓ confere com ' + conta }
+      : { ok: false, texto: '⚠️ esperado R$ ' + brl(esperado) + ' (' + conta + ')' };
+  }
+
+  // Mensagens agrupadas por assunto (issue #638): a chave casa o 1º grupo cujo prefixo ela tem.
+  // A ordem desta lista é a ordem na tela; chave que não casa nenhum vai para "Outros textos".
+  const GRUPOS_MENSAGENS = [
+    {
+      rotulo: 'Topo da página',
+      descricao: 'A primeira coisa que a família lê ao abrir o link.',
+      prefixos: ['hero'],
+    },
+    {
+      rotulo: 'Banner e avisos de desconto',
+      descricao: 'Aparecem quando o link tem desconto do dia ou desconto especial.',
+      prefixos: ['banner', 'freqNote', 'pixNote'],
+    },
+    {
+      rotulo: 'Formas de pagamento',
+      descricao: 'Cartão, PIX e o abatimento da Primeira Experiência.',
+      prefixos: ['pag', 'peNote'],
+    },
+    {
+      rotulo: 'Botão de fechar o plano',
+      descricao: 'O chamado para a família escolher e falar com a equipe.',
+      prefixos: ['cta', 'garantaVaga'],
+    },
+    {
+      rotulo: 'Mensagem do WhatsApp',
+      descricao: 'O texto que a família manda à equipe quando escolhe o plano.',
+      prefixos: ['wpp', 'expiredWpp', 'outdatedWpp', 'chavePix'],
+    },
+    {
+      rotulo: 'Compartilhar o link',
+      descricao: 'O texto que acompanha o link quando a equipe o compartilha.',
+      prefixos: ['share'],
+    },
+    {
+      rotulo: 'Link vencido ou desatualizado',
+      descricao: 'A tela que a família vê quando o link não vale mais.',
+      prefixos: ['expired', 'expirado', 'outdated'],
+    },
+    {
+      rotulo: 'Horários e perguntas',
+      descricao: 'Avisos de horário e o título das perguntas frequentes.',
+      prefixos: ['horario', 'schedule', 'faq'],
+    },
+    {
+      rotulo: 'Aceite online',
+      descricao: 'Os passos do aceite da proposta e do PIX do plano.',
+      prefixos: ['aceite'],
+    },
+  ];
+
+  // Exemplo da prévia das mensagens. Só ilustra: nenhum valor aqui é calculado.
+  const EXEMPLO_PREVIA = {
+    mae: 'Ana',
+    artigo: 'o',
+    filho: 'Pedro',
+    apelido: 'Sapeca',
+    pct: '10',
+    motivo: 'BEMVINDO10',
+    planos: 'Anual e Semestral',
+    data: '15/12',
+    turma: 'Sapecas',
+    plano: 'Semestral',
+    freq: '2x por semana',
+    pag: 'PIX',
+    valor: 'R$ 1.000,00',
+    chave: 'chave PIX da unidade',
+    recebedor: 'nome do recebedor',
+    horarios: 'terças às 9h',
+    extras: 'Avental',
+    versao: '1',
+    validade: '24 horas',
+  };
+
+  // Menu da aba: seções por assunto. Seção que não está aqui aparece em "Outros".
+  const GRUPOS_NAV = [
+    { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
+    { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios'] },
+  ];
+
   const CAMPOS_PLANO = [
     { caminho: 'parcelas', rotulo: 'Número de parcelas', tipo: 'numero' },
     {
@@ -35,12 +136,14 @@ const CrmConfigEditor = (function () {
       rotulo: 'Frequências',
       tipo: 'lista',
       rotuloItem: 'Frequência',
+      tabela: true,
+      conferir: conferirPix,
       novo: () => ({ freq: '', preco: null, pix: null, porAula: null }),
       itens: [
-        { caminho: 'freq', rotulo: 'Frequência (1x, 2x ou 3x)', tipo: 'texto' },
-        { caminho: 'preco', rotulo: 'Valor da parcela', tipo: 'reais' },
-        { caminho: 'pix', rotulo: 'Total à vista no PIX', tipo: 'reais' },
-        { caminho: 'porAula', rotulo: 'Valor por aula', tipo: 'reais' },
+        { caminho: 'freq', rotulo: 'Frequência (1x, 2x, 3x)', tipo: 'texto' },
+        { caminho: 'preco', rotulo: 'Parcela', tipo: 'reais' },
+        { caminho: 'pix', rotulo: 'Total no PIX', tipo: 'reais' },
+        { caminho: 'porAula', rotulo: 'Por aula', tipo: 'reais' },
       ],
     },
   ];
@@ -67,13 +170,16 @@ const CrmConfigEditor = (function () {
           item: 'auto',
           variaveis: true,
           adicionar: true,
+          grupos: GRUPOS_MENSAGENS,
+          busca: true,
+          previa: true,
           novo: () => '',
         },
       ],
     },
     {
       id: 'planos',
-      rotulo: 'Planos',
+      rotulo: 'Planos e preços',
       campos: [
         grupoPlano('anual', 'Plano anual'),
         grupoPlano('semestral', 'Plano semestral'),
@@ -167,7 +273,7 @@ const CrmConfigEditor = (function () {
     },
     {
       id: 'faq',
-      rotulo: 'FAQ',
+      rotulo: 'Perguntas frequentes',
       campos: [
         {
           caminho: 'items',
@@ -184,7 +290,7 @@ const CrmConfigEditor = (function () {
     },
     {
       id: 'dadosUnidade',
-      rotulo: 'Dados da Unidade',
+      rotulo: 'Dados da unidade',
       campos: (typeof BGL_UNIDADE_CAMPOS !== 'undefined' ? BGL_UNIDADE_CAMPOS : []).map((c) => ({
         caminho: c,
         rotulo: ROTULO_UNIDADE[c] || c,
@@ -221,7 +327,7 @@ const CrmConfigEditor = (function () {
     },
     {
       id: 'termos',
-      rotulo: 'Termos',
+      rotulo: 'Termos do aceite',
       campos: [
         { caminho: 'versao', rotulo: 'Versão dos termos', tipo: 'texto' },
         { caminho: 'texto', rotulo: 'Texto dos termos', tipo: 'textoLongo' },
@@ -263,6 +369,57 @@ const CrmConfigEditor = (function () {
       atual[ultima] = valor;
     }
   }
+
+  /** Caminho do pai (`a.b.0` → `a.b`; `a` → ``). */
+  const paiDe = (caminho) => caminho.split('.').slice(0, -1).join('.');
+
+  const iguais = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+
+  /** Folhas de um valor JSON como `{caminho: valor}` (objeto e lista vazios contam como folha). */
+  function folhasDe(valor, prefixo, saida) {
+    if (valor !== null && typeof valor === 'object' && Object.keys(valor).length) {
+      Object.keys(valor).forEach((k) => folhasDe(valor[k], junta(prefixo, k), saida));
+    } else if (valor !== undefined) {
+      saida[prefixo] = valor;
+    }
+    return saida;
+  }
+
+  /** Quantos campos mudaram entre o doc salvo e o editado (a barra de salvar mostra o número). */
+  function contarMudancas(antes, depois) {
+    const a = folhasDe(antes, '', {});
+    const b = folhasDe(depois, '', {});
+    const chaves = new Set([...Object.keys(a), ...Object.keys(b)]);
+    let n = 0;
+    chaves.forEach((k) => {
+      if (!iguais(a[k], b[k])) n++;
+    });
+    return n;
+  }
+
+  /** Valor salvo para a linha "antes: …". */
+  function textoDoValor(v, numero, reais) {
+    if (v === undefined || v === null || v === '') return 'vazio';
+    if (numero && typeof v === 'number') {
+      return (
+        (reais ? 'R$ ' : '') +
+        v.toLocaleString('pt-BR', {
+          minimumFractionDigits: reais ? 2 : 0,
+          maximumFractionDigits: 2,
+        })
+      );
+    }
+    if (typeof v === 'boolean') return v ? 'Sim' : 'Não';
+    const t = String(v);
+    return t.length > 60 ? t.slice(0, 57) + '…' : t;
+  }
+
+  const normalizar = (t) =>
+    String(t)
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .toLowerCase()
+      .trim();
 
   /** Variáveis `[assim]` que um texto usa, sem repetir. */
   function variaveisDoTexto(texto) {
@@ -318,22 +475,35 @@ const CrmConfigEditor = (function () {
       texto: env === 'hml' ? 'HML' : 'PROD',
     });
     const nav = h('nav', { classe: 'cfg-nav', 'aria-label': 'Seções da configuração' });
-    SECOES.forEach((s) =>
-      nav.appendChild(
-        h('button', {
-          type: 'button',
-          classe: 'cfg-secao-btn',
-          'data-secao': s.id,
-          texto: s.rotulo,
-        }),
-      ),
-    );
+    const noMenu = new Set(GRUPOS_NAV.flatMap((g) => g.secoes));
+    const gruposDoMenu = GRUPOS_NAV.map((g) => ({
+      rotulo: g.rotulo,
+      secoes: g.secoes.map((id) => SECOES.find((s) => s.id === id)).filter(Boolean),
+    })).concat([{ rotulo: 'Outros', secoes: SECOES.filter((s) => !noMenu.has(s.id)) }]);
+    gruposDoMenu
+      .filter((g) => g.secoes.length)
+      .forEach((g) => {
+        nav.appendChild(h('div', { classe: 'cfg-nav-grupo', texto: g.rotulo }));
+        g.secoes.forEach((s) =>
+          nav.appendChild(
+            h('button', {
+              type: 'button',
+              classe: 'cfg-secao-btn',
+              'data-secao': s.id,
+              texto: s.rotulo,
+            }),
+          ),
+        );
+      });
     const titulo = h('h3', { classe: 'cfg-titulo' });
-    const sujo = h('span', {
-      id: 'cfg-sujo',
-      classe: 'cfg-sujo',
-      texto: 'Alterações não salvas',
-      hidden: true,
+    const sujo = h('span', { id: 'cfg-sujo', classe: 'cfg-sujo', hidden: true });
+    const semMudanca = h('span', { classe: 'cfg-sem-mudanca', texto: 'Nenhuma alteração' });
+    const btnDescartar = h('button', {
+      type: 'button',
+      id: 'cfg-descartar',
+      classe: 'cfg-descartar',
+      texto: 'Descartar',
+      disabled: true,
     });
     const aviso = h('div', { id: 'cfg-aviso', classe: 'cfg-aviso', hidden: true });
     const formulario = h('div', { id: 'cfg-form', classe: 'cfg-form' });
@@ -347,7 +517,17 @@ const CrmConfigEditor = (function () {
     const raiz = h(
       'div',
       { classe: 'cfg-editor' },
-      h('div', { classe: 'cfg-cabeca' }, h('h2', { texto: '⚙️ Configuração' }), selo),
+      h(
+        'div',
+        { classe: 'cfg-cabeca' },
+        h('h2', { texto: '⚙️ Configuração' }),
+        selo,
+        h('a', {
+          classe: 'cfg-ir-historico',
+          href: '#cfg-historico',
+          texto: 'Histórico de alterações',
+        }),
+      ),
       h(
         'div',
         { classe: 'cfg-corpo' },
@@ -355,13 +535,21 @@ const CrmConfigEditor = (function () {
         h(
           'div',
           { classe: 'cfg-principal' },
-          h('div', { classe: 'cfg-titulo-linha' }, titulo, sujo),
+          h('div', { classe: 'cfg-titulo-linha' }, titulo),
           aviso,
           formulario,
-          h('div', { classe: 'cfg-rodape' }, btnSalvar),
+          h(
+            'div',
+            { classe: 'cfg-rodape' },
+            sujo,
+            semMudanca,
+            h('span', { classe: 'cfg-espaco' }),
+            btnDescartar,
+            btnSalvar,
+          ),
           h(
             'section',
-            { classe: 'cfg-historico' },
+            { classe: 'cfg-historico', id: 'cfg-historico' },
             h('h4', { texto: 'Histórico de alterações' }),
             h('p', {
               classe: 'cfg-nota',
@@ -378,8 +566,55 @@ const CrmConfigEditor = (function () {
 
     // ── Estado ──
     const estaSujo = () => estado !== null && JSON.stringify(estado) !== JSON.stringify(salvo);
+    // Conferências da lista visível (issue #638): refeitas a cada edição, a partir do `estado`.
+    let conferencias = [];
+    // Busca e campo da prévia das mensagens: sobrevivem ao redesenho (Salvar, Restaurar).
+    let termoBusca = '';
+    let previaCaminho = null;
+
     function atualizarSujo() {
-      sujo.hidden = !estaSujo();
+      const n = estado === null ? 0 : contarMudancas(salvo, estado);
+      const sujoAgora = estaSujo();
+      sujo.hidden = !sujoAgora;
+      // Mudança que a contagem de folhas não enxerga (ex.: chave vazia removida) conta como 1.
+      const total = sujoAgora ? Math.max(n, 1) : 0;
+      sujo.textContent = total === 1 ? '1 alteração não salva' : total + ' alterações não salvas';
+      semMudanca.hidden = sujoAgora;
+      btnDescartar.disabled = !sujoAgora || salvando;
+      marcarMudados();
+      atualizarConferencias();
+    }
+
+    /** Destaca o campo alterado e mostra o valor salvo ("antes: …") nos campos de uma linha. */
+    function marcarMudados() {
+      if (estado === null) return;
+      formulario.querySelectorAll('input[data-caminho], textarea[data-caminho]').forEach((el) => {
+        const caixa = el.closest('.cfg-campo');
+        if (!caixa) return;
+        const antes = lerCaminho(salvo, el.dataset.caminho);
+        const mudou = !iguais(antes, lerCaminho(estado, el.dataset.caminho));
+        caixa.classList.toggle('cfg-mudou', mudou);
+        let nota = caixa.querySelector(':scope > .cfg-antes');
+        if (!mudou || el.tagName === 'TEXTAREA') {
+          if (nota) nota.remove();
+          return;
+        }
+        if (!nota) {
+          nota = h('div', { classe: 'cfg-antes' });
+          caixa.insertBefore(nota, caixa.querySelector(':scope > .cfg-erro'));
+        }
+        nota.textContent =
+          'antes: ' + textoDoValor(antes, el.type === 'number', el.step === '0.01');
+      });
+    }
+
+    function atualizarConferencias() {
+      conferencias.forEach(({ el, campo, abs }) => {
+        const r = campo.conferir(lerCaminho(estado, abs), lerCaminho(estado, paiDe(paiDe(abs))));
+        el.textContent = r ? r.texto : '';
+        el.className = 'cfg-confere' + (r ? (r.ok ? ' ok' : ' aviso') : '');
+        el.hidden = !r;
+      });
     }
 
     function mostrarAviso(texto, tipo) {
@@ -403,6 +638,7 @@ const CrmConfigEditor = (function () {
     function editou(caminho, valor) {
       gravarCaminho(estado, caminho, valor);
       atualizarSujo();
+      if (caminho === previaCaminho) desenharPrevia();
     }
 
     // ── Renderizadores ──
@@ -410,7 +646,7 @@ const CrmConfigEditor = (function () {
       let entrada;
       const comum = { 'data-caminho': abs, id: 'cfg-' + abs.replace(/[^\w-]/g, '_') };
       if (campo.tipo === 'textoLongo') {
-        entrada = h('textarea', { ...comum, rows: 4, spellcheck: 'false' });
+        entrada = h('textarea', { ...comum, rows: campo.linhas || 4, spellcheck: 'false' });
         entrada.value = typeof valor === 'string' ? valor : '';
         entrada.addEventListener('input', () => editou(abs, entrada.value));
       } else if (campo.tipo === 'simNao') {
@@ -464,15 +700,41 @@ const CrmConfigEditor = (function () {
       return el;
     }
 
-    function variaveis(texto) {
+    /** Variáveis do texto SALVO, como botões que as põem no cursor do campo `alvo`. */
+    function variaveis(texto, alvo) {
       const vars = variaveisDoTexto(texto);
       if (!vars.length) return null;
       return h(
         'div',
         { classe: 'cfg-vars' },
-        'Variáveis deste texto: ',
-        vars.map((v) => h('code', { texto: v })),
+        h('span', { classe: 'cfg-vars-rotulo', texto: 'Inserir:' }),
+        vars.map((v) =>
+          h('button', {
+            type: 'button',
+            classe: 'cfg-var',
+            'data-acao': 'inserir-var',
+            'data-var': v,
+            'data-alvo': alvo,
+            title: 'Pôr ' + v + ' no ponto do cursor',
+            texto: v,
+          }),
+        ),
       );
+    }
+
+    /** Põe a variável no cursor do campo (ou no fim) e avisa o editor, como se a equipe digitasse. */
+    function inserirVariavel(alvo, variavel) {
+      const campo = [...formulario.querySelectorAll('textarea[data-caminho]')].find(
+        (x) => x.dataset.caminho === alvo,
+      );
+      if (!campo) return;
+      const ini =
+        typeof campo.selectionStart === 'number' ? campo.selectionStart : campo.value.length;
+      const fim = typeof campo.selectionEnd === 'number' ? campo.selectionEnd : ini;
+      campo.value = campo.value.slice(0, ini) + variavel + campo.value.slice(fim);
+      campo.focus();
+      campo.setSelectionRange(ini + variavel.length, ini + variavel.length);
+      campo.dispatchEvent(new Event('input', { bubbles: true }));
     }
 
     function renderCampos(campos, pai, prefixo) {
@@ -531,12 +793,27 @@ const CrmConfigEditor = (function () {
 
     function renderLista(campo, abs, valor) {
       const arr = Array.isArray(valor) ? valor : [];
+      const tabela = campo.tabela && Array.isArray(campo.itens);
       const el = h(
         'div',
-        { classe: 'cfg-lista', 'data-caminho': abs },
+        {
+          classe: 'cfg-lista' + (tabela ? ' cfg-tabela' : ''),
+          'data-caminho': abs,
+          style: tabela ? '--cfg-colunas: ' + campo.itens.length : null,
+        },
         h('div', { classe: 'cfg-grupo-cabeca' }, h('strong', { texto: campo.rotulo })),
         h('div', { classe: 'cfg-erro' }),
       );
+      if (tabela && arr.length) {
+        el.appendChild(
+          h(
+            'div',
+            { classe: 'cfg-tabela-cabeca', 'aria-hidden': 'true' },
+            campo.itens.map((c) => h('span', { texto: c.rotulo })),
+            h('span'),
+          ),
+        );
+      }
       arr.forEach((item, i) => {
         const absI = abs + '.' + i;
         const remover = botao(
@@ -561,6 +838,20 @@ const CrmConfigEditor = (function () {
               remover,
             ),
           );
+        } else if (tabela) {
+          const confere = campo.conferir ? h('div', { classe: 'cfg-confere', hidden: true }) : null;
+          if (confere) conferencias.push({ el: confere, campo, abs: absI });
+          remover.textContent = '×';
+          el.appendChild(
+            h(
+              'div',
+              { classe: 'cfg-linha cfg-linha-tabela', 'data-caminho': absI },
+              renderCampos(campo.itens, ehObjeto(item) ? item : {}, absI),
+              remover,
+              confere,
+              h('div', { classe: 'cfg-erro' }),
+            ),
+          );
         } else {
           el.appendChild(
             h(
@@ -577,7 +868,15 @@ const CrmConfigEditor = (function () {
           );
         }
       });
-      el.appendChild(botao('➕ Adicionar', 'adicionar', { 'data-lista': abs }));
+      el.appendChild(
+        botao(
+          tabela ? '+ Adicionar ' + (campo.rotuloItem || 'linha').toLowerCase() : '➕ Adicionar',
+          'adicionar',
+          {
+            'data-lista': abs,
+          },
+        ),
+      );
       return el;
     }
 
@@ -588,6 +887,25 @@ const CrmConfigEditor = (function () {
         { classe: 'cfg-mapa', 'data-caminho': abs === '' ? null : abs },
         h('div', { classe: 'cfg-erro' }),
       );
+      // Cartões por assunto (opção `grupos`): cada chave vai ao 1º grupo cujo prefixo ela tem.
+      const cartoes = new Map();
+      function destino(chave) {
+        if (!campo.grupos) return el;
+        const g = campo.grupos.find((x) => x.prefixos.some((pre) => chave.startsWith(pre)));
+        const rotulo = g ? g.rotulo : 'Outros textos';
+        if (!cartoes.has(rotulo)) {
+          const corpo = h('div', { classe: 'cfg-cartao-corpo' });
+          const cartao = h(
+            'section',
+            { classe: 'cfg-cartao', 'data-grupo-msg': rotulo },
+            h('h4', { classe: 'cfg-cartao-titulo', texto: rotulo }),
+            g ? h('p', { classe: 'cfg-cartao-desc', texto: g.descricao }) : null,
+            corpo,
+          );
+          cartoes.set(rotulo, { cartao, corpo, ordem: g ? campo.grupos.indexOf(g) : Infinity });
+        }
+        return cartoes.get(rotulo).corpo;
+      }
       Object.keys(obj).forEach((chave) => {
         const absC = junta(abs, chave);
         const v = obj[chave];
@@ -595,8 +913,10 @@ const CrmConfigEditor = (function () {
         let corpo = null;
         if (campo.item === 'auto') {
           if (typeof v === 'string') {
-            corpo = folha({ tipo: 'textoLongo', rotulo }, absC, v);
-            const vars = campo.variaveis ? variaveis(salvoDe(absC)) : null;
+            // Texto curto ocupa pouca altura; o longo cresce até 6 linhas (a caixa ainda estica).
+            const linhas = Math.min(6, Math.max(2, Math.ceil(v.length / 70)));
+            corpo = folha({ tipo: 'textoLongo', rotulo, linhas }, absC, v);
+            const vars = campo.variaveis ? variaveis(salvoDe(absC), absC) : null;
             if (vars) corpo.appendChild(vars);
           } else if (typeof v === 'number') corpo = folha({ tipo: 'numero', rotulo }, absC, v);
           else if (typeof v === 'boolean') corpo = folha({ tipo: 'simNao', rotulo }, absC, v);
@@ -628,8 +948,20 @@ const CrmConfigEditor = (function () {
             ),
           );
         }
-        if (corpo) el.appendChild(corpo);
+        if (corpo) {
+          if (campo.grupos) {
+            corpo.setAttribute('data-chave-msg', chave);
+            // Caminho absoluto: a busca lê o valor por ele, valha o mapa na raiz ou dentro de outro campo.
+            corpo.setAttribute('data-caminho-msg', absC);
+          }
+          destino(chave).appendChild(corpo);
+        }
       });
+      if (campo.grupos) {
+        [...cartoes.values()]
+          .sort((a, b) => a.ordem - b.ordem)
+          .forEach((c) => el.appendChild(c.cartao));
+      }
       if (campo.adicionar) {
         const campoChave = h('input', {
           type: 'text',
@@ -647,7 +979,104 @@ const CrmConfigEditor = (function () {
           ),
         );
       }
-      return el;
+      if (!campo.busca && !campo.previa) return el;
+      const coluna = h('div', { classe: 'cfg-msg-coluna' });
+      if (campo.busca) {
+        const busca = h('input', {
+          type: 'search',
+          id: 'cfg-busca',
+          classe: 'cfg-busca',
+          placeholder: 'Buscar um texto…',
+          'aria-label': 'Buscar um texto',
+          spellcheck: 'false',
+        });
+        busca.value = termoBusca;
+        busca.addEventListener('input', () => {
+          termoBusca = busca.value;
+          filtrarMensagens();
+        });
+        coluna.appendChild(
+          h(
+            'div',
+            { classe: 'cfg-busca-linha' },
+            busca,
+            h('span', { id: 'cfg-busca-contagem', classe: 'cfg-busca-contagem' }),
+          ),
+        );
+      }
+      coluna.appendChild(el);
+      return h(
+        'div',
+        { classe: 'cfg-msg-layout' },
+        coluna,
+        campo.previa
+          ? h(
+              'aside',
+              { id: 'cfg-previa', classe: 'cfg-previa', 'aria-label': 'Prévia do texto' },
+              h('div', { classe: 'cfg-previa-titulo', texto: 'PRÉVIA · como a família vê' }),
+              h(
+                'div',
+                { classe: 'cfg-previa-caixa' },
+                h('div', { id: 'cfg-previa-chave', classe: 'cfg-previa-chave' }),
+                h('div', {
+                  id: 'cfg-previa-texto',
+                  classe: 'cfg-previa-texto',
+                  'aria-live': 'polite',
+                }),
+              ),
+              h('p', {
+                classe: 'cfg-nota',
+                texto: 'Exemplo com Ana (mãe) e Pedro (bebê). Variável sem exemplo fica como está.',
+              }),
+            )
+          : null,
+      );
+    }
+
+    /** Mostra só os textos cuja chave ou valor contém o termo (sem acento e sem caixa). */
+    function filtrarMensagens() {
+      const termo = normalizar(termoBusca);
+      let textos = 0;
+      let grupos = 0;
+      formulario.querySelectorAll('.cfg-cartao').forEach((cartao) => {
+        let visiveis = 0;
+        cartao.querySelectorAll('[data-chave-msg]').forEach((item) => {
+          const chave = item.dataset.chaveMsg;
+          const valor = JSON.stringify(lerCaminho(estado, item.dataset.caminhoMsg) ?? '');
+          const casa = !termo || normalizar(chave + ' ' + valor).includes(termo);
+          item.hidden = !casa;
+          if (casa) visiveis++;
+        });
+        cartao.hidden = !visiveis;
+        textos += visiveis;
+        if (visiveis) grupos++;
+      });
+      const contagem = formulario.querySelector('#cfg-busca-contagem');
+      if (contagem) {
+        contagem.textContent =
+          textos +
+          (textos === 1 ? ' texto' : ' textos') +
+          ' em ' +
+          grupos +
+          (grupos === 1 ? ' grupo' : ' grupos');
+      }
+    }
+
+    /** Prévia do texto em foco: o `msg()` do shared.js troca as variáveis pelo exemplo. */
+    function desenharPrevia() {
+      const chave = formulario.querySelector('#cfg-previa-chave');
+      const texto = formulario.querySelector('#cfg-previa-texto');
+      if (!chave || !texto) return;
+      const valor = previaCaminho === null ? undefined : lerCaminho(estado, previaCaminho);
+      if (typeof valor !== 'string') {
+        chave.textContent = '';
+        texto.textContent = 'Toque num texto para ver como a família lê.';
+        texto.classList.add('cfg-previa-vazia');
+        return;
+      }
+      chave.textContent = previaCaminho;
+      texto.classList.remove('cfg-previa-vazia');
+      texto.textContent = typeof msg === 'function' ? msg(valor, EXEMPLO_PREVIA) : valor;
     }
 
     /** Texto como está SALVO: as variáveis listadas ao lado seguem o que o servidor guarda. */
@@ -657,11 +1086,23 @@ const CrmConfigEditor = (function () {
 
     function desenhar() {
       formulario.textContent = '';
+      conferencias = [];
       secao.campos.forEach((campo) => {
         formulario.appendChild(renderCampo(campo, estado, ''));
       });
       atualizarSujo();
+      filtrarMensagens();
+      desenharPrevia();
     }
+
+    // A prévia segue o último texto em foco da seção com prévia.
+    formulario.addEventListener('focusin', (e) => {
+      const alvo = e.target;
+      if (!alvo.matches('textarea[data-caminho], input[type="text"][data-caminho]')) return;
+      if (!alvo.closest('.cfg-msg-layout')) return;
+      previaCaminho = alvo.dataset.caminho;
+      desenharPrevia();
+    });
 
     // ── Histórico ──
     function desenharHistorico() {
@@ -709,6 +1150,9 @@ const CrmConfigEditor = (function () {
       if (!alvo) return;
       const meuPedido = ++pedido;
       secao = alvo;
+      termoBusca = '';
+      previaCaminho = null;
+      conferencias = [];
       nav.querySelectorAll('.cfg-secao-btn').forEach((b) => {
         b.classList.toggle('ativa', b.dataset.secao === id);
         b.setAttribute('aria-current', b.dataset.secao === id ? 'true' : 'false');
@@ -720,7 +1164,9 @@ const CrmConfigEditor = (function () {
       salvo = null;
       estado = null;
       sujo.hidden = true;
+      semMudanca.hidden = false;
       btnSalvar.disabled = true;
+      btnDescartar.disabled = true;
       mostrarAviso('Carregando...', '');
       try {
         const r = await api.get('/config/' + id);
@@ -796,6 +1242,7 @@ const CrmConfigEditor = (function () {
       if (salvando || !secao || estado === null) return;
       salvando = true;
       btnSalvar.disabled = true;
+      btnDescartar.disabled = true;
       limparErros();
       mostrarAviso('Salvando...', '');
       const id = secao.id;
@@ -819,7 +1266,17 @@ const CrmConfigEditor = (function () {
       } finally {
         salvando = false;
         btnSalvar.disabled = false;
+        btnDescartar.disabled = !estaSujo();
       }
+    }
+
+    /** Volta o formulário ao que está gravado. Nada é enviado ao servidor. */
+    function descartar() {
+      if (estado === null || salvando) return;
+      estado = clonar(salvo);
+      limparErros();
+      desenhar();
+      mostrarAviso('Alterações descartadas. O formulário mostra o que está gravado.', 'ok');
     }
 
     function restaurar(hid) {
@@ -870,9 +1327,11 @@ const CrmConfigEditor = (function () {
       if (!alvo || !container.contains(alvo)) return;
       if (alvo.dataset.secao) return trocarSecao(alvo.dataset.secao);
       if (alvo === btnSalvar) return salvar();
+      if (alvo === btnDescartar) return descartar();
       const acao = alvo.dataset.acao;
       if (!acao || estado === null) return;
       if (acao === 'restaurar') return restaurar(alvo.dataset.hid);
+      if (acao === 'inserir-var') return inserirVariavel(alvo.dataset.alvo, alvo.dataset.var);
       if (acao === 'adicionar') {
         const abs = alvo.dataset.lista;
         const campo = descritorDe(abs);
@@ -939,5 +1398,13 @@ const CrmConfigEditor = (function () {
     return controle;
   }
 
-  return { SECOES, montar, variaveisDoTexto };
+  return {
+    SECOES,
+    GRUPOS_NAV,
+    GRUPOS_MENSAGENS,
+    montar,
+    variaveisDoTexto,
+    contarMudancas,
+    conferirPix,
+  };
 })();

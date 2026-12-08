@@ -387,8 +387,24 @@
     return !!(data && data.exp && agora > data.exp);
   }
 
+  /**
+   * Total à vista no PIX que a configuração deveria ter para um plano: `parcelas × parcela − 5%`
+   * (issue #638). Só a aba ⚙️ Configuração usa, para AVISAR quem edita: o PIX gravado na
+   * config continua sendo o que a família vê. Conta em centavos (19,90 × 3 não vira 56,71).
+   * `null` para entrada que não é número positivo (parcelas inteiras).
+   */
+  const PCT_PIX = 5;
+  function pixEsperado(parcelas, parcela) {
+    const n = Number(parcelas);
+    const p = Number(parcela);
+    if (!Number.isInteger(n) || n <= 0 || !Number.isFinite(p) || p <= 0) return null;
+    return Math.round((Math.round(p * 100) * n * (100 - PCT_PIX)) / 100) / 100;
+  }
+
   return {
     linkExpirado,
+    pixEsperado,
+    PCT_PIX,
     ofereceAvulsa,
     PriceFormatter,
     DiscountStrategy,

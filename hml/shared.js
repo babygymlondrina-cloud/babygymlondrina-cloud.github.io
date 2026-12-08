@@ -88,6 +88,31 @@ function normalizeTelefone(raw) {
 }
 
 /**
+ * Telefone para EXIBIR (issue #640): `5543999990001` → `(43) 99999-0001`, `554399990001` → `(43) 9999-0001`.
+ * Outro formato volta como veio; vazio vira `''`. Só apresentação: o dado, o `href` e o link do WhatsApp
+ * seguem com o número normalizado (`normalizeTelefone`).
+ */
+function telefoneParaExibir(tel) {
+  if (tel === null || tel === undefined) return '';
+  const texto = String(tel).trim();
+  const m = /^55(\d{2})(9?\d{4})(\d{4})$/.exec(texto);
+  return m ? '(' + m[1] + ') ' + m[2] + '-' + m[3] : texto;
+}
+
+/** Chave de turma → rótulo (`sapecas` → `Sapecas`). Só as chaves de `BGL_CONST.TURMAS`; o resto volta como veio. */
+function rotuloTurma(chave) {
+  const texto = chave === null || chave === undefined ? '' : String(chave);
+  return BGL_CONST.TURMAS.includes(texto) ? texto.charAt(0).toUpperCase() + texto.slice(1) : texto;
+}
+
+/** `2026-01-10` → `10/01/2026`; qualquer outra coisa volta como veio. */
+function dataBR(iso) {
+  const texto = iso === null || iso === undefined ? '' : String(iso);
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+  return m ? m[3] + '/' + m[2] + '/' + m[1] : texto;
+}
+
+/**
  * E-mail no padrão que o Mercado Pago aceita como pagador (issue #433): ASCII, um `@`, parte local
  * sem pontos no começo/fim nem `..`, domínio com ao menos um ponto e rótulos de até 63 caracteres,
  * último rótulo alfabético com 2+ letras. Não prova que a caixa existe: só barra o que seria
