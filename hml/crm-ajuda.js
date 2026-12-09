@@ -33,7 +33,7 @@ const BGL_CRM_AJUDA = {
         <h4>Entrar</h4>
         <ol>
           <li>Abra o link do CRM e clique em <b>Entrar com Google</b>, com a sua conta autorizada.</li>
-          <li>A sessão é a mesma do <b>proposta.html</b>: entrou em uma tela, já está na outra. Dura 24 horas.</li>
+          <li>A sessão dura 24 horas.</li>
           <li>Se o Google abrir dentro de outro aplicativo (Instagram, WhatsApp), a tela avisa para abrir no navegador.</li>
           <li>Se o seu e-mail não tiver acesso, fale com o Michel: o e-mail precisa ser liberado no servidor, não só no login.</li>
         </ol>
@@ -556,7 +556,7 @@ const BGL_CRM_AJUDA = {
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
           <li>A coluna <b>Abertura</b> mostra "👀 abriu há 2 h (3×)" (quando foi a última abertura e quantas vezes a família abriu o link) ou "ainda não abriu". O botão <b>🔗 Abrir</b> não conta como abertura da família. Link aberto antes desta versão aparece como "ainda não abriu". O traço "—" quer dizer que a contagem de aberturas está desligada. O link aberto pelo CRM leva <code>?equipe=1</code> na barra de endereço: não copie esse endereço para a família, porque as aberturas dela não contariam.</li>
           <li>A lista carrega depois do resto do detalhe ("Carregando…"). Se falhar, aparece a mensagem na própria seção.</li>
-          <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas direto no proposta.html sem passar pelo CRM, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
+          <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas por um link sem lead, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
         </ul>
         <h4>Comunicações <small>(desde a versão 3.17)</small></h4>
         <ul>
@@ -750,6 +750,22 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.58',
+      data: '2026-12-08',
+      mudancas: {
+        adicionado: [
+          'Aba 📋 Minhas propostas: abrir a proposta de um número que não tem cadastro mostra o aviso para cadastrar a família em ➕ Agendar, e o botão Gerar fica desligado (#537).',
+        ],
+        alterado: [
+          'O link antigo do proposta.html (o da planilha e os já enviados) continua abrindo a proposta no CRM. A página agora só faz esse redirecionamento (#537).',
+        ],
+        corrigido: [],
+        removido: [
+          'O atalho Baby Friday 2026 saiu da proposta, porque a campanha acabou em 01/12/2026. Para dar desconto só na 1ª parcela, escolha o modo 1ª parcela no formulário (#537).',
+        ],
+      },
+    },
     {
       versao: '3.57',
       data: '2026-12-08',

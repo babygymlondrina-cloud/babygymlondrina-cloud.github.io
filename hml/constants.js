@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.57',
+  APP_VERSION: '3.58',
   APP_DATE: '2026-12-08',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -57,24 +57,12 @@ const BGL_CONST = {
     PRIMEIRA_PARCELA: 'primeira_parcela',
   },
   /**
-   * Atalho "Baby Friday 2026" do `proposta.html` (issue #496): preenche o
-   * desconto especial com estes valores. O rótulo do checkbox
-   * (`#baby-friday-row`) repete 50% e Semestral no HTML: mude os dois juntos. `ULTIMO_DIA` é o último dia (hora de
-   * Londrina, `TZ`) em que o checkbox aparece; some em 2026-12-01.
-   */
-  /**
-   * Modos do proposta.html dentro do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
+   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
    * 📋 Minhas propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
    * aba ⚙️ Configuração, nativa.
    */
   PROPOSTA_MODO: {
     HISTORICO: 'historico',
-  },
-  PROMO_BABY_FRIDAY: {
-    MOTIVO: 'Baby Friday 2026',
-    PCT: 50,
-    PLANO: 'semestral',
-    ULTIMO_DIA: '2026-11-30',
   },
   TIPO: {
     RENOVACAO: 'renovacao',
@@ -98,7 +86,7 @@ const BGL_CONST = {
    * Turmas reconhecidas no `&turma=` do link de proposta. Mesma lista de
    * `functions/crm-const.js:TURMAS` e do `IFS` da fórmula
    * `sheets/proposta-autofill.gs`, que o botão "Gerar proposta" aposenta:
-   * turma fora daqui sai do link sem o parâmetro, e o `proposta.html` fica com
+   * turma fora daqui sai do link sem o parâmetro, e o formulário nativo fica com
    * "Sem turma" — mesmo efeito do `REGEXMATCH` que também não casava.
    */
   TURMAS: ['pitocos', 'sapecas', 'exploradores', 'artistas', 'atletas'],

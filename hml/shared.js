@@ -66,10 +66,10 @@ function aplicarDadosUnidade(config, dados) {
 // internacional devolve `null` aqui, e o link sai sem destinatário — a equipe
 // escolhe o contato na mão, que é melhor que abrir um número errado.
 //
-// Um teste compara as duas implementações nos casos BR (`tests/proposta.spec.js`):
+// Um teste compara as duas implementações nos casos BR (`tests/paridade-front.spec.js`):
 // a duplicação é inevitável, mas divergir em silêncio não é.
 //
-// Existe porque a falta dela produziu bug: o `proposta.html` assumia que o
+// Existe porque a falta dela produziu bug: o formulário antigo da proposta assumia que o
 // campo de telefone NUNCA vinha com DDI e concatenava `'55'` na mão. Verdade
 // para quem digita, falso para o link do `crm.html`, que preenche o campo com
 // o telefone já normalizado do lead — e o WhatsApp abria `555543...` (#295).
@@ -194,7 +194,7 @@ function apiBaseUrl() {
 
 // ─── ApiHttp ─────────────────────────────────────────────────────────────────
 // Cliente HTTP da API de leads, sem DOM — extraído do `ApiClient` do crm.html
-// (issue #322) para o `proposta.html` poder buscar o lead (#323) sem uma segunda
+// (issue #322) para o formulário da proposta poder buscar o lead (#323) sem uma segunda
 // implementação. Monta a URL por `apiBaseUrl()` (nunca uma segunda detecção de
 // /hml/), anexa o `Authorization: Bearer` e traduz 401/403/404/5xx e falha de
 // rede em erro `amigavel` com a flag da causa (`sessaoExpirada`, `semAcesso`,
@@ -202,7 +202,7 @@ function apiBaseUrl() {
 // expirar a sessão) continua nela.
 //
 // `getToken` é injetado: cada página guarda o ID token de um jeito (o crm.html
-// pelo `AuthController`, o proposta.html direto no `window._fb`). Sem token, é
+// pelo `AuthController`). Sem token, é
 // sessão expirada. `getToken` AUSENTE (`criar({ getToken: null })`) é o pedido
 // PÚBLICO, sem `Authorization` — usado pelo planos.html nas rotas `/publico/*`
 // (issue #534); aí não existe sessão para expirar.
@@ -328,9 +328,8 @@ const ApiHttp = (function () {
 })();
 
 // ─── AuthSession ─────────────────────────────────────────────────────────────
-// Sessão do login Google da equipe, compartilhada por `proposta.html` e
-// `crm.html`: a MESMA chave de `localStorage`, então quem entra numa página já
-// entra na outra. Extraída na T4 da Fase 3 — as duas telas precisavam do mesmo
+// Sessão do login Google da equipe, guardada em `localStorage` (a MESMA chave
+// em qualquer página da equipe). Extraída na T4 da Fase 3 — as duas telas precisavam do mesmo
 // par guardar/ler sessão + allowlist, e duplicar é a regra 2 do `CLAUDE.md`
 // (`docs/CRM_FASE3_PLANO.md` §3.4: "se um trecho for copiado dos dois, vai
 // para o shared.js").
@@ -340,9 +339,8 @@ const ApiHttp = (function () {
 // mover isso para cá acoplaria as duas telas ao markup uma da outra.
 //
 // `token` é opcional e existe para o `crm.html`: o ID token do Firebase que a
-// API de leads exige no `Authorization: Bearer` (`docs/CRM_FASE3_API.md`). O
-// `proposta.html` não guarda token — grava a sessão sem esse campo, e o campo
-// ausente não muda nada para ele.
+// API de leads exige no `Authorization: Bearer` (`docs/CRM_FASE3_API.md`). Sem o campo, a
+// sessão vale do mesmo jeito.
 const AuthSession = (function () {
   const SESSION_KEY = 'bgl_auth';
   const SESSION_TTL = 24 * 60 * 60 * 1000; // 24h
@@ -413,7 +411,7 @@ const BrowserEnv = (function () {
 
 // ─── linkDaEquipe ────────────────────────────────────────────────────────────
 // Issue #538: todo link de `planos.html` que a EQUIPE abre leva `equipe=1` na query (antes do `#`),
-// para a abertura dela não contar como abertura da família. UMA regra só: crm.html e proposta.html.
+// para a abertura dela não contar como abertura da família. UMA regra só, no shared.js.
 function linkDaEquipe(url) {
   try {
     const u = new URL(url);
@@ -456,8 +454,8 @@ const PropostaNoCrm = (function () {
 
 // ─── PropostaPrefill ─────────────────────────────────────────────────────────
 // Issues #323 e #536: o que o formulário da proposta SUGERE a partir do lead e do
-// link. Sem DOM — o `crm-proposta.js` (formulário nativo do CRM) e o
-// `proposta.html` (formulário antigo, até a #537) usam esta única cópia.
+// link. Sem DOM — o `crm-proposta.js` (formulário nativo do CRM) usa esta única cópia (o
+// formulário antigo do `proposta.html` saiu na #537).
 // Nome sai pelo PRIMEIRO nome, como o link do CRM e da planilha (#343); o nome
 // completo fica no cadastro.
 const PropostaPrefill = (function () {
@@ -557,7 +555,7 @@ const PropostaForm = (function () {
 // ─── ConfigNegocio (issue #563, épico #428) ──────────────────────────────────
 // Toda configuração de negócio vem do `config/` do Firestore, sem cópia no código. Sem ela, a
 // página FALHA FECHADA: nunca mostra preço, texto ou dado da unidade inventado. Esta é a ÚNICA
-// regra do que é obrigatório — o planos.html, o proposta.html e o diagnostico-config.js (Node, por
+// regra do que é obrigatório — o planos.html e o diagnostico-config.js (Node, por
 // `vm`) a usam, então "a página abre" e "o diagnóstico passa" são a mesma pergunta. O recebedor que
 // o servidor exige (`gerar-pix.js:recebedorDaUnidade`) está aqui como `pix`, só para o diagnóstico. Sem DOM.
 const ConfigNegocio = (function () {
