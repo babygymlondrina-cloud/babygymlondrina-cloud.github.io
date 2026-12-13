@@ -779,6 +779,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.63',
+      data: '2026-12-13',
+      mudancas: {
+        corrigido: [
+          'Segurança: a página da proposta mostra como texto o que vem no link, e a API não devolve mais detalhes internos num erro inesperado (#689, #691).',
+        ],
+      },
+    },
+    {
       versao: '3.62',
       data: '2026-12-13',
       mudancas: {

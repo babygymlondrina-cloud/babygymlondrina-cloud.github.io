@@ -2654,7 +2654,7 @@
               ad,
             );
             const icon = pix.especial ? '\uD83C\uDF81' : '\u26A1';
-            priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${pix.valor} \u00e0 vista ${icon}</span>`;
+            priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${escaparHtml(pix.valor)} \u00e0 vista ${icon}</span>`;
             perEl.textContent = pix.primeiraParcela
               ? '1\u00AA parcela com ' + pix.pct + '% off'
               : pix.pct + '% off no total';
@@ -2668,14 +2668,14 @@
             // "5x de R$347" e a 1\u00AA parcela com desconto.
             const pp = BGL_PRECO.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
             if (pp) {
-              priceEl.innerHTML = `<span style="color:var(--purple-dark)">${pp.preco} \uD83C\uDF81</span>`;
+              priceEl.innerHTML = `<span style="color:var(--purple-dark)">${escaparHtml(pp.preco)} \uD83C\uDF81</span>`;
               perEl.textContent =
                 BGL_PRECO.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
                 ' (1\u00AA parcela -' +
                 ad.pct +
                 '%)';
             } else {
-              priceEl.innerHTML = btn.dataset.preco;
+              priceEl.textContent = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
             }
           } else if (
@@ -2688,16 +2688,16 @@
             if (calc) {
               const icon = ad.tipo === BGL_CONST.DESCONTO.HOJE ? '\u2746' : '\uD83C\uDF81';
               priceEl.innerHTML =
-                `<span style="font-size:0.72rem;color:#bbb;text-decoration:line-through;font-weight:600;">${btn.dataset.preco}</span>` +
-                ` <span style="color:var(--purple-dark)">${calc.preco} ${icon}</span>`;
+                `<span style="font-size:0.72rem;color:#bbb;text-decoration:line-through;font-weight:600;">${escaparHtml(btn.dataset.preco)}</span>` +
+                ` <span style="color:var(--purple-dark)">${escaparHtml(calc.preco)} ${icon}</span>`;
               perEl.textContent =
                 BGL_PRECO.calcDescontoAula(btn.dataset.porAula, ad.pct) + ' (' + calc.label + ')';
             } else {
-              priceEl.innerHTML = btn.dataset.preco;
+              priceEl.textContent = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
             }
           } else {
-            priceEl.innerHTML = btn.dataset.preco;
+            priceEl.textContent = btn.dataset.preco;
             perEl.textContent = btn.dataset.porAula;
           }
         }
@@ -2884,10 +2884,10 @@
             : BGL_MESSAGES.ctaSubPrimeira;
           const peHtml =
             isPePaga && BGL_PLANOS.primeiraExp
-              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor) })}</span>`
+              ? `<br><span class="cta-pe-inline">${msg(BGL_MESSAGES.ctaPeLinha, { valor: escaparHtml(BGL_PRECO.PriceFormatter.formatPE(BGL_PLANOS.primeiraExp.valor)) })}</span>`
               : '';
           document.getElementById('cta-sub').innerHTML =
-            `<strong>${subText}</strong>${peHtml}<br>${ctaSubTexto}`;
+            `<strong>${escaparHtml(subText)}</strong>${peHtml}<br>${ctaSubTexto}`;
           document.getElementById('btn-fechar').href =
             'https://wa.me/' + BGL_CONFIG.whatsapp + '?text=' + encodeURIComponent(msgWpp);
           // GA: plan selected
@@ -3909,7 +3909,7 @@
               const _filho = _hashData.sexo === 'm' ? 'filho' : 'filha';
               document.getElementById('expired-name-msg').innerHTML = msg(
                 BGL_MESSAGES.expiredMsgPersonalizado,
-                { mae: _hashData.mae, artigo: _artigo, filho: _filho },
+                { mae: escaparHtml(_hashData.mae), artigo: _artigo, filho: _filho },
               ).replace(/\n/g, '<br>');
             }
           } else {
