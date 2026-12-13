@@ -580,10 +580,21 @@ const CrmProposta = (function () {
         if (pedido !== _pedido) return;
         const lead = (r && r.lead) || null;
         if (lead && lead.telefone && !_ctx.telefone) _ctx.telefone = lead.telefone;
-        const sug = PropostaPrefill.sugestaoDe(lead, _ctx.agendamentoId);
+        // Sem `ag`, o lead só é CONFERIDO: nada do agendamento é sugerido.
+        const sug = _ctx.agendamentoId
+          ? PropostaPrefill.sugestaoDe(lead, _ctx.agendamentoId)
+          : null;
         if (sug) _aplicarSugestao(sug);
       } catch (e) {
         if (e.sessaoExpirada) deps.expirar(e.message);
+        // Resposta de um formulário já trocado por outro: não mexe no formulário atual.
+        else if (pedido !== _pedido) return;
+        // 404: o elo veio de um telefone que não é de lead nenhum (#537). Sem lead, não gera.
+        else if (e.naoEncontrado) {
+          _ctx.leadId = null;
+          $('pf-sem-lead').hidden = false;
+          $('pf-gerar').disabled = true;
+        }
         // Qualquer outra falha é o plano B: o que o link preencheu já está na tela.
         else if (!e.amigavel) console.warn('[CRM proposta] plano B pelos parâmetros do link:', e);
       }
@@ -610,7 +621,7 @@ const CrmProposta = (function () {
       raiz.dataset.href = href;
       $('pf-sem-lead').hidden = !!_ctx.leadId;
       $('pf-gerar').disabled = !_ctx.leadId;
-      if (_ctx.leadId && agendamentoId) _carregarLead(pedido);
+      if (_ctx.leadId) _carregarLead(pedido);
     }
 
     // ── Gerar ──

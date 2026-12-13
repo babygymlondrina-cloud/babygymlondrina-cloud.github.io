@@ -1064,6 +1064,64 @@
         grid-template-columns: 1fr;
         gap: 0.6rem;
       }
+      /* Quadro do primeiro login do dia (issue #671). */
+      .quadro-dia-card {
+        max-width: 560px;
+        width: 100%;
+      }
+      .quadro-dia-intro {
+        color: var(--text-light);
+        font-size: 0.85rem;
+        margin-bottom: 0.6rem;
+      }
+      .quadro-dia-lista {
+        display: grid;
+        gap: 0.6rem;
+        margin-bottom: 0.8rem;
+      }
+      .quadro-dia-item {
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        padding: 0.6rem 0.7rem;
+      }
+      .quadro-dia-item h3 {
+        font-size: 0.85rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin-bottom: 0.35rem;
+      }
+      .quadro-dia-nums {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 0.4rem;
+      }
+      .quadro-dia-num {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.75rem;
+        color: var(--text-light);
+      }
+      .quadro-dia-num strong {
+        font-size: 1.05rem;
+        color: var(--text);
+      }
+      .quadro-dia-msg {
+        margin-top: 0.45rem;
+        padding: 0.4rem 0.55rem;
+        border-radius: var(--radius-sm);
+        font-size: 0.85rem;
+        background: var(--tint-purple);
+        color: var(--purple-deep);
+      }
+      .quadro-dia-msg[data-faixa='acima'] {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      .quadro-dia-msg[data-faixa='perto'] {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
       .resumo-card {
         border: 1px solid var(--line);
         border-radius: var(--radius-sm);
@@ -1095,7 +1153,8 @@
         font-weight: 800;
         color: var(--text);
       }
-      .resumo-abs {
+      .resumo-abs,
+      .resumo-anteriores {
         display: block;
         font-size: 0.68rem;
         color: var(--text-light);
@@ -3703,6 +3762,29 @@
             </button>
             <button type="button" class="btn-presenca" data-rg="fechar">Fechar</button>
           </section>
+        </div>
+      </div>
+    </div>
+
+    <div id="quadro-dia-modal" class="modal-backdrop" style="display: none">
+      <div
+        class="modal-card quadro-dia-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="quadro-dia-titulo"
+      >
+        <div class="modal-header">
+          <h2 id="quadro-dia-titulo"></h2>
+          <button class="modal-close" data-quadro-dia="fechar" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body">
+          <div id="quadro-dia-corpo"></div>
+          <button type="button" class="btn-presenca" data-quadro-dia="resumo">
+            📊 Ver o Resumo completo
+          </button>
+          <button type="button" class="btn-presenca-cancelar" data-quadro-dia="fechar">
+            Fechar
+          </button>
         </div>
       </div>
     </div>
@@ -9051,7 +9133,7 @@
       })();
 
       // ─── ResumoRenderer ──────────────────────────────────────────────────
-      // Aba "Resumo" (issue #253, épico #250): os 9 indicadores do Funil Operacional,
+      // Aba "Resumo" (issue #253, épico #250): os 10 indicadores do Funil Operacional,
       // cada um com mês atual · mês anterior · média dos 6 meses fechados · meta.
       //
       // Só LÊ a `view=funil` (uma chamada, 8 meses) e só calcula o que a view não traz:
@@ -9060,15 +9142,19 @@
       // de funil é recalculada aqui.
       //
       // Três cuidados de leitura (decisões da issue):
-      //  1. SUBIR É BOM nos 9 indicadores deste recorte (alta = verde, queda = vermelho).
+      //  1. SUBIR É BOM nos 10 indicadores deste recorte (alta = verde, queda = vermelho).
       //     A regra é uniforme de propósito. Se um dia entrar indicador em que subir é
       //     ruim (churn), ele precisa de uma marca própria em `INDICADORES` — não
       //     generalize esta regra.
-      //  2. Conversão por coorte (#614): o servidor divide números da mesma população, então
-      //     fica entre 0 e 100 e a tela nunca clampa nem recalcula. Os dois absolutos ficam ao lado.
+      //  2. Conversão entre 0 e 100 (#614): o servidor divide números da mesma população, e a
+      //     tela nunca clampa nem recalcula. Os dois absolutos ficam ao lado. Lead → Agendamento e
+      //     Lead → Fechamento dividem pelos leads EM ABERTO no mês (#670), não pelos captados.
       //     O mês em andamento vem do servidor com `parcial: true`: a tela o marca "parcial" e
       //     NÃO mostra variação (seta nem cor) contra o mês fechado.
       //  3. `null` é "sem base de cálculo" e aparece como `—`, nunca `0%`.
+      //  4. As METAS vêm do `config/resumo` (issue #671, aba ⚙️ Configuração), pela rota
+      //     `GET /resumo/config`, junto com a `view=funil` (`dados.configResumo`). Sem o doc, nenhuma
+      //     conversão mostra meta: nunca uma meta escrita no código.
       const ResumoRenderer = (function () {
         /** Quantos meses a tela pede: o corrente + 7 fechados (teto do servidor: 12). */
         const MESES_PEDIDOS = 8;
@@ -9079,11 +9165,10 @@
         const CONVERSAO = 'conversao';
 
         /**
-         * Os 9 indicadores, na ordem da planilha. Conversão traz `num`/`den`
+         * Os 10 indicadores, na ordem da planilha (o 10º, PE paga, é da #675). Conversão traz `num`/`den`
          * (`[campo da view, nome para o texto]`) só para mostrar os absolutos ao lado do
-         * percentual. `meta` em % — só Leads → Agendamentos, Agendamentos →
-         * Comparecimento e Comparecimento → Fechamento têm; sem
-         * `meta`, o bloco nem existe.
+         * percentual. A meta NÃO mora aqui: vem do `config/resumo.metas` pelo `id` (#671);
+         * conversão sem meta configurada não mostra o bloco.
          */
         const INDICADORES = [
           { id: 'leadsCaptados', rotulo: 'Leads captados', tipo: CONTAGEM },
@@ -9095,9 +9180,9 @@
             id: 'convLeadAgendamento',
             rotulo: 'Leads → Agendamentos',
             tipo: CONVERSAO,
-            num: ['leadsAgendados', 'leads com agendamento'],
-            den: ['leadsCaptados', 'leads'],
-            meta: 40,
+            num: ['leadsAgendados', 'agendaram no mês'],
+            den: ['leadsEmAbertoAgendamento', 'leads em aberto'],
+            anteriores: ['leadsAgendadosAntigos', 'de leads de meses anteriores'],
           },
           {
             id: 'convAgendamentoComparecimento',
@@ -9105,7 +9190,6 @@
             tipo: CONVERSAO,
             num: ['comparecimentosPassados', 'comparecimentos'],
             den: ['agendadasPassadas', 'agendamentos'],
-            meta: 80,
           },
           {
             id: 'convComparecimentoFechamento',
@@ -9113,16 +9197,31 @@
             tipo: CONVERSAO,
             num: ['fechadosCompareceram', 'fechados'],
             den: ['comparecimentos', 'comparecimentos'],
-            meta: 40,
           },
           {
             id: 'convLeadFechamento',
             rotulo: 'Lead → Fechamento',
             tipo: CONVERSAO,
-            num: ['leadsFechados', 'leads fechados'],
-            den: ['leadsCaptados', 'leads'],
+            num: ['leadsFechados', 'fecharam no mês'],
+            den: ['leadsEmAbertoFechamento', 'leads em aberto'],
+            anteriores: ['fechadosDePeAnterior', 'de agendamentos de meses anteriores'],
+          },
+          {
+            id: 'convAgendamentoPePaga',
+            rotulo: 'Agendamento → PE paga',
+            tipo: CONVERSAO,
+            num: ['pesPagas', 'PEs pagas'],
+            den: ['agendadasCobradas', 'agendamentos'],
           },
         ];
+
+        /** Meta em % da conversão no `config/resumo.metas` (#671), ou `null` quando não há. */
+        function meta(ind, configResumo) {
+          if (ind.tipo !== CONVERSAO) return null;
+          const metas = configResumo && configResumo.metas;
+          const v = metas && typeof metas === 'object' ? metas[ind.id] : null;
+          return typeof v === 'number' && Number.isFinite(v) && v > 0 && v <= 100 ? v : null;
+        }
 
         /** `{ de, ate }` (`YYYY-MM`) da janela pedida: do 7º mês anterior até o mês corrente. */
         function janela(mesCorrente) {
@@ -9191,7 +9290,23 @@
           const d = _num(mes[ind.den[0]]);
           if (n === null || d === null) return '';
           const texto = n + ' ' + ind.num[1] + ' ÷ ' + d + ' ' + ind.den[1];
-          return '<span class="resumo-abs" title="' + esc(texto) + '">' + esc(texto) + '</span>';
+          return (
+            '<span class="resumo-abs" title="' +
+            esc(texto) +
+            '">' +
+            esc(texto) +
+            '</span>' +
+            _anteriores(ind, mes)
+          );
+        }
+
+        /** Quantos do numerador vêm de meses anteriores (#674), número do servidor; sem ele, nada. */
+        function _anteriores(ind, mes) {
+          if (!ind.anteriores) return '';
+          const a = _num(mes[ind.anteriores[0]]);
+          if (a === null) return '';
+          const texto = a + ' ' + ind.anteriores[1];
+          return '<span class="resumo-anteriores">' + esc(texto) + '</span>';
         }
 
         /**
@@ -9199,15 +9314,15 @@
          * As duas posições são os percentuais do servidor e da tabela de metas, sem conta nova;
          * só limita a 100 para a barra não sair da caixa. `null` = barra vazia.
          */
-        function _barra(ind, mes) {
-          if (ind.tipo !== CONVERSAO || ind.meta === undefined) return '';
+        function _barra(ind, mes, valorMeta) {
+          if (ind.tipo !== CONVERSAO || valorMeta === null) return '';
           const v = _num(mes && mes[ind.id]);
           const pos = (x) => Math.max(0, Math.min(100, x));
           return (
             '<span class="resumo-barra" aria-hidden="true"><span class="resumo-barra-valor" style="width:' +
             (v === null ? 0 : pos(v)) +
             '%"></span><span class="resumo-barra-meta" style="left:' +
-            pos(ind.meta) +
+            pos(valorMeta) +
             '%"></span></span>'
           );
         }
@@ -9226,9 +9341,10 @@
           );
         }
 
-        function _card(ind, atual, anterior, fechados) {
+        function _card(ind, atual, anterior, fechados, configResumo) {
           const campo = ind.id;
           const media = _media(fechados, campo);
+          const valorMeta = meta(ind, configResumo);
           const casasMedia = ind.tipo === CONVERSAO ? 2 : 1;
           return (
             '<article class="resumo-card" data-indicador="' +
@@ -9241,7 +9357,7 @@
               'Mês atual',
               _valor(ind, atual && atual[campo]),
               _absolutos(ind, atual) +
-                _barra(ind, atual) +
+                _barra(ind, atual, valorMeta) +
                 // Mês em andamento (`parcial`, do servidor): marca "parcial" e não compara.
                 (atual && atual.parcial === true
                   ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
@@ -9254,22 +9370,55 @@
               _absolutos(ind, anterior),
             ) +
             _bloco('media', 'Média 6 meses', _valor(ind, media, casasMedia)) +
-            (ind.meta !== undefined ? _bloco('meta', 'Meta', _fmt(ind.meta, 0) + '%') : '') +
+            (valorMeta !== null ? _bloco('meta', 'Meta', _fmt(valorMeta, 2) + '%') : '') +
             '</div></article>'
           );
         }
 
-        function render(resposta) {
+        /** Mês atual, anterior e os 6 fechados da média, a partir da resposta da `view=funil`. */
+        function _meses(resposta) {
           const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
           const corrente = Relogio.mesAtual();
           const anteriorId = Relogio.mesSoma(corrente, -1);
           const porMes = new Map(meses.map((m) => [m && m.mes, m]));
-          const atual = porMes.get(corrente) || null;
-          const anterior = porMes.get(anteriorId) || null;
           // Os 6 meses fechados mais recentes (o anterior ao corrente é o último deles).
           const idsMedia = [];
           for (let i = MESES_DA_MEDIA; i >= 1; i--) idsMedia.push(Relogio.mesSoma(corrente, -i));
-          const fechados = idsMedia.map((id) => porMes.get(id) || null);
+          return {
+            corrente,
+            anteriorId,
+            idsMedia,
+            atual: porMes.get(corrente) || null,
+            anterior: porMes.get(anteriorId) || null,
+            fechados: idsMedia.map((id) => porMes.get(id) || null),
+          };
+        }
+
+        /**
+         * As conversões do mês atual para o quadro do dia (#671): atual, média e meta, os MESMOS
+         * números do cartão desta aba (`_media` e `meta`), sem conta nova. `texto*` já formatado.
+         */
+        function conversoesDoMes(resposta, configResumo) {
+          const { atual, fechados } = _meses(resposta);
+          return INDICADORES.filter((i) => i.tipo === CONVERSAO).map((ind) => {
+            const valorMeta = meta(ind, configResumo);
+            const media = _media(fechados, ind.id);
+            return {
+              id: ind.id,
+              rotulo: ind.rotulo,
+              atual: _num(atual && atual[ind.id]),
+              meta: valorMeta,
+              parcial: !!(atual && atual.parcial === true),
+              textoAtual: _valor(ind, atual && atual[ind.id]),
+              textoMedia: _valor(ind, media, 2),
+              textoMeta: valorMeta === null ? '—' : _fmt(valorMeta, 2) + '%',
+            };
+          });
+        }
+
+        function render(resposta) {
+          const { corrente, anteriorId, idsMedia, atual, anterior, fechados } = _meses(resposta);
+          const configResumo = (resposta && resposta.configResumo) || null;
           const rotulo = MesRenderer.rotuloMes;
 
           const legenda =
@@ -9288,14 +9437,175 @@
             esc(titulo) +
             '</h2><div class="resumo-grade">' +
             INDICADORES.filter((i) => i.tipo === tipo)
-              .map((i) => _card(i, atual, anterior, fechados))
+              .map((i) => _card(i, atual, anterior, fechados, configResumo))
               .join('') +
             '</div>';
 
           return legenda + grupo('Volumes', CONTAGEM) + grupo('Conversões', CONVERSAO);
         }
 
-        return { render, janela };
+        return { render, janela, conversoesDoMes };
+      })();
+
+      // ─── QuadroDoDia ─────────────────────────────────────────────────────
+      // Quadro do primeiro login do dia (issue #671, épico #250): as conversões do mês com o
+      // atual, a média dos 6 meses fechados e a meta, mais um texto de incentivo por conversão.
+      //
+      // - Os NÚMEROS são os da aba Resumo (`ResumoRenderer.conversoesDoMes`, a mesma `view=funil`):
+      //   nenhuma conta nova aqui.
+      // - Metas, margem de "perto" e TEXTOS vêm do `config/resumo` (`GET /resumo/config`, aba ⚙️).
+      //   Sem o doc, ou sem um texto, ou sem nenhuma meta, o quadro NÃO abre (falha fechado).
+      // - Mês em andamento: abaixo da faixa "perto" sai o texto de ritmo, nunca "abaixo da meta".
+      // - "Já viu hoje" é conveniência do navegador (`localStorage`, por e-mail e dia de Londrina):
+      //   cada aparelho mostra uma vez. Sem `localStorage`, o quadro abre a cada login.
+      const QuadroDoDia = (function () {
+        const CHAVE = 'bgl_quadro_dia:';
+        const TEXTOS = ['titulo', 'acima', 'perto', 'ritmo'];
+        const _el = (id) => document.getElementById(id);
+        let _ligado = false;
+
+        function _jaViu(email, hoje) {
+          try {
+            return localStorage.getItem(CHAVE + email) === hoje;
+          } catch (e) {
+            return false;
+          }
+        }
+
+        function _marcar(email, hoje) {
+          try {
+            localStorage.setItem(CHAVE + email, hoje);
+          } catch (e) {
+            // Sem armazenamento: o quadro volta no próximo login. Não é erro.
+          }
+        }
+
+        /** O `config/resumo` pela API, ou `null` (sem o doc, sem rota ou falha de rede). */
+        async function lerConfig() {
+          try {
+            const r = await ApiClient.get('/resumo/config');
+            const d = r && r.dados;
+            return d && typeof d === 'object' && !Array.isArray(d) ? d : null;
+          } catch (e) {
+            return null;
+          }
+        }
+
+        /** O quadro só abre com os 4 textos, a margem e ao menos uma meta (#671). */
+        function configValida(cfg, conversoes) {
+          if (!cfg || !cfg.incentivo || typeof cfg.incentivo !== 'object') return false;
+          if (!TEXTOS.every((k) => typeof cfg.incentivo[k] === 'string' && cfg.incentivo[k].trim()))
+            return false;
+          const m = cfg.margemPerto;
+          if (typeof m !== 'number' || !Number.isFinite(m) || m < 0) return false;
+          return conversoes.some((c) => c.meta !== null);
+        }
+
+        /**
+         * Faixa do texto de incentivo: `acima` (na meta ou acima), `perto` (até `margem` pontos
+         * abaixo) ou `ritmo` (mais abaixo, mês em andamento). Sem número ou sem meta: `null`.
+         * Mês fechado abaixo da faixa também é `null`: não há texto de "abaixo da meta".
+         */
+        function faixa(c, margem) {
+          if (c.atual === null || c.meta === null) return null;
+          if (c.atual >= c.meta) return 'acima';
+          if (c.atual >= c.meta - margem) return 'perto';
+          return c.parcial ? 'ritmo' : null;
+        }
+
+        function _html(cfg, conversoes) {
+          const itens = conversoes
+            .map((c) => {
+              const f = faixa(c, cfg.margemPerto);
+              const num = (rotulo, valor) =>
+                '<span class="quadro-dia-num">' +
+                esc(rotulo) +
+                '<strong>' +
+                esc(valor) +
+                '</strong></span>';
+              return (
+                '<article class="quadro-dia-item" data-indicador="' +
+                esc(c.id) +
+                '"><h3>' +
+                esc(c.rotulo) +
+                '</h3><div class="quadro-dia-nums">' +
+                num('Atual', c.textoAtual) +
+                num('Média 6 meses', c.textoMedia) +
+                num('Meta', c.textoMeta) +
+                '</div>' +
+                (f
+                  ? '<p class="quadro-dia-msg" data-faixa="' +
+                    f +
+                    '">' +
+                    esc(cfg.incentivo[f]) +
+                    '</p>'
+                  : '') +
+                '</article>'
+              );
+            })
+            .join('');
+          return (
+            '<p class="quadro-dia-intro">' +
+            esc(MesRenderer.rotuloMes(Relogio.mesAtual())) +
+            ', mês em andamento.</p><div class="quadro-dia-lista">' +
+            itens +
+            '</div>'
+          );
+        }
+
+        function fechar() {
+          _el('quadro-dia-modal').style.display = 'none';
+        }
+
+        function _ligar() {
+          if (_ligado) return;
+          _ligado = true;
+          _el('quadro-dia-modal').addEventListener('click', (ev) => {
+            const alvo = ev.target.closest('[data-quadro-dia]');
+            if (ev.target === ev.currentTarget) return fechar();
+            if (!alvo) return;
+            fechar();
+            if (alvo.dataset.quadroDia === 'resumo') CrmController.irPara(ABA.RESUMO);
+          });
+          // Esc fecha, como nos outros diálogos do CRM.
+          _el('quadro-dia-modal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') fechar();
+          });
+        }
+
+        /** Chamado a cada login (`_mostrarApp`): abre só no primeiro do dia, com a config válida. */
+        async function talvezAbrir(email) {
+          if (!email) return;
+          const hoje = Relogio.hojeISO();
+          if (_jaViu(email, hoje)) return;
+          const cfg = await lerConfig();
+          if (!cfg) return;
+          let funil;
+          try {
+            funil = await ApiClient.get('/leads', {
+              view: VIEW.FUNIL,
+              ...ResumoRenderer.janela(Relogio.mesAtual()),
+            });
+          } catch (e) {
+            return;
+          }
+          const conversoes = ResumoRenderer.conversoesDoMes(funil, cfg);
+          if (!configValida(cfg, conversoes)) return;
+          // Outro diálogo abriu enquanto o funil carregava: não abre por cima e não marca o dia.
+          const outroAberto = Array.from(document.querySelectorAll('.modal-backdrop')).some(
+            (el) => el.id !== 'quadro-dia-modal' && el.style.display !== 'none',
+          );
+          if (outroAberto) return;
+          _marcar(email, hoje);
+          _ligar();
+          _el('quadro-dia-titulo').textContent = cfg.incentivo.titulo;
+          _el('quadro-dia-corpo').innerHTML = _html(cfg, conversoes);
+          _el('quadro-dia-modal').style.display = 'flex';
+          // O foco entra no diálogo (teclado e leitor de tela).
+          _el('quadro-dia-modal').querySelector('.btn-presenca-cancelar').focus();
+        }
+
+        return { talvezAbrir, lerConfig, fechar, faixa };
       })();
 
       // ─── QuadroRenderer ──────────────────────────────────────────────────
@@ -10996,7 +11306,13 @@
                         // Semana e Mês trazem também a falta a remarcar (#616); o Painel do Dia, não.
                         ...(aba === ABA.SEMANA || aba === ABA.MES ? { faltas: 1 } : {}),
                       };
-            CrmState.dados.set(aba, await ApiClient.get('/leads', params));
+            // A aba Resumo também lê as metas (`config/resumo`, #671). Falha das metas não derruba a aba:
+            // os números aparecem sem meta.
+            const [dadosAba, configResumo] = await Promise.all([
+              ApiClient.get('/leads', params),
+              aba === ABA.RESUMO ? QuadroDoDia.lerConfig() : null,
+            ]);
+            CrmState.dados.set(aba, aba === ABA.RESUMO ? { ...dadosAba, configResumo } : dadosAba);
             CrmState.ui.setAtualizadoEm(Date.now());
           } catch (e) {
             _tratarErro(e);
@@ -11501,7 +11817,10 @@
           badgeEnv.className = isHml ? 'hml' : 'prod';
           document.getElementById('login-screen').style.display = 'none';
           document.getElementById('crm-app').style.display = 'flex';
+          // Entrada pelo link de proposta (#546): a pessoa veio editar, o quadro do dia fica para depois.
+          const veioDaProposta = PropostaNoCrm.queryDoCrm(window.location.search) !== null;
           CrmController.iniciar();
+          if (!veioDaProposta) QuadroDoDia.talvezAbrir(sessao.email);
         }
 
         function _mostrarAvisoWebview() {

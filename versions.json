@@ -4,9 +4,9 @@
     "deployedAt": "2026-12-13T14:58:16Z"
   },
   "prod": {
-    "commit": "a5f4468",
-    "deployedAt": "2026-12-08T03:36:02Z",
-    "promotedAt": "2026-12-08T03:40:27Z",
-    "appVersion": "3.58"
+    "commit": "0629d45",
+    "deployedAt": "2026-12-13T14:58:16Z",
+    "promotedAt": "2026-12-13T14:58:47Z",
+    "appVersion": "3.60"
   }
 }

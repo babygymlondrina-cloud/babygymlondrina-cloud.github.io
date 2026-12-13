@@ -6,15 +6,15 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.58',
-  APP_DATE: '2026-12-08',
+  APP_VERSION: '3.60',
+  APP_DATE: '2026-12-13',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
    * `'hml'` = só a página servida em `/hml/` (nasce assim) · `true` = todos. Também exige o aceite
    * disponível na API, os termos e os textos `aceite*` do `config/messages`.
    */
-  FLAG_ACEITE_ONLINE: 'hml',
+  FLAG_ACEITE_ONLINE: true,
   /**
    * Códigos do aceite online que a `planos.html` compara (issues #541 e #542). Espelham o servidor
    * (`functions/pix-plano.js` e `functions/aceite.js`); `tests/planos-aceite.spec.js` compara.
@@ -57,24 +57,12 @@ const BGL_CONST = {
     PRIMEIRA_PARCELA: 'primeira_parcela',
   },
   /**
-   * Atalho "Baby Friday 2026" do `proposta.html` (issue #496): preenche o
-   * desconto especial com estes valores. O rótulo do checkbox
-   * (`#baby-friday-row`) repete 50% e Semestral no HTML: mude os dois juntos. `ULTIMO_DIA` é o último dia (hora de
-   * Londrina, `TZ`) em que o checkbox aparece; some em 2026-12-01.
-   */
-  /**
-   * Modos do proposta.html dentro do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
+   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
    * 📋 Minhas propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
    * aba ⚙️ Configuração, nativa.
    */
   PROPOSTA_MODO: {
     HISTORICO: 'historico',
-  },
-  PROMO_BABY_FRIDAY: {
-    MOTIVO: 'Baby Friday 2026',
-    PCT: 50,
-    PLANO: 'semestral',
-    ULTIMO_DIA: '2026-11-30',
   },
   TIPO: {
     RENOVACAO: 'renovacao',
@@ -98,7 +86,7 @@ const BGL_CONST = {
    * Turmas reconhecidas no `&turma=` do link de proposta. Mesma lista de
    * `functions/crm-const.js:TURMAS` e do `IFS` da fórmula
    * `sheets/proposta-autofill.gs`, que o botão "Gerar proposta" aposenta:
-   * turma fora daqui sai do link sem o parâmetro, e o `proposta.html` fica com
+   * turma fora daqui sai do link sem o parâmetro, e o formulário nativo fica com
    * "Sem turma" — mesmo efeito do `REGEXMATCH` que também não casava.
    */
   TURMAS: ['pitocos', 'sapecas', 'exploradores', 'artistas', 'atletas'],
@@ -329,13 +317,13 @@ const BGL_CONST = {
      * Também exige `FLAG_ACOES_ESCRITA`, `BGL_UNIR_FAMILIAS` no servidor e a permissão do login
      * (`GET /permissoes` → `unir`, doc `config_servidor/crm`, `docs/COMANDOS.md`).
      */
-    FLAG_UNIR_FAMILIAS: 'hml',
+    FLAG_UNIR_FAMILIAS: true,
     /**
      * ➕ Agendar da família só com `chatID` (issue #634): o formulário pede o telefone primeiro, e o servidor move
      * o cadastro para ele (ou une à família que já tem o número). Flag PRÓPRIA: mover muda a chave do lead e
      * reescreve a coluna C da planilha mestre. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
      * as flags do ➕ Agendar e `BGL_INFORMAR_TELEFONE` no servidor (`docs/COMANDOS.md`).
      */
-    FLAG_INFORMAR_TELEFONE: 'hml',
+    FLAG_INFORMAR_TELEFONE: true,
   },
 };
