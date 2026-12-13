@@ -127,7 +127,7 @@ const CrmConfigEditor = (function () {
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios'] },
-    { rotulo: 'CRM', secoes: ['resumo'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -378,6 +378,46 @@ const CrmConfigEditor = (function () {
               tipo: 'textoLongo',
             },
           ],
+        },
+      ],
+    },
+    {
+      // Avisos internos à equipe pelo WhatsApp (issue #666). Lista vazia = o aviso não sai.
+      // Os nomes das listas são os de `functions/avisos-equipe.js:LISTAS_AVISO` (um teste compara).
+      id: 'avisos',
+      rotulo: 'Avisos à equipe',
+      campos: [
+        {
+          caminho: 'pixFalha',
+          rotulo: 'PIX da Primeira Experiência que não saiu (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
+        },
+        {
+          caminho: 'atendimentoHumano',
+          rotulo: 'Atendimento passado para humano (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
+        },
+        {
+          caminho: 'aceite',
+          rotulo: 'Aceite online da proposta (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
+        },
+        {
+          caminho: 'pagamentoPlano',
+          rotulo: 'Plano pago online (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
         },
       ],
     },

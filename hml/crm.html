@@ -3336,6 +3336,10 @@
           <button class="modal-close" data-ag="fechar" aria-label="Fechar">×</button>
         </div>
         <div class="modal-body pe-corpo">
+          <!-- ➕ Agendar do detalhe (#661): enquanto o cadastro carrega, nunca a busca -->
+          <section id="ag-passo-carregando" class="pe-corpo" style="display: none">
+            <p class="pe-dica" role="status">Abrindo o cadastro da família…</p>
+          </section>
           <!-- Passo 1 — primeiro procura a família: só cria se não existir -->
           <section id="ag-passo-busca" class="pe-corpo">
             <p class="presenca-pergunta">
@@ -4037,6 +4041,7 @@
               <strong>Não dá para desfazer pela tela.</strong>
             </p>
             <div id="un-cartoes"></div>
+            <div class="aviso aviso-info" id="un-conversa" style="display: none"></div>
             <div class="aviso aviso-erro" id="un-erro" role="alert" style="display: none"></div>
             <button type="button" class="btn-presenca" id="un-confirmar" data-un="confirmar">
               🔗 Unir as famílias
@@ -4046,6 +4051,53 @@
             </button>
             <button type="button" class="btn-presenca-cancelar" id="un-voltar" data-un="voltar">
               ← Escolher outra
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="corrigir-telefone-modal" class="modal-backdrop" style="display: none">
+      <div
+        class="modal-card presenca-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="ct-titulo"
+      >
+        <div class="modal-header">
+          <h2 id="ct-titulo">Corrigir telefone</h2>
+          <button class="modal-close" data-ct="cancelar" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body pe-corpo">
+          <div id="ct-form">
+            <p class="presenca-pergunta">
+              Telefone atual:
+              <strong id="ct-atual"></strong>
+              . Digite o número certo, com DDD. A ficha, os agendamentos, as mensagens, as propostas
+              e as linhas da planilha passam para ele. A conversa do WhatsApp não muda.
+            </p>
+            <label class="pe-rotulo" for="ct-telefone">Telefone certo</label>
+            <input id="ct-telefone" class="pe-input" type="tel" maxlength="20" autocomplete="off" />
+            <div class="aviso aviso-erro" id="ct-erro" role="alert" style="display: none"></div>
+            <button type="button" class="btn-presenca" id="ct-confirmar" data-ct="confirmar">
+              📞 Corrigir telefone
+            </button>
+            <button type="button" class="btn-presenca-cancelar" data-ct="cancelar">Cancelar</button>
+          </div>
+          <div id="ct-mesma" style="display: none">
+            <p class="presenca-pergunta">
+              Este telefone já é de uma família cadastrada. É a mesma família?
+            </p>
+            <div class="ag-resumo" id="ct-mesma-texto"></div>
+            <button type="button" class="btn-presenca" id="ct-mesma-sim" data-ct="mesma-sim">
+              Sim, é a mesma família: unir as duas
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="ct-mesma-nao"
+              data-ct="mesma-nao"
+            >
+              Não, é outra família: digitar outro telefone
             </button>
           </div>
         </div>
@@ -5928,11 +5980,31 @@
           );
         }
 
+        /**
+         * A conversa do WhatsApp da ficha que desaparece não se perde (#665, a regra da #634): a que fica sem
+         * conversa a herda; com outra, guarda a dela como conversa anterior, e a Alice ainda chega por ela.
+         */
+        function _avisoConversa(fica, some) {
+          const chatFica = (fica.lead && fica.lead.chatID) || '';
+          const chatSome = (some.lead && some.lead.chatID) || '';
+          let texto = '';
+          if (chatSome && !chatFica)
+            texto = 'A ficha que fica recebe a conversa do WhatsApp da que desaparece.';
+          else if (chatSome && chatSome !== chatFica)
+            texto =
+              'As duas fichas têm conversa do WhatsApp. A da ficha que fica continua a atual; a da que ' +
+              'desaparece vira conversa anterior, e a Alice ainda acha a família por ela.';
+          const caixa = _el('un-conversa');
+          caixa.textContent = texto;
+          caixa.style.display = texto ? 'block' : 'none';
+        }
+
         function _desenharConferencia() {
           const { fica, some } = _papeis();
           _el('un-cartoes').innerHTML =
             _cartao(fica, '✅ Fica', 'fica') +
             _cartao(some, '🗑️ Desaparece (entra na que fica)', 'some');
+          _avisoConversa(fica, some);
           _erro('');
           _atualizarBotoes();
         }
@@ -6075,6 +6147,147 @@
               _desenharConferencia();
             } else if (acao === 'voltar' && _ctx && !_enviando) _mostrar('busca');
             else if (acao === 'cancelar' && !_enviando) fechar();
+          });
+        }
+
+        return { abrir, iniciar };
+      })();
+
+      // ─── CorrigirTelefoneDialog ──────────────────────────────────────────
+      // Issue #663 (etapa D da #490): corrigir o telefone digitado errado. Só DOM; quem decide é o servidor
+      // (`POST /leads/{id}/corrigir-telefone`, a mesma maquinaria da #634). Telefone que já é de outra família:
+      // a tela pergunta se é a mesma (sim = une, não = digita outro), como o ➕ Agendar.
+      const CorrigirTelefoneDialog = (function () {
+        const _el = (id) => document.getElementById(id);
+        let _aoCorrigir = null;
+        let _ctx = null; // { doc, familiaId: id da outra família, mesmaFamiliaId: confirmado }
+        let _enviando = false;
+
+        function _mostrar(etapa) {
+          _el('ct-form').style.display = etapa === 'form' ? '' : 'none';
+          _el('ct-mesma').style.display = etapa === 'mesma' ? '' : 'none';
+        }
+
+        function _erro(mensagem) {
+          const caixa = _el('ct-erro');
+          caixa.textContent = mensagem || '';
+          caixa.style.display = mensagem ? 'block' : 'none';
+        }
+
+        function _botoes() {
+          _el('ct-confirmar').disabled = _enviando;
+          _el('ct-mesma-sim').disabled = _enviando;
+          _el('ct-mesma-nao').disabled = _enviando;
+        }
+
+        function abrir(doc) {
+          _ctx = { doc, familiaId: '', mesmaFamiliaId: '' };
+          _enviando = false;
+          _erro('');
+          _botoes();
+          _mostrar('form');
+          _el('ct-atual').textContent = ou(
+            telefoneParaExibir((doc.lead && doc.lead.telefone) || doc.id),
+          );
+          _el('ct-telefone').value = '';
+          _el('corrigir-telefone-modal').style.display = 'flex';
+          _el('ct-telefone').focus();
+        }
+
+        function fechar() {
+          _ctx = null;
+          _enviando = false;
+          _el('corrigir-telefone-modal').style.display = 'none';
+        }
+
+        function _perguntarMesma(corpo) {
+          const familia = corpo.familia || {};
+          _ctx.familiaId = corpo.familiaId;
+          _el('ct-mesma-texto').textContent =
+            'Responsável: ' +
+            ou(familia.responsavel, 'sem nome') +
+            '\nBebês: ' +
+            ((familia.bebes || []).join(', ') || 'nenhum cadastrado');
+          _mostrar('mesma');
+          _el('ct-mesma-sim').focus();
+        }
+
+        async function confirmar() {
+          const ctx = _ctx;
+          if (!ctx || _enviando) return;
+          const telefone = normalizeTelefone(_el('ct-telefone').value);
+          if (!telefone) {
+            _mostrar('form');
+            _erro('Telefone inválido: digite o DDD e o número.');
+            return;
+          }
+          if (telefone === ctx.doc.id) {
+            _mostrar('form');
+            _erro('O telefone novo é igual ao atual.');
+            return;
+          }
+          _enviando = true;
+          _erro('');
+          _botoes();
+          try {
+            const r = await ApiClient.post(
+              '/leads/' + encodeURIComponent(ctx.doc.id) + '/corrigir-telefone',
+              {
+                telefone,
+                ...(ctx.mesmaFamiliaId ? { mesmaFamiliaId: ctx.mesmaFamiliaId } : {}),
+              },
+            );
+            if (_ctx !== ctx) return;
+            fechar();
+            if (_aoCorrigir) await _aoCorrigir(r);
+          } catch (e) {
+            if (_ctx !== ctx) return;
+            if (e.sessaoExpirada) {
+              fechar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            ctx.mesmaFamiliaId = '';
+            if (e.motivo === 'telefone_ja_cadastrado' && e.corpo && e.corpo.familiaId) {
+              _perguntarMesma(e.corpo);
+              return;
+            }
+            _mostrar('form');
+            _erro(e.amigavel ? e.message : 'Não consegui corrigir agora. Tente de novo.');
+            if (!e.amigavel) console.error('[CRM]', e);
+          } finally {
+            if (_ctx === ctx) {
+              _enviando = false;
+              _botoes();
+            }
+          }
+        }
+
+        function iniciar({ aoCorrigir }) {
+          _aoCorrigir = aoCorrigir;
+          _el('ct-telefone').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              confirmar();
+            }
+          });
+          _el('corrigir-telefone-modal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !_enviando && _ctx) fechar();
+          });
+          _el('corrigir-telefone-modal').addEventListener('click', (e) => {
+            const botao = e.target.closest('[data-ct]');
+            if (!botao || botao.disabled || !_ctx) return;
+            const acao = botao.dataset.ct;
+            if (acao === 'confirmar') confirmar();
+            else if (acao === 'mesma-sim') {
+              _ctx.mesmaFamiliaId = _ctx.familiaId;
+              confirmar();
+            } else if (acao === 'mesma-nao' && !_enviando) {
+              _ctx.mesmaFamiliaId = '';
+              _el('ct-telefone').value = '';
+              _mostrar('form');
+              _el('ct-telefone').focus();
+            } else if (acao === 'cancelar' && !_enviando) fechar();
           });
         }
 
@@ -6437,7 +6650,7 @@
         let _pendente = null; // data + hora que o JSON do ChatGPT trouxe, a conferir com a grade
 
         function _passo(nome) {
-          for (const id of ['busca', 'form', 'resumo', 'mesma', 'resultado']) {
+          for (const id of ['carregando', 'busca', 'form', 'resumo', 'mesma', 'resultado']) {
             _el('ag-passo-' + id).style.display = id === nome ? 'flex' : 'none';
           }
         }
@@ -6819,7 +7032,8 @@
             ).join('');
         }
 
-        function abrir() {
+        /** `carregando`: o ➕ Agendar do detalhe abre no aviso de carregamento, nunca na busca (#661). */
+        function abrir({ carregando = false } = {}) {
           _geracaoUsar++; // descarta um "Usar esta família" ainda no ar
           _lead = null;
           _telefoneDaBusca = '';
@@ -6841,9 +7055,9 @@
           _el('ag-resultados').innerHTML = '';
           _mostrar('ag-busca-erro', '');
           _el('ag-prompt').value = AgendarForm.montarPrompt();
-          _passo('busca');
+          _passo(carregando ? 'carregando' : 'busca');
           _el('agendar-modal').style.display = 'flex';
-          _el('ag-busca').focus();
+          if (!carregando) _el('ag-busca').focus();
         }
 
         function fechar() {
@@ -6855,10 +7069,11 @@
 
         /**
          * ➕ Agendar do detalhe do lead (#629): o diálogo abre direto no formulário da família, com o que o
-         * cadastro tem — o mesmo passo "Usar esta família" da busca. Se o lead não carrega, fica a busca com o erro.
+         * cadastro tem — o mesmo passo "Usar esta família" da busca. Enquanto o lead carrega, o diálogo mostra
+         * só o aviso de carregamento (#661). Se o lead não carrega, aparece a busca com o erro.
          */
         async function abrirFamilia(id) {
-          abrir();
+          abrir({ carregando: true });
           await usar(id);
         }
 
@@ -6936,6 +7151,10 @@
               return;
             }
             _mostrar('ag-busca-erro', e.amigavel ? e.message : 'Não consegui abrir essa família.');
+            if (_el('ag-passo-carregando').style.display !== 'none') {
+              _passo('busca');
+              _el('ag-busca').focus();
+            }
             return;
           }
           _zerarFormulario();
@@ -10182,6 +10401,17 @@
         }
 
         /**
+         * 📞 Corrigir telefone (issue #663): só com a flag de escrita, a flag própria e para a família que JÁ tem
+         * telefone (a que só tem `chatID` o ganha pelo ➕ Agendar, #634). Toda a equipe pode.
+         */
+        function _botaoCorrigirTelefone(lead) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_CORRIGIR_TELEFONE)) return '';
+          if (!lead.telefone) return '';
+          return '<button type="button" class="btn-acao" data-corrigir-telefone>📞 Corrigir telefone</button>';
+        }
+
+        /**
          * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Minhas propostas
          * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
          */
@@ -10405,6 +10635,7 @@
                 '" target="_blank" rel="noopener">💬 Abrir conversa</a>'
               : '') +
             _botaoAgendar(lead) +
+            _botaoCorrigirTelefone(lead) +
             _botaoUnir(lead);
           const bebes = lead.bebes || [];
           const agendamentos = (lead.agendamentos || [])
@@ -10568,6 +10799,7 @@
             '<td>' +
             resultado +
             (c.editado ? ' ' + badge('Editada', 'neutro') : '') +
+            _migrado(c) +
             '</td>' +
             '<td><details><summary>Ver texto</summary>' +
             '<pre class="comunicacao-texto">' +
@@ -10603,6 +10835,7 @@
           [EVENTO_AUD.DADO_CORRIGIDO]: 'Corrigiu o dado',
           [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
           [EVENTO_AUD.TELEFONE_INFORMADO]: 'Telefone informado',
+          [EVENTO_AUD.TELEFONE_CORRIGIDO]: 'Telefone corrigido',
           [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
           [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
         };
@@ -10665,7 +10898,33 @@
             return texto + ': ' + r.de + ' → ' + r.para;
           }
           if (r.para != null) return texto + ': ' + r.para;
+          if (r.fichaUnida) return texto + ': ' + _fichaUnida(r.fichaUnida);
           return texto;
+        }
+
+        /**
+         * A ficha que desapareceu na união (#662): nome do responsável, tipo e contagens. O servidor
+         * nunca manda o telefone. Ex.: "veio a ficha de Ana (só conversa do WhatsApp): 1 bebê, 2
+         * agendamentos, 3 propostas".
+         */
+        function _fichaUnida(f) {
+          const plural = (n, um, varios) => n + ' ' + (n === 1 ? um : varios);
+          const tipo = f.tipo === 'so_conversa' ? 'só conversa do WhatsApp' : 'com telefone';
+          const contagens = [
+            plural(Number(f.bebes) || 0, 'bebê', 'bebês'),
+            plural(Number(f.agendamentos) || 0, 'agendamento', 'agendamentos'),
+          ];
+          if (Number.isInteger(f.propostas)) {
+            contagens.push(plural(f.propostas, 'proposta', 'propostas'));
+          }
+          return (
+            'veio a ficha ' +
+            (f.responsavel ? 'de ' + f.responsavel + ' ' : 'sem nome do responsável ') +
+            '(' +
+            tipo +
+            '): ' +
+            contagens.join(', ')
+          );
         }
 
         /** Agendamento do registro, pela data e hora quando o lead o tem; senão o início do id. */
@@ -10725,6 +10984,7 @@
             '</td>' +
             '<td>' +
             esc(_oQueMudou(r)) +
+            _migrado(r) +
             '</td>' +
             '<td>' +
             esc(_quemAuditoria(r)) +
@@ -10749,11 +11009,25 @@
           return '👀 abriu' + desde + ' (' + n + '×)';
         }
 
+        /**
+         * Marca do que veio da ficha que desapareceu numa união (#662). O `title` diz quando: a data
+         * da união, não a do registro.
+         */
+        function _migrado(item) {
+          if (!item || !item.migradoEm) return '';
+          return (
+            ' <span class="badge badge-neutro" data-migrado title="Veio da outra ficha na união de ' +
+            esc(instanteBr(item.migradoEm)) +
+            '">Migrado</span>'
+          );
+        }
+
         function _proposta(p) {
           return (
             '<tr>' +
             '<td>' +
             esc(dataHoraBr(p.criadoEm, p.criadoEmHora)) +
+            _migrado(p) +
             '</td>' +
             '<td>' +
             esc(ou(p.filho)) +
@@ -11436,6 +11710,21 @@
           buscar();
         }
 
+        /** Depois do 📞 Corrigir telefone (#663): o detalhe reabre na chave nova, com o aviso. */
+        async function aoCorrigirTelefone(resposta) {
+          await abrirLead((resposta && resposta.id) || '');
+          const falhou = resposta && resposta.limpeza && resposta.limpeza.ok === false;
+          CrmState.lead.setAviso(
+            falhou
+              ? 'O telefone foi corrigido, mas parte do histórico (mensagens, propostas) não terminou de ser movida. Avise o responsável pelo CRM: repetir a correção termina o serviço.'
+              : resposta && resposta.unida
+                ? 'O telefone foi corrigido e as duas famílias foram unidas. Confira os dados e os agendamentos desta ficha.'
+                : 'Telefone corrigido. A ficha, os agendamentos e a planilha já estão no número novo.',
+          );
+          UIRenderer.renderLead();
+          buscar();
+        }
+
         function atualizarAgora() {
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG)
@@ -11663,6 +11952,7 @@
           PePagaDialog.iniciar();
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
+          CorrigirTelefoneDialog.iniciar({ aoCorrigir: aoCorrigirTelefone });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
           // Aberto pelo detalhe do lead (#629), o detalhe também mostra o agendamento novo.
           AgendarDialog.iniciar({
@@ -11701,6 +11991,11 @@
             if (e.target.closest('[data-agendar]')) {
               const doc = CrmState.lead.getDoc();
               if (doc) AgendarDialog.abrirFamilia(doc.id);
+              return;
+            }
+            if (e.target.closest('[data-corrigir-telefone]')) {
+              const doc = CrmState.lead.getDoc();
+              if (doc) CorrigirTelefoneDialog.abrir(doc);
               return;
             }
             const botao = e.target.closest(

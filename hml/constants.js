@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.59',
+  APP_VERSION: '3.61',
   APP_DATE: '2026-12-13',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -133,6 +133,7 @@ const BGL_CONST = {
       DADO_CORRIGIDO: 'dado_corrigido',
       FAMILIAS_UNIDAS: 'familias_unidas',
       TELEFONE_INFORMADO: 'telefone_informado',
+      TELEFONE_CORRIGIDO: 'telefone_corrigido',
       TRAVAR_RECUPERACAO: 'travar_recuperacao',
       DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
     },
@@ -325,5 +326,12 @@ const BGL_CONST = {
      * as flags do ➕ Agendar e `BGL_INFORMAR_TELEFONE` no servidor (`docs/COMANDOS.md`).
      */
     FLAG_INFORMAR_TELEFONE: true,
+    /**
+     * 📞 Corrigir telefone do detalhe (issue #663): o cadastro passa para o telefone certo (ou se une à família que
+     * já o tem). Mesma natureza da `FLAG_INFORMAR_TELEFONE`: muda a chave do lead e reescreve a coluna C. Valores:
+     * `false` · `'hml'` (nasce assim) · `true`. Também exige `FLAG_ACOES_ESCRITA` e `BGL_CORRIGIR_TELEFONE` no
+     * servidor (`docs/COMANDOS.md`).
+     */
+    FLAG_CORRIGIR_TELEFONE: 'hml',
   },
 };
