@@ -127,6 +127,7 @@ const CrmConfigEditor = (function () {
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios'] },
+    { rotulo: 'CRM', secoes: ['resumo'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -331,6 +332,53 @@ const CrmConfigEditor = (function () {
       campos: [
         { caminho: 'versao', rotulo: 'Versão dos termos', tipo: 'texto' },
         { caminho: 'texto', rotulo: 'Texto dos termos', tipo: 'textoLongo' },
+      ],
+    },
+    {
+      // Aba 📊 Resumo e quadro do primeiro login do dia (issue #671). Meta vazia = conversão sem meta.
+      id: 'resumo',
+      rotulo: 'Resumo e metas',
+      campos: [
+        {
+          caminho: 'metas',
+          rotulo: 'Metas das conversões (%)',
+          tipo: 'grupo',
+          campos: [
+            { caminho: 'convLeadAgendamento', rotulo: 'Leads → Agendamentos', tipo: 'numero' },
+            {
+              caminho: 'convAgendamentoComparecimento',
+              rotulo: 'Agendamentos → Comparecimento',
+              tipo: 'numero',
+            },
+            {
+              caminho: 'convComparecimentoFechamento',
+              rotulo: 'Comparecimento → Fechamento',
+              tipo: 'numero',
+            },
+            { caminho: 'convLeadFechamento', rotulo: 'Lead → Fechamento', tipo: 'numero' },
+            { caminho: 'convAgendamentoPePaga', rotulo: 'Agendamento → PE paga', tipo: 'numero' },
+          ],
+        },
+        {
+          caminho: 'margemPerto',
+          rotulo: 'Pontos abaixo da meta que ainda contam como "perto"',
+          tipo: 'numero',
+        },
+        {
+          caminho: 'incentivo',
+          rotulo: 'Textos do quadro do dia',
+          tipo: 'grupo',
+          campos: [
+            { caminho: 'titulo', rotulo: 'Título do quadro', tipo: 'texto' },
+            { caminho: 'acima', rotulo: 'Na meta ou acima', tipo: 'textoLongo' },
+            { caminho: 'perto', rotulo: 'Perto da meta', tipo: 'textoLongo' },
+            {
+              caminho: 'ritmo',
+              rotulo: 'Abaixo da meta, com o mês em andamento',
+              tipo: 'textoLongo',
+            },
+          ],
+        },
       ],
     },
   ];

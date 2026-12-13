@@ -51,7 +51,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade e Termos do aceite online (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online e as metas do Resumo (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
@@ -391,7 +391,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários. Em <b>CRM</b>: Resumo e metas.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
@@ -438,23 +438,32 @@ const BGL_CRM_AJUDA = {
       titulo: 'Resumo',
       desde: '3.45',
       html: `
-        <p>A aba <b>📊 Resumo</b> mostra os 9 indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA". Ela só mostra números: não grava nada.</p>
+        <p>A aba <b>📊 Resumo</b> mostra os indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA", mais a PE paga <small>(desde a versão 3.59)</small>. Ela só mostra números: não grava nada.</p>
         <h4>O que cada cartão mostra</h4>
         <ul>
           <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>.</li>
           <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
           <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
-          <li><b>Meta</b>: aparece só em três conversões: Leads → Agendamentos (40%), Agendamentos → Comparecimento (80%) e Comparecimento → Fechamento (40%). Os outros indicadores não têm meta.</li>
+          <li><b>Meta</b>: aparece só nas conversões que têm meta na aba ⚙️ Configuração, seção <b>Resumo e metas</b> <small>(desde a versão 3.59)</small>. Conversão sem meta e volumes não mostram meta nem barra. Sem a seção preenchida, nenhuma meta aparece.</li>
           <li>O número do <b>mês atual</b> aparece grande. Mês anterior, média e meta ficam menores.</li>
           <li>Nas conversões com meta, uma <b>barra de 0% a 100%</b> mostra até onde o mês atual chegou. O risco na barra marca a meta. Sem número no mês, a barra fica vazia.</li>
-          <li>Num mês fechado, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Nos 9 indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
+          <li>Num mês fechado, a seta mostra a variação contra o mês anterior: <b>▲</b> verde é alta, <b>▼</b> vermelha é queda. Em todos os indicadores, subir é bom. Nas conversões, a variação vem em pontos percentuais (p.p.).</li>
         </ul>
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
-          <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento e Lead → Fechamento.</li>
-          <li><b>As conversões são por coorte</b> <small>(desde a versão 3.52)</small>. Leads → Agendamentos e Lead → Fechamento olham os leads captados no mês, mesmo que a Primeira Experiência caia no mês seguinte. Agendamentos → Comparecimento olha os agendamentos do mês com data já passada, inclusive a falta que foi remarcada. Por isso toda conversão fica entre 0% e 100%.</li>
+          <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
+          <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
+          <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
+          <li>Agendamentos → Comparecimento olha os agendamentos do mês com data já passada, inclusive a falta que foi remarcada. Por isso toda conversão fica entre 0% e 100%.</li>
           <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Nos volumes, agendamento reagendado ou cancelado não conta. Exceção: na conversão Agendamentos → Comparecimento, a falta remarcada conta como agendamento já passado.</li>
+        </ul>
+        <h4>Quadro do dia</h4>
+        <p><small>(desde a versão 3.59)</small> No primeiro login do dia, o CRM abre um quadro com as conversões do mês atual. Cada linha mostra o número atual, a média dos 6 meses e a meta.</p>
+        <ul>
+          <li>Abaixo do quadro aparece uma mensagem de incentivo: <b>meta batida</b>, <b>quase lá</b> (dentro da margem da meta) ou <b>mês em andamento</b>.</li>
+          <li>O quadro abre uma vez por dia em cada navegador. Feche no <b>Fechar</b> ou abra a aba inteira no <b>Ver o Resumo completo</b>.</li>
+          <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre.</li>
         </ul>
         <h4>Como ler os números</h4>
         <ul>
@@ -750,6 +759,24 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.59',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo e quadro do dia: conversão Agendamento → PE paga, com meta na aba ⚙️ Configuração (#675).',
+          'Aba 📊 Resumo: Leads → Agendamentos e Lead → Fechamento mostram quantos agendamentos e fechamentos do mês vêm de meses anteriores (#674).',
+          'Quadro do dia: no primeiro login do dia, o CRM mostra as conversões do mês atual, a média, a meta e uma mensagem de incentivo (#671).',
+          'Aba ⚙️ Configuração: seção Resumo e metas, com as metas das conversões, a margem do "quase lá" e os textos do quadro do dia (#671).',
+        ],
+        alterado: [
+          'Aba 📊 Resumo: as metas saem da aba ⚙️ Configuração, seção Resumo e metas. Sem a seção preenchida, a meta não aparece (#671).',
+          'Aba 📊 Resumo: Leads → Agendamentos e Lead → Fechamento passam a contar o lead de um mês anterior no mês em que ele agenda ou fecha. A base são os leads em aberto no mês: os captados no mês e os dos últimos 90 dias ainda sem agendamento ou fechamento (#670).',
+        ],
+        corrigido: [],
+        removido: [],
+      },
+    },
     {
       versao: '3.58',
       data: '2026-12-08',
