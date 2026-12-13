@@ -779,6 +779,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.62',
+      data: '2026-12-13',
+      mudancas: {
+        alterado: [
+          'Detalhe do lead: o 📞 Corrigir telefone passa a valer em produção, depois do teste em homologação (#685). Toda a equipe pode corrigir. Se o número já é de outra família, confira com cuidado antes de responder que é a mesma: as fichas se unem.',
+        ],
+      },
+    },
+    {
       versao: '3.61',
       data: '2026-12-13',
       mudancas: {
