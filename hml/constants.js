@@ -14,7 +14,7 @@ const BGL_CONST = {
    * `'hml'` = só a página servida em `/hml/` (nasce assim) · `true` = todos. Também exige o aceite
    * disponível na API, os termos e os textos `aceite*` do `config/messages`.
    */
-  FLAG_ACEITE_ONLINE: 'hml',
+  FLAG_ACEITE_ONLINE: true,
   /**
    * Códigos do aceite online que a `planos.html` compara (issues #541 e #542). Espelham o servidor
    * (`functions/pix-plano.js` e `functions/aceite.js`); `tests/planos-aceite.spec.js` compara.
@@ -317,13 +317,13 @@ const BGL_CONST = {
      * Também exige `FLAG_ACOES_ESCRITA`, `BGL_UNIR_FAMILIAS` no servidor e a permissão do login
      * (`GET /permissoes` → `unir`, doc `config_servidor/crm`, `docs/COMANDOS.md`).
      */
-    FLAG_UNIR_FAMILIAS: 'hml',
+    FLAG_UNIR_FAMILIAS: true,
     /**
      * ➕ Agendar da família só com `chatID` (issue #634): o formulário pede o telefone primeiro, e o servidor move
      * o cadastro para ele (ou une à família que já tem o número). Flag PRÓPRIA: mover muda a chave do lead e
      * reescreve a coluna C da planilha mestre. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
      * as flags do ➕ Agendar e `BGL_INFORMAR_TELEFONE` no servidor (`docs/COMANDOS.md`).
      */
-    FLAG_INFORMAR_TELEFONE: 'hml',
+    FLAG_INFORMAR_TELEFONE: true,
   },
 };

@@ -772,6 +772,9 @@ const BGL_CRM_AJUDA = {
         alterado: [
           'Aba 📊 Resumo: as metas saem da aba ⚙️ Configuração, seção Resumo e metas. Sem a seção preenchida, a meta não aparece (#671).',
           'Aba 📊 Resumo: Leads → Agendamentos e Lead → Fechamento passam a contar o lead de um mês anterior no mês em que ele agenda ou fecha. A base são os leads em aberto no mês: os captados no mês e os dos últimos 90 dias ainda sem agendamento ou fechamento (#670).',
+          'Detalhe do lead: o ➕ Agendar da família sem telefone (#634) e o 🔗 Unir a outra família (#512) passam a valer em produção, depois do teste em homologação (#659). O 🔗 Unir continua só para quem a configuração autoriza.',
+          'Aceite online da proposta (#541 e #542): a família pode escolher o plano e pagar pelo PIX na própria página. Quando o pagamento é confirmado, o sistema marca o Fechou sozinho e manda a boas-vindas padrão, sem prévia. Um lead pode aparecer fechado sem ninguém ter clicado: é o pagamento online, e o Histórico de alterações mostra a origem "pagamento online".',
+          'Aba 📋 Minhas propostas: a coluna Abertura passa a mostrar quando a família abriu o link (👀 abriu há…). O botão 🔗 Abrir da equipe não conta (#538).',
         ],
         corrigido: [],
         removido: [],
