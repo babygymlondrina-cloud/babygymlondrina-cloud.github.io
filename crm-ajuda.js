@@ -330,13 +330,29 @@ const BGL_CRM_AJUDA = {
         <p>Digitou o nome, o e-mail ou a data de nascimento errado? No detalhe do lead, clique em <b>✏️ Corrigir dados</b> no card do bebê. A janela abre com os dados atuais; altere só o que está errado e clique em <b>Revisar correção</b>. A tela mostra cada campo como <i>antes → depois</i>: confira e clique em <b>Confirmar e gravar</b> (ou em <b>Voltar e editar</b> para ajustar). Nada é gravado antes da confirmação.</p>
         <ul>
           <li><b>O que se corrige aqui:</b> nome e e-mail da mãe, como chegou até nós, e nome, nascimento, sexo, alergia e prematuro do bebê. Os dados obrigatórios não podem ficar vazios.</li>
-          <li><b>O que não se corrige aqui:</b> data, hora e turma (use <b>📅 Reagendar</b>) e telefone.</li>
+          <li><b>O que não se corrige aqui:</b> data, hora e turma (use <b>📅 Reagendar</b>) e telefone (use <b>📞 Corrigir telefone</b>, na seção abaixo).</li>
           <li><b>Nome do bebê:</b> vale para <b>todos os agendamentos dele</b>, na planilha também, e a Alice passa a reconhecer o bebê pelo nome novo. Use o nome completo. Se já existe outro bebê com esse nome na família, o sistema recusa.</li>
           <li>A correção vale para <b>todos os agendamentos</b> da família (e do bebê) na planilha, não só o da linha aberta. Fica registrado quem corrigiu e qual campo, sem guardar o valor.</li>
           <li>O botão só aparece em agendamento com identificação. Nos antigos, sem identificação, a correção é na planilha.</li>
           <li><b>PE marcada paga à mão com valor errado?</b> Use <b>✏️ Corrigir PE paga</b> na linha. PE confirmada pelo Mercado Pago não se corrige.</li>
         </ul>
         <div class="aviso aviso-info"><b>Aviso "não atualizou a planilha":</b> se aparecer, a correção ficou no CRM mas a planilha não recebeu. Corrija a célula na planilha também, senão ela devolve o dado errado em até cerca de 30 minutos.</div>
+      `,
+    },
+    {
+      id: 'corrigir-telefone',
+      titulo: 'Corrigir o telefone da família',
+      desde: '3.61',
+      html: `
+        <p>Digitou o telefone errado? No detalhe do lead, clique em <b>📞 Corrigir telefone</b>. A janela mostra o telefone atual. Digite o certo, com DDD, e clique em <b>📞 Corrigir telefone</b> na janela. Toda a equipe pode corrigir.</p>
+        <ul>
+          <li><b>O que muda:</b> a ficha passa para o número novo, com os agendamentos, os bebês, as mensagens, as propostas e o histórico. A planilha recebe o número novo em todas as linhas da família.</li>
+          <li><b>O número já é de outra família:</b> a tela mostra o nome do responsável e dos bebês dessa família e pergunta se é a mesma. <b>Sim</b> une as duas fichas, como o 🔗 Unir. <b>Não</b> volta para você digitar outro número.</li>
+          <li><b>A conversa do WhatsApp não muda:</b> a Alice continua achando a família pela conversa.</li>
+          <li><b>O número antigo deixa de valer:</b> uma busca pelo número errado não acha mais a família.</li>
+          <li>O Histórico de alterações registra <b>Telefone corrigido</b> e quem corrigiu, sem os números.</li>
+        </ul>
+        <div class="aviso aviso-info"><b>Quando a tela recusa:</b> o número é inválido ou igual ao atual; uma linha antiga está sem identificação (corrija na planilha); ou a planilha não aceitou a alteração (nada muda; tente de novo).</div>
       `,
     },
     {
@@ -347,17 +363,18 @@ const BGL_CRM_AJUDA = {
         <p>A mesma mãe aparece em <b>duas fichas</b>? Acontece quando o número foi escrito com e sem o 9º dígito: a Alice cadastra uma ficha e a equipe, outra. No detalhe de uma delas, clique em <b>🔗 Unir a outra família</b>. O botão só aparece para quem a configuração autoriza (hoje, o Michel e a conta do estúdio).</p>
         <ol>
           <li>A tela procura sozinha pelo telefone da ficha aberta. Clique na <b>outra</b> ficha da lista (se ela não apareceu, mude o texto e clique em <b>Procurar</b>).</li>
-          <li>A tela mostra <b>✅ Fica</b> e <b>🗑️ Desaparece</b>. Por padrão fica a ficha da Alice (a que tem conversa do WhatsApp). O botão <b>⇄ Inverter</b> troca os papéis.</li>
+          <li>A tela mostra <b>✅ Fica</b> e <b>🗑️ Desaparece</b>. Por padrão fica a ficha da Alice (a que tem conversa do WhatsApp). O botão <b>⇄ Inverter</b> troca os papéis. A conversa do WhatsApp da ficha que desaparece não se perde: a ficha que fica a recebe ou, se já tem outra, guarda a dela como conversa anterior, e a Alice continua achando a família. A tela avisa quando isso acontece.</li>
           <li>Confira e clique em <b>🔗 Unir as famílias</b>. Nada muda antes desse clique.</li>
         </ol>
         <ul>
           <li><b>O que entra na ficha que fica:</b> agendamentos, bebês, mensagens enviadas, propostas e o histórico de quem mexeu. Se o bebê é o mesmo nas duas, os dados dele se completam.</li>
+          <li><b>De onde veio cada coisa:</b> no Histórico de alterações, a linha <b>Duas famílias unidas</b> diz de qual ficha a família veio: o nome do responsável, se era só conversa do WhatsApp ou tinha telefone, e quantos bebês, agendamentos e propostas ela tinha. O que veio dela aparece com a etiqueta <b>Migrado</b> no Histórico, nas Comunicações e nas Propostas <small>(desde a versão 3.61)</small>.</li>
           <li><b>O que vale:</b> nome, e-mail e "como chegou" da ficha que <b>fica</b>. Os da outra só entram se a que fica estiver com o campo vazio.</li>
           <li><b>Lead travado:</b> se qualquer uma das fichas estava travada, a união fica travada (a comissão não se perde).</li>
           <li><b>A planilha acompanha:</b> as linhas da ficha antiga ganham o telefone e os dados da ficha que fica, para a planilha não recriar a ficha antiga.</li>
           <li><b>Não dá para desfazer pela tela.</b> Confira antes de confirmar.</li>
         </ul>
-        <div class="aviso aviso-info"><b>Quando a tela recusa:</b> a ficha que desaparece tem conversa própria do WhatsApp (inverta); o mesmo bebê tem agendamento ativo nas duas (cancele ou reagende um deles antes); uma linha antiga está sem identificação; ou a planilha não aceitou a alteração (nada é unido; tente de novo).</div>
+        <div class="aviso aviso-info"><b>Quando a tela recusa:</b> a ficha que fica não tem telefone (inverta); o mesmo bebê tem agendamento ativo nas duas (cancele ou reagende um deles antes); uma linha antiga está sem identificação; ou a planilha não aceitou a alteração (nada é unido; tente de novo).</div>
       `,
     },
     {
@@ -391,7 +408,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários. Em <b>CRM</b>: Resumo e metas.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários. Em <b>CRM</b>: Resumo e metas e Avisos à equipe.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
@@ -400,6 +417,8 @@ const BGL_CRM_AJUDA = {
         <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
+        <h4>Avisos à equipe: quem recebe cada aviso</h4>
+        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. Digite o número com DDD. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -759,6 +778,25 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.61',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: botão 📞 Corrigir telefone, para o telefone digitado errado. Se o número já é de outra família, a tela pergunta se é a mesma e une as fichas. Por enquanto só em homologação (#663).',
+          'Aba ⚙️ Configuração: seção Avisos à equipe, com a lista de números de cada aviso (falha do PIX, atendimento humano, aceite online e pagamento do plano) (#666).',
+          'Unir famílias: o Histórico de alterações diz de qual ficha a família veio, e o que veio dela ganha a etiqueta Migrado no Histórico, nas Comunicações e nas Propostas (#662).',
+        ],
+        alterado: [
+          'Unir famílias: a ficha que desaparece pode ter conversa do WhatsApp própria. A ficha que fica recebe a conversa ou a guarda como anterior, e a Alice continua achando a família (#665).',
+          'Unir famílias em homologação: vale para qualquer família, não só as de teste (#664).',
+        ],
+        corrigido: [
+          'Detalhe do lead: o ➕ Agendar abre direto no formulário, sem mostrar a busca antes (#661).',
+        ],
+        removido: [],
+      },
+    },
     {
       versao: '3.59',
       data: '2026-12-13',
