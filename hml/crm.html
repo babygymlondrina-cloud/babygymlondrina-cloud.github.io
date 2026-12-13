@@ -4364,6 +4364,9 @@
         // Mês navegado na aba Mês (`YYYY-MM`); `null` = ainda não visitada,
         // resolve para o mês corrente na primeira leitura (`CrmController`).
         let _mesReferencia = null;
+        // Mês escolhido na aba Resumo (`YYYY-MM`, #692), independente do da aba Mês; `null` = o
+        // mês corrente (acompanha a virada do mês com a tela aberta).
+        let _resumoMes = null;
         // Filtros de estado ATIVOS na aba Mês — client-side, sobre os itens já
         // carregados (não refaz a chamada). Combináveis: com mais de um
         // ativo, o item só entra se casar com TODOS (AND), não com qualquer
@@ -4445,6 +4448,10 @@
             getMesReferencia: () => _mesReferencia,
             setMesReferencia: (v) => {
               _mesReferencia = v;
+            },
+            getResumoMes: () => _resumoMes,
+            setResumoMes: (v) => {
+              _resumoMes = v;
             },
             getMesFiltros: () => _mesFiltros,
             toggleMesFiltro: (id) => {
@@ -9204,14 +9211,24 @@
           return nome.charAt(0).toUpperCase() + nome.slice(1) + ' de ' + ano;
         }
 
-        function _navegacao(anoMes) {
+        /**
+         * Cabeçalho ◀ Mês ▶. A aba Resumo usa o mesmo (#692), com o atributo `data-resumo-nav` e o ▶
+         * desligado no mês corrente.
+         */
+        function _navegacao(anoMes, atributo = 'data-mes-nav', seguinteDesligado = false) {
           return (
             '<div class="mes-nav">' +
-            '<button type="button" class="btn-acao" data-mes-nav="anterior" aria-label="Mês anterior">◀</button>' +
+            '<button type="button" class="btn-acao" ' +
+            atributo +
+            '="anterior" aria-label="Mês anterior">◀</button>' +
             '<strong>' +
             esc(_rotuloMes(anoMes)) +
             '</strong>' +
-            '<button type="button" class="btn-acao" data-mes-nav="seguinte" aria-label="Mês seguinte">▶</button>' +
+            '<button type="button" class="btn-acao" ' +
+            atributo +
+            '="seguinte" aria-label="Mês seguinte"' +
+            (seguinteDesligado ? ' disabled' : '') +
+            '>▶</button>' +
             '</div>'
           );
         }
@@ -9270,7 +9287,7 @@
           return _navegacao(anoMes) + _filtros(itens, ativos) + corpo;
         }
 
-        return { render, rotuloMes: _rotuloMes };
+        return { render, rotuloMes: _rotuloMes, navegacao: _navegacao };
       })();
 
       // ─── FriosRenderer ───────────────────────────────────────────────────
@@ -9560,7 +9577,7 @@
           );
         }
 
-        function _card(ind, atual, anterior, fechados, configResumo) {
+        function _card(ind, atual, anterior, fechados, configResumo, rotuloAtual) {
           const campo = ind.id;
           const media = _media(fechados, campo);
           const valorMeta = meta(ind, configResumo);
@@ -9573,7 +9590,7 @@
             '</h3><div class="resumo-nums">' +
             _bloco(
               'atual',
-              'Mês atual',
+              rotuloAtual,
               _valor(ind, atual && atual[campo]),
               _absolutos(ind, atual) +
                 _barra(ind, atual, valorMeta) +
@@ -9594,10 +9611,13 @@
           );
         }
 
-        /** Mês atual, anterior e os 6 fechados da média, a partir da resposta da `view=funil`. */
-        function _meses(resposta) {
+        /**
+         * Mês de referência, anterior e os 6 fechados da média, a partir da resposta da `view=funil`.
+         * A referência é o mês escolhido no cabeçalho (#692); sem escolha, o mês corrente.
+         */
+        function _meses(resposta, referencia) {
           const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
-          const corrente = Relogio.mesAtual();
+          const corrente = referencia || Relogio.mesAtual();
           const anteriorId = Relogio.mesSoma(corrente, -1);
           const porMes = new Map(meses.map((m) => [m && m.mes, m]));
           // Os 6 meses fechados mais recentes (o anterior ao corrente é o último deles).
@@ -9635,35 +9655,62 @@
           });
         }
 
+        /** Mês escolhido no cabeçalho da aba (#692); sem escolha, o mês corrente. */
+        function mesEscolhido() {
+          return CrmState.ui.getResumoMes() || Relogio.mesAtual();
+        }
+
         function render(resposta) {
-          const { corrente, anteriorId, idsMedia, atual, anterior, fechados } = _meses(resposta);
+          const escolhido = mesEscolhido();
+          const { corrente, anteriorId, idsMedia, atual, anterior, fechados } = _meses(
+            resposta,
+            escolhido,
+          );
           const configResumo = (resposta && resposta.configResumo) || null;
           const rotulo = MesRenderer.rotuloMes;
+          const ehCorrente = escolhido === Relogio.mesAtual();
 
           const legenda =
-            '<p class="resumo-legenda"><strong>Mês atual:</strong> ' +
+            '<p class="resumo-legenda"><strong>' +
+            (ehCorrente ? 'Mês atual' : 'Mês escolhido') +
+            ':</strong> ' +
             esc(rotulo(corrente)) +
-            ' (em andamento: parcial, sem comparação com o mês fechado) · <strong>Mês anterior:</strong> ' +
+            (ehCorrente ? ' (em andamento: parcial, sem comparação com o mês fechado)' : '') +
+            ' · <strong>Mês anterior:</strong> ' +
             esc(rotulo(anteriorId)) +
             ' · <strong>Média:</strong> os 6 meses fechados, de ' +
             esc(rotulo(idsMedia[0])) +
             ' a ' +
             esc(rotulo(idsMedia[idsMedia.length - 1])) +
-            ', sem o mês atual.</p>';
+            (ehCorrente ? ', sem o mês atual.</p>' : '.</p>');
 
           const grupo = (titulo, tipo) =>
             '<h2 class="secao-titulo">' +
             esc(titulo) +
             '</h2><div class="resumo-grade">' +
             INDICADORES.filter((i) => i.tipo === tipo)
-              .map((i) => _card(i, atual, anterior, fechados, configResumo))
+              .map((i) =>
+                _card(
+                  i,
+                  atual,
+                  anterior,
+                  fechados,
+                  configResumo,
+                  ehCorrente ? 'Mês atual' : 'Mês escolhido',
+                ),
+              )
               .join('') +
             '</div>';
 
-          return legenda + grupo('Volumes', CONTAGEM) + grupo('Conversões', CONVERSAO);
+          return (
+            MesRenderer.navegacao(escolhido, 'data-resumo-nav', ehCorrente) +
+            legenda +
+            grupo('Volumes', CONTAGEM) +
+            grupo('Conversões', CONVERSAO)
+          );
         }
 
-        return { render, janela, conversoesDoMes };
+        return { render, janela, conversoesDoMes, mesEscolhido };
       })();
 
       // ─── QuadroDoDia ─────────────────────────────────────────────────────
@@ -11553,7 +11600,8 @@
           }
           if (!dados || !dados.janela) return false;
           // Resumo: a janela é de MESES (`YYYY-MM`) e acaba no mês corrente; virou o mês com a tela aberta.
-          if (aba === ABA.RESUMO) return dados.janela.ate !== Relogio.mesAtual();
+          // Mês escolhido no passado (#692) não envelhece: só o mês corrente sem escolha acompanha a virada.
+          if (aba === ABA.RESUMO) return dados.janela.ate !== ResumoRenderer.mesEscolhido();
           return dados.janela.de !== janelaDaAba(aba).de;
         }
 
@@ -11573,7 +11621,7 @@
                 : aba === ABA.QUADRO
                   ? { view: VIEW.QUADRO }
                   : aba === ABA.RESUMO
-                    ? { view: VIEW.FUNIL, ...ResumoRenderer.janela(Relogio.mesAtual()) }
+                    ? { view: VIEW.FUNIL, ...ResumoRenderer.janela(ResumoRenderer.mesEscolhido()) }
                     : {
                         view: VIEW.AGENDA,
                         ...janelaDaAba(aba),
@@ -11649,6 +11697,21 @@
         function navegarMes(delta) {
           CrmState.ui.setMesReferencia(Relogio.mesSoma(mesReferenciaAtual(), delta));
           CrmState.dados.set(ABA.MES, null);
+          UIRenderer.render();
+          buscar();
+        }
+
+        /**
+         * ◀/▶ da aba Resumo (#692): mesmo cabeçalho da aba Mês, com estado próprio. O ▶ para no mês
+         * corrente (mês futuro não tem dado); voltar ao corrente guarda `null`, que acompanha a
+         * virada do mês. Descarta o cache antes de redesenhar, como `navegarMes`.
+         */
+        function navegarResumo(delta) {
+          const corrente = Relogio.mesAtual();
+          const alvo = Relogio.mesSoma(ResumoRenderer.mesEscolhido(), delta);
+          if (alvo > corrente) return;
+          CrmState.ui.setResumoMes(alvo === corrente ? null : alvo);
+          CrmState.dados.set(ABA.RESUMO, null);
           UIRenderer.render();
           buscar();
         }
@@ -11900,6 +11963,11 @@
             const navMes = e.target.closest('[data-mes-nav]');
             if (navMes) {
               navegarMes(navMes.dataset.mesNav === 'anterior' ? -1 : 1);
+              return;
+            }
+            const navResumo = e.target.closest('[data-resumo-nav]');
+            if (navResumo) {
+              navegarResumo(navResumo.dataset.resumoNav === 'anterior' ? -1 : 1);
               return;
             }
             const filtroMes = e.target.closest('[data-mes-filtro]');

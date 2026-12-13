@@ -458,6 +458,8 @@ const BGL_CRM_AJUDA = {
       desde: '3.45',
       html: `
         <p>A aba <b>📊 Resumo</b> mostra os indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA", mais a PE paga <small>(desde a versão 3.59)</small>. Ela só mostra números: não grava nada.</p>
+        <h4>Escolher o mês</h4>
+        <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
         <h4>O que cada cartão mostra</h4>
         <ul>
           <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>.</li>
@@ -471,6 +473,7 @@ const BGL_CRM_AJUDA = {
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
+          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês da véspera da PE, o dia da confirmação. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
           <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
           <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
           <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
@@ -778,6 +781,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.64',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo: o cabeçalho ◀ Mês ▶, igual ao da aba 📅 Mês, escolhe o mês dos cartões. O mês anterior e a média de 6 meses acompanham o mês escolhido (#692).',
+        ],
+        corrigido: [
+          'Aba 📊 Resumo: Planos fechados conta no mês em que o plano fechou, e não no mês da Primeira Experiência. Agendamentos confirmados (D-1) conta no mês da véspera da PE, o dia da confirmação (#679).',
+        ],
+      },
+    },
     {
       versao: '3.63',
       data: '2026-12-13',
