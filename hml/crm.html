@@ -539,10 +539,10 @@
         width: 11.4rem;
       }
       .tabela-compacta col.c-acoes {
-        width: 13.5rem;
+        width: 15.1rem;
       }
       .tabela-compacta.sem-reagendar col.c-acoes {
-        width: 11.9rem;
+        width: 13.5rem;
       }
       .tabela-compacta .cel-corte .badge {
         max-width: 100%;
@@ -573,12 +573,12 @@
          Sem o Reagendar liberado a coluna dele some (`sem-reagendar`). */
       .tabela-compacta .acoes {
         display: grid;
-        grid-template-columns: repeat(8, 1.5rem);
+        grid-template-columns: repeat(9, 1.5rem);
         gap: 0.1rem;
         margin-top: 0;
       }
       .tabela-compacta.sem-reagendar .acoes {
-        grid-template-columns: repeat(7, 1.5rem);
+        grid-template-columns: repeat(8, 1.5rem);
       }
       .tabela-compacta .acoes > * {
         grid-row: 1;
@@ -594,29 +594,33 @@
       .tabela-compacta .slot-icone[data-slot='fechou'] {
         grid-column: 3;
       }
-      .tabela-compacta [data-acao='proposta'] {
+      /* Desfazer com coluna própria (issue #669): desde que todo botão aparece em toda linha, ele não pode
+         mais dividir a coluna com o Reagendar. */
+      .tabela-compacta [data-acao='compareceu_desfeito'],
+      .tabela-compacta [data-acao='fechou_desfeito'] {
         grid-column: 4;
+      }
+      .tabela-compacta [data-acao='proposta'] {
+        grid-column: 5;
       }
       .tabela-compacta [data-acao='pe_paga'],
       .tabela-compacta [data-acao='pe_corrigir'] {
-        grid-column: 5;
-      }
-      .tabela-compacta [data-acao='reagendar'],
-      .tabela-compacta [data-acao='compareceu_desfeito'],
-      .tabela-compacta [data-acao='fechou_desfeito'] {
         grid-column: 6;
+      }
+      .tabela-compacta [data-acao='reagendar'] {
+        grid-column: 7;
       }
       .tabela-compacta [data-acao='cancelado'] {
-        grid-column: 7;
-      }
-      .tabela-compacta a.btn-icone {
         grid-column: 8;
       }
+      .tabela-compacta a.btn-icone {
+        grid-column: 9;
+      }
       .tabela-compacta.sem-reagendar [data-acao='cancelado'] {
-        grid-column: 6;
+        grid-column: 7;
       }
       .tabela-compacta.sem-reagendar a.btn-icone {
-        grid-column: 7;
+        grid-column: 8;
       }
       /* Rótulo curto ao lado do ícone (issue #641): só a partir de 1024px, com as ações em fluxo (abaixo). Entre
          600px e 1024px a tabela volta a só ícone, em colunas fixas; até 600px a linha vira cartão (issue #642). */
@@ -5669,6 +5673,8 @@
 
         /** Delegado a partir de `[data-acao]` — ver `CrmController.iniciar`. */
         function aoClicar(botao) {
+          // Botão no lugar fixo mas desabilitado (issue #669): o estado não permite, nada sai.
+          if (botao.disabled) return;
           const acao = botao.dataset.acao;
           const id = botao.dataset.id;
           const bebe = botao.dataset.bebe || '';
@@ -8769,8 +8775,11 @@
       function rotCurto(chave) {
         return '<span class="rot">' + esc(ROTULO_CURTO[chave] || '') + '</span>';
       }
-      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane, agendamento }) {
-        const texto = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
+      // `motivo` (issue #669): o estado não permite a ação. O botão fica no lugar, desabilitado, e o motivo
+      // vai para o `title` e o tooltip. Só UX: quem recusa continua sendo o servidor.
+      function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane, agendamento, motivo }) {
+        const nome = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
+        const texto = motivo ? nome + ': ' + motivo : nome;
         return (
           '<button type="button" class="btn-acao' +
           (icone ? ' btn-icone' : '') +
@@ -8783,7 +8792,9 @@
           (lane ? ' data-lane="' + esc(lane) + '"' : '') +
           (agendamento ? ' data-agendamento="' + esc(agendamento) + '"' : '') +
           (icone ? ' data-tip="' + esc(texto) + '" aria-label="' + esc(texto) + '"' : '') +
-          (pendente ? ' disabled' : '') +
+          // No modo compacto o tooltip próprio (`data-tip`) já leva o motivo: `title` junto mostraria dois.
+          (motivo && !icone ? ' title="' + esc(texto) + '"' : '') +
+          (pendente || motivo ? ' disabled' : '') +
           '>' +
           (icone
             ? '<span class="ico">' +
@@ -8899,6 +8910,18 @@
           );
         }
 
+        // Motivos do botão desabilitado (issue #669): aparecem no `title` e no tooltip.
+        const MOTIVO = {
+          FECHOU: 'já fechou',
+          PRESENCA: 'presença já marcada',
+          SEM_PRESENCA: 'marque a presença antes',
+          A_REMARCAR: 'falta a remarcar, use Reagendar',
+          NADA_A_DESFAZER: 'nada marcado para desfazer',
+          SEM_PERMISSAO: 'sem permissão para desfazer',
+          SEM_ID: 'agendamento sem identificador, use a planilha',
+          PE_MERCADO_PAGO: 'PE confirmada pelo Mercado Pago',
+        };
+
         /**
          * As ações de ESCRITA de uma linha (Presença, Fechou, Desfazer, Proposta, PE paga, Reagendar, Cancelar):
          * condições, flags, `agendamentoId` e permissões moram AQUI, e só aqui. A agenda (`_partesAcoes`) e a
@@ -8962,129 +8985,119 @@
               ),
             );
           }
+          // Lugares fixos (issue #669): com a flag de escrita ligada, Desfazer, Enviar proposta, PE paga,
+          // Reagendar e Cancelar aparecem SEMPRE, nesta ordem. O que o estado não permite fica desabilitado,
+          // com o motivo. Assim nenhum botão anda de lugar de uma linha para outra. Flag desligada esconde.
+          if (!escritaLigada) return partes;
+          const base = { id: item.id, bebe: item.bebe, agendamento: linha };
+          const pend = (acao) => AcoesController.estaPendente(acao, item.id, item.bebe);
+          const marcado = item.compareceu || item.fechou;
+          const motivoMarcado = item.fechou ? MOTIVO.FECHOU : MOTIVO.PRESENCA;
+          // Desfazer (issue #398): UM lugar, que desfaz o último passo marcado — o Fechou primeiro, depois a
+          // presença (o servidor recusa com 409 a presença com o Fechou de pé). Só a quem a configuração
+          // `config_servidor/crm` autoriza (`GET /permissoes`); sem a permissão fica cinza (decisão do
+          // Michel, #669). Só com `agendamentoId`: sem a identidade da linha o write-back não a acha e a
+          // próxima sincronização da planilha devolveria a marca.
+          const acaoDesfazer = item.fechou ? 'fechou_desfeito' : 'compareceu_desfeito';
+          partes.push(
+            botaoAcao(
+              acaoDesfazer,
+              item.fechou
+                ? '↩️ Desfazer fechou'
+                : item.compareceu
+                  ? '↩️ Desfazer presença'
+                  : '↩️ Desfazer',
+              {
+                ...base,
+                icone: ic(acaoDesfazer),
+                // Enquanto o "marcar" ainda está no ar o desfazer espera: senão ele chega antes,
+                // vira no-op, e a marca grava depois (issue #486).
+                pendente: item.fechou
+                  ? pend('fechou') || pend('fechou_desfeito')
+                  : pend('compareceu') || pend('compareceu_desfeito'),
+                motivo: item.aRemarcar
+                  ? MOTIVO.A_REMARCAR
+                  : !marcado
+                    ? MOTIVO.NADA_A_DESFAZER
+                    : !item.agendamentoId
+                      ? MOTIVO.SEM_ID
+                      : !CrmState.permissoes.podeDesfazer()
+                        ? MOTIVO.SEM_PERMISSAO
+                        : undefined,
+              },
+            ),
+          );
           // Depois da presença e antes do Fechou, a proposta continua a um
           // clique: o diálogo de presença só abre uma vez (o botão some ao
           // marcar), e "Editar a proposta" ou um erro na proposta padrão não
           // podem deixar a equipe sem como enviar a proposta pelo CRM.
-          // Desfazer (issue #398): só a quem a configuração `config_servidor/crm` autoriza (`GET /permissoes`)
-          // e só com `agendamentoId` — sem a identidade da linha o write-back não a acha e a próxima
-          // sincronização da planilha devolveria a marca. Presença só se desfaz com o Fechou já
-          // desfeito (o servidor recusa com 409 também).
-          const podeDesfazer =
-            escritaPlena && item.agendamentoId && CrmState.permissoes.podeDesfazer();
-          if (podeDesfazer && item.compareceu && !item.fechou) {
-            partes.push(
-              botaoAcao('compareceu_desfeito', '↩️ Desfazer presença', {
-                icone: ic('compareceu_desfeito'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                // Enquanto o "marcar" ainda está no ar o desfazer espera: senão ele chega antes,
-                // vira no-op, e a marca grava depois (issue #486).
-                pendente:
-                  AcoesController.estaPendente('compareceu', item.id, item.bebe) ||
-                  AcoesController.estaPendente('compareceu_desfeito', item.id, item.bebe),
-              }),
-            );
-          }
-          if (podeDesfazer && item.fechou) {
-            partes.push(
-              botaoAcao('fechou_desfeito', '↩️ Desfazer fechou', {
-                icone: ic('fechou_desfeito'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                pendente:
-                  AcoesController.estaPendente('fechou', item.id, item.bebe) ||
-                  AcoesController.estaPendente('fechou_desfeito', item.id, item.bebe),
-              }),
-            );
-          }
-          if (escritaPlena && item.compareceu && !item.fechou) {
-            partes.push(
-              botaoAcao('proposta', '📤 Enviar proposta', {
-                icone: ic('proposta'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                pendente: AcoesController.estaPendente('proposta', item.id, item.bebe),
-              }),
-            );
-          }
-          // PE paga à mão (issue #397): some quando a PE já consta como paga. Fica
-          // mesmo com PIX do Make pendente ("PIX gerado") — é justamente o caso
-          // da família que pagou por fora; o diálogo avisa do PIX ainda vivo.
-          // Só com `agendamentoId`: sem a identidade da linha o write-back não
-          // tem onde escrever, e a próxima sincronização da planilha (que ainda
-          // é mestre) devolveria a PE ao estado antigo — mesmo critério da
-          // anotação pós-PE. Agendamento sem UUID se marca direto na planilha.
-          if (
-            escritaLigada &&
-            item.agendamentoId &&
-            item.pagamentoPE !== BGL_CONST.CRM.PAGAMENTO_PE.PAGO
-          ) {
-            partes.push(
-              botaoAcao('pe_paga', '💰 Marcar PE paga', {
-                icone: ic('pe_paga'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
-              }),
-            );
-          }
-          // Corrigir PE já marcada paga (issue #488): valor digitado errado não manda mais a equipe de volta
-          // para a planilha. Só PE que o Mercado Pago NÃO confirmou (o servidor também recusa essa com 409) e
-          // só com `agendamentoId`, pelo mesmo motivo do 💰: sem a identidade da linha o repost desfaz.
-          if (
-            escritaLigada &&
-            item.agendamentoId &&
-            item.peCorrigivel &&
-            item.pagamentoPE === BGL_CONST.CRM.PAGAMENTO_PE.PAGO
-          ) {
+          partes.push(
+            botaoAcao('proposta', '📤 Enviar proposta', {
+              ...base,
+              icone: ic('proposta'),
+              pendente: pend('proposta'),
+              motivo: item.aRemarcar
+                ? MOTIVO.A_REMARCAR
+                : item.fechou
+                  ? MOTIVO.FECHOU
+                  : !item.compareceu
+                    ? MOTIVO.SEM_PRESENCA
+                    : undefined,
+            }),
+          );
+          // PE paga à mão (issue #397) e Corrigir PE paga (issue #488) dividem um lugar: um ou outro,
+          // conforme a PE. O 💰 fica mesmo com PIX do Make pendente ("PIX gerado") — é justamente o caso
+          // da família que pagou por fora; o diálogo avisa do PIX ainda vivo. O ✏️ só vale para PE que o
+          // Mercado Pago NÃO confirmou (o servidor também recusa essa com 409). Os dois só com
+          // `agendamentoId`: sem a identidade da linha o write-back não tem onde escrever, e a próxima
+          // sincronização da planilha (que ainda é mestre) devolveria a PE ao estado antigo — mesmo
+          // critério da anotação pós-PE. Agendamento sem UUID se marca direto na planilha.
+          if (item.pagamentoPE === BGL_CONST.CRM.PAGAMENTO_PE.PAGO) {
             partes.push(
               botaoAcao('pe_corrigir', '✏️ Corrigir PE paga', {
+                ...base,
                 icone: ic('pe_corrigir'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                pendente: AcoesController.estaPendente('pe_paga', item.id, item.bebe),
+                pendente: pend('pe_paga'),
+                motivo: !item.agendamentoId
+                  ? MOTIVO.SEM_ID
+                  : !item.peCorrigivel
+                    ? MOTIVO.PE_MERCADO_PAGO
+                    : undefined,
+              }),
+            );
+          } else {
+            partes.push(
+              botaoAcao('pe_paga', '💰 Marcar PE paga', {
+                ...base,
+                icone: ic('pe_paga'),
+                pendente: pend('pe_paga'),
+                motivo: !item.agendamentoId ? MOTIVO.SEM_ID : undefined,
               }),
             );
           }
           // Reagendar (issue #451): só enquanto o agendamento não aconteceu e tem identidade (a
-          // Function fecha a linha antiga pelo UUID). Flag de UI própria, separada da de escrita.
-          if (
-            escritaLigada &&
-            flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR_TELA) &&
-            item.agendamentoId &&
-            !item.compareceu &&
-            !item.fechou
-          ) {
+          // Function fecha a linha antiga pelo UUID). Flag de UI própria, separada da de escrita: com
+          // ela desligada o botão não aparece.
+          if (flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR_TELA)) {
             partes.push(
               botaoAcao('reagendar', '📅 Reagendar', {
+                ...base,
                 icone: ic('reagendar'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
                 pendente: ReagendarDialog.estaAberto(),
+                motivo: marcado ? motivoMarcado : !item.agendamentoId ? MOTIVO.SEM_ID : undefined,
               }),
             );
           }
-          // Quem já veio (presença marcada) ou já fechou não se cancela: o botão some
-          // (issue #467). O servidor aceita `cancelado` em qualquer agendamento, então a
-          // regra mora só na tela.
-          if (escritaPlena && !item.compareceu && !item.fechou) {
-            partes.push(
-              botaoAcao('cancelado', 'Cancelar', {
-                icone: ic('cancelado'),
-                id: item.id,
-                bebe: item.bebe,
-                agendamento: linha,
-                pendente: AcoesController.estaPendente('cancelado', item.id, item.bebe),
-              }),
-            );
-          }
+          // Quem já veio (presença marcada) ou já fechou não se cancela (issue #467). O servidor aceita
+          // `cancelado` em qualquer agendamento, então a regra mora só na tela.
+          partes.push(
+            botaoAcao('cancelado', 'Cancelar', {
+              ...base,
+              icone: ic('cancelado'),
+              pendente: pend('cancelado'),
+              motivo: item.aRemarcar ? MOTIVO.A_REMARCAR : marcado ? motivoMarcado : undefined,
+            }),
+          );
           return partes;
         }
 
@@ -11559,15 +11572,16 @@
         }
 
         /**
-         * Ações de escrita da linha — a MESMA montagem da agenda (`AgendaRenderer.partesDeEscrita`). Só
-         * os botões: os slots de leitura (Presença/Fechou) repetiriam os selos que a linha já mostra.
+         * Ações de escrita da linha — a MESMA montagem da agenda (`AgendaRenderer.partesDeEscrita`). Os
+         * slots de leitura (Presença/Fechou marcados) ficam junto dos botões (issue #669): sem eles o botão
+         * de marcar sumiria e os outros andariam de lugar. Sem botão nenhum (flag de escrita desligada), nada.
          */
         function _acoesDaLinha(item) {
           if (!item) return '';
-          const botoes = AgendaRenderer.partesDeEscrita(item, { compacta: false }).filter((h) =>
-            h.startsWith('<button'),
-          );
-          return botoes.length ? '<div class="acoes">' + botoes.join('') + '</div>' : '';
+          const partes = AgendaRenderer.partesDeEscrita(item, { compacta: false });
+          return partes.some((h) => h.startsWith('<button'))
+            ? '<div class="acoes">' + partes.join('') + '</div>'
+            : '';
         }
 
         function _agendamento(a, doc) {

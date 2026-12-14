@@ -136,9 +136,9 @@ const BGL_CRM_AJUDA = {
           <tbody>
             <tr><td><b>Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
             <tr><td><b>Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
-            <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Só aparece para quem tem a permissão e só em agendamento com identificação. Veja a seção "Desfazer presença e fechou".</td></tr>
+            <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Fica sempre no mesmo lugar e só funciona para quem tem a permissão e em agendamento com identificação; nos outros casos fica desabilitado. Veja a seção "Desfazer presença e fechou".</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Fica no topo da tela, ao lado de ↻ Atualizar, e só aparece quando o Michel libera. Cria a Primeira Experiência de uma família e a linha na planilha. Veja a seção "Agendar uma Primeira Experiência".</td></tr>
-            <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo, e some quando a PE já consta como paga. Veja a seção "Marcar a PE como paga à mão".</td></tr>
+            <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo. Quando a PE já consta como paga, o mesmo lugar mostra o <b>✏️ Corrigir</b>. Veja a seção "Marcar a PE como paga à mão".</td></tr>
             <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer.</td></tr>
             <tr><td><b>📄 Proposta</b></td><td>Só na faixa "Já passou". Abre o detalhe do lead, de onde sai a proposta.</td></tr>
             <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel). Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
@@ -146,7 +146,8 @@ const BGL_CRM_AJUDA = {
           </tbody>
         </table></div>
         <p>Cada clique aparece na tela <b>na hora</b>, antes de a planilha confirmar. O botão fica desabilitado enquanto o pedido está no ar, o que evita clique duplo. Se algo falhar (sem internet, sessão expirada), a tela desfaz o que mostrou e avisa em vermelho: clique de novo.</p>
-        <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só aparece</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
+        <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só funciona</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
+        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, nesta ordem: Presença, Fechou, ↩️ Desfazer, 📤 Proposta, 💰 PE paga (ou ✏️ Corrigir), 📅 Reagendar e Cancelar. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
       `,
     },
     {
@@ -308,9 +309,9 @@ const BGL_CRM_AJUDA = {
       titulo: 'Desfazer presença e fechou',
       desde: '3.37',
       html: `
-        <p>Marcou presença ou fechou no agendamento errado? Quem tem a permissão vê, ao lado do selo "✓ Presença" ou "✓ Fechou", o botão <b>↩️ Desfazer presença</b> ou <b>↩️ Desfazer fechou</b>. Quem <b>não</b> tem a permissão não vê o botão: peça ao Michel, que define quem pode.</p>
+        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica logo depois do selo "✓ Fechou" e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
         <ul>
-          <li>O botão só aparece em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
+          <li>O botão só funciona em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
           <li>Para desfazer a presença de quem já fechou, <b>desfaça o Fechou primeiro</b>: não existe fechou sem presença.</li>
           <li>A tela pede confirmação e diz o que <b>não</b> volta. Ao confirmar, a marca some do CRM e a célula da planilha (V ou X) é desmarcada. Fica registrado quem desfez e quando, no histórico de alterações do lead.</li>
         </ul>
@@ -804,6 +805,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.71',
+      data: '2026-12-14',
+      mudancas: {
+        alterado: [
+          'Os botões de ação de cada linha ficam sempre no mesmo lugar (Painel, Semana, Mês e detalhe do lead). O botão que não vale para aquela linha fica apagado, e o motivo aparece ao passar o mouse. O ↩️ Desfazer sem permissão também fica apagado, em vez de sumir (#669).',
+        ],
+      },
+    },
     {
       versao: '3.70',
       data: '2026-12-14',
