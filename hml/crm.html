@@ -9920,9 +9920,9 @@
           return n === 1 ? '1 dia' : n + ' dias';
         }
 
-        /** `fechado` é terminal: não envelhece (o card recém-movido para lá ainda leva o valor antigo). */
+        /** Todas as lanes envelhecem; no Fechado a idade conta do dia do Fechou (#701). */
         function _envelhece(c) {
-          return c.lane !== LANE.FECHADO && !!ROTULO_ENV[c.envelhecimento];
+          return !!ROTULO_ENV[c.envelhecimento];
         }
 
         function _envelhecimento(c) {
@@ -10042,14 +10042,19 @@
               '</span>';
           }
           const notas = [
-            'Dias contados do contato ou do agendamento (agendamento futuro é ' +
+            'Dias contados do contato, do agendamento ou do Fechou (agendamento futuro é ' +
               ROTULO_ENV[ENV.FRESCO] +
               ').',
           ];
           if (Number.isFinite(resposta && resposta.janelaFechadosDias)) {
-            notas.push('Fechado mostra os últimos ' + resposta.janelaFechadosDias + ' dias.');
+            notas.push(
+              'Fechado mostra os últimos ' +
+                resposta.janelaFechadosDias +
+                ' dias, então fica vazio com ' +
+                ROTULO_ENV[ENV.VENCIDO] +
+                '.',
+            );
           }
-          notas.push('Fechado não tem idade, então fica vazio com filtro de idade.');
           html += ' <span class="quadro-nota">' + notas.join(' ') + '</span>';
           if (escrita) {
             html +=
@@ -10136,6 +10141,7 @@
       const QuadroController = (function () {
         const LANE = BGL_CONST.CRM.LANE;
         const ORDEM = Object.values(LANE);
+        const ENV = BGL_CONST.CRM.ENVELHECIMENTO;
         // O quadro só arrasta onde as lanes estão lado a lado; no celular elas empilham.
         const MQ_ARRASTAR = '(min-width: 720px)';
         let _arrastando = null;
@@ -10160,6 +10166,22 @@
           if (!de || !para) return;
           de.itens = de.itens.filter((c) => c !== card);
           de.total = de.itens.length;
+          // Fechou agora: o card conta do dia de hoje (#701), como o servidor contará. O desfazer
+          // de um erro devolve a idade que o card tinha.
+          if (destino === LANE.FECHADO) {
+            card._idadeAntes = {
+              desde: card.desde,
+              dias: card.dias,
+              envelhecimento: card.envelhecimento,
+            };
+            const dados = CrmState.dados.get(ABA.QUADRO);
+            card.desde = (dados && dados.hoje) || card.desde;
+            card.dias = 0;
+            card.envelhecimento = ENV.FRESCO;
+          } else if (card._idadeAntes) {
+            Object.assign(card, card._idadeAntes);
+            delete card._idadeAntes;
+          }
           card.lane = destino;
           para.itens.push(card);
           _ordenar(destino, para.itens);

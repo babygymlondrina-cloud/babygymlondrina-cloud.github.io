@@ -507,13 +507,13 @@ const BGL_CRM_AJUDA = {
           <li><b>Contato</b>: a família já falou com a gente e ainda não tem agendamento. O card sai daqui quando o agendamento é criado.</li>
           <li><b>Agendado</b>: tem agendamento e a presença ainda não foi marcada. A data futura é normal: o card só "envelhece" depois que a data passa.</li>
           <li><b>Compareceu</b>: a presença foi marcada e o fechou ainda não.</li>
-          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só os últimos 30 dias, porque o quadro é o funil aberto.</li>
+          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só quem fechou nos últimos 30 dias, porque o quadro é o funil aberto.</li>
         </ul>
         <h4>O card</h4>
         <ul>
           <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
-          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios, e a legenda acima do quadro mostra esses dias. O texto da idade no card só aparece com o botão <b>Todos</b>: com Quente, Esfriando ou Frio ele repetiria o filtro, e só a borda colorida do card fica. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
-          <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado fica vazia, porque fechado não envelhece.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios, e a legenda acima do quadro mostra esses dias. O texto da idade no card só aparece com o botão <b>Todos</b>: com Quente, Esfriando ou Frio ele repetiria o filtro, e só a borda colorida do card fica. Na coluna Contato conta desde o primeiro contato; em Agendado e Compareceu, desde a data do agendamento; em Fechado, desde o dia em que o Fechou foi marcado (sem esse dia, desde a data da PE) <small>(desde a versão 3.67)</small>.</li>
+          <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado mostra quem fechou naquela faixa: <b>Quente</b> fechou há menos de 15 dias e <b>Esfriando</b> de 15 a 30 dias. Com <b>Frio</b>, a coluna Fechado fica vazia, porque só mostra os últimos 30 dias.</li>
           <li>Clique no nome para abrir o detalhe da família.</li>
           <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
         </ul>
@@ -781,6 +781,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.67',
+      data: '2026-12-13',
+      mudancas: {
+        corrigido: [
+          'Aba 🗂️ Quadro: com o filtro Quente ou Esfriando ligado, a coluna Fechado mostra quem fechou naquela faixa, contando do dia do Fechou. Antes ela ficava sempre vazia (#701).',
+        ],
+      },
+    },
     {
       versao: '3.66',
       data: '2026-12-13',
