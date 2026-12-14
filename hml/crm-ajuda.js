@@ -419,6 +419,7 @@ const BGL_CRM_AJUDA = {
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
         <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. Número sem DDD ou com dígitos a menos, o Salvar recusa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status às 10h e às 17h e a lista dos agendamentos de amanhã às 18h. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -781,6 +782,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.68',
+      data: '2026-12-14',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, Avisos à equipe: as listas Resumo da agenda e lista de amanhã, e Confirmação D-1 ou pesquisa que não saiu. Elas recebem as mensagens da rotina automática que vai substituir o cenário do Make (#422).',
+        ],
+      },
+    },
     {
       versao: '3.67',
       data: '2026-12-13',

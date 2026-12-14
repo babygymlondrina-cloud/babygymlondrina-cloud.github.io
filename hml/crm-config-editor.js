@@ -419,6 +419,22 @@ const CrmConfigEditor = (function () {
           itens: 'telefone',
           novo: () => '',
         },
+        {
+          caminho: 'agendaEquipe',
+          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h) (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
+        },
+        {
+          caminho: 'falhaRotina',
+          rotulo: 'Confirmação D-1 ou pesquisa que não saiu (números com DDD)',
+          tipo: 'lista',
+          rotuloItem: 'Número',
+          itens: 'texto',
+          novo: () => '',
+        },
       ],
     },
   ];
