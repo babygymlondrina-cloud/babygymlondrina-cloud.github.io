@@ -11,8 +11,8 @@
 const BGL_CONFIG = {
   // Ambiente: 'prod' em produção, 'hml' injetado pelo CI no deploy de homologação
   env: 'hml',
-  deployVersion: '6b8545e', // substituído pelo CI: hash curto do commit
-  deployAt: '2026-12-13T23:31:46Z', // substituído pelo CI: ISO timestamp do deploy
+  deployVersion: 'a4df43e', // substituído pelo CI: hash curto do commit
+  deployAt: '2026-12-14T01:16:41Z', // substituído pelo CI: ISO timestamp do deploy
 
   // Google Analytics 4
   gaId: 'G-QPB21Y8RKP',

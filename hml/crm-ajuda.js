@@ -782,6 +782,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.65',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'A Alice pode registrar o primeiro contato de uma família e a confirmação do agendamento direto no CRM, sem o add-on da planilha. A família aparece na lista e o agendamento muda para confirmado do mesmo jeito. Por enquanto só em homologação (#531).',
+        ],
+      },
+    },
+    {
       versao: '3.64',
       data: '2026-12-13',
       mudancas: {
