@@ -461,9 +461,31 @@ const BGL_CRM_AJUDA = {
         <p>A aba <b>📊 Resumo</b> mostra os indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA", mais a PE paga <small>(desde a versão 3.59)</small>. Ela só mostra números: não grava nada.</p>
         <h4>Escolher o mês</h4>
         <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
+        <h4>Dados e Gráfico</h4>
+        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos 8 meses até o mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <ul>
+          <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
+          <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
+          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li>O mês em andamento aparece <b>vazado</b> (ponto vazio ou coluna clara) e com o selo parcial. Mês sem número não tem ponto: a linha fica interrompida.</li>
+          <li>Clique em <b>Ver os números em tabela</b> para ver todos os números do gráfico numa tabela.</li>
+        </ul>
+        <h4>Tendência do mês em andamento</h4>
+        <p><small>(desde a versão 3.69)</small> No mês de hoje, os cartões mostram se o mês vai bem ou precisa de atenção. O funil muda com a época do ano. Por isso a comparação usa duas referências: o <b>mês anterior</b> e o <b>mesmo mês do ano passado</b>, sempre <b>até o mesmo dia</b>. Exemplo: no dia 14 de dezembro, a comparação é com 1 a 14 de novembro e com 1 a 14 de dezembro do ano passado.</p>
+        <ul>
+          <li><b>Pelo funil</b> (conversões): quantos o funil espera nesta etapa, a partir do que já aconteceu na etapa anterior, com a taxa de cada referência até o mesmo dia. Exemplo: 120 leads em aberto × 4,3% = 5 agendamentos esperados. A linha mostra o real e o esperado de cada referência.</li>
+          <li><b>Até hoje</b> (volumes): o número do mês até hoje, ao lado do número de cada referência no mesmo dia.</li>
+          <li><b>Previsão do mês</b> (leads, confirmados, comparecimentos e planos fechados): quanto o mês vai ter no fim, se continuar no mesmo ritmo, ao lado do total de cada referência. A previsão só aparece a partir do dia do mês configurado na aba ⚙️.</li>
+          <li><b>▲ verde</b> = acima da referência. <b>=</b> = igual. <b>▼ vermelha</b> = abaixo: é a etapa que precisa de atenção.</li>
+          <li><b>Pouco volume</b>: a referência é menor que o mínimo configurado na aba ⚙️, e a comparação ainda não diz nada.</li>
+          <li>Os dois limites (o mínimo do "pouco volume" e o dia em que a previsão começa) moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>, grupo <b>Tendência do mês</b>. Sem eles, a tendência não aparece.</li>
+          <li>As Primeiras Experiências agendadas não têm previsão, porque já contam as PEs marcadas para os próximos dias.</li>
+          <li>Antes de 16/04/2026 a Primeira Experiência era gratuita. Por isso a referência desse período não aparece em Agendamento → PE paga.</li>
+          <li>O quadro do dia mostra a mesma linha "Pelo funil" em cada conversão.</li>
+        </ul>
         <h4>O que cada cartão mostra</h4>
         <ul>
-          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>.</li>
+          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>. Abaixo do selo aparece a tendência do mês, descrita abaixo <small>(desde a versão 3.69)</small>.</li>
           <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
           <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
           <li><b>Meta</b>: aparece só nas conversões que têm meta na aba ⚙️ Configuração, seção <b>Resumo e metas</b> <small>(desde a versão 3.59)</small>. Conversão sem meta e volumes não mostram meta nem barra. Sem a seção preenchida, nenhuma meta aparece.</li>
@@ -486,7 +508,7 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li>Abaixo do quadro aparece uma mensagem de incentivo: <b>meta batida</b>, <b>quase lá</b> (dentro da margem da meta) ou <b>mês em andamento</b>.</li>
           <li>O quadro abre uma vez por dia em cada navegador. Feche no <b>Fechar</b> ou abra a aba inteira no <b>Ver o Resumo completo</b>.</li>
-          <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre.</li>
+          <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre. A linha "Pelo funil" também precisa do grupo <b>Tendência do mês</b> da mesma seção.</li>
         </ul>
         <h4>Como ler os números</h4>
         <ul>
@@ -782,6 +804,17 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.69',
+      data: '2026-12-14',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo: subabas 📋 Dados e 📈 Gráfico. O gráfico mostra os 8 meses até o mês escolhido: as conversões em linhas, com a meta tracejada quando só uma está ligada, e um volume por vez em colunas. Passe o mouse ou use Tab nos meses para ver os números (#699).',
+          'Aba 📊 Resumo e quadro do dia: tendência do mês em andamento. A comparação é com o mês anterior e com o mesmo mês do ano passado, até o mesmo dia, porque o funil muda com a época do ano. Cada conversão mostra quantos o funil espera pela etapa anterior e o número real. Os volumes mostram o número até hoje e a previsão do mês. ▲ verde está acima e ▼ vermelha precisa de atenção (#703).',
+          'Aba ⚙️ Configuração: grupo Tendência do mês na seção Resumo e metas, com o mínimo do "pouco volume" e o dia em que a previsão do mês começa. Sem eles, a tendência não aparece (#703).',
+        ],
+      },
+    },
     {
       versao: '3.68',
       data: '2026-12-14',

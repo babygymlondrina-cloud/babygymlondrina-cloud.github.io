@@ -365,6 +365,25 @@ const CrmConfigEditor = (function () {
           tipo: 'numero',
         },
         {
+          // Limites de leitura da tendência do mês (#703). Sem eles, a tendência não aparece.
+          caminho: 'tendencia',
+          rotulo: 'Tendência do mês',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'esperadoMinimo',
+              rotulo:
+                'Mínimo para comparar: abaixo dele (no volume da referência ou no esperado pelo funil), mostra "pouco volume"',
+              tipo: 'numero',
+            },
+            {
+              caminho: 'diaMinimo',
+              rotulo: 'Dia do mês em que a previsão do mês começa a aparecer',
+              tipo: 'numero',
+            },
+          ],
+        },
+        {
           caminho: 'incentivo',
           rotulo: 'Textos do quadro do dia',
           tipo: 'grupo',

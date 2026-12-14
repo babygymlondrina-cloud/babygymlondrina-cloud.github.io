@@ -60,6 +60,13 @@
         --shadow-lg: 0 24px 64px rgba(0, 0, 0, 0.22);
         --radius: 20px;
         --radius-sm: 12px;
+        /* Séries do gráfico do Resumo (#699): paleta de referência da skill dataviz, validada
+           sobre fundo branco (CVD adjacente ≥ 11,8). Contraste < 3:1 compensado por rótulo e tabela. */
+        --serie-1: #257de0;
+        --serie-2: #f47230;
+        --serie-3: #00b894;
+        --serie-4: #f2a600;
+        --serie-5: #ee7fac;
       }
       * {
         box-sizing: border-box;
@@ -1221,12 +1228,267 @@
       .resumo-num[data-col='meta'] .resumo-valor {
         color: var(--purple);
       }
+      /* Tendência do mês em andamento (issue #703): números do servidor, sem conta na tela. */
+      .resumo-tend {
+        display: block;
+        margin-top: 0.25rem;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--neutral);
+      }
+      .resumo-tend-ref[data-situacao='acima'] {
+        color: var(--ok);
+      }
+      .resumo-tend-ref[data-situacao='abaixo'] {
+        color: var(--danger);
+      }
       @media (min-width: 720px) {
         .resumo-grade {
           grid-template-columns: repeat(2, minmax(0, 1fr));
         }
         .resumo-nums {
           grid-template-columns: repeat(3, minmax(0, 1fr));
+        }
+      }
+      /* ─── RESUMO: subabas e gráfico (issue #699) ─── */
+      .resumo-subabas {
+        display: inline-flex;
+        gap: 0.25rem;
+        padding: 0.2rem;
+        margin-bottom: 0.7rem;
+        border-radius: 999px;
+        background: var(--tint-purple);
+      }
+      .resumo-subaba {
+        border: none;
+        background: transparent;
+        border-radius: 999px;
+        padding: 0.35rem 0.9rem;
+        font: inherit;
+        font-size: 0.82rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        cursor: pointer;
+      }
+      .resumo-subaba[aria-pressed='true'] {
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+      }
+      .graf-grade-cards {
+        display: grid;
+        grid-template-columns: 1fr;
+        gap: 0.7rem;
+      }
+      .graf-card {
+        position: relative;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        padding: 0.7rem 0.8rem;
+        min-width: 0;
+      }
+      .graf-card h3 {
+        font-size: 0.9rem;
+        font-weight: 800;
+        color: var(--purple-dark);
+        margin-bottom: 0.3rem;
+      }
+      .graf-ajuda {
+        font-size: 0.72rem;
+        color: var(--text-light);
+        margin-bottom: 0.4rem;
+      }
+      .graf-chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.3rem;
+        margin-bottom: 0.4rem;
+      }
+      .graf-chip {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 0.2rem 0.6rem;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 600;
+        color: var(--text-light);
+        cursor: pointer;
+      }
+      .graf-chip[aria-pressed='true'] {
+        border-color: var(--purple);
+        background: var(--tint-purple);
+        color: var(--text);
+      }
+      .graf-chip[aria-pressed='false'] .graf-chave {
+        opacity: 0.35;
+      }
+      .graf-chave {
+        display: inline-block;
+        width: 14px;
+        height: 3px;
+        border-radius: 2px;
+        background: var(--cor);
+        flex: none;
+      }
+      .graf-svg {
+        display: block;
+        width: 100%;
+        height: auto;
+        overflow: visible;
+        font-family: 'Outfit', sans-serif;
+      }
+      .graf-faixa {
+        fill: var(--tint-purple);
+      }
+      .graf-grade {
+        stroke: var(--line);
+        stroke-width: 1;
+      }
+      .graf-eixo {
+        fill: var(--text-light);
+        font-size: 11px;
+        font-variant-numeric: tabular-nums;
+      }
+      .graf-eixo-escolhido {
+        fill: var(--purple-dark);
+        font-weight: 800;
+      }
+      .graf-linha {
+        fill: none;
+        stroke: var(--cor);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+      }
+      .graf-ponto {
+        fill: var(--cor);
+        stroke: var(--surface);
+        stroke-width: 2;
+      }
+      .graf-ponto-parcial {
+        fill: var(--surface);
+        stroke: var(--cor);
+      }
+      .graf-meta {
+        stroke: var(--text-light);
+        stroke-width: 1.5;
+        stroke-dasharray: 6 4;
+      }
+      .graf-meta-rotulo,
+      .graf-rotulo {
+        fill: var(--text);
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .graf-coluna {
+        fill: var(--purple);
+        transition: fill 0.15s;
+      }
+      .graf-coluna-parcial {
+        fill: var(--tint-purple-strong);
+        stroke: var(--purple);
+        stroke-width: 1;
+        stroke-dasharray: 3 2;
+      }
+      .graf-alvo {
+        fill: transparent;
+        cursor: crosshair;
+      }
+      .graf-mes {
+        outline: none;
+      }
+      .graf-mes:focus-visible .graf-alvo {
+        stroke: var(--purple);
+        stroke-width: 1.5;
+      }
+      .graf-cruz {
+        stroke: var(--text-light);
+        stroke-width: 1;
+        visibility: hidden;
+      }
+      .graf-mes-ativo .graf-cruz {
+        visibility: visible;
+      }
+      .graf-mes-ativo .graf-alvo {
+        fill: var(--tint-purple-soft);
+      }
+      .graf-dica {
+        position: absolute;
+        z-index: 2;
+        min-width: 12rem;
+        max-width: 18rem;
+        padding: 0.45rem 0.6rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        box-shadow: var(--shadow);
+        font-size: 0.74rem;
+        color: var(--text-light);
+        pointer-events: none;
+      }
+      .graf-dica-titulo {
+        display: block;
+        color: var(--purple-dark);
+        margin-bottom: 0.2rem;
+      }
+      .graf-dica-linha {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0 0.3rem;
+        margin-top: 0.15rem;
+      }
+      .graf-dica-linha .graf-chave {
+        align-self: center;
+      }
+      .graf-dica-linha b {
+        color: var(--text);
+        font-size: 0.85rem;
+      }
+      .graf-dica-linha small {
+        flex-basis: 100%;
+        padding-left: 1.2rem;
+        font-size: 0.66rem;
+      }
+      .graf-tabela {
+        margin-top: 0.7rem;
+        font-size: 0.78rem;
+      }
+      .graf-tabela summary {
+        cursor: pointer;
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
+      .graf-tabela-rolagem {
+        overflow-x: auto;
+        margin-top: 0.4rem;
+      }
+      .graf-tabela table {
+        border-collapse: collapse;
+        width: 100%;
+        font-variant-numeric: tabular-nums;
+      }
+      .graf-tabela th,
+      .graf-tabela td {
+        padding: 0.3rem 0.5rem;
+        border-bottom: 1px solid var(--line);
+        text-align: right;
+        white-space: nowrap;
+      }
+      .graf-tabela th[scope='row'],
+      .graf-tabela thead th:first-child {
+        text-align: left;
+      }
+      .graf-tabela-escolhido {
+        background: var(--tint-purple);
+      }
+      @media (min-width: 980px) {
+        .graf-grade-cards {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
         }
       }
       /* ─── ABA QUADRO (issue #255) ─── */
@@ -4375,6 +4637,12 @@
         // Mês escolhido na aba Resumo (`YYYY-MM`, #692), independente do da aba Mês; `null` = o
         // mês corrente (acompanha a virada do mês com a tela aberta).
         let _resumoMes = null;
+        // Subaba do Resumo (#699): 'dados' (os cartões) ou 'grafico'. Não refaz a chamada.
+        let _resumoVista = 'dados';
+        // Gráfico do Resumo (#699): conversões DESLIGADAS nos chips (vazio = todas ligadas) e o
+        // volume escolhido nas colunas.
+        const _resumoSeriesOcultas = new Set();
+        let _resumoVolume = 'leadsCaptados';
         // Filtros de estado ATIVOS na aba Mês — client-side, sobre os itens já
         // carregados (não refaz a chamada). Combináveis: com mais de um
         // ativo, o item só entra se casar com TODOS (AND), não com qualquer
@@ -4460,6 +4728,19 @@
             getResumoMes: () => _resumoMes,
             setResumoMes: (v) => {
               _resumoMes = v;
+            },
+            getResumoVista: () => _resumoVista,
+            setResumoVista: (v) => {
+              _resumoVista = v;
+            },
+            getResumoSeriesOcultas: () => _resumoSeriesOcultas,
+            toggleResumoSerie: (id) => {
+              if (_resumoSeriesOcultas.has(id)) _resumoSeriesOcultas.delete(id);
+              else _resumoSeriesOcultas.add(id);
+            },
+            getResumoVolume: () => _resumoVolume,
+            setResumoVolume: (v) => {
+              _resumoVolume = v;
             },
             getMesFiltros: () => _mesFiltros,
             toggleMesFiltro: (id) => {
@@ -9585,7 +9866,105 @@
           );
         }
 
-        function _card(ind, atual, anterior, fechados, configResumo, rotuloAtual) {
+        /** Seta e leitura de cada situação da tendência (#703). */
+        const SITUACAO_TEND = {
+          acima: ['▲', 'acima'],
+          no_esperado: ['=', 'igual'],
+          abaixo: ['▼', 'abaixo'],
+          pouco_volume: ['', 'pouco volume'],
+        };
+        /** As duas referências da tendência (#703), na ordem do servidor. */
+        const REFS_TEND = ['mesAnterior', 'anoAnterior'];
+        const MES_CURTO = [
+          'jan',
+          'fev',
+          'mar',
+          'abr',
+          'mai',
+          'jun',
+          'jul',
+          'ago',
+          'set',
+          'out',
+          'nov',
+          'dez',
+        ];
+
+        /** `2025-12` → `dez/25`. Fora do formato: o texto como veio. */
+        function _mesCurto(id) {
+          const m = /^(\d{4})-(\d{2})$/.exec(String(id || ''));
+          return m ? MES_CURTO[Number(m[2]) - 1] + '/' + m[1].slice(2) : String(id || '');
+        }
+
+        /** Uma referência da linha: "nov/26 ≈5,2 ▲", com a cor da situação. */
+        function _refTend(chave, t, texto, situacao) {
+          const s = SITUACAO_TEND[situacao];
+          const mes = _mesCurto(t.referencias && t.referencias[chave]);
+          const completo = mes + ' ' + texto + (s ? ' ' + (s[0] ? s[0] + ' ' : '') + s[1] : '');
+          return (
+            ' · <span class="resumo-tend-ref" data-ref="' +
+            chave +
+            '"' +
+            (s ? ' data-situacao="' + situacao + '"' : '') +
+            '>' +
+            esc(completo) +
+            '</span>'
+          );
+        }
+
+        function _linhaTend(classe, rotulo, refs) {
+          return (
+            '<span class="resumo-tend ' +
+            classe +
+            '"><span class="resumo-tend-rotulo">' +
+            esc(rotulo) +
+            '</span>' +
+            refs +
+            '</span>'
+          );
+        }
+
+        /**
+         * Linhas da tendência do mês em andamento (#703), só com os números do servidor
+         * (`resposta.tendencia`), contra o mês anterior e o mesmo mês do ano anterior, até o mesmo
+         * dia. Conversão: o real e o esperado pelo funil em cada referência. Volume: o real até hoje,
+         * a referência no mesmo dia e a previsão do fim do mês. Sem tendência: vazio.
+         */
+        function _tendencia(ind, t) {
+          if (!t) return '';
+          if (ind.tipo === CONVERSAO) {
+            const f = t.funil && t.funil[ind.id];
+            if (!f) return '';
+            const refs = REFS_TEND.filter((k) => f[k] && _num(f[k].esperado) !== null)
+              .map((k) => _refTend(k, t, 'esperado ≈' + _fmt(f[k].esperado, 1), f[k].situacao))
+              .join('');
+            return refs ? _linhaTend('resumo-tend-funil', 'Pelo funil: real ' + f.real, refs) : '';
+          }
+          const v = t.volumes && t.volumes[ind.id];
+          if (!v) return '';
+          const refs = REFS_TEND.filter((k) => v[k])
+            .map((k) => _refTend(k, t, String(v[k].noDia), v[k].situacao))
+            .join('');
+          const previsao =
+            _num(v.previsto) === null
+              ? ''
+              : _linhaTend(
+                  'resumo-tend-previsao',
+                  'Previsão do mês: ' + v.previsto,
+                  REFS_TEND.filter((k) => v[k])
+                    .map((k) => _refTend(k, t, 'teve ' + v[k].total, null))
+                    .join(''),
+                );
+          return _linhaTend('resumo-tend-volume', 'Até hoje: ' + v.real, refs) + previsao;
+        }
+
+        /** A tendência do servidor, só quando é do mês mostrado no cartão. */
+        function _tendenciaDe(resposta, atual) {
+          const t = resposta && resposta.tendencia;
+          return t && atual && atual.parcial === true && t.mes === atual.mes ? t : null;
+        }
+
+        function _card(ind, atual, anterior, fechados, configResumo, rotuloAtual, tend) {
           const campo = ind.id;
           const media = _media(fechados, campo);
           const valorMeta = meta(ind, configResumo);
@@ -9604,7 +9983,8 @@
                 _barra(ind, atual, valorMeta) +
                 // Mês em andamento (`parcial`, do servidor): marca "parcial" e não compara.
                 (atual && atual.parcial === true
-                  ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
+                  ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>' +
+                    _tendencia(ind, tend)
                   : _variacao(ind, atual && atual[campo], anterior && anterior[campo])),
             ) +
             _bloco(
@@ -9647,6 +10027,7 @@
          */
         function conversoesDoMes(resposta, configResumo) {
           const { atual, fechados } = _meses(resposta);
+          const tend = _tendenciaDe(resposta, atual);
           return INDICADORES.filter((i) => i.tipo === CONVERSAO).map((ind) => {
             const valorMeta = meta(ind, configResumo);
             const media = _media(fechados, ind.id);
@@ -9659,6 +10040,8 @@
               textoAtual: _valor(ind, atual && atual[ind.id]),
               textoMedia: _valor(ind, media, 2),
               textoMeta: valorMeta === null ? '—' : _fmt(valorMeta, 2) + '%',
+              // Tendência pelo funil (#703): a mesma linha do cartão, ou vazio.
+              tendenciaHtml: _tendencia(ind, tend),
             };
           });
         }
@@ -9675,6 +10058,7 @@
             escolhido,
           );
           const configResumo = (resposta && resposta.configResumo) || null;
+          const tend = _tendenciaDe(resposta, atual);
           const rotulo = MesRenderer.rotuloMes;
           const ehCorrente = escolhido === Relogio.mesAtual();
 
@@ -9683,7 +10067,9 @@
             (ehCorrente ? 'Mês atual' : 'Mês escolhido') +
             ':</strong> ' +
             esc(rotulo(corrente)) +
-            (ehCorrente ? ' (em andamento: parcial, sem comparação com o mês fechado)' : '') +
+            (ehCorrente
+              ? ' (em andamento: parcial; a tendência compara com o mês anterior e o mesmo mês do ano passado, até o mesmo dia)'
+              : '') +
             ' · <strong>Mês anterior:</strong> ' +
             esc(rotulo(anteriorId)) +
             ' · <strong>Média:</strong> os 6 meses fechados, de ' +
@@ -9705,20 +10091,624 @@
                   fechados,
                   configResumo,
                   ehCorrente ? 'Mês atual' : 'Mês escolhido',
+                  tend,
                 ),
               )
               .join('') +
             '</div>';
 
+          const vista = CrmState.ui.getResumoVista() === 'grafico' ? 'grafico' : 'dados';
           return (
             MesRenderer.navegacao(escolhido, 'data-resumo-nav', ehCorrente) +
-            legenda +
-            grupo('Volumes', CONTAGEM) +
-            grupo('Conversões', CONVERSAO)
+            _subabas(vista) +
+            (vista === 'grafico'
+              ? ResumoGrafico.render(resposta, escolhido, configResumo)
+              : legenda + grupo('Volumes', CONTAGEM) + grupo('Conversões', CONVERSAO))
           );
         }
 
-        return { render, janela, conversoesDoMes, mesEscolhido };
+        /** Subabas Dados e Gráfico (#699): trocar só redesenha, com os mesmos meses. */
+        function _subabas(vista) {
+          const botao = (id, texto) =>
+            '<button type="button" class="resumo-subaba" data-resumo-vista="' +
+            id +
+            '" aria-pressed="' +
+            (vista === id) +
+            '">' +
+            texto +
+            '</button>';
+          return (
+            '<div class="resumo-subabas" role="group" aria-label="Como ver o resumo">' +
+            botao('dados', '📋 Dados') +
+            botao('grafico', '📈 Gráfico') +
+            '</div>'
+          );
+        }
+
+        return {
+          render,
+          janela,
+          conversoesDoMes,
+          mesEscolhido,
+          // Para o gráfico (#699): os mesmos indicadores, formatos e metas dos cartões.
+          INDICADORES,
+          CONVERSAO,
+          meta,
+          numero: _num,
+          valorTexto: _valor,
+        };
+      })();
+
+      // ─── ResumoGrafico ───────────────────────────────────────────────────
+      // Subaba 📈 Gráfico do Resumo (issue #699, épico #250): a evolução dos 8 meses da janela que
+      // a aba já recebe (`view=funil`), em SVG desenhado aqui, sem biblioteca.
+      //
+      // - Só POSICIONA os números do servidor: nenhuma regra de funil no cliente.
+      // - Conversões em linhas (chips liga/desliga, uma cor fixa por conversão); volumes em colunas,
+      //   um por vez. Nunca dois eixos y (skill dataviz).
+      // - `null` não vira zero: a linha quebra e a coluna some. Mês `parcial` fica vazado/claro.
+      // - Tooltip por hover e por foco (teclado) e tabela equivalente: o valor nunca depende do
+      //   mouse nem só da cor.
+      const ResumoGrafico = (function () {
+        const LARGURA = 480;
+        const ALTURA = 220;
+        const MARGEM = { esq: 36, dir: 46, topo: 14, base: 26 };
+
+        /** Nome curto de cada conversão (legenda e tooltip) e a cor fixa dela (segue a conversão, nunca a ordem). */
+        const CURTO = {
+          convLeadAgendamento: 'Lead → Agendamento',
+          convAgendamentoComparecimento: 'Agendamento → Comparecimento',
+          convComparecimentoFechamento: 'Comparecimento → Fechamento',
+          convLeadFechamento: 'Lead → Fechamento',
+          convAgendamentoPePaga: 'Agendamento → PE paga',
+        };
+
+        // Últimos meses desenhados, para o tooltip montar o texto sem reler a resposta.
+        let _ultimo = null;
+
+        const conversoes = () =>
+          ResumoRenderer.INDICADORES.filter((i) => i.tipo === ResumoRenderer.CONVERSAO);
+        const volumes = () =>
+          ResumoRenderer.INDICADORES.filter((i) => i.tipo !== ResumoRenderer.CONVERSAO);
+        const cor = (ind) => 'var(--serie-' + (conversoes().indexOf(ind) + 1) + ')';
+
+        /** As conversões ligadas nos chips; nunca vazio (o controlador não deixa desligar a última). */
+        function visiveis() {
+          const ocultas = CrmState.ui.getResumoSeriesOcultas();
+          const lista = conversoes().filter((i) => !ocultas.has(i.id));
+          return lista.length ? lista : conversoes();
+        }
+
+        function volumeEscolhido() {
+          const id = CrmState.ui.getResumoVolume();
+          return volumes().find((i) => i.id === id) || volumes()[0];
+        }
+
+        /** `2026-11` → `nov/26`. */
+        function mesCurto(anoMes) {
+          const nome = MesRenderer.rotuloMes(anoMes);
+          return nome.slice(0, 3).toLowerCase() + '/' + String(anoMes).slice(2, 4);
+        }
+
+        /** Os 8 meses da janela, em ordem, com o dado do servidor (ou `null` quando o mês não veio). */
+        function _janela(resposta, escolhido) {
+          const { de } = ResumoRenderer.janela(escolhido);
+          const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
+          const porMes = new Map(meses.map((m) => [m && m.mes, m]));
+          const lista = [];
+          for (let id = de; id <= escolhido; id = Relogio.mesSoma(id, 1)) {
+            lista.push({ id, dado: porMes.get(id) || null });
+          }
+          return lista;
+        }
+
+        /** Topo "redondo" do eixo e o passo das linhas de grade (até 5 linhas). */
+        function _escala(maximo, teto) {
+          const alvo = maximo > 0 ? maximo : 1;
+          const passos = [1, 2, 5, 10, 20, 25, 50, 100, 200, 250, 500, 1000, 2000, 5000];
+          let passo = passos[passos.length - 1];
+          for (const p of passos) {
+            if (Math.ceil(alvo / p) <= 4) {
+              passo = p;
+              break;
+            }
+          }
+          let topo = Math.ceil(alvo / passo) * passo;
+          if (alvo === topo) topo += passo; // folga para o ponto não colar na borda
+          if (teto !== undefined && topo > teto) topo = teto;
+          return { topo, passo };
+        }
+
+        const _r = (v) => Math.round(v * 10) / 10;
+
+        /** Moldura comum: faixa do mês escolhido, grade, rótulos do eixo y e dos meses. */
+        function _moldura(janela, escolhido, escala, sufixo) {
+          const plotL = LARGURA - MARGEM.esq - MARGEM.dir;
+          const plotA = ALTURA - MARGEM.topo - MARGEM.base;
+          const faixa = plotL / janela.length;
+          const x = (i) => MARGEM.esq + faixa * (i + 0.5);
+          const y = (v) => MARGEM.topo + plotA - (v / escala.topo) * plotA;
+          let svg = '';
+          janela.forEach((m, i) => {
+            if (m.id === escolhido) {
+              svg +=
+                '<rect class="graf-faixa" x="' +
+                _r(MARGEM.esq + faixa * i) +
+                '" y="' +
+                MARGEM.topo +
+                '" width="' +
+                _r(faixa) +
+                '" height="' +
+                plotA +
+                '" rx="4"></rect>';
+            }
+          });
+          for (let v = 0; v <= escala.topo + 1e-9; v += escala.passo) {
+            svg +=
+              '<line class="graf-grade" x1="' +
+              MARGEM.esq +
+              '" x2="' +
+              (LARGURA - MARGEM.dir) +
+              '" y1="' +
+              _r(y(v)) +
+              '" y2="' +
+              _r(y(v)) +
+              '"></line><text class="graf-eixo" x="' +
+              (MARGEM.esq - 6) +
+              '" y="' +
+              _r(y(v) + 4) +
+              '" text-anchor="end">' +
+              esc(String(v) + sufixo) +
+              '</text>';
+          }
+          janela.forEach((m, i) => {
+            svg +=
+              '<text class="graf-eixo' +
+              (m.id === escolhido ? ' graf-eixo-escolhido' : '') +
+              '" x="' +
+              _r(x(i)) +
+              '" y="' +
+              (ALTURA - 8) +
+              '" text-anchor="middle">' +
+              esc(mesCurto(m.id)) +
+              '</text>';
+          });
+          return { svg, x, y, faixa, plotA };
+        }
+
+        /** Alvo de hover/foco de cada mês: a faixa inteira (maior que a marca) e a linha-guia. */
+        function _alvos(janela, tipo, geo, textoDoMes) {
+          return janela
+            .map(
+              (m, i) =>
+                '<g class="graf-mes" tabindex="0" role="img" data-graf="' +
+                tipo +
+                '" data-graf-mes="' +
+                esc(m.id) +
+                '" aria-label="' +
+                esc(textoDoMes(m)) +
+                '">' +
+                (tipo === 'conv'
+                  ? '<line class="graf-cruz" x1="' +
+                    _r(geo.x(i)) +
+                    '" x2="' +
+                    _r(geo.x(i)) +
+                    '" y1="' +
+                    MARGEM.topo +
+                    '" y2="' +
+                    (MARGEM.topo + geo.plotA) +
+                    '"></line>'
+                  : '') +
+                '<rect class="graf-alvo" x="' +
+                _r(MARGEM.esq + geo.faixa * i) +
+                '" y="' +
+                MARGEM.topo +
+                '" width="' +
+                _r(geo.faixa) +
+                '" height="' +
+                geo.plotA +
+                '"></rect></g>',
+            )
+            .join('');
+        }
+
+        const _svg = (titulo, corpo) =>
+          '<svg class="graf-svg" viewBox="0 0 ' +
+          LARGURA +
+          ' ' +
+          ALTURA +
+          '" role="group" aria-label="' +
+          esc(titulo) +
+          '">' +
+          corpo +
+          '</svg>';
+
+        /** Leitura de um mês nas conversões ligadas (aria-label e tooltip usam o mesmo texto). */
+        function _textoConversoes(m, series) {
+          const partes = series.map(
+            (ind) =>
+              CURTO[ind.id] + ': ' + ResumoRenderer.valorTexto(ind, m.dado && m.dado[ind.id]),
+          );
+          return (
+            MesRenderer.rotuloMes(m.id) +
+            (m.dado && m.dado.parcial === true ? ' (parcial)' : '') +
+            '. ' +
+            partes.join('; ')
+          );
+        }
+
+        function _graficoConversoes(janela, escolhido, configResumo) {
+          const series = visiveis();
+          const metaUnica =
+            series.length === 1 ? ResumoRenderer.meta(series[0], configResumo) : null;
+          let maximo = metaUnica || 0;
+          for (const ind of series) {
+            for (const m of janela) {
+              const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+              if (v !== null && v > maximo) maximo = v;
+            }
+          }
+          const escala = _escala(maximo, 100);
+          const geo = _moldura(janela, escolhido, escala, '%');
+          const yLim = (v) => geo.y(Math.max(0, Math.min(escala.topo, v)));
+          let corpo = geo.svg;
+          if (metaUnica !== null) {
+            corpo +=
+              '<line class="graf-meta" x1="' +
+              MARGEM.esq +
+              '" x2="' +
+              (LARGURA - MARGEM.dir) +
+              '" y1="' +
+              _r(yLim(metaUnica)) +
+              '" y2="' +
+              _r(yLim(metaUnica)) +
+              '"></line><text class="graf-meta-rotulo" text-anchor="end" x="' +
+              (LARGURA - MARGEM.dir - 4) +
+              '" y="' +
+              _r(yLim(metaUnica) - 4) +
+              '">' +
+              esc('Meta ' + ResumoRenderer.valorTexto(series[0], metaUnica, 1)) +
+              '</text>';
+          }
+          const rotulosFinais = [];
+          for (const ind of series) {
+            // Linha quebra no mês sem número: cada trecho contínuo vira um "M ... L ...".
+            let d = '';
+            let emTrecho = false;
+            let pontos = '';
+            let ultimo = null;
+            janela.forEach((m, i) => {
+              const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+              if (v === null) {
+                emTrecho = false;
+                return;
+              }
+              const px = _r(geo.x(i));
+              const py = _r(yLim(v));
+              d += (emTrecho ? ' L' : ' M') + px + ' ' + py;
+              emTrecho = true;
+              const parcial = m.dado && m.dado.parcial === true;
+              pontos +=
+                '<circle class="graf-ponto' +
+                (parcial ? ' graf-ponto-parcial' : '') +
+                '" cx="' +
+                px +
+                '" cy="' +
+                py +
+                '" r="4" style="--cor:' +
+                cor(ind) +
+                '" data-graf-ponto="' +
+                esc(ind.id) +
+                '" data-graf-ponto-mes="' +
+                esc(m.id) +
+                '"></circle>';
+              ultimo = { v, px, py };
+            });
+            corpo +=
+              '<g class="graf-serie" data-graf-serie-linha="' +
+              esc(ind.id) +
+              '" style="--cor:' +
+              cor(ind) +
+              '">' +
+              (d ? '<path class="graf-linha" d="' + d.trim() + '"></path>' : '') +
+              pontos +
+              '</g>';
+            if (ultimo) rotulosFinais.push({ ind, ...ultimo });
+          }
+          // Rótulo do último valor de cada linha; se dois colidem, fica só o primeiro (a legenda e o
+          // tooltip carregam o resto: empilhar desgruda o rótulo da linha).
+          rotulosFinais.sort((a, b) => a.py - b.py);
+          let ultimaY = -Infinity;
+          for (const r of rotulosFinais) {
+            if (r.py - ultimaY < 12) continue;
+            ultimaY = r.py;
+            corpo +=
+              '<text class="graf-rotulo" data-graf-rotulo="' +
+              esc(r.ind.id) +
+              '" x="' +
+              (r.px + 8) +
+              '" y="' +
+              _r(r.py + 4) +
+              '">' +
+              esc(ResumoRenderer.valorTexto(r.ind, r.v, 1)) +
+              '</text>';
+          }
+          corpo += _alvos(janela, 'conv', geo, (m) => _textoConversoes(m, series));
+
+          const chips = conversoes()
+            .map((ind) => {
+              const ligada = series.includes(ind);
+              return (
+                '<button type="button" class="graf-chip" data-graf-serie="' +
+                esc(ind.id) +
+                '" aria-pressed="' +
+                ligada +
+                '"><span class="graf-chave" style="--cor:' +
+                cor(ind) +
+                '"></span>' +
+                esc(CURTO[ind.id]) +
+                '</button>'
+              );
+            })
+            .join('');
+          return (
+            '<section class="graf-card" data-graf-card="conv"><h3>Conversões mês a mês</h3>' +
+            '<p class="graf-ajuda">Toque nas conversões para ligar ou desligar. Com uma só ligada, a meta aparece tracejada.</p>' +
+            '<div class="graf-chips">' +
+            chips +
+            '</div>' +
+            _svg('Conversões mês a mês', corpo) +
+            '<div class="graf-dica" aria-hidden="true" hidden></div></section>'
+          );
+        }
+
+        function _graficoVolumes(janela, escolhido) {
+          const ind = volumeEscolhido();
+          let maximo = 0;
+          for (const m of janela) {
+            const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+            if (v !== null && v > maximo) maximo = v;
+          }
+          const escala = _escala(maximo);
+          const geo = _moldura(janela, escolhido, escala, '');
+          const base = MARGEM.topo + geo.plotA;
+          const larg = Math.min(24, geo.faixa * 0.6);
+          let corpo = '';
+          janela.forEach((m, i) => {
+            const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+            if (v === null || v <= 0) return;
+            const topo = geo.y(Math.min(v, escala.topo));
+            const alt = base - topo;
+            const rr = Math.min(4, alt);
+            const x0 = _r(geo.x(i) - larg / 2);
+            const x1 = _r(geo.x(i) + larg / 2);
+            // Topo arredondado (4px), base reta no eixo.
+            const d =
+              'M' +
+              x0 +
+              ' ' +
+              _r(base) +
+              ' V' +
+              _r(topo + rr) +
+              ' Q' +
+              x0 +
+              ' ' +
+              _r(topo) +
+              ' ' +
+              _r(x0 + rr) +
+              ' ' +
+              _r(topo) +
+              ' H' +
+              _r(x1 - rr) +
+              ' Q' +
+              x1 +
+              ' ' +
+              _r(topo) +
+              ' ' +
+              x1 +
+              ' ' +
+              _r(topo + rr) +
+              ' V' +
+              _r(base) +
+              ' Z';
+            const parcial = m.dado && m.dado.parcial === true;
+            corpo +=
+              '<path class="graf-coluna' +
+              (parcial ? ' graf-coluna-parcial' : '') +
+              '" data-graf-coluna="' +
+              esc(m.id) +
+              '" d="' +
+              d +
+              '"></path>';
+            if (m.id === escolhido) {
+              corpo +=
+                '<text class="graf-rotulo" data-graf-rotulo="' +
+                esc(ind.id) +
+                '" x="' +
+                _r(geo.x(i)) +
+                '" y="' +
+                _r(topo - 5) +
+                '" text-anchor="middle">' +
+                esc(ResumoRenderer.valorTexto(ind, v)) +
+                '</text>';
+            }
+          });
+          corpo = geo.svg + corpo;
+          corpo += _alvos(janela, 'vol', geo, (m) => _textoVolume(m, ind, janela));
+          const opcoes = volumes()
+            .map(
+              (v) =>
+                '<button type="button" class="graf-chip" data-graf-volume="' +
+                esc(v.id) +
+                '" aria-pressed="' +
+                (v === ind) +
+                '">' +
+                esc(v.rotulo) +
+                '</button>',
+            )
+            .join('');
+          return (
+            '<section class="graf-card" data-graf-card="vol"><h3>Volumes mês a mês</h3>' +
+            '<div class="graf-chips">' +
+            opcoes +
+            '</div>' +
+            _svg(ind.rotulo + ' mês a mês', corpo) +
+            '<div class="graf-dica" aria-hidden="true" hidden></div></section>'
+          );
+        }
+
+        /** Volume do mês e a variação contra o mês anterior da janela (só quando os dois têm número). */
+        function _variacaoVolume(m, ind, janela) {
+          const i = janela.findIndex((x) => x.id === m.id);
+          const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+          const ant =
+            i > 0 ? ResumoRenderer.numero(janela[i - 1].dado && janela[i - 1].dado[ind.id]) : null;
+          if (v === null || ant === null) return '';
+          const d = v - ant;
+          return (
+            (d > 0 ? '+' : d < 0 ? '−' : '') + Math.abs(d) + ' contra ' + mesCurto(janela[i - 1].id)
+          );
+        }
+
+        function _textoVolume(m, ind, janela) {
+          const variacao = _variacaoVolume(m, ind, janela);
+          return (
+            MesRenderer.rotuloMes(m.id) +
+            (m.dado && m.dado.parcial === true ? ' (parcial)' : '') +
+            '. ' +
+            ind.rotulo +
+            ': ' +
+            ResumoRenderer.valorTexto(ind, m.dado && m.dado[ind.id]) +
+            (variacao ? ' (' + variacao + ')' : '')
+          );
+        }
+
+        /** Tabela equivalente: todo número do gráfico sem precisar do mouse. */
+        function _tabela(janela, escolhido) {
+          const cols = [...visiveis(), volumeEscolhido()];
+          const cab = cols
+            .map((i) => '<th scope="col">' + esc(CURTO[i.id] || i.rotulo) + '</th>')
+            .join('');
+          const linhas = janela
+            .map(
+              (m) =>
+                '<tr' +
+                (m.id === escolhido ? ' class="graf-tabela-escolhido"' : '') +
+                '><th scope="row">' +
+                esc(MesRenderer.rotuloMes(m.id)) +
+                (m.dado && m.dado.parcial === true ? ' (parcial)' : '') +
+                '</th>' +
+                cols
+                  .map(
+                    (i) =>
+                      '<td>' + esc(ResumoRenderer.valorTexto(i, m.dado && m.dado[i.id])) + '</td>',
+                  )
+                  .join('') +
+                '</tr>',
+            )
+            .join('');
+          return (
+            '<details class="graf-tabela"><summary>Ver os números em tabela</summary>' +
+            '<div class="graf-tabela-rolagem"><table><thead><tr><th scope="col">Mês</th>' +
+            cab +
+            '</tr></thead><tbody>' +
+            linhas +
+            '</tbody></table></div></details>'
+          );
+        }
+
+        function render(resposta, escolhido, configResumo) {
+          const janela = _janela(resposta, escolhido);
+          _ultimo = { janela, configResumo };
+          return (
+            '<p class="resumo-legenda">Os 8 meses até ' +
+            esc(MesRenderer.rotuloMes(escolhido)) +
+            ', com o mês escolhido em destaque. Passe o mouse, toque ou use Tab nos meses para ver os números. Mês em andamento aparece vazado e marcado como parcial.</p>' +
+            '<div class="graf-grade-cards">' +
+            _graficoConversoes(janela, escolhido, configResumo) +
+            _graficoVolumes(janela, escolhido) +
+            '</div>' +
+            _tabela(janela, escolhido)
+          );
+        }
+
+        /** Monta o tooltip do mês (hover ou foco) com `textContent`: nada do dado vira HTML. */
+        function mostrarDica(alvo) {
+          if (!_ultimo) return;
+          const card = alvo.closest('.graf-card');
+          const dica = card && card.querySelector('.graf-dica');
+          if (!dica) return;
+          const m = _ultimo.janela.find((x) => x.id === alvo.dataset.grafMes);
+          if (!m) return;
+          dica.textContent = '';
+          const titulo = document.createElement('strong');
+          titulo.className = 'graf-dica-titulo';
+          titulo.textContent =
+            MesRenderer.rotuloMes(m.id) + (m.dado && m.dado.parcial === true ? ' · parcial' : '');
+          dica.appendChild(titulo);
+          const linha = (valor, nome, extra, corChave) => {
+            const div = document.createElement('div');
+            div.className = 'graf-dica-linha';
+            if (corChave) {
+              const chave = document.createElement('span');
+              chave.className = 'graf-chave';
+              chave.style.setProperty('--cor', corChave);
+              div.appendChild(chave);
+            }
+            const b = document.createElement('b');
+            b.textContent = valor;
+            div.appendChild(b);
+            div.appendChild(document.createTextNode(' ' + nome));
+            if (extra) {
+              const s = document.createElement('small');
+              s.textContent = extra;
+              div.appendChild(s);
+            }
+            dica.appendChild(div);
+          };
+          if (alvo.dataset.graf === 'conv') {
+            for (const ind of visiveis()) {
+              const n = m.dado ? ResumoRenderer.numero(m.dado[ind.num[0]]) : null;
+              const d = m.dado ? ResumoRenderer.numero(m.dado[ind.den[0]]) : null;
+              linha(
+                ResumoRenderer.valorTexto(ind, m.dado && m.dado[ind.id]),
+                CURTO[ind.id],
+                n !== null && d !== null ? n + ' ' + ind.num[1] + ' ÷ ' + d + ' ' + ind.den[1] : '',
+                cor(ind),
+              );
+            }
+          } else {
+            const ind = volumeEscolhido();
+            linha(
+              ResumoRenderer.valorTexto(ind, m.dado && m.dado[ind.id]),
+              ind.rotulo,
+              _variacaoVolume(m, ind, _ultimo.janela),
+              '',
+            );
+          }
+          for (const outro of card.querySelectorAll('.graf-mes-ativo')) {
+            if (outro !== alvo) outro.classList.remove('graf-mes-ativo');
+          }
+          // Posição: ao lado da faixa do mês (à direita; sem espaço, à esquerda), no topo do gráfico.
+          const rc = card.getBoundingClientRect();
+          const ra = alvo.getBoundingClientRect();
+          dica.hidden = false;
+          const largura = dica.offsetWidth;
+          let esq = ra.right - rc.left + 6;
+          if (esq + largura > rc.width - 4) esq = ra.left - rc.left - largura - 6;
+          dica.style.left = Math.max(4, esq) + 'px';
+          dica.style.top = Math.max(4, ra.top - rc.top) + 'px';
+          alvo.classList.add('graf-mes-ativo');
+        }
+
+        function esconderDica(alvo) {
+          const card = alvo && alvo.closest('.graf-card');
+          const dica = card && card.querySelector('.graf-dica');
+          if (dica) dica.hidden = true;
+          if (alvo) alvo.classList.remove('graf-mes-ativo');
+        }
+
+        return { render, mostrarDica, esconderDica, conversoes };
       })();
 
       // ─── QuadroDoDia ─────────────────────────────────────────────────────
@@ -9807,6 +10797,7 @@
                 num('Média 6 meses', c.textoMedia) +
                 num('Meta', c.textoMeta) +
                 '</div>' +
+                (c.tendenciaHtml || '') +
                 (f
                   ? '<p class="quadro-dia-msg" data-faixa="' +
                     f +
@@ -11746,6 +12737,18 @@
           buscar();
         }
 
+        /**
+         * Chip de conversão do gráfico do Resumo (#699): liga/desliga sem refazer a chamada. A última
+         * ligada não desliga (gráfico vazio não diz nada).
+         */
+        function alternarSerieDoGrafico(id) {
+          const ocultas = CrmState.ui.getResumoSeriesOcultas();
+          const total = ResumoGrafico.conversoes().length;
+          if (!ocultas.has(id) && ocultas.size >= total - 1) return;
+          CrmState.ui.toggleResumoSerie(id);
+          UIRenderer.render();
+        }
+
         /** Chip de filtro da aba Mês: liga/desliga, combinável (AND), client-side. */
         function alternarFiltroMes(id) {
           CrmState.ui.toggleMesFiltro(id);
@@ -12000,6 +13003,28 @@
               navegarResumo(navResumo.dataset.resumoNav === 'anterior' ? -1 : 1);
               return;
             }
+            const mesGraf = e.target.closest('[data-graf-mes]');
+            if (mesGraf) {
+              ResumoGrafico.mostrarDica(mesGraf);
+              return;
+            }
+            const vistaResumo = e.target.closest('[data-resumo-vista]');
+            if (vistaResumo) {
+              CrmState.ui.setResumoVista(vistaResumo.dataset.resumoVista);
+              UIRenderer.render();
+              return;
+            }
+            const serieGraf = e.target.closest('[data-graf-serie]');
+            if (serieGraf) {
+              alternarSerieDoGrafico(serieGraf.dataset.grafSerie);
+              return;
+            }
+            const volumeGraf = e.target.closest('[data-graf-volume]');
+            if (volumeGraf) {
+              CrmState.ui.setResumoVolume(volumeGraf.dataset.grafVolume);
+              UIRenderer.render();
+              return;
+            }
             const filtroMes = e.target.closest('[data-mes-filtro]');
             if (filtroMes) {
               alternarFiltroMes(filtroMes.dataset.mesFiltro);
@@ -12025,6 +13050,35 @@
           areaConteudo.addEventListener('dragover', QuadroController.aoPassar);
           areaConteudo.addEventListener('drop', QuadroController.aoSoltar);
           areaConteudo.addEventListener('dragend', QuadroController.aoTerminar);
+          // Tooltip do gráfico do Resumo (#699): o mesmo texto no hover e no foco por teclado.
+          const conteudo = document.getElementById('conteudo');
+          const dicaEntra = (e) => {
+            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            if (alvo) ResumoGrafico.mostrarDica(alvo);
+          };
+          const dicaSai = (e) => {
+            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            if (!alvo) return;
+            // Mouse saindo do mês: se o foco está em outro mês, a dica volta para ele.
+            const focado = document.activeElement;
+            if (focado && focado !== alvo && focado.closest && focado.closest('[data-graf-mes]')) {
+              ResumoGrafico.mostrarDica(focado);
+            } else if (focado !== alvo) {
+              ResumoGrafico.esconderDica(alvo);
+            }
+          };
+          conteudo.addEventListener('pointerover', (e) => {
+            if (e.pointerType !== 'touch') dicaEntra(e);
+          });
+          conteudo.addEventListener('pointerout', (e) => {
+            // No toque, o navegador manda o pointerout logo depois do toque: a dica fica até o próximo.
+            if (e.pointerType !== 'touch') dicaSai(e);
+          });
+          conteudo.addEventListener('focusin', dicaEntra);
+          conteudo.addEventListener('focusout', (e) => {
+            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            if (alvo) ResumoGrafico.esconderDica(alvo);
+          });
           document.getElementById('conteudo').addEventListener('submit', (e) => {
             if (e.target.id !== 'form-busca') return;
             e.preventDefault();
