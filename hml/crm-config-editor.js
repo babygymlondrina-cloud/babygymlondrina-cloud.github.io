@@ -25,7 +25,7 @@ const CrmConfigEditor = (function () {
   const ROTULO_UNIDADE = {
     nome: 'Nome da unidade',
     cidade: 'Cidade',
-    whatsapp: 'WhatsApp (só dígitos, com DDD)',
+    whatsapp: 'WhatsApp',
     address: 'Endereço',
     instagram: 'Instagram',
     recebedor: 'Recebedor do PIX',
@@ -295,7 +295,7 @@ const CrmConfigEditor = (function () {
       campos: (typeof BGL_UNIDADE_CAMPOS !== 'undefined' ? BGL_UNIDADE_CAMPOS : []).map((c) => ({
         caminho: c,
         rotulo: ROTULO_UNIDADE[c] || c,
-        tipo: 'texto',
+        tipo: c === 'whatsapp' ? 'telefone' : 'texto',
       })),
     },
     {
@@ -389,34 +389,34 @@ const CrmConfigEditor = (function () {
       campos: [
         {
           caminho: 'pixFalha',
-          rotulo: 'PIX da Primeira Experiência que não saiu (números com DDD)',
+          rotulo: 'PIX da Primeira Experiência que não saiu',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
         {
           caminho: 'atendimentoHumano',
-          rotulo: 'Atendimento passado para humano (números com DDD)',
+          rotulo: 'Atendimento passado para humano',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
         {
           caminho: 'aceite',
-          rotulo: 'Aceite online da proposta (números com DDD)',
+          rotulo: 'Aceite online da proposta',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
         {
           caminho: 'pagamentoPlano',
-          rotulo: 'Plano pago online (números com DDD)',
+          rotulo: 'Plano pago online',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
       ],
@@ -425,6 +425,25 @@ const CrmConfigEditor = (function () {
 
   // ── Utilitários sem DOM ───────────────────────────────────────────────────
   const clonar = (v) => JSON.parse(JSON.stringify(v));
+
+  /**
+   * Telefone em três partes (#694): país fixo (Brasil, 55), DDD e número. `partesDoTelefone` separa o
+   * valor gravado; `telefoneDasPartes` junta o que a equipe digitou SEM pôr o 55: quem põe o 55 é o
+   * `normalizeTelefone` do servidor, que recusa número curto ("Informe o número com DDD"). Colar o 55
+   * aqui faria um número com dígitos a menos virar um telefone válido de DDD 55 (bug #295).
+   */
+  const soDigitos = (v) => String(v == null ? '' : v).replace(/\D/g, '');
+  function partesDoTelefone(valor) {
+    let d = soDigitos(valor).replace(/^0+/, '');
+    if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
+    if (d.length >= 10) return { ddd: d.slice(0, 2), numero: d.slice(2) };
+    return { ddd: '', numero: d };
+  }
+  function telefoneDasPartes(ddd, numero) {
+    const d = soDigitos(ddd);
+    const n = soDigitos(numero);
+    return d + n;
+  }
   const ehObjeto = (v) => v !== null && typeof v === 'object' && !Array.isArray(v);
   const junta = (prefixo, rel) =>
     prefixo === '' ? rel : rel === '' ? prefixo : prefixo + '.' + rel;
@@ -757,6 +776,42 @@ const CrmConfigEditor = (function () {
             Number.isNaN(n) ? null : campo.tipo === 'reais' ? Math.round(n * 100) / 100 : n,
           );
         });
+      } else if (campo.tipo === 'telefone') {
+        // O DDD leva o `data-caminho` (erro, "antes:" e foco valem para o número inteiro).
+        const partes = partesDoTelefone(valor);
+        const ddd = h('input', {
+          ...comum,
+          type: 'text',
+          inputmode: 'numeric',
+          'aria-label': 'DDD',
+          placeholder: 'DDD',
+          classe: 'cfg-ddd',
+        });
+        ddd.value = partes.ddd;
+        const numero = h('input', {
+          type: 'text',
+          inputmode: 'numeric',
+          'aria-label': 'Número',
+          placeholder: 'Número',
+          'data-parte': 'numero',
+          classe: 'cfg-tel-numero',
+        });
+        numero.value = partes.numero;
+        // Só dígitos na caixa (colar "(43)" ou "99977-6933" vale); o DDD fica com 2.
+        const mudar = () => {
+          const d = soDigitos(ddd.value).slice(0, 2);
+          const n = soDigitos(numero.value);
+          if (ddd.value !== d) ddd.value = d;
+          if (numero.value !== n) numero.value = n;
+          editou(abs, telefoneDasPartes(d, n));
+        };
+        ddd.addEventListener('input', mudar);
+        numero.addEventListener('input', () => {
+          mudar();
+          const slot = slotDe(ddd);
+          if (slot) slot.textContent = '';
+        });
+        entrada = [ddd, numero];
       } else {
         entrada = h('input', {
           ...comum,
@@ -768,12 +823,17 @@ const CrmConfigEditor = (function () {
           editou(abs, campo.opcional && entrada.value === '' ? undefined : entrada.value);
         });
       }
-      entrada.addEventListener('input', () => {
-        const slot = slotDe(entrada);
+      const principal = Array.isArray(entrada) ? entrada[0] : entrada;
+      principal.addEventListener('input', () => {
+        const slot = slotDe(principal);
         if (slot) slot.textContent = '';
       });
       const prefixo =
-        campo.tipo === 'reais' ? h('span', { classe: 'cfg-prefixo', texto: 'R$' }) : null;
+        campo.tipo === 'reais'
+          ? h('span', { classe: 'cfg-prefixo', texto: 'R$' })
+          : campo.tipo === 'telefone'
+            ? h('span', { classe: 'cfg-prefixo', title: 'Brasil', texto: 'Brasil +55' })
+            : null;
       const rotulo = h('label', { for: comum.id, classe: 'cfg-rotulo', texto: campo.rotulo });
       const ordem =
         campo.tipo === 'simNao'
@@ -913,13 +973,13 @@ const CrmConfigEditor = (function () {
           },
           'cfg-perigo',
         );
-        if (campo.itens === 'texto') {
+        if (campo.itens === 'texto' || campo.itens === 'telefone') {
           el.appendChild(
             h(
               'div',
               { classe: 'cfg-linha cfg-linha-simples' },
               folha(
-                { tipo: 'texto', rotulo: (campo.rotuloItem || 'Item') + ' ' + (i + 1) },
+                { tipo: campo.itens, rotulo: (campo.rotuloItem || 'Item') + ' ' + (i + 1) },
                 absI,
                 item,
               ),
@@ -1336,8 +1396,10 @@ const CrmConfigEditor = (function () {
       const id = secao.id;
       const meuPedido = pedido;
       try {
-        await api.post('/config/' + id, { dados: estado });
+        const r = await api.post('/config/' + id, { dados: estado });
         if (meuPedido !== pedido) return;
+        // O servidor devolve o doc como gravou (ex.: o 55 nos avisos, #694): a tela mostra o que vale.
+        if (r && r.dados && typeof r.dados === 'object') estado = clonar(r.dados);
         salvo = clonar(estado);
         mostrarAviso('✅ Salvo', 'ok');
         desenhar();
@@ -1494,5 +1556,7 @@ const CrmConfigEditor = (function () {
     variaveisDoTexto,
     contarMudancas,
     conferirPix,
+    partesDoTelefone,
+    telefoneDasPartes,
   };
 })();

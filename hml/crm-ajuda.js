@@ -418,7 +418,7 @@ const BGL_CRM_AJUDA = {
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
-        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. Digite o número com DDD. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. Número sem DDD ou com dígitos a menos, o Salvar recusa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -781,6 +781,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.66',
+      data: '2026-12-13',
+      mudancas: {
+        alterado: [
+          'Aba ⚙️ Configuração: o WhatsApp da unidade e os números dos avisos têm o país fixo (Brasil, +55), uma caixa para o DDD e outra para o número (#694).',
+        ],
+        corrigido: [
+          'Aba ⚙️ Configuração: o número dos avisos digitado sem o 55 é gravado com o 55, e a tela mostra o número gravado logo depois do Salvar (#694).',
+        ],
+      },
+    },
     {
       versao: '3.65',
       data: '2026-12-13',
