@@ -805,6 +805,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.70',
+      data: '2026-12-14',
+      mudancas: {
+        alterado: [
+          'Pagamento da Primeira Experiência: o sistema se prepara para guardar o pagamento no próprio CRM, com a planilha como cópia. Nada muda na tela enquanto a chave BGL_PE_FIRESTORE estiver desligada (#530).',
+        ],
+      },
+    },
+    {
       versao: '3.69',
       data: '2026-12-14',
       mudancas: {
