@@ -3889,6 +3889,8 @@
                   inputmode="email"
                   autocomplete="off"
                 />
+                <div class="ag-chips" id="ag-email-sugestoes"></div>
+                <div class="pe-dica" id="ag-email-correcao"></div>
                 <div
                   class="aviso aviso-erro"
                   id="ag-email-dica"
@@ -3908,13 +3910,10 @@
                 <label class="pe-rotulo" for="ag-nascimento">Data de nascimento *</label>
                 <input type="date" id="ag-nascimento" class="pe-input" />
               </div>
-              <div class="ag-campo">
-                <label class="pe-rotulo" for="ag-sexo">Sexo *</label>
-                <select id="ag-sexo" class="pe-input">
-                  <option value="">—</option>
-                  <option value="f">Menina</option>
-                  <option value="m">Menino</option>
-                </select>
+              <div class="ag-campo" role="group" aria-labelledby="ag-sexo-rotulo">
+                <span class="pe-rotulo" id="ag-sexo-rotulo">Sexo *</span>
+                <div class="ag-chips" id="ag-sexo-opcoes"></div>
+                <input type="hidden" id="ag-sexo" />
               </div>
               <div class="ag-campo">
                 <label class="pe-rotulo" for="ag-turma">Turma *</label>
@@ -3938,27 +3937,26 @@
                 <input type="hidden" id="ag-data" />
                 <input type="hidden" id="ag-hora" />
               </div>
-              <div class="ag-campo">
+              <div class="ag-campo ag-inteiro">
                 <label class="pe-rotulo" for="ag-como">Como chegou até nós *</label>
+                <div class="ag-chips" id="ag-como-opcoes"></div>
                 <input type="text" id="ag-como" class="pe-input" autocomplete="off" />
               </div>
               <div class="ag-campo">
                 <label class="pe-rotulo" for="ag-alergia">Possui alguma alergia? *</label>
+                <div class="ag-chips" id="ag-alergia-opcoes"></div>
                 <input
                   type="text"
                   id="ag-alergia"
                   class="pe-input"
                   autocomplete="off"
-                  placeholder='Escreva "Nenhuma" se não tiver'
+                  placeholder="Ou escreva qual"
                 />
               </div>
-              <div class="ag-campo">
-                <label class="pe-rotulo" for="ag-prematuro">É prematuro(a)? *</label>
-                <select id="ag-prematuro" class="pe-input">
-                  <option value="">—</option>
-                  <option value="Não">Não</option>
-                  <option value="Sim">Sim</option>
-                </select>
+              <div class="ag-campo" role="group" aria-labelledby="ag-prematuro-rotulo">
+                <span class="pe-rotulo" id="ag-prematuro-rotulo">É prematuro(a)? *</span>
+                <div class="ag-chips" id="ag-prematuro-opcoes"></div>
+                <input type="hidden" id="ag-prematuro" />
               </div>
             </div>
 
@@ -4422,6 +4420,7 @@
               <option value="">Selecione…</option>
               <option value="Sim">Sim</option>
               <option value="Não">Não</option>
+              <option value="Não sei">Não sei</option>
             </select>
             <div class="pe-dica" id="cd-dica"></div>
             <div class="aviso aviso-erro" id="cd-erro" role="alert" style="display: none"></div>
@@ -4618,6 +4617,24 @@
           .toLowerCase();
         if (!s) return 'sexo não informado';
         return s.startsWith('m') ? 'menino' : s.startsWith('f') ? 'menina' : String(sexo);
+      }
+
+      /**
+       * O pedaço "prematuro" da linha do bebê (issue #725): `Não` (e vazio) não mostram nada — antes, qualquer
+       * valor preenchido aparecia como prematuro. `Sim` vira " · prematuro" e "Não sei" aparece como tal. Texto
+       * livre (Alice, planilha) aparece escapado: "Sim, 34 semanas" vira " · prematuro (Sim, 34 semanas)".
+       */
+      function rotuloPrematuro(prematuro) {
+        const p = String(prematuro || '')
+          .trim()
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/\p{M}/gu, '');
+        if (!p || p === 'nao' || p === 'false') return '';
+        if (p === 'nao sei') return ' · prematuro: não sei';
+        if (p === 'sim' || p === 'true' || p === 's') return ' · prematuro';
+        if (p.startsWith('sim')) return ' · prematuro (' + esc(String(prematuro).trim()) + ')';
+        return ' · prematuro: ' + esc(String(prematuro).trim());
       }
 
       function emojiSexo(sexo) {
@@ -6895,7 +6912,7 @@
             '- turma — uma de: ' + BGL_CONST.TURMAS.join(', '),
             '- email, comoConheceu — texto',
             '- alergia — texto ("Nenhuma" se a mãe disse que não tem)',
-            '- prematuro — true ou false',
+            '- prematuro — true ou false ("não sei" se a mãe não souber)',
             '',
             'Regras:',
             '- Se algo não estiver na conversa, OMITA a chave. Não invente e não deduza.',
@@ -6948,6 +6965,7 @@
           if (_txt(obj.comoConheceu)) campos.comoConheceu = _txt(obj.comoConheceu);
           if (_txt(obj.alergia)) campos.alergia = _txt(obj.alergia);
           if (typeof obj.prematuro === 'boolean') campos.prematuro = obj.prematuro ? 'Sim' : 'Não';
+          else if (/^n[ãa]o sei$/i.test(_txt(obj.prematuro))) campos.prematuro = NAO_SEI;
           else if (/^(sim|não|nao)$/i.test(_txt(obj.prematuro))) {
             campos.prematuro = /^sim$/i.test(_txt(obj.prematuro)) ? 'Sim' : 'Não';
           }
@@ -6977,8 +6995,8 @@
           if (!f.bebeNome.trim()) falta.push('nome completo do bebê');
           if (!f.nascimento) falta.push('nascimento');
           if (!f.sexo) falta.push('sexo do bebê');
-          if (!f.alergia.trim()) falta.push('alergia (escreva "Nenhuma" se não tiver)');
-          if (!f.prematuro) falta.push('prematuro (sim ou não)');
+          if (!f.alergia.trim()) falta.push('alergia');
+          if (!f.prematuro) falta.push('prematuro');
           if (!f.comoConheceu.trim()) falta.push('como chegou até nós');
           if (!f.turma) falta.push('turma');
           if (!f.data || !f.hora) falta.push('horário');
@@ -6994,6 +7012,138 @@
             if (n < OBS.MIN) falta.push('justificativa (mínimo ' + OBS.MIN + ' caracteres)');
           }
           return falta;
+        }
+
+        // ── Cadastro rápido (issue #725): opções em botões, e-mail completado, nomes com maiúscula ──
+
+        const NAO_SEI = 'Não sei';
+        /** Os botões de sexo, prematuro e alergia. O VALOR é o texto que o servidor já recebe. */
+        const OPCOES_SEXO = [
+          { valor: 'f', rotulo: 'Menina' },
+          { valor: 'm', rotulo: 'Menino' },
+        ];
+        const OPCOES_PREMATURO = [
+          { valor: 'Não', rotulo: 'Não' },
+          { valor: 'Sim', rotulo: 'Sim' },
+          { valor: NAO_SEI, rotulo: 'Não sei' },
+        ];
+        const OPCOES_ALERGIA = [
+          { valor: 'Nenhuma', rotulo: 'Não tem' },
+          { valor: NAO_SEI, rotulo: 'Não sei' },
+        ];
+
+        /**
+         * O `config/cadastro` (via `GET /cadastro/config`) como a tela o usa, ou `null` sem ele (a tela volta ao
+         * texto livre). Só o formato importa aqui: quem valida o doc é o servidor (`config-validar.js`).
+         */
+        function configCadastro(dados) {
+          const como = dados && dados.comoConheceu;
+          if (!como || !Array.isArray(como.opcoes)) return null;
+          const opcoes = como.opcoes
+            .filter((o) => typeof o === 'string' && o.trim())
+            .map((o) => o.trim());
+          if (!opcoes.length) return null;
+          const padraoLimpo = typeof como.padrao === 'string' ? como.padrao.trim() : '';
+          const padrao = opcoes.includes(padraoLimpo) ? padraoLimpo : '';
+          const dominios = Array.isArray(dados.emailDominios)
+            ? dados.emailDominios.filter((d) => typeof d === 'string' && d.trim())
+            : [];
+          return { opcoes, padrao, dominios };
+        }
+
+        /** A opção da lista que é este valor (sem olhar maiúscula), ou `''`. */
+        function opcaoDoComo(valor, opcoes) {
+          const v = String(valor || '')
+            .trim()
+            .toLowerCase();
+          return (v && (opcoes || []).find((o) => o.toLowerCase() === v)) || '';
+        }
+
+        function _partesDoEmail(valor) {
+          const v = String(valor || '')
+            .trim()
+            .toLowerCase();
+          const i = v.indexOf('@');
+          return i < 0
+            ? { local: v, dominio: null }
+            : { local: v.slice(0, i), dominio: v.slice(i + 1) };
+        }
+
+        /**
+         * Os e-mails completos que os botões oferecem: sem `@` digitado, um por domínio; com `@`, os domínios
+         * que começam pelo que já foi digitado. Domínio completo (ou nada a completar) = `[]`.
+         */
+        function sugestoesDeEmail(valor, dominios) {
+          const { local, dominio } = _partesDoEmail(valor);
+          if (!local || /[\s@]/.test(local) || !(dominios || []).length) return [];
+          const parcial = dominio || '';
+          if (dominios.includes(parcial) || parcial.includes('@')) return [];
+          return dominios.filter((d) => d.startsWith(parcial)).map((d) => local + '@' + d);
+        }
+
+        /** Distância entre dois textos (inserção, remoção, troca e letras trocadas de lugar). */
+        function _distancia(a, b) {
+          const d = [];
+          for (let i = 0; i <= a.length; i++) d[i] = [i];
+          for (let j = 0; j <= b.length; j++) d[0][j] = j;
+          for (let i = 1; i <= a.length; i++) {
+            for (let j = 1; j <= b.length; j++) {
+              const custo = a[i - 1] === b[j - 1] ? 0 : 1;
+              d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + custo);
+              if (i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) {
+                d[i][j] = Math.min(d[i][j], d[i - 2][j - 2] + 1);
+              }
+            }
+          }
+          return d[a.length][b.length];
+        }
+
+        /**
+         * "Você quis dizer …?": o e-mail com o domínio da lista que está a 1 ou 2 letras do digitado
+         * (`gmial.com`, `gmail.con`), ou `null`. Domínio da lista, ainda em digitação, ou longe de todos = `null`.
+         */
+        function correcaoDeEmail(valor, dominios) {
+          const { local, dominio } = _partesDoEmail(valor);
+          if (!local || !dominio || !(dominios || []).length) return null;
+          if (dominios.some((d) => d.startsWith(dominio))) return null;
+          let melhor = null;
+          let menor = 3;
+          for (const d of dominios) {
+            const k = _distancia(dominio, d);
+            if (k < menor) {
+              menor = k;
+              melhor = d;
+            }
+          }
+          return melhor ? local + '@' + melhor : null;
+        }
+
+        /** E-mail como se grava: sem espaços e em minúsculas. */
+        function limparEmail(valor) {
+          return String(valor || '')
+            .replace(/\s+/g, '')
+            .toLowerCase();
+        }
+
+        const PARTICULAS = ['da', 'de', 'do', 'das', 'dos', 'e'];
+        /**
+         * `maria da silva` → `Maria da Silva`. Só mexe no nome todo em minúsculas ou todo em maiúsculas: nome
+         * com maiúscula escolhida (`McDonald`) fica como foi digitado.
+         */
+        function nomeProprio(nome) {
+          const t = String(nome || '')
+            .trim()
+            .replace(/\s+/g, ' ');
+          if (!t || (t !== t.toLowerCase() && t !== t.toUpperCase())) return t;
+          return t
+            .toLowerCase()
+            .split(' ')
+            .map((p, i) =>
+              i > 0 && PARTICULAS.includes(p)
+                ? p
+                : p.replace(/(^|[-'’])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()),
+            )
+            .join(' ');
         }
 
         const NOME_DO_DIA = ['Domingo', 'Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado'];
@@ -7108,6 +7258,16 @@
           rotuloDaOferta,
           avisoDaCobranca,
           cobraPeNaHora: _cobraPeNaHora,
+          NAO_SEI,
+          OPCOES_SEXO,
+          OPCOES_PREMATURO,
+          OPCOES_ALERGIA,
+          configCadastro,
+          opcaoDoComo,
+          sugestoesDeEmail,
+          correcaoDeEmail,
+          limparEmail,
+          nomeProprio,
           rotuloDoHorario,
           proximasDatas,
           dentroDosHorarios,
@@ -7152,6 +7312,9 @@
         let _avisoOferta = ''; // a oferta escolhida acabou antes de confirmar (422 oferta_invalida)
         let _slot = null; // { diaSemana, hora } escolhido
         let _pendente = null; // data + hora que o JSON do ChatGPT trouxe, a conferir com a grade
+        // Opções prontas do cadastro (issue #725), de `GET /cadastro/config`: `null` = texto livre, como antes.
+        let _cadastro = null;
+        let _comoOutro = false; // a equipe escolheu "Outro": o texto livre aparece e o padrão não volta
 
         function _passo(nome) {
           for (const id of ['carregando', 'busca', 'form', 'resumo', 'mesma', 'resultado']) {
@@ -7271,6 +7434,7 @@
 
         /** Reavalia o formulário: turma sugerida, justificativa, conflito e o que falta. */
         function _atualizar() {
+          _pintarCadastro();
           const f = _ler();
           _el('ag-justificativa-bloco').style.display =
             f.cobranca === COBRANCA.NAO_PAGA ? 'flex' : 'none';
@@ -7347,6 +7511,134 @@
             _carregarGrade(turma);
           if (turma && _grade[turma]) _aplicarPendente(turma);
           _desenharGrade();
+        }
+
+        // ── Cadastro rápido (issue #725) ──
+
+        function _chip(acao, valor, rotulo, ativo) {
+          return (
+            '<button type="button" class="ag-chip' +
+            (ativo ? ' ativo' : '') +
+            '" data-ag="' +
+            acao +
+            '" data-ag-valor="' +
+            esc(valor) +
+            '" aria-pressed="' +
+            (ativo ? 'true' : 'false') +
+            '">' +
+            esc(rotulo) +
+            '</button>'
+          );
+        }
+
+        /** Compara sem maiúscula e sem acento: o cadastro antigo tem `nao`, `NÃO`, `Não`. */
+        const _chave = (v) =>
+          String(v || '')
+            .trim()
+            .toLowerCase()
+            .normalize('NFD')
+            .replace(/\p{M}/gu, '');
+
+        function _chipsDe(acao, opcoes, atual) {
+          const v = _chave(atual);
+          return opcoes.map((o) => _chip(acao, o.valor, o.rotulo, _chave(o.valor) === v)).join('');
+        }
+
+        /** Os botões de sexo, prematuro, alergia, "como chegou" e do e-mail, pelo valor atual dos campos. */
+        function _pintarCadastro() {
+          _pintar(
+            'ag-sexo-opcoes',
+            _chipsDe('sexo', AgendarForm.OPCOES_SEXO, _el('ag-sexo').value),
+          );
+          _pintar(
+            'ag-prematuro-opcoes',
+            _chipsDe('prematuro', AgendarForm.OPCOES_PREMATURO, _el('ag-prematuro').value),
+          );
+          _pintar(
+            'ag-alergia-opcoes',
+            _chipsDe('alergia', AgendarForm.OPCOES_ALERGIA, _el('ag-alergia').value.trim()),
+          );
+
+          const como = _el('ag-como').value;
+          const opcao = _cadastro ? AgendarForm.opcaoDoComo(como, _cadastro.opcoes) : '';
+          const outro = !!_cadastro && (_comoOutro || (!!como.trim() && !opcao));
+          _pintar(
+            'ag-como-opcoes',
+            _cadastro
+              ? _cadastro.opcoes.map((o) => _chip('como', o, o, o === opcao && !outro)).join('') +
+                  _chip('como-outro', '', 'Outro', outro)
+              : '',
+          );
+          _el('ag-como').style.display = !_cadastro || outro ? '' : 'none';
+          _el('ag-como').placeholder = outro ? 'Escreva como chegou até nós' : '';
+
+          const email = _el('ag-email');
+          const dominios = _cadastro && !email.readOnly ? _cadastro.dominios : [];
+          _pintar(
+            'ag-email-sugestoes',
+            AgendarForm.sugestoesDeEmail(email.value, dominios)
+              .map((e) => _chip('email', e, e.slice(e.indexOf('@')), false))
+              .join(''),
+          );
+          const correcao = AgendarForm.correcaoDeEmail(email.value, dominios);
+          _pintar(
+            'ag-email-correcao',
+            correcao
+              ? 'Você quis dizer <b>' +
+                  esc(correcao) +
+                  '</b>? ' +
+                  _chip('email', correcao, 'Corrigir', false)
+              : '',
+          );
+        }
+
+        /** "Como chegou" vazio recebe o padrão do `config/cadastro` (Instagram), a menos que a equipe escolheu "Outro". */
+        function _aplicarPadraoDoComo() {
+          if (!_cadastro || !_cadastro.padrao || _comoOutro || _el('ag-como').value.trim()) return;
+          _el('ag-como').value = _cadastro.padrao;
+        }
+
+        async function _carregarCadastro() {
+          try {
+            const r = await ApiClient.get('/cadastro/config');
+            _cadastro = AgendarForm.configCadastro(r && r.dados);
+          } catch (e) {
+            // Sem a configuração a tela fica no texto livre: nada se perde, só a ajuda.
+            _cadastro = null;
+            if (!e.sessaoExpirada) console.warn('[CRM] cadastro do Agendar:', e.message || e);
+            return;
+          }
+          if (_el('agendar-modal').style.display !== 'flex') return;
+          if (_el('ag-passo-form').style.display !== 'none') _aplicarPadraoDoComo();
+          _atualizar();
+        }
+
+        function _escolherOpcao(acao, valor) {
+          if (acao === 'sexo') _el('ag-sexo').value = valor;
+          else if (acao === 'prematuro') _el('ag-prematuro').value = valor;
+          else if (acao === 'alergia') _el('ag-alergia').value = valor;
+          else if (acao === 'email') _el('ag-email').value = valor;
+          else if (acao === 'como') {
+            _comoOutro = false;
+            _el('ag-como').value = valor;
+          } else if (acao === 'como-outro') {
+            _comoOutro = true;
+            if (_cadastro && AgendarForm.opcaoDoComo(_el('ag-como').value, _cadastro.opcoes)) {
+              _el('ag-como').value = '';
+            }
+          }
+          _atualizar();
+          if (acao === 'como-outro') _el('ag-como').focus();
+        }
+
+        /** Ao sair do campo: nome com maiúscula, e-mail sem espaços e em minúsculas (só no campo editável). */
+        function _arrumarAoSair(campo) {
+          if (campo.readOnly) return;
+          if (campo.id === 'ag-responsavel' || campo.id === 'ag-bebe') {
+            campo.value = AgendarForm.nomeProprio(campo.value);
+          } else if (campo.id === 'ag-email') {
+            campo.value = AgendarForm.limparEmail(campo.value);
+          }
         }
 
         async function _carregarGrade(turma) {
@@ -7515,6 +7807,7 @@
           for (const id of ['ag-sexo', 'ag-prematuro', 'ag-turma']) _el(id).value = '';
           for (const r of document.querySelectorAll('input[name="ag-cobranca"]')) r.checked = false;
           _turmaManual = false;
+          _comoOutro = false;
           _gradeTurma = '';
           _gradeErro = '';
           _slot = null;
@@ -7552,6 +7845,8 @@
           CobrancaPeOpcoes.carregar('ag', () => {
             if (_el('agendar-modal').style.display === 'flex') _atualizar();
           });
+          _cadastro = null;
+          _carregarCadastro();
           for (const k of Object.keys(_pintado)) delete _pintado[k];
           _montarTurmas();
           _zerarFormulario();
@@ -7686,6 +7981,7 @@
             bebes.map((b, i) => '<option value="' + i + '">' + esc(b.nome) + '</option>').join('') +
             '<option value="novo">— outro bebê —</option>';
           _preencherBebe(bebes[0] || null);
+          _aplicarPadraoDoComo();
           _passo('form');
           _atualizar();
           // Família só com `chatID` (#634): a primeira informação é o telefone.
@@ -7709,6 +8005,7 @@
           for (const id of ['ag-telefone', 'ag-responsavel', 'ag-email']) _el(id).readOnly = false;
           _el('ag-bebe-escolha').style.display = 'none';
           _el('ag-telefone').value = _telefoneDaBusca;
+          _aplicarPadraoDoComo();
           _passo('form');
           _atualizar();
           _el(_telefoneDaBusca ? 'ag-responsavel' : 'ag-telefone').focus();
@@ -8100,6 +8397,8 @@
             else if (acao === 'preencher') preencherPeloJson();
             else if (acao === 'slot') _escolherHorario(b.dataset.agI);
             else if (acao === 'data') _escolherData(b.dataset.agData);
+            else if (['sexo', 'prematuro', 'alergia', 'email', 'como', 'como-outro'].includes(acao))
+              _escolherOpcao(acao, b.dataset.agValor);
             else if (acao === 'grade-de-novo') {
               _gradeErro = '';
               _atualizar();
@@ -8112,6 +8411,7 @@
           });
           form.addEventListener('change', (e) => {
             if (e.target.id === 'ag-turma') _turmaManual = true;
+            _arrumarAoSair(e.target);
             if (e.target.id === 'ag-bebe-select') {
               const v = e.target.value;
               _preencherBebe(v === 'novo' ? null : (_lead.lead.bebes || [])[Number(v)]);
@@ -12029,7 +12329,7 @@
             esc(ou(dataBR(bebe.nascimento), 'nascimento não informado')) +
             ' · ' +
             esc(rotuloSexo(bebe.sexo)) +
-            (bebe.prematuro ? ' · prematuro' : '') +
+            rotuloPrematuro(bebe.prematuro) +
             (bebe.alergia ? ' · alergia: ' + esc(bebe.alergia) : '') +
             '</div>' +
             '<div class="acoes">' +

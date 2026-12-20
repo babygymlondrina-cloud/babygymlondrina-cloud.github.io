@@ -127,7 +127,7 @@ const CrmConfigEditor = (function () {
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -452,6 +452,41 @@ const CrmConfigEditor = (function () {
           tipo: 'lista',
           rotuloItem: 'Número',
           itens: 'telefone',
+          novo: () => '',
+        },
+      ],
+    },
+    {
+      // Opções prontas do ➕ Agendar (issue #725). Sem este doc, a tela volta ao texto livre.
+      id: 'cadastro',
+      rotulo: 'Cadastro no Agendar',
+      campos: [
+        {
+          caminho: 'comoConheceu',
+          rotulo: 'Como chegou até nós',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'opcoes',
+              rotulo: 'Opções em botões (a tela acrescenta "Outro")',
+              tipo: 'lista',
+              rotuloItem: 'Opção',
+              itens: 'texto',
+              novo: () => '',
+            },
+            {
+              caminho: 'padrao',
+              rotulo: 'Opção que já vem marcada (escreva igual a uma opção; vazio = nenhuma)',
+              tipo: 'texto',
+            },
+          ],
+        },
+        {
+          caminho: 'emailDominios',
+          rotulo: 'Domínios de e-mail sugeridos (sem o @, ex.: gmail.com)',
+          tipo: 'lista',
+          rotuloItem: 'Domínio',
+          itens: 'texto',
           novo: () => '',
         },
       ],
