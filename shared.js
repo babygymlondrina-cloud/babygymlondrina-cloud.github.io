@@ -14,6 +14,16 @@ function msg(template, params) {
   });
 }
 
+// ─── escaparHtml ─────────────────────────────────────────────────────────────
+// Escapa texto que vai para `innerHTML` (issue #689). Todo dado que não é do código
+// (link, API, config) passa por aqui antes de virar HTML. Mesma regra do `esc()` do crm.html.
+const ESCAPES_HTML = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+function escaparHtml(valor) {
+  return String(valor == null ? '' : valor).replace(/[&<>"']/g, function (c) {
+    return ESCAPES_HTML[c];
+  });
+}
+
 // ─── configDocId ─────────────────────────────────────────────────────────────
 // Sufixa o id do doc da coleção `config` com "_hml" em homologação, mantendo
 // config/planos (prod) e config/planos_hml (hml) como registros independentes

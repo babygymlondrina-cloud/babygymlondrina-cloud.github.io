@@ -136,9 +136,9 @@ const BGL_CRM_AJUDA = {
           <tbody>
             <tr><td><b>Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
             <tr><td><b>Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
-            <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Só aparece para quem tem a permissão e só em agendamento com identificação. Veja a seção "Desfazer presença e fechou".</td></tr>
+            <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Fica sempre no mesmo lugar e só funciona para quem tem a permissão e em agendamento com identificação; nos outros casos fica desabilitado. Veja a seção "Desfazer presença e fechou".</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Fica no topo da tela, ao lado de ↻ Atualizar, e só aparece quando o Michel libera. Cria a Primeira Experiência de uma família e a linha na planilha. Veja a seção "Agendar uma Primeira Experiência".</td></tr>
-            <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo, e some quando a PE já consta como paga. Veja a seção "Marcar a PE como paga à mão".</td></tr>
+            <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo. Quando a PE já consta como paga, o mesmo lugar mostra o <b>✏️ Corrigir</b>. Veja a seção "Marcar a PE como paga à mão".</td></tr>
             <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer.</td></tr>
             <tr><td><b>📄 Proposta</b></td><td>Só na faixa "Já passou". Abre o detalhe do lead, de onde sai a proposta.</td></tr>
             <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel). Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
@@ -146,7 +146,8 @@ const BGL_CRM_AJUDA = {
           </tbody>
         </table></div>
         <p>Cada clique aparece na tela <b>na hora</b>, antes de a planilha confirmar. O botão fica desabilitado enquanto o pedido está no ar, o que evita clique duplo. Se algo falhar (sem internet, sessão expirada), a tela desfaz o que mostrou e avisa em vermelho: clique de novo.</p>
-        <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só aparece</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
+        <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só funciona</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
+        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, nesta ordem: Presença, Fechou, ↩️ Desfazer, 📤 Proposta, 💰 PE paga (ou ✏️ Corrigir), 📅 Reagendar e Cancelar. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
       `,
     },
     {
@@ -308,9 +309,9 @@ const BGL_CRM_AJUDA = {
       titulo: 'Desfazer presença e fechou',
       desde: '3.37',
       html: `
-        <p>Marcou presença ou fechou no agendamento errado? Quem tem a permissão vê, ao lado do selo "✓ Presença" ou "✓ Fechou", o botão <b>↩️ Desfazer presença</b> ou <b>↩️ Desfazer fechou</b>. Quem <b>não</b> tem a permissão não vê o botão: peça ao Michel, que define quem pode.</p>
+        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica logo depois do selo "✓ Fechou" e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
         <ul>
-          <li>O botão só aparece em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
+          <li>O botão só funciona em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
           <li>Para desfazer a presença de quem já fechou, <b>desfaça o Fechou primeiro</b>: não existe fechou sem presença.</li>
           <li>A tela pede confirmação e diz o que <b>não</b> volta. Ao confirmar, a marca some do CRM e a célula da planilha (V ou X) é desmarcada. Fica registrado quem desfez e quando, no histórico de alterações do lead.</li>
         </ul>
@@ -418,7 +419,8 @@ const BGL_CRM_AJUDA = {
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
-        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. Digite o número com DDD. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. Número sem DDD ou com dígitos a menos, o Salvar recusa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status às 10h e às 17h e a lista dos agendamentos de amanhã às 18h. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -458,9 +460,33 @@ const BGL_CRM_AJUDA = {
       desde: '3.45',
       html: `
         <p>A aba <b>📊 Resumo</b> mostra os indicadores do funil da unidade, os mesmos da planilha "Dados de atendimento IA", mais a PE paga <small>(desde a versão 3.59)</small>. Ela só mostra números: não grava nada.</p>
+        <h4>Escolher o mês</h4>
+        <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
+        <h4>Dados e Gráfico</h4>
+        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos 8 meses até o mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <ul>
+          <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
+          <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
+          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li>O mês em andamento aparece <b>vazado</b> (ponto vazio ou coluna clara) e com o selo parcial. Mês sem número não tem ponto: a linha fica interrompida.</li>
+          <li>Clique em <b>Ver os números em tabela</b> para ver todos os números do gráfico numa tabela.</li>
+        </ul>
+        <h4>Tendência do mês em andamento</h4>
+        <p><small>(desde a versão 3.69)</small> No mês de hoje, os cartões mostram se o mês vai bem ou precisa de atenção. O funil muda com a época do ano. Por isso a comparação usa duas referências: o <b>mês anterior</b> e o <b>mesmo mês do ano passado</b>, sempre <b>até o mesmo dia</b>. Exemplo: no dia 14 de dezembro, a comparação é com 1 a 14 de novembro e com 1 a 14 de dezembro do ano passado.</p>
+        <ul>
+          <li><b>Pelo funil</b> (conversões): quantos o funil espera nesta etapa, a partir do que já aconteceu na etapa anterior, com a taxa de cada referência até o mesmo dia. Exemplo: 120 leads em aberto × 4,3% = 5 agendamentos esperados. A linha mostra o real e o esperado de cada referência.</li>
+          <li><b>Até hoje</b> (volumes): o número do mês até hoje, ao lado do número de cada referência no mesmo dia.</li>
+          <li><b>Previsão do mês</b> (leads, confirmados, comparecimentos e planos fechados): quanto o mês vai ter no fim, se continuar no mesmo ritmo, ao lado do total de cada referência. A previsão só aparece a partir do dia do mês configurado na aba ⚙️.</li>
+          <li><b>▲ verde</b> = acima da referência. <b>=</b> = igual. <b>▼ vermelha</b> = abaixo: é a etapa que precisa de atenção.</li>
+          <li><b>Pouco volume</b>: a referência é menor que o mínimo configurado na aba ⚙️, e a comparação ainda não diz nada.</li>
+          <li>Os dois limites (o mínimo do "pouco volume" e o dia em que a previsão começa) moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>, grupo <b>Tendência do mês</b>. Sem eles, a tendência não aparece.</li>
+          <li>As Primeiras Experiências agendadas não têm previsão, porque já contam as PEs marcadas para os próximos dias.</li>
+          <li>Antes de 16/04/2026 a Primeira Experiência era gratuita. Por isso a referência desse período não aparece em Agendamento → PE paga.</li>
+          <li>O quadro do dia mostra a mesma linha "Pelo funil" em cada conversão.</li>
+        </ul>
         <h4>O que cada cartão mostra</h4>
         <ul>
-          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>.</li>
+          <li><b>Mês atual</b>: o mês de hoje, ainda em andamento. Ele aparece com o selo <b>parcial</b>, sem seta e sem cor de variação, porque poucos dias não se comparam com um mês fechado <small>(desde a versão 3.52)</small>. Abaixo do selo aparece a tendência do mês, descrita abaixo <small>(desde a versão 3.69)</small>.</li>
           <li><b>Mês anterior</b>: o mês fechado logo antes.</li>
           <li><b>Média 6 meses</b>: a média dos 6 meses fechados mais recentes. O mês atual fica fora da média, porque um mês pela metade a puxaria para baixo.</li>
           <li><b>Meta</b>: aparece só nas conversões que têm meta na aba ⚙️ Configuração, seção <b>Resumo e metas</b> <small>(desde a versão 3.59)</small>. Conversão sem meta e volumes não mostram meta nem barra. Sem a seção preenchida, nenhuma meta aparece.</li>
@@ -471,6 +497,7 @@ const BGL_CRM_AJUDA = {
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
+          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês da véspera da PE, o dia da confirmação. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
           <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
           <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
           <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
@@ -482,7 +509,7 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li>Abaixo do quadro aparece uma mensagem de incentivo: <b>meta batida</b>, <b>quase lá</b> (dentro da margem da meta) ou <b>mês em andamento</b>.</li>
           <li>O quadro abre uma vez por dia em cada navegador. Feche no <b>Fechar</b> ou abra a aba inteira no <b>Ver o Resumo completo</b>.</li>
-          <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre.</li>
+          <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre. A linha "Pelo funil" também precisa do grupo <b>Tendência do mês</b> da mesma seção.</li>
         </ul>
         <h4>Como ler os números</h4>
         <ul>
@@ -504,13 +531,13 @@ const BGL_CRM_AJUDA = {
           <li><b>Contato</b>: a família já falou com a gente e ainda não tem agendamento. O card sai daqui quando o agendamento é criado.</li>
           <li><b>Agendado</b>: tem agendamento e a presença ainda não foi marcada. A data futura é normal: o card só "envelhece" depois que a data passa.</li>
           <li><b>Compareceu</b>: a presença foi marcada e o fechou ainda não.</li>
-          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só os últimos 30 dias, porque o quadro é o funil aberto.</li>
+          <li><b>Fechado</b>: já fechou o plano. A coluna mostra só quem fechou nos últimos 30 dias, porque o quadro é o funil aberto.</li>
         </ul>
         <h4>O card</h4>
         <ul>
           <li>Mostra o nome do responsável, o bebê e a turma, a data e a hora, e as etiquetas <b>PE paga</b>, <b>Confirmado</b> e <b>🔒 Travado</b>. "PE paga" é etiqueta, não coluna: é o pagamento que decide, não a equipe.</li>
-          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios, e a legenda acima do quadro mostra esses dias. O texto da idade no card só aparece com o botão <b>Todos</b>: com Quente, Esfriando ou Frio ele repetiria o filtro, e só a borda colorida do card fica. Na coluna Contato conta desde o primeiro contato; nas demais, desde a data do agendamento. Fechado não envelhece.</li>
-          <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado fica vazia, porque fechado não envelhece.</li>
+          <li>O <b>envelhecimento</b> diz há quanto tempo o card está parado, em cor e em texto: <b>Quente</b> (menos de 15 dias), <b>Esfriando</b> (de 15 a 90 dias) e <b>Frio</b> (mais de 90 dias). Os limites são os mesmos da aba Frios, e a legenda acima do quadro mostra esses dias. O texto da idade no card só aparece com o botão <b>Todos</b>: com Quente, Esfriando ou Frio ele repetiria o filtro, e só a borda colorida do card fica. Na coluna Contato conta desde o primeiro contato; em Agendado e Compareceu, desde a data do agendamento; em Fechado, desde o dia em que o Fechou foi marcado (sem esse dia, desde a data da PE) <small>(desde a versão 3.67)</small>.</li>
+          <li>Os botões <b>Todos</b>, <b>Quente</b>, <b>Esfriando</b> e <b>Frio</b>, acima do quadro, mostram só os cards daquela idade <small>(desde a versão 3.52)</small>. A aba abre em <b>Quente</b>: clique em <b>Todos</b> para ver o quadro inteiro. O filtro fica até você trocar, mesmo com a atualização automática. Com um filtro ligado, a coluna Fechado mostra quem fechou naquela faixa: <b>Quente</b> fechou há menos de 15 dias e <b>Esfriando</b> de 15 a 30 dias. Com <b>Frio</b>, a coluna Fechado fica vazia, porque só mostra os últimos 30 dias.</li>
           <li>Clique no nome para abrir o detalhe da família.</li>
           <li>A coluna Contato não tem limite: se tiver muitos cards, a tela mostra os 50 primeiros e o botão <b>Mostrar todos</b>.</li>
         </ul>
@@ -778,6 +805,95 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.71',
+      data: '2026-12-14',
+      mudancas: {
+        alterado: [
+          'Os botões de ação de cada linha ficam sempre no mesmo lugar (Painel, Semana, Mês e detalhe do lead). O botão que não vale para aquela linha fica apagado, e o motivo aparece ao passar o mouse. O ↩️ Desfazer sem permissão também fica apagado, em vez de sumir (#669).',
+        ],
+      },
+    },
+    {
+      versao: '3.70',
+      data: '2026-12-14',
+      mudancas: {
+        alterado: [
+          'Pagamento da Primeira Experiência: o sistema se prepara para guardar o pagamento no próprio CRM, com a planilha como cópia. Nada muda na tela enquanto a chave BGL_PE_FIRESTORE estiver desligada (#530).',
+        ],
+      },
+    },
+    {
+      versao: '3.69',
+      data: '2026-12-14',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo: subabas 📋 Dados e 📈 Gráfico. O gráfico mostra os 8 meses até o mês escolhido: as conversões em linhas, com a meta tracejada quando só uma está ligada, e um volume por vez em colunas. Passe o mouse ou use Tab nos meses para ver os números (#699).',
+          'Aba 📊 Resumo e quadro do dia: tendência do mês em andamento. A comparação é com o mês anterior e com o mesmo mês do ano passado, até o mesmo dia, porque o funil muda com a época do ano. Cada conversão mostra quantos o funil espera pela etapa anterior e o número real. Os volumes mostram o número até hoje e a previsão do mês. ▲ verde está acima e ▼ vermelha precisa de atenção (#703).',
+          'Aba ⚙️ Configuração: grupo Tendência do mês na seção Resumo e metas, com o mínimo do "pouco volume" e o dia em que a previsão do mês começa. Sem eles, a tendência não aparece (#703).',
+        ],
+      },
+    },
+    {
+      versao: '3.68',
+      data: '2026-12-14',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, Avisos à equipe: as listas Resumo da agenda e lista de amanhã, e Confirmação D-1 ou pesquisa que não saiu. Elas recebem as mensagens da rotina automática que vai substituir o cenário do Make (#422).',
+        ],
+      },
+    },
+    {
+      versao: '3.67',
+      data: '2026-12-13',
+      mudancas: {
+        corrigido: [
+          'Aba 🗂️ Quadro: com o filtro Quente ou Esfriando ligado, a coluna Fechado mostra quem fechou naquela faixa, contando do dia do Fechou. Antes ela ficava sempre vazia (#701).',
+        ],
+      },
+    },
+    {
+      versao: '3.66',
+      data: '2026-12-13',
+      mudancas: {
+        alterado: [
+          'Aba ⚙️ Configuração: o WhatsApp da unidade e os números dos avisos têm o país fixo (Brasil, +55), uma caixa para o DDD e outra para o número (#694).',
+        ],
+        corrigido: [
+          'Aba ⚙️ Configuração: o número dos avisos digitado sem o 55 é gravado com o 55, e a tela mostra o número gravado logo depois do Salvar (#694).',
+        ],
+      },
+    },
+    {
+      versao: '3.65',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'A Alice pode registrar o primeiro contato de uma família e a confirmação do agendamento direto no CRM, sem o add-on da planilha. A família aparece na lista e o agendamento muda para confirmado do mesmo jeito. Por enquanto só em homologação (#531).',
+        ],
+      },
+    },
+    {
+      versao: '3.64',
+      data: '2026-12-13',
+      mudancas: {
+        adicionado: [
+          'Aba 📊 Resumo: o cabeçalho ◀ Mês ▶, igual ao da aba 📅 Mês, escolhe o mês dos cartões. O mês anterior e a média de 6 meses acompanham o mês escolhido (#692).',
+        ],
+        corrigido: [
+          'Aba 📊 Resumo: Planos fechados conta no mês em que o plano fechou, e não no mês da Primeira Experiência. Agendamentos confirmados (D-1) conta no mês da véspera da PE, o dia da confirmação (#679).',
+        ],
+      },
+    },
+    {
+      versao: '3.63',
+      data: '2026-12-13',
+      mudancas: {
+        corrigido: [
+          'Segurança: a página da proposta mostra como texto o que vem no link, e a API não devolve mais detalhes internos num erro inesperado (#689, #691).',
+        ],
+      },
+    },
     {
       versao: '3.62',
       data: '2026-12-13',
