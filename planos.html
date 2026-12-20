@@ -3082,12 +3082,22 @@
         }
         const _caminho = () => '/publico/propostas/' + _ctx.proposalId + '/aceite';
 
-        // ── Botão do CTA: só com plano parcelado selecionado ─────────────────────
+        // O aceite só cobra em PIX (FORMA): com Cartão selecionado não há aceite (issue #752).
+        function _formaSelecionada() {
+          return AppState.getPagamento() === FORMA;
+        }
+
+        // ── Botão do CTA: só com plano parcelado e PIX selecionados ──────────────
         function atualizar() {
           const btn = _el('btn-aceitar');
           if (!btn) return;
           const sp = AppState.getSelectedPlan();
-          const mostra = _elegivel() && !!sp && sp.plano !== BGL_CONST.PLANO.AVULSA && !!sp.freq;
+          const mostra =
+            _elegivel() &&
+            _formaSelecionada() &&
+            !!sp &&
+            sp.plano !== BGL_CONST.PLANO.AVULSA &&
+            !!sp.freq;
           btn.style.display = mostra ? 'block' : 'none';
           if (mostra) btn.textContent = _txt('aceiteBotao');
         }
@@ -3136,9 +3146,10 @@
           document.body.style.overflow = '';
         }
 
+        // Devolve false quando não abre (sem PIX ou sem plano selecionado).
         async function abrir() {
           const sp = AppState.getSelectedPlan();
-          if (!_elegivel() || !sp || !sp.freq) return;
+          if (!_elegivel() || !_formaSelecionada() || !sp || !sp.freq) return false;
           _pedido = { plano: sp.plano, freq: sp.freq };
           _previaOk = false;
           _enviando = false;
@@ -3158,7 +3169,7 @@
               freq: meu.freq,
               forma: FORMA,
             });
-            if (_pedido !== meu || !_aberto) return;
+            if (_pedido !== meu || !_aberto) return true;
             if (r && r.previa && _texto(r.previa.valorTexto)) {
               _el('aceite-valor').textContent = r.previa.valorTexto;
               _previaOk = true;
@@ -3166,10 +3177,11 @@
               _mensagem(_txt('aceiteErro'), true);
             }
           } catch (e) {
-            if (_pedido !== meu || !_aberto) return;
+            if (_pedido !== meu || !_aberto) return true;
             _mensagem(_txt('aceiteErro'), true);
           }
           _atualizarConfirmar();
+          return true;
         }
 
         // Os termos mudaram: recarrega o config (rota que não conta abertura) e reabre o modal.
@@ -3383,7 +3395,11 @@
             ) {
               // PIX vencido: sem QR, e a família pode confirmar de novo para receber um PIX novo.
               _pararConsulta();
-              if (!_fim || _el('aceite-pix').style.display !== 'none') await abrir();
+              // Sem PIX ou sem plano selecionado (ex.: retomada com Cartão, o padrão), o modal
+              // fecha: o QR vencido nunca fica na tela, e a página volta ao normal (#752).
+              if (!_fim || _el('aceite-pix').style.display !== 'none') {
+                if (!(await abrir())) fechar();
+              }
             }
           } catch (_) {
             // falha de rede: a próxima consulta tenta de novo
