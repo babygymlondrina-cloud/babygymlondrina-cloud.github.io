@@ -1472,26 +1472,45 @@
       .graf-mes-ativo .graf-alvo {
         fill: var(--tint-purple-soft);
       }
-      .graf-dica {
-        position: absolute;
-        z-index: 2;
-        min-width: 12rem;
-        max-width: 18rem;
-        padding: 0.45rem 0.6rem;
+      /* Leitura do mês ACIMA do gráfico (#723): fora da área dos dados, nunca cobre as linhas. */
+      .graf-leitura {
+        min-height: 3.4rem;
+        margin-bottom: 0.3rem;
+        padding: 0.4rem 0.6rem;
         border: 1px solid var(--line);
         border-radius: var(--radius-sm);
-        background: var(--surface);
-        box-shadow: var(--shadow);
+        background: var(--surface-muted);
+      }
+      [data-graf-card='conv'] .graf-leitura {
+        min-height: 9.5rem;
+      }
+      @media (min-width: 700px) {
+        [data-graf-card='conv'] .graf-leitura {
+          min-height: 6.4rem;
+        }
+      }
+      .graf-leitura-vazia {
+        font-size: 0.72rem;
+        color: var(--text-light);
+      }
+      .graf-dica {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0 1.2rem;
         font-size: 0.74rem;
         color: var(--text-light);
-        pointer-events: none;
+      }
+      .graf-dica[hidden] {
+        display: none;
       }
       .graf-dica-titulo {
         display: block;
+        flex-basis: 100%;
         color: var(--purple-dark);
-        margin-bottom: 0.2rem;
+        margin-bottom: 0.1rem;
       }
       .graf-dica-linha {
+        min-width: 11rem;
         display: flex;
         flex-wrap: wrap;
         align-items: baseline;
@@ -1542,9 +1561,117 @@
       .graf-tabela-escolhido {
         background: var(--tint-purple);
       }
-      @media (min-width: 980px) {
-        .graf-grade-cards {
-          grid-template-columns: repeat(2, minmax(0, 1fr));
+      /* Interação tabela ↔ gráfico (#723). */
+      .graf-tabela tbody tr {
+        cursor: default;
+        outline: none;
+      }
+      .graf-tabela tbody tr.graf-linha-ativa,
+      .graf-tabela tbody tr:focus-visible {
+        background: var(--tint-purple-soft);
+        box-shadow: inset 3px 0 0 var(--purple);
+      }
+      .graf-tabela .graf-col-ativa {
+        background: var(--tint-purple);
+        font-weight: 700;
+      }
+      .graf-serie-destaque .graf-linha {
+        stroke-width: 3.5;
+      }
+      .graf-serie-apagada {
+        opacity: 0.2;
+      }
+      .graf-topo {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.4rem 1rem;
+        margin-bottom: 0.5rem;
+      }
+      .graf-topo .resumo-legenda {
+        margin: 0;
+        flex: 1 1 18rem;
+      }
+      .graf-meses {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      .graf-meses .graf-chip {
+        min-width: 2rem;
+        justify-content: center;
+        font-size: 0.9rem;
+      }
+      .graf-meses .graf-chip:disabled {
+        opacity: 0.4;
+        cursor: default;
+      }
+      .graf-meses-n {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text);
+      }
+      .graf-cabecalho {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.5rem;
+      }
+      .graf-expandir {
+        border: 1px solid var(--line);
+        background: var(--surface);
+        border-radius: 999px;
+        padding: 0.2rem 0.65rem;
+        font: inherit;
+        font-size: 0.72rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+        cursor: pointer;
+        flex: none;
+      }
+      /* ⤢ Expandir (#723): o cartão ocupa a tela; no celular em pé sem giro automático, gira por CSS. */
+      body.graf-tela-cheia {
+        overflow: hidden;
+      }
+      .graf-card.graf-expandido {
+        position: fixed;
+        inset: 0;
+        z-index: 1000;
+        overflow: auto;
+        border: 0;
+        border-radius: 0;
+        padding: 0.8rem 1rem;
+        background: var(--surface);
+      }
+      .graf-card.graf-expandido {
+        display: flex;
+        flex-direction: column;
+      }
+      /* Expandido: o desenho ocupa o que sobra da tela (o SVG mantém a proporção). */
+      .graf-expandido .graf-svg {
+        flex: 1 1 auto;
+        min-height: 0;
+        height: auto;
+      }
+      .graf-expandido .graf-ajuda,
+      .graf-expandido .graf-tabela {
+        display: none;
+      }
+      .graf-expandido .graf-leitura,
+      [data-graf-card='conv'].graf-expandido .graf-leitura {
+        min-height: 3.4rem !important;
+        flex: none;
+      }
+      @media (orientation: portrait) {
+        .graf-card.graf-expandido.graf-girar {
+          inset: auto;
+          top: 0;
+          left: 0;
+          width: 100vh;
+          height: 100vw;
+          transform-origin: top left;
+          transform: translateX(100vw) rotate(90deg);
         }
       }
       /* ─── ABA QUADRO (issue #255) ─── */
@@ -4699,6 +4826,8 @@
         // volume escolhido nas colunas.
         const _resumoSeriesOcultas = new Set();
         let _resumoVolume = 'leadsCaptados';
+        // Quantos meses o gráfico mostra (#723): ímpar, para o mês escolhido ficar no meio.
+        let _resumoMesesGrafico = 9;
         // Filtros de estado ATIVOS na aba Mês — client-side, sobre os itens já
         // carregados (não refaz a chamada). Combináveis: com mais de um
         // ativo, o item só entra se casar com TODOS (AND), não com qualquer
@@ -4793,6 +4922,10 @@
             toggleResumoSerie: (id) => {
               if (_resumoSeriesOcultas.has(id)) _resumoSeriesOcultas.delete(id);
               else _resumoSeriesOcultas.add(id);
+            },
+            getResumoMesesGrafico: () => _resumoMesesGrafico,
+            setResumoMesesGrafico: (n) => {
+              _resumoMesesGrafico = n;
             },
             getResumoVolume: () => _resumoVolume,
             setResumoVolume: (v) => {
@@ -5004,6 +5137,23 @@
                 (web ? '' : 'Se for o caso, fale com a família por lá.'),
             );
           }
+          // Cancelar (#726): a cobrança da PE que não pôde ser encerrada sozinha. O agendamento já está cancelado.
+          const pix = resposta && resposta.pix;
+          if (pix && !pix.ok) {
+            avisos.push(
+              pix.motivo === 'pix_anterior_pago'
+                ? 'A família já pagou o PIX da Primeira Experiência. Combine com ela o estorno ou o crédito.'
+                : pix.motivo === 'familia_fora_do_teste'
+                  ? 'Em homologação o PIX de família real não é cancelado: ele segue pagável no Mercado Pago de produção.'
+                  : pix.motivo === 'pix_em_andamento'
+                    ? 'O PIX da Primeira Experiência estava sendo gerado agora. Confira no painel do Mercado Pago e cancele o PIX se ele existir.'
+                    : 'Não consegui cancelar o PIX da Primeira Experiência. Cancele o PIX à mão no painel do Mercado Pago, senão a família ainda pode pagar.',
+            );
+          } else if (pix && pix.linha && !pix.linha.ok) {
+            avisos.push(
+              'O PIX foi encerrado, mas a planilha não foi atualizada. Limpe a coluna AB desta linha.',
+            );
+          }
           if (!avisos.length) return null;
           const texto = avisos.join(' ').trim();
           // Com o texto que a equipe acabou de revisar em mãos (`web`), o escape
@@ -5094,10 +5244,10 @@
               ...(agendamentoId ? { agendamentoId } : {}),
               ...(dados ? { dados } : {}),
             });
-            // Sem `espelho`/`whatsapp` na resposta não houve tentativa — o
+            // Sem `espelho`/`whatsapp`/`pix` na resposta não houve tentativa — o
             // aviso anterior fica como está (ver `_avisoDosEfeitos`).
             const aviso = _avisoDosEfeitos(resposta, web, evento);
-            if (resposta && (resposta.espelho || resposta.whatsapp)) {
+            if (resposta && (resposta.espelho || resposta.whatsapp || resposta.pix)) {
               CrmState.ui.setAvisoAcao(aviso);
               // O aviso da agenda fica ATRÁS do modal: com o detalhe aberto, ele aparece lá dentro.
               if (_detalheAbertoDe(id)) CrmState.lead.setAviso(aviso);
@@ -10215,9 +10365,13 @@
       // - Tooltip por hover e por foco (teclado) e tabela equivalente: o valor nunca depende do
       //   mouse nem só da cor.
       const ResumoGrafico = (function () {
-        const LARGURA = 480;
-        const ALTURA = 220;
+        // Tela larga (computador): o gráfico ocupa a largura toda, então o desenho é mais largo para o
+        // texto não crescer demais. Tela estreita: o desenho de antes; o ⤢ Expandir abre em tela cheia.
+        let LARGURA = 480;
+        let ALTURA = 220;
         const MARGEM = { esq: 36, dir: 46, topo: 14, base: 26 };
+        /** Meses do gráfico (#723): ímpar, o escolhido no meio; ± de 2 em 2. O servidor aceita 14. */
+        const MESES = { MIN: 5, MAX: 13, PASSO: 2 };
 
         /** Nome curto de cada conversão (legenda e tooltip) e a cor fixa dela (segue a conversão, nunca a ordem). */
         const CURTO = {
@@ -10255,13 +10409,42 @@
           return nome.slice(0, 3).toLowerCase() + '/' + String(anoMes).slice(2, 4);
         }
 
-        /** Os 8 meses da janela, em ordem, com o dado do servidor (ou `null` quando o mês não veio). */
+        /**
+         * Meses do gráfico (#723): o escolhido no meio, com o mesmo tanto antes e depois. Perto do mês
+         * atual, mostra os meses à frente que existem e completa para trás (nov escolhido, dez atual, 9
+         * meses: abr a dez).
+         */
+        function intervalo(escolhido) {
+          const n = quantosMeses();
+          const depois = (n - 1) / 2;
+          const atual = Relogio.mesAtual();
+          const fim = Relogio.mesSoma(escolhido, depois);
+          const ate = fim > atual ? atual : fim;
+          return { de: Relogio.mesSoma(ate, -(n - 1)), ate };
+        }
+
+        function quantosMeses() {
+          const n = CrmState.ui.getResumoMesesGrafico();
+          return Math.min(MESES.MAX, Math.max(MESES.MIN, n));
+        }
+
+        /** O que a aba pede ao servidor: os meses dos cartões (`ResumoRenderer.janela`) e os do gráfico. */
+        function intervaloDaAba(escolhido) {
+          const cartoes = ResumoRenderer.janela(escolhido);
+          const grafico = intervalo(escolhido);
+          return {
+            de: grafico.de < cartoes.de ? grafico.de : cartoes.de,
+            ate: grafico.ate > cartoes.ate ? grafico.ate : cartoes.ate,
+          };
+        }
+
+        /** Os meses do gráfico, em ordem, com o dado do servidor (ou `null` quando o mês não veio). */
         function _janela(resposta, escolhido) {
-          const { de } = ResumoRenderer.janela(escolhido);
+          const { de, ate } = intervalo(escolhido);
           const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
           const porMes = new Map(meses.map((m) => [m && m.mes, m]));
           const lista = [];
-          for (let id = de; id <= escolhido; id = Relogio.mesSoma(id, 1)) {
+          for (let id = de; id <= ate; id = Relogio.mesSoma(id, 1)) {
             lista.push({ id, dado: porMes.get(id) || null });
           }
           return lista;
@@ -10517,13 +10700,16 @@
             })
             .join('');
           return (
-            '<section class="graf-card" data-graf-card="conv"><h3>Conversões mês a mês</h3>' +
+            '<section class="graf-card" data-graf-card="conv">' +
+            _cabecalho('conv', 'Conversões mês a mês') +
             '<p class="graf-ajuda">Toque nas conversões para ligar ou desligar. Com uma só ligada, a meta aparece tracejada.</p>' +
             '<div class="graf-chips">' +
             chips +
             '</div>' +
+            _leitura() +
             _svg('Conversões mês a mês', corpo) +
-            '<div class="graf-dica" aria-hidden="true" hidden></div></section>'
+            _tabela(janela, escolhido, series) +
+            '</section>'
           );
         }
 
@@ -10613,12 +10799,15 @@
             )
             .join('');
           return (
-            '<section class="graf-card" data-graf-card="vol"><h3>Volumes mês a mês</h3>' +
+            '<section class="graf-card" data-graf-card="vol">' +
+            _cabecalho('vol', 'Volumes mês a mês') +
             '<div class="graf-chips">' +
             opcoes +
             '</div>' +
+            _leitura() +
             _svg(ind.rotulo + ' mês a mês', corpo) +
-            '<div class="graf-dica" aria-hidden="true" hidden></div></section>'
+            _tabela(janela, escolhido, [ind]) +
+            '</section>'
           );
         }
 
@@ -10648,25 +10837,61 @@
           );
         }
 
-        /** Tabela equivalente: todo número do gráfico sem precisar do mouse. */
-        function _tabela(janela, escolhido) {
-          const cols = [...visiveis(), volumeEscolhido()];
+        /** Título do cartão com o botão ⤢ Expandir (#723): tela cheia, e paisagem no celular. */
+        function _cabecalho(tipo, titulo) {
+          return (
+            '<div class="graf-cabecalho"><h3>' +
+            esc(titulo) +
+            '</h3><button type="button" class="graf-expandir" data-graf-expandir="' +
+            tipo +
+            '" aria-pressed="false">⤢ Expandir</button></div>'
+          );
+        }
+
+        /**
+         * Faixa de leitura (#723): os números do mês ficam ACIMA do gráfico, fora da área dos dados,
+         * para nunca cobrir as linhas. A altura é reservada: o gráfico não pula quando ela muda.
+         */
+        function _leitura() {
+          return (
+            '<div class="graf-leitura"><p class="graf-leitura-vazia">Passe o mouse, toque ou use Tab num mês, no gráfico ou na tabela, para ver os números.</p>' +
+            '<div class="graf-dica" aria-hidden="true" hidden></div></div>'
+          );
+        }
+
+        /**
+         * Tabela equivalente de cada gráfico (#723): todo número sem precisar do mouse. Passar o mouse
+         * numa linha destaca o mês no gráfico; numa coluna de conversão, também a linha dela.
+         */
+        function _tabela(janela, escolhido, cols) {
+          const nome = (i) => CURTO[i.id] || i.rotulo;
           const cab = cols
-            .map((i) => '<th scope="col">' + esc(CURTO[i.id] || i.rotulo) + '</th>')
+            .map(
+              (i) =>
+                '<th scope="col" data-graf-col-serie="' + esc(i.id) + '">' + esc(nome(i)) + '</th>',
+            )
             .join('');
           const linhas = janela
             .map(
               (m) =>
-                '<tr' +
+                '<tr tabindex="0" data-graf-linha-mes="' +
+                esc(m.id) +
+                '"' +
                 (m.id === escolhido ? ' class="graf-tabela-escolhido"' : '') +
-                '><th scope="row">' +
+                '><th scope="row" data-rotulo="Mês">' +
                 esc(MesRenderer.rotuloMes(m.id)) +
                 (m.dado && m.dado.parcial === true ? ' (parcial)' : '') +
                 '</th>' +
                 cols
                   .map(
                     (i) =>
-                      '<td>' + esc(ResumoRenderer.valorTexto(i, m.dado && m.dado[i.id])) + '</td>',
+                      '<td data-graf-col-serie="' +
+                      esc(i.id) +
+                      '" data-rotulo="' +
+                      esc(nome(i)) +
+                      '">' +
+                      esc(ResumoRenderer.valorTexto(i, m.dado && m.dado[i.id])) +
+                      '</td>',
                   )
                   .join('') +
                 '</tr>',
@@ -10682,18 +10907,63 @@
           );
         }
 
+        /** − N meses + (#723): muda a quantidade de meses do gráfico, sempre ímpar. */
+        function _controleMeses() {
+          const n = quantosMeses();
+          return (
+            '<div class="graf-meses" role="group" aria-label="Quantos meses mostrar">' +
+            '<button type="button" class="graf-chip" data-graf-meses="-' +
+            MESES.PASSO +
+            '" aria-label="Mostrar menos meses"' +
+            (n <= MESES.MIN ? ' disabled' : '') +
+            '>−</button><span class="graf-meses-n">' +
+            n +
+            ' meses</span><button type="button" class="graf-chip" data-graf-meses="' +
+            MESES.PASSO +
+            '" aria-label="Mostrar mais meses"' +
+            (n >= MESES.MAX ? ' disabled' : '') +
+            '>+</button></div>'
+          );
+        }
+
+        /** Nova quantidade de meses (#723), dentro dos limites; devolve se mudou. */
+        function mudarMeses(delta) {
+          const atual = quantosMeses();
+          const novo = Math.min(MESES.MAX, Math.max(MESES.MIN, atual + delta));
+          if (novo === atual) return false;
+          CrmState.ui.setResumoMesesGrafico(novo);
+          return true;
+        }
+
         function render(resposta, escolhido, configResumo) {
+          // Expandido também desenha largo: a tela cheia (ou o celular deitado) tem a largura.
+          const largo =
+            !!_expandido ||
+            (typeof window.matchMedia === 'function' &&
+              window.matchMedia('(min-width: 700px)').matches);
+          LARGURA = largo ? 760 : 480;
+          ALTURA = largo ? 260 : 220;
           const janela = _janela(resposta, escolhido);
           _ultimo = { janela, configResumo };
+          const rotulo = MesRenderer.rotuloMes;
           return (
-            '<p class="resumo-legenda">Os 8 meses até ' +
-            esc(MesRenderer.rotuloMes(escolhido)) +
-            ', com o mês escolhido em destaque. Passe o mouse, toque ou use Tab nos meses para ver os números. Mês em andamento aparece vazado e marcado como parcial.</p>' +
-            '<div class="graf-grade-cards">' +
+            '<div class="graf-topo"><p class="resumo-legenda">' +
+            esc(
+              janela.length +
+                ' meses, de ' +
+                rotulo(janela[0].id) +
+                ' a ' +
+                rotulo(janela[janela.length - 1].id) +
+                ', com ' +
+                rotulo(escolhido) +
+                ' em destaque. Mês em andamento aparece vazado e marcado como parcial.',
+            ) +
+            '</p>' +
+            _controleMeses() +
+            '</div><div class="graf-grade-cards">' +
             _graficoConversoes(janela, escolhido, configResumo) +
             _graficoVolumes(janela, escolhido) +
-            '</div>' +
-            _tabela(janela, escolhido)
+            '</div>'
           );
         }
 
@@ -10703,7 +10973,8 @@
           const card = alvo.closest('.graf-card');
           const dica = card && card.querySelector('.graf-dica');
           if (!dica) return;
-          const m = _ultimo.janela.find((x) => x.id === alvo.dataset.grafMes);
+          const mesId = alvo.dataset.grafMes || alvo.dataset.grafLinhaMes;
+          const m = _ultimo.janela.find((x) => x.id === mesId);
           if (!m) return;
           dica.textContent = '';
           const titulo = document.createElement('strong');
@@ -10731,7 +11002,7 @@
             }
             dica.appendChild(div);
           };
-          if (alvo.dataset.graf === 'conv') {
+          if (card.dataset.grafCard === 'conv') {
             for (const ind of visiveis()) {
               const n = m.dado ? ResumoRenderer.numero(m.dado[ind.num[0]]) : null;
               const d = m.dado ? ResumoRenderer.numero(m.dado[ind.den[0]]) : null;
@@ -10751,29 +11022,157 @@
               '',
             );
           }
-          for (const outro of card.querySelectorAll('.graf-mes-ativo')) {
-            if (outro !== alvo) outro.classList.remove('graf-mes-ativo');
-          }
-          // Posição: ao lado da faixa do mês (à direita; sem espaço, à esquerda), no topo do gráfico.
-          const rc = card.getBoundingClientRect();
-          const ra = alvo.getBoundingClientRect();
+          // A leitura fica na faixa ACIMA do gráfico (#723): nada a posicionar, nada cobre as linhas.
           dica.hidden = false;
-          const largura = dica.offsetWidth;
-          let esq = ra.right - rc.left + 6;
-          if (esq + largura > rc.width - 4) esq = ra.left - rc.left - largura - 6;
-          dica.style.left = Math.max(4, esq) + 'px';
-          dica.style.top = Math.max(4, ra.top - rc.top) + 'px';
-          alvo.classList.add('graf-mes-ativo');
+          const vazia = card.querySelector('.graf-leitura-vazia');
+          if (vazia) vazia.hidden = true;
+          // A faixa só cresce: o gráfico desce uma vez e depois não pula de mês para mês.
+          const leitura = dica.parentElement;
+          if (leitura && leitura.offsetHeight > (parseFloat(leitura.style.minHeight) || 0)) {
+            leitura.style.minHeight = leitura.offsetHeight + 'px';
+          }
+          _marcarMes(card, mesId);
+        }
+
+        /** O mês ativo no gráfico e a linha dele na tabela, juntos (#723): só um por cartão. */
+        function _marcarMes(card, mesId) {
+          for (const el of card.querySelectorAll('[data-graf-mes], [data-graf-linha-mes]')) {
+            const id = el.dataset.grafMes || el.dataset.grafLinhaMes;
+            el.classList.toggle(
+              el.dataset.grafMes ? 'graf-mes-ativo' : 'graf-linha-ativa',
+              id === mesId,
+            );
+          }
         }
 
         function esconderDica(alvo) {
           const card = alvo && alvo.closest('.graf-card');
-          const dica = card && card.querySelector('.graf-dica');
+          if (!card) return;
+          const dica = card.querySelector('.graf-dica');
           if (dica) dica.hidden = true;
-          if (alvo) alvo.classList.remove('graf-mes-ativo');
+          const vazia = card.querySelector('.graf-leitura-vazia');
+          if (vazia) vazia.hidden = false;
+          _marcarMes(card, null);
         }
 
-        return { render, mostrarDica, esconderDica, conversoes };
+        /**
+         * Destaca uma conversão (#723): passar o mouse na coluna dela na tabela engrossa a linha no
+         * gráfico e apaga as outras. `null` volta ao normal.
+         */
+        function destacarSerie(card, id) {
+          if (!card) return;
+          for (const g of card.querySelectorAll('[data-graf-serie-linha]')) {
+            g.classList.toggle('graf-serie-destaque', !!id && g.dataset.grafSerieLinha === id);
+            g.classList.toggle('graf-serie-apagada', !!id && g.dataset.grafSerieLinha !== id);
+          }
+          for (const c of card.querySelectorAll('[data-graf-col-serie]')) {
+            c.classList.toggle('graf-col-ativa', !!id && c.dataset.grafColSerie === id);
+          }
+        }
+
+        /**
+         * ⤢ Expandir (#723): o cartão ocupa a tela (`_expandido` sobrevive ao redesenho da aba). Pede a
+         * tela cheia da PÁGINA (o redesenho troca o cartão, e a tela cheia de um elemento removido
+         * acaba) e, no celular, trava em paisagem (Android). Onde a tela não gira sozinha (iPhone, sem
+         * tela cheia de página), o cartão gira por CSS quando o aparelho está em pé (`graf-girar`).
+         */
+        let _expandido = null;
+        let _girar = false;
+        let _telaCheia = false;
+
+        function _aplicarExpandido() {
+          let algum = false;
+          for (const card of document.querySelectorAll('[data-graf-card]')) {
+            const este = card.dataset.grafCard === _expandido;
+            if (este) algum = true;
+            card.classList.toggle('graf-expandido', este);
+            card.classList.toggle('graf-girar', este && _girar);
+            const botao = card.querySelector('[data-graf-expandir]');
+            if (botao) {
+              botao.setAttribute('aria-pressed', String(este));
+              botao.textContent = este ? '✕ Fechar' : '⤢ Expandir';
+            }
+          }
+          // Só trava a rolagem da página com um cartão expandido NA TELA (outra aba, nada travado).
+          document.body.classList.toggle('graf-tela-cheia', algum);
+        }
+
+        function expandir(tipo) {
+          _expandido = tipo;
+          _girar = false;
+          _aplicarExpandido();
+          const raiz = document.documentElement;
+          const pedir = raiz.requestFullscreen || raiz.webkitRequestFullscreen;
+          const girarPorCss = () => {
+            if (_expandido !== tipo) return;
+            _girar = true;
+            _aplicarExpandido();
+          };
+          if (!pedir) return girarPorCss();
+          Promise.resolve()
+            .then(() => pedir.call(raiz))
+            .then(() => {
+              _telaCheia = true;
+              const tela = window.screen && window.screen.orientation;
+              if (!tela || typeof tela.lock !== 'function') return girarPorCss();
+              return tela.lock('landscape').catch(girarPorCss);
+            })
+            .catch(girarPorCss);
+        }
+
+        function recolher() {
+          _expandido = null;
+          _girar = false;
+          _aplicarExpandido();
+          const tela = window.screen && window.screen.orientation;
+          if (tela && typeof tela.unlock === 'function') {
+            try {
+              tela.unlock();
+            } catch (e) {
+              // sem trava, nada a soltar
+            }
+          }
+          const sair = document.exitFullscreen || document.webkitExitFullscreen;
+          if (
+            _telaCheia &&
+            (document.fullscreenElement || document.webkitFullscreenElement) &&
+            sair
+          ) {
+            Promise.resolve()
+              .then(() => sair.call(document))
+              .catch(() => {});
+          }
+          _telaCheia = false;
+        }
+
+        /** A pessoa saiu da tela cheia pelo navegador (Esc, voltar): o cartão recolhe junto. */
+        function aoMudarTelaCheia() {
+          if (_telaCheia && !(document.fullscreenElement || document.webkitFullscreenElement)) {
+            _telaCheia = false;
+            if (_expandido) {
+              recolher();
+              return true;
+            }
+          }
+          return false;
+        }
+
+        const expandidoAgora = () => _expandido;
+
+        return {
+          render,
+          mostrarDica,
+          esconderDica,
+          destacarSerie,
+          expandir,
+          recolher,
+          aoMudarTelaCheia,
+          aplicarExpandido: _aplicarExpandido,
+          expandidoAgora,
+          conversoes,
+          intervaloDaAba,
+          mudarMeses,
+        };
       })();
 
       // ─── QuadroDoDia ─────────────────────────────────────────────────────
@@ -12541,6 +12940,7 @@
           }
           document.getElementById('conteudo').innerHTML = html;
           if (aba === ABA.AJUDA) AjudaRenderer.aoDesenhar();
+          ResumoGrafico.aplicarExpandido();
           _horaDesenhada = Relogio.horaCorrente();
         }
 
@@ -12737,7 +13137,12 @@
           if (!dados || !dados.janela) return false;
           // Resumo: a janela é de MESES (`YYYY-MM`) e acaba no mês corrente; virou o mês com a tela aberta.
           // Mês escolhido no passado (#692) não envelhece: só o mês corrente sem escolha acompanha a virada.
-          if (aba === ABA.RESUMO) return dados.janela.ate !== ResumoRenderer.mesEscolhido();
+          // Com o gráfico (#723) a janela pode ir além do escolhido: compara com a que a aba pediria agora.
+          if (aba === ABA.RESUMO) {
+            return (
+              dados.janela.ate !== ResumoGrafico.intervaloDaAba(ResumoRenderer.mesEscolhido()).ate
+            );
+          }
           return dados.janela.de !== janelaDaAba(aba).de;
         }
 
@@ -12757,7 +13162,11 @@
                 : aba === ABA.QUADRO
                   ? { view: VIEW.QUADRO }
                   : aba === ABA.RESUMO
-                    ? { view: VIEW.FUNIL, ...ResumoRenderer.janela(ResumoRenderer.mesEscolhido()) }
+                    ? {
+                        view: VIEW.FUNIL,
+                        // Os meses dos cartões e os do gráfico (#723), numa chamada só.
+                        ...ResumoGrafico.intervaloDaAba(ResumoRenderer.mesEscolhido()),
+                      }
                     : {
                         view: VIEW.AGENDA,
                         ...janelaDaAba(aba),
@@ -12847,6 +13256,14 @@
           const alvo = Relogio.mesSoma(ResumoRenderer.mesEscolhido(), delta);
           if (alvo > corrente) return;
           CrmState.ui.setResumoMes(alvo === corrente ? null : alvo);
+          CrmState.dados.set(ABA.RESUMO, null);
+          UIRenderer.render();
+          buscar();
+        }
+
+        /** − / + meses do gráfico (#723): a janela muda, então a aba pede os meses de novo. */
+        function mudarMesesDoGrafico(delta) {
+          if (!ResumoGrafico.mudarMeses(delta)) return;
           CrmState.dados.set(ABA.RESUMO, null);
           UIRenderer.render();
           buscar();
@@ -13118,9 +13535,25 @@
               navegarResumo(navResumo.dataset.resumoNav === 'anterior' ? -1 : 1);
               return;
             }
-            const mesGraf = e.target.closest('[data-graf-mes]');
+            const mesGraf = e.target.closest('[data-graf-mes], [data-graf-linha-mes]');
             if (mesGraf) {
               ResumoGrafico.mostrarDica(mesGraf);
+              return;
+            }
+            const expandirGraf = e.target.closest('[data-graf-expandir]');
+            if (expandirGraf) {
+              if (ResumoGrafico.expandidoAgora() === expandirGraf.dataset.grafExpandir) {
+                ResumoGrafico.recolher();
+              } else {
+                ResumoGrafico.expandir(expandirGraf.dataset.grafExpandir);
+              }
+              // O desenho muda de largura com o cartão expandido.
+              UIRenderer.render();
+              return;
+            }
+            const mesesGraf = e.target.closest('[data-graf-meses]');
+            if (mesesGraf) {
+              mudarMesesDoGrafico(Number(mesesGraf.dataset.grafMeses));
               return;
             }
             const vistaResumo = e.target.closest('[data-resumo-vista]');
@@ -13167,16 +13600,24 @@
           areaConteudo.addEventListener('dragend', QuadroController.aoTerminar);
           // Tooltip do gráfico do Resumo (#699): o mesmo texto no hover e no foco por teclado.
           const conteudo = document.getElementById('conteudo');
+          // Mês no gráfico ou linha da tabela (#723): os dois mostram a mesma leitura e se destacam juntos.
+          const MES_GRAF = '[data-graf-mes], [data-graf-linha-mes]';
           const dicaEntra = (e) => {
-            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            const alvo = e.target.closest && e.target.closest(MES_GRAF);
             if (alvo) ResumoGrafico.mostrarDica(alvo);
+            const col =
+              e.target.closest && e.target.closest('[data-graf-card="conv"] [data-graf-col-serie]');
+            if (col)
+              ResumoGrafico.destacarSerie(col.closest('.graf-card'), col.dataset.grafColSerie);
           };
           const dicaSai = (e) => {
-            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            const col = e.target.closest && e.target.closest('[data-graf-col-serie]');
+            if (col) ResumoGrafico.destacarSerie(col.closest('.graf-card'), null);
+            const alvo = e.target.closest && e.target.closest(MES_GRAF);
             if (!alvo) return;
             // Mouse saindo do mês: se o foco está em outro mês, a dica volta para ele.
             const focado = document.activeElement;
-            if (focado && focado !== alvo && focado.closest && focado.closest('[data-graf-mes]')) {
+            if (focado && focado !== alvo && focado.closest && focado.closest(MES_GRAF)) {
               ResumoGrafico.mostrarDica(focado);
             } else if (focado !== alvo) {
               ResumoGrafico.esconderDica(alvo);
@@ -13191,9 +13632,20 @@
           });
           conteudo.addEventListener('focusin', dicaEntra);
           conteudo.addEventListener('focusout', (e) => {
-            const alvo = e.target.closest && e.target.closest('[data-graf-mes]');
+            const alvo = e.target.closest && e.target.closest(MES_GRAF);
             if (alvo) ResumoGrafico.esconderDica(alvo);
           });
+          // Gráfico expandido (#723): Esc fecha, e sair da tela cheia pelo navegador recolhe o cartão.
+          document.addEventListener('keydown', (e) => {
+            if (e.key !== 'Escape' || !ResumoGrafico.expandidoAgora()) return;
+            ResumoGrafico.recolher();
+            UIRenderer.render();
+          });
+          const aoMudarTelaCheia = () => {
+            if (ResumoGrafico.aoMudarTelaCheia()) UIRenderer.render();
+          };
+          document.addEventListener('fullscreenchange', aoMudarTelaCheia);
+          document.addEventListener('webkitfullscreenchange', aoMudarTelaCheia);
           document.getElementById('conteudo').addEventListener('submit', (e) => {
             if (e.target.id !== 'form-busca') return;
             e.preventDefault();

@@ -139,7 +139,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Fica sempre no mesmo lugar e só funciona para quem tem a permissão e em agendamento com identificação; nos outros casos fica desabilitado. Veja a seção "Desfazer presença e fechou".</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Fica no topo da tela, ao lado de ↻ Atualizar, e só aparece quando o Michel libera. Cria a Primeira Experiência de uma família e a linha na planilha. Veja a seção "Agendar uma Primeira Experiência".</td></tr>
             <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo. Quando a PE já consta como paga, o mesmo lugar mostra o <b>✏️ Corrigir</b>. Veja a seção "Marcar a PE como paga à mão".</td></tr>
-            <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer.</td></tr>
+            <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer. Se a família tem um PIX da Primeira Experiência em aberto, o CRM cancela o PIX também. Se a família já pagou, ou se o PIX não pôde ser cancelado, a tela avisa o que fazer.</td></tr>
             <tr><td><b>📄 Proposta</b></td><td>Só na faixa "Já passou". Abre o detalhe do lead, de onde sai a proposta.</td></tr>
             <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel). Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
             <tr><td><b>💬 Conversa</b></td><td>Abre a conversa no WhatsApp com o telefone do lead. Só aparece se há telefone.</td></tr>
@@ -419,7 +419,7 @@ const BGL_CRM_AJUDA = {
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
-        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. Número sem DDD ou com dígitos a menos, o Salvar recusa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. A caixa do número põe o hífen sozinha (0000-0000 ou 00000-0000). Número sem DDD ou com menos de 8 dígitos, o Salvar recusa. As listas do resumo da agenda e das falhas da rotina usam a mesma caixa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
         <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status às 10h e às 17h e a lista dos agendamentos de amanhã às 18h. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
@@ -463,13 +463,15 @@ const BGL_CRM_AJUDA = {
         <h4>Escolher o mês</h4>
         <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
         <h4>Dados e Gráfico</h4>
-        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos 8 meses até o mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos meses em volta do mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <p><small>(desde a versão 3.89)</small> O gráfico mostra 9 meses, com o mês escolhido no meio. Use <b>−</b> e <b>+</b> para ver de 5 a 13 meses. O gráfico nunca passa do mês de hoje: no mês de hoje, os meses extras ficam para trás. Os dois gráficos ficam um embaixo do outro.</p>
         <ul>
           <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
           <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
-          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Os números aparecem na faixa acima do gráfico, sem cobrir as linhas. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li><b>⤢ Expandir</b> abre o gráfico na tela toda. No celular Android, a tela gira para o modo paisagem. No iPhone, o gráfico gira na tela: vire o celular de lado. Toque em <b>Fechar</b> ou use Esc para voltar.</li>
           <li>O mês em andamento aparece <b>vazado</b> (ponto vazio ou coluna clara) e com o selo parcial. Mês sem número não tem ponto: a linha fica interrompida.</li>
-          <li>Clique em <b>Ver os números em tabela</b> para ver todos os números do gráfico numa tabela.</li>
+          <li>Clique em <b>Ver os números em tabela</b> para ver os números de cada gráfico. Passe o mouse numa linha da tabela para destacar o mês no gráfico, ou num título de coluna para destacar a conversão.</li>
         </ul>
         <h4>Tendência do mês em andamento</h4>
         <p><small>(desde a versão 3.69)</small> No mês de hoje, os cartões mostram se o mês vai bem ou precisa de atenção. O funil muda com a época do ano. Por isso a comparação usa duas referências: o <b>mês anterior</b> e o <b>mesmo mês do ano passado</b>, sempre <b>até o mesmo dia</b>. Exemplo: no dia 14 de dezembro, a comparação é com 1 a 14 de novembro e com 1 a 14 de dezembro do ano passado.</p>
@@ -497,7 +499,7 @@ const BGL_CRM_AJUDA = {
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
-          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês da véspera da PE, o dia da confirmação. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
+          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês em que a família confirmou <small>(desde a versão 3.89)</small>; agendamento antigo sem essa data conta no mês da véspera da PE. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
           <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
           <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
           <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
@@ -806,6 +808,20 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.89',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Aba 📊 Resumo, 📈 Gráfico: 9 meses com o mês escolhido no meio, com − e + para ver de 5 a 13 meses. Os dois gráficos ficam um embaixo do outro, e os números do mês aparecem acima do gráfico, sem cobrir as linhas. Cada gráfico tem a sua tabela, e a tabela e o gráfico se destacam juntos. ⤢ Expandir abre o gráfico na tela toda, em paisagem no celular (#723).',
+          'Aba 📊 Resumo: Confirmados D-1 conta no mês em que a família confirmou. O sistema guarda a data da confirmação a partir desta versão (#722).',
+        ],
+        corrigido: [
+          'Cancelar um agendamento com o PIX da Primeira Experiência ainda pendente cancela o PIX. PIX já pago nunca é cancelado, e a tela avisa quando o PIX não pôde ser cancelado (#726).',
+          'Aba ⚙️ Configuração: o número do telefone ganha a máscara 0000-0000 ou 00000-0000, e número com menos de 8 dígitos é recusado (#721).',
+        ],
+      },
+    },
     {
       versao: '3.87',
       data: '2026-12-20',

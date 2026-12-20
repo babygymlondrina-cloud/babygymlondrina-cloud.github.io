@@ -440,18 +440,18 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'agendaEquipe',
-          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h) (números com DDD)',
+          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h)',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
         {
           caminho: 'falhaRotina',
-          rotulo: 'Confirmação D-1 ou pesquisa que não saiu (números com DDD)',
+          rotulo: 'Confirmação D-1 ou pesquisa que não saiu',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
       ],
@@ -473,6 +473,17 @@ const CrmConfigEditor = (function () {
     if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
     if (d.length >= 10) return { ddd: d.slice(0, 2), numero: d.slice(2) };
     return { ddd: '', numero: d };
+  }
+  /**
+   * A máscara da caixa do número (#721): `0000-0000` (8 dígitos) ou `00000-0000` (9). Só exibição: o valor
+   * gravado segue só com dígitos (`telefoneDasPartes`). Até 4 dígitos fica sem hífen.
+   */
+  function mascaraDoNumero(numero) {
+    const n = soDigitos(numero).slice(0, 9);
+    if (n.length <= 4) return n;
+    // Digitando, o hífen entra depois do 4º dígito; com 9 dígitos ele passa para depois do 5º.
+    const corte = n.length === 9 ? 5 : 4;
+    return n.slice(0, corte) + '-' + n.slice(corte);
   }
   function telefoneDasPartes(ddd, numero) {
     const d = soDigitos(ddd);
@@ -831,13 +842,14 @@ const CrmConfigEditor = (function () {
           'data-parte': 'numero',
           classe: 'cfg-tel-numero',
         });
-        numero.value = partes.numero;
-        // Só dígitos na caixa (colar "(43)" ou "99977-6933" vale); o DDD fica com 2.
+        numero.value = mascaraDoNumero(partes.numero);
+        // Só dígitos no DDD (2) e no número (até 9, com a máscara da #721); colar "(43)" ou "99977-6933" vale.
         const mudar = () => {
           const d = soDigitos(ddd.value).slice(0, 2);
-          const n = soDigitos(numero.value);
+          const n = soDigitos(numero.value).slice(0, 9);
+          const mascarado = mascaraDoNumero(n);
           if (ddd.value !== d) ddd.value = d;
-          if (numero.value !== n) numero.value = n;
+          if (numero.value !== mascarado) numero.value = mascarado;
           editou(abs, telefoneDasPartes(d, n));
         };
         ddd.addEventListener('input', mudar);
@@ -1593,5 +1605,6 @@ const CrmConfigEditor = (function () {
     conferirPix,
     partesDoTelefone,
     telefoneDasPartes,
+    mascaraDoNumero,
   };
 })();
