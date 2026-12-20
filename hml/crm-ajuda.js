@@ -12,10 +12,13 @@
 //   • Cada seção do `manual` diz `desde` qual versão a funcionalidade existe,
 //     como os "added in vX" das documentações de produto.
 //
-// REGRA DE ENTREGA (CLAUDE.md): versão nova com funcionalidade nova atualiza,
-// NO MESMO COMMIT, (1) a seção do manual que mudou e (2) a primeira entrada de
-// `novidades`. O teste `crm-ajuda.spec.js` reprova se o topo de `novidades`
-// não for `APP_VERSION`/`APP_DATE`.
+// VERSÃO AUTOMÁTICA (issue #761): a PR NÃO edita o array `novidades` nem o
+// APP_VERSION. Ela cria `novidades/<issue>.md` (formato em novidades/README.md),
+// e seção nova do manual leva o desde = 'proxima'. No merge na `staging`, o job
+// `versionar` do deploy-hml.yml sobe a versão, junta os arquivos numa entrada
+// nova no topo deste array e troca o 'proxima' pela versão. A PR que mexe aqui
+// à mão reprova no CI. A seção do manual que mudou continua sendo editada pela
+// própria PR, no mesmo commit.
 //
 // O `html` das seções é conteúdo NOSSO, escrito aqui, nunca dado de lead ou da
 // API — por isso entra na tela sem `esc()`. Não cole texto vindo de fora.
