@@ -806,6 +806,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.86',
+      data: '2026-12-20',
+      mudancas: {
+        corrigido: [
+          'Na página da proposta, o botão de aceite online só aparece com PIX escolhido na forma de pagamento. Com Cartão a família não vê mais o termo nem o valor do PIX (#752).',
+        ],
+      },
+    },
+    {
       versao: '3.71',
       data: '2026-12-14',
       mudancas: {
