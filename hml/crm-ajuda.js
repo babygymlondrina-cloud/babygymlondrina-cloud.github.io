@@ -507,6 +507,7 @@ const BGL_CRM_AJUDA = {
         <h4>Quadro do dia</h4>
         <p><small>(desde a versão 3.59)</small> No primeiro login do dia, o CRM abre um quadro com as conversões do mês atual. Cada linha mostra o número atual, a média dos 6 meses e a meta.</p>
         <ul>
+          <li><small>(desde a versão 3.87)</small> O quadro tem a forma de um funil, na ordem do atendimento: Leads → Agendamentos, Agendamento → PE paga, Agendamentos → Comparecimento e Comparecimento → Fechamento. Embaixo da ponta fica o <b>Resultado do funil</b>: Lead → Fechamento. A largura de cada faixa é só desenho e não mostra o tamanho do número.</li>
           <li>Abaixo do quadro aparece uma mensagem de incentivo: <b>meta batida</b>, <b>quase lá</b> (dentro da margem da meta) ou <b>mês em andamento</b>.</li>
           <li>O quadro abre uma vez por dia em cada navegador. Feche no <b>Fechar</b> ou abra a aba inteira no <b>Ver o Resumo completo</b>.</li>
           <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre. A linha "Pelo funil" também precisa do grupo <b>Tendência do mês</b> da mesma seção.</li>
@@ -805,6 +806,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.87',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Quadro do dia: as conversões aparecem em forma de funil, na ordem do atendimento, com Lead → Fechamento embaixo como resultado do funil (#734).',
+        ],
+      },
+    },
     {
       versao: '3.86',
       data: '2026-12-20',

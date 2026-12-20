@@ -1085,16 +1085,68 @@
         font-size: 0.85rem;
         margin-bottom: 0.6rem;
       }
-      .quadro-dia-lista {
+      /* Funil (#734): faixas que estreitam de cima para baixo. A largura é só desenho. */
+      .quadro-dia-funil {
+        --funil-passo: 16px;
+        list-style: none;
         display: grid;
-        gap: 0.6rem;
-        margin-bottom: 0.8rem;
+        gap: 3px;
+        margin: 0;
+        padding: 0;
       }
       .quadro-dia-item {
         border: 1px solid var(--line);
         border-radius: var(--radius-sm);
         background: var(--surface);
         padding: 0.6rem 0.7rem;
+      }
+      .quadro-dia-funil .quadro-dia-etapa {
+        width: calc(100% - var(--etapa) * 2 * var(--funil-passo));
+        margin-inline: auto;
+        border: 0;
+        border-radius: 0;
+        padding-inline: calc(var(--funil-passo) + 0.7rem);
+        background: color-mix(in srgb, var(--purple) calc(10% + var(--etapa) * 6%), var(--surface));
+        clip-path: polygon(
+          0 0,
+          100% 0,
+          calc(100% - var(--funil-passo)) 100%,
+          var(--funil-passo) 100%
+        );
+      }
+      .quadro-dia-funil:last-child {
+        margin-bottom: 0.8rem;
+      }
+      .quadro-dia-etapa .quadro-dia-msg[data-faixa='ritmo'] {
+        background: var(--surface);
+      }
+      .quadro-dia-bico {
+        width: 2.2rem;
+        height: 0.9rem;
+        margin: 3px auto;
+        background: color-mix(
+          in srgb,
+          var(--purple) calc(10% + var(--etapas) * 6%),
+          var(--surface)
+        );
+      }
+      .quadro-dia-saida {
+        border: 2px solid var(--purple);
+        margin-bottom: 0.8rem;
+      }
+      .quadro-dia-saida-rotulo {
+        display: block;
+        font-size: 0.7rem;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        color: var(--purple);
+        margin-bottom: 0.15rem;
+      }
+      @media (max-width: 600px) {
+        .quadro-dia-funil {
+          --funil-passo: 8px;
+        }
       }
       .quadro-dia-item h3 {
         font-size: 0.85rem;
@@ -10790,44 +10842,93 @@
           return c.parcial ? 'ritmo' : null;
         }
 
+        /**
+         * Ordem das faixas do funil (#734): a ordem do processo, não a da planilha. A largura da
+         * faixa é só desenho (cada taxa tem a sua base). Lead → Fechamento é a SAÍDA do funil.
+         */
+        const ORDEM_FUNIL = [
+          'convLeadAgendamento',
+          'convAgendamentoPePaga',
+          'convAgendamentoComparecimento',
+          'convComparecimentoFechamento',
+        ];
+        const SAIDA_FUNIL = 'convLeadFechamento';
+
+        /** `{ etapas, saida }`: conversão fora de `ORDEM_FUNIL` entra no fim do funil, nunca some. */
+        function funil(conversoes) {
+          const pos = (c) => {
+            const i = ORDEM_FUNIL.indexOf(c.id);
+            return i === -1 ? ORDEM_FUNIL.length : i;
+          };
+          const etapas = conversoes
+            .filter((c) => c.id !== SAIDA_FUNIL)
+            .map((c, i) => ({ c, i }))
+            .sort((a, b) => pos(a.c) - pos(b.c) || a.i - b.i)
+            .map((x) => x.c);
+          return { etapas, saida: conversoes.find((c) => c.id === SAIDA_FUNIL) || null };
+        }
+
+        function _item(c, cfg, tag, attrs) {
+          const f = faixa(c, cfg.margemPerto);
+          const num = (rotulo, valor) =>
+            '<span class="quadro-dia-num">' +
+            esc(rotulo) +
+            '<strong>' +
+            esc(valor) +
+            '</strong></span>';
+          return (
+            '<' +
+            tag +
+            ' class="quadro-dia-item' +
+            attrs.classe +
+            '" data-indicador="' +
+            esc(c.id) +
+            '"' +
+            (attrs.extra || '') +
+            '>' +
+            (attrs.antes || '') +
+            '<h3>' +
+            esc(c.rotulo) +
+            '</h3><div class="quadro-dia-nums">' +
+            num('Atual', c.textoAtual) +
+            num('Média 6 meses', c.textoMedia) +
+            num('Meta', c.textoMeta) +
+            '</div>' +
+            (c.tendenciaHtml || '') +
+            (f
+              ? '<p class="quadro-dia-msg" data-faixa="' + f + '">' + esc(cfg.incentivo[f]) + '</p>'
+              : '') +
+            '</' +
+            tag +
+            '>'
+          );
+        }
+
         function _html(cfg, conversoes) {
-          const itens = conversoes
-            .map((c) => {
-              const f = faixa(c, cfg.margemPerto);
-              const num = (rotulo, valor) =>
-                '<span class="quadro-dia-num">' +
-                esc(rotulo) +
-                '<strong>' +
-                esc(valor) +
-                '</strong></span>';
-              return (
-                '<article class="quadro-dia-item" data-indicador="' +
-                esc(c.id) +
-                '"><h3>' +
-                esc(c.rotulo) +
-                '</h3><div class="quadro-dia-nums">' +
-                num('Atual', c.textoAtual) +
-                num('Média 6 meses', c.textoMedia) +
-                num('Meta', c.textoMeta) +
-                '</div>' +
-                (c.tendenciaHtml || '') +
-                (f
-                  ? '<p class="quadro-dia-msg" data-faixa="' +
-                    f +
-                    '">' +
-                    esc(cfg.incentivo[f]) +
-                    '</p>'
-                  : '') +
-                '</article>'
-              );
-            })
+          const { etapas, saida } = funil(conversoes);
+          const faixas = etapas
+            .map((c, i) =>
+              _item(c, cfg, 'li', {
+                classe: ' quadro-dia-etapa',
+                extra: ' style="--etapa: ' + i + '"',
+              }),
+            )
             .join('');
           return (
             '<p class="quadro-dia-intro">' +
             esc(MesRenderer.rotuloMes(Relogio.mesAtual())) +
-            ', mês em andamento.</p><div class="quadro-dia-lista">' +
-            itens +
-            '</div>'
+            ', mês em andamento.</p><ol class="quadro-dia-funil" aria-label="Funil do mês">' +
+            faixas +
+            '</ol>' +
+            (saida
+              ? '<div class="quadro-dia-bico" aria-hidden="true" style="--etapas: ' +
+                etapas.length +
+                '"></div>' +
+                _item(saida, cfg, 'article', {
+                  classe: ' quadro-dia-saida',
+                  antes: '<span class="quadro-dia-saida-rotulo">Resultado do funil</span>',
+                })
+              : '')
           );
         }
 
@@ -10858,16 +10959,16 @@
           if (_jaViu(email, hoje)) return;
           const cfg = await lerConfig();
           if (!cfg) return;
-          let funil;
+          let respostaFunil;
           try {
-            funil = await ApiClient.get('/leads', {
+            respostaFunil = await ApiClient.get('/leads', {
               view: VIEW.FUNIL,
               ...ResumoRenderer.janela(Relogio.mesAtual()),
             });
           } catch (e) {
             return;
           }
-          const conversoes = ResumoRenderer.conversoesDoMes(funil, cfg);
+          const conversoes = ResumoRenderer.conversoesDoMes(respostaFunil, cfg);
           if (!configValida(cfg, conversoes)) return;
           // Outro diálogo abriu enquanto o funil carregava: não abre por cima e não marca o dia.
           const outroAberto = Array.from(document.querySelectorAll('.modal-backdrop')).some(
@@ -10883,7 +10984,7 @@
           _el('quadro-dia-modal').querySelector('.btn-presenca-cancelar').focus();
         }
 
-        return { talvezAbrir, lerConfig, fechar, faixa };
+        return { talvezAbrir, lerConfig, fechar, faixa, funil };
       })();
 
       // ─── QuadroRenderer ──────────────────────────────────────────────────
