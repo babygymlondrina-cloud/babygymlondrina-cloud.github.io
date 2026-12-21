@@ -651,6 +651,18 @@
       .acoes.grade-acoes > [data-acao='fechou_desfeito'] {
         grid-area: desfazer;
       }
+      /* O tooltip do modo compacto (`data-tip`, `::after` fora do botão) não pode ser cortado pelo
+         `overflow: hidden` da grade (bug da #754): o botão deixa transbordar e quem corta é o `.rot`. */
+      .acoes.grade-acoes > .btn-icone[data-tip],
+      .acoes.grade-acoes > .slot-icone[data-tip] {
+        overflow: visible;
+      }
+      .acoes.grade-acoes > .btn-icone .rot,
+      .acoes.grade-acoes > .slot-icone .rot {
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
       /* Rótulo curto em todas as larguras (issue #754): a grade 3 × 3 mostra "✅ Presença" no lugar de "Marcar
          presença". O texto do botão some (fonte 0) e o `::after` mostra o `data-curto`. O nome acessível segue o
          texto completo, e o `title` mostra o nome completo ao passar o mouse. */
@@ -938,6 +950,16 @@
       }
       .btn-icone[data-acao='cancelado']:hover:not(:disabled) {
         background: var(--danger);
+      }
+      /* A opacidade do botão apagado vale também para o `::after`, e o tooltip ficava transparente
+         (issue #787). Com `data-tip`, quem fica apagado é o conteúdo, nunca o botão. */
+      .btn-acao.btn-icone[data-tip]:disabled,
+      .slot-icone[data-tip]:not(.marcado) {
+        opacity: 1;
+      }
+      .btn-acao.btn-icone[data-tip]:disabled > *,
+      .slot-icone[data-tip]:not(.marcado) > * {
+        opacity: 0.5;
       }
       .btn-icone[data-tip]:hover::after,
       .btn-icone[data-tip]:focus-visible::after,
