@@ -672,7 +672,7 @@ const BGL_CRM_AJUDA = {
           <li>É onde se responde "o que a mãe recebeu?" sem abrir o WhatsApp. A lista mostra a mais nova primeiro: data e hora, tipo (Boas-vindas, Proposta…), quem mandou (o e-mail de quem clicou), se <b>Enviada</b> ou <b>Não saiu</b> (com o motivo) e o texto, que abre em <b>Ver texto</b>.</li>
           <li>Texto que a equipe mudou na janela de revisão aparece com a etiqueta <b>Editada</b>, e o texto original fica ao lado.</li>
           <li>Registra também as tentativas que <b>falharam</b>, para você saber que a família não recebeu.</li>
-          <li>Só aparecem as mensagens enviadas pelo sistema (Boas-vindas do Fechou e propostas pela Alice). <b>O que foi digitado à mão no WhatsApp não aparece</b>, e as mensagens automáticas do Make (confirmação do dia anterior, pesquisa de satisfação e PIX) aparecem aqui, com "make" em Quem, <b>só depois</b> que o cenário correspondente for ajustado para registrar; até lá, não aparecem.</li>
+          <li>Só aparecem as mensagens enviadas pelo sistema: Boas-vindas do Fechou, propostas pela Alice, PIX da Primeira Experiência e, desde que a rotina automática saiu do Make, a confirmação do dia anterior e a pesquisa de satisfação. <b>O que foi digitado à mão no WhatsApp não aparece.</b></li>
         </ul>
         <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
         <ul>
@@ -859,6 +859,16 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.96',
+      data: '2026-12-21',
+      mudancas: {
+        alterado: [
+          'A confirmação do dia anterior, a pesquisa de satisfação, o resumo de status e a lista de amanhã saem pelo CRM, não mais pelo Make (#707).',
+          'A confirmação do dia anterior e a pesquisa enviadas pela rotina aparecem no histórico de Comunicações da família (#707).',
+        ],
+      },
+    },
     {
       versao: '3.95',
       data: '2026-12-21',
