@@ -951,6 +951,16 @@
       .btn-icone[data-acao='cancelado']:hover:not(:disabled) {
         background: var(--danger);
       }
+      /* A opacidade do botão apagado vale também para o `::after`, e o tooltip ficava transparente
+         (issue #787). Com `data-tip`, quem fica apagado é o conteúdo, nunca o botão. */
+      .btn-acao.btn-icone[data-tip]:disabled,
+      .slot-icone[data-tip]:not(.marcado) {
+        opacity: 1;
+      }
+      .btn-acao.btn-icone[data-tip]:disabled > *,
+      .slot-icone[data-tip]:not(.marcado) > * {
+        opacity: 0.5;
+      }
       .btn-icone[data-tip]:hover::after,
       .btn-icone[data-tip]:focus-visible::after,
       .slot-icone[data-tip]:hover::after,
