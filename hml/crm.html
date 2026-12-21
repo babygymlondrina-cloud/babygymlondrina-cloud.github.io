@@ -2200,6 +2200,80 @@
         color: var(--purple-dark);
         line-height: 1.3;
       }
+      /* ─── Jornada do lead no topo do detalhe (issue #730) ─── */
+      .jornada {
+        display: flex;
+        gap: 0.3rem;
+        list-style: none;
+        margin: 0 0 0.9rem;
+        padding: 0;
+      }
+      .jornada-etapa {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding: 0.5rem 0.6rem;
+        border-top: 4px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface-muted);
+        color: var(--text-light);
+        opacity: 0.6;
+      }
+      .jornada-etapa[data-estado='feita'] {
+        border-top-color: var(--purple);
+        background: var(--surface);
+        color: var(--text);
+        opacity: 1;
+      }
+      .jornada-etapa[data-estado='atual'] {
+        border-top-color: var(--pink-hot);
+        background: var(--tint-purple);
+        color: var(--purple-dark);
+        opacity: 1;
+        box-shadow: var(--shadow-sm);
+      }
+      .jornada-nome {
+        font-family: 'Baloo 2', cursive;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .jornada-data {
+        font-size: 0.78rem;
+        min-height: 1.1em;
+      }
+      .jornada-marca {
+        align-self: flex-start;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.05rem 0.4rem;
+        border-radius: 999px;
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      @media (max-width: 600px) {
+        .jornada {
+          gap: 0.2rem;
+        }
+        .jornada-etapa {
+          padding: 0.4rem 0.3rem;
+        }
+        .jornada-nome {
+          font-size: 0.78rem;
+        }
+        .jornada-data {
+          font-size: 0.68rem;
+        }
+      }
+      .comunicacao-detalhe {
+        margin-top: 0.2rem;
+        font-size: 0.78rem;
+        color: var(--text-light);
+        overflow-wrap: anywhere;
+      }
       .ag-bebe {
         font-size: 0.82rem;
         color: var(--text-light);
@@ -2525,6 +2599,178 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+      /* ─── ABA MARKETING (issue #550) ─── */
+      /* Escopo: tudo sob #marketing-aba. Cartões brancos sobre o creme, tokens do :root (#630). */
+      #marketing-aba[hidden] {
+        display: none;
+      }
+      #marketing-aba .mkt {
+        font-family: 'Outfit', sans-serif;
+        color: var(--text);
+      }
+      #marketing-aba .mkt-cabeca {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+      #marketing-aba h2,
+      #marketing-aba h3 {
+        font-family: 'Baloo 2', sans-serif;
+        color: var(--purple-deep);
+        margin: 0.4rem 0;
+      }
+      #marketing-aba .mkt-nota,
+      #marketing-aba .mkt-meta,
+      #marketing-aba .mkt-vazio {
+        color: var(--text-light);
+        font-size: 0.85rem;
+      }
+      #marketing-aba .mkt-aviso {
+        padding: 0.6rem 0.9rem;
+        border-radius: var(--radius-sm);
+        background: var(--neutral-bg);
+        margin: 0.6rem 0;
+      }
+      #marketing-aba .mkt-aviso.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #marketing-aba .mkt-aviso.erro {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-bloco {
+        margin: 1.2rem 0;
+      }
+      #marketing-aba .mkt-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+        padding: 0.8rem 1rem;
+        margin: 0.6rem 0;
+      }
+      #marketing-aba .mkt-card-cabeca {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      #marketing-aba .mkt-formato {
+        color: var(--text-light);
+      }
+      #marketing-aba .mkt-status {
+        margin-left: auto;
+        padding: 0.1rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+      }
+      #marketing-aba .mkt-status-aprovado,
+      #marketing-aba .mkt-status-publicado {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #marketing-aba .mkt-status-bloqueado,
+      #marketing-aba .mkt-status-ajustar,
+      #marketing-aba .mkt-status-atrasado {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      #marketing-aba .mkt-status-erro {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-tema {
+        font-weight: 600;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-alerta,
+      #marketing-aba .mkt-ajuste {
+        color: var(--warn);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-erro {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-midias {
+        display: flex;
+        gap: 0.4rem;
+        overflow-x: auto;
+        margin-top: 0.5rem;
+      }
+      #marketing-aba .mkt-midias img {
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--surface-muted);
+        flex: none;
+      }
+      #marketing-aba .mkt-legenda {
+        margin-top: 0.4rem;
+      }
+      #marketing-aba .mkt-legenda summary,
+      #marketing-aba .mkt-resolvidos summary {
+        cursor: pointer;
+        color: var(--purple-dark);
+        font-weight: 600;
+      }
+      #marketing-aba .mkt-texto {
+        white-space: pre-wrap;
+        font-size: 0.88rem;
+        padding: 0.4rem 0;
+      }
+      #marketing-aba .mkt-acoes,
+      #marketing-aba .mkt-form-botoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+      }
+      #marketing-aba .mkt-form {
+        flex-basis: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      #marketing-aba .mkt-form label {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+        gap: 0.2rem;
+      }
+      #marketing-aba .mkt-btn {
+        padding: 0.4rem 0.9rem;
+        border: 1px solid var(--purple);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--purple-dark);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #marketing-aba .mkt-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #marketing-aba .mkt-btn-perigo {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-link {
+        display: inline-block;
+        margin-top: 0.4rem;
+        color: var(--purple-dark);
+      }
+
       /* ─── ABA CONFIGURAÇÃO (issues #568 e #638) ─── */
       /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Design system (#630):
          Baloo 2 nos títulos, Outfit no texto, fundo creme, cartões brancos, tokens do :root. */
@@ -3874,6 +4120,7 @@
     <!-- Preço (fonte única, #540): a conferência do PIX da aba ⚙️ Configuração usa o pixEsperado (#638). -->
     <script src="functions/preco-plano.js"></script>
     <script src="crm-config-editor.js"></script>
+    <script src="crm-marketing.js"></script>
     <script>
       // Detecta HML pelo URL — mesmo critério do planos.html/proposta.html, e é
       // dele que `configDocId()` e `apiBaseUrl()` (shared.js) tiram o ambiente.
@@ -3996,6 +4243,7 @@
         </div>
         <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
         <div id="config-aba" class="config-aba" hidden></div>
+        <div id="marketing-aba" class="marketing-aba" hidden></div>
       </main>
     </div>
 
@@ -5150,16 +5398,20 @@
         let _podeDesfazer = false;
         let _podeUnir = false;
         let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
+        let _podeMarketing = false; // aba 📣 Marketing (issue #550)
 
         return {
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
             podeUnir: () => _podeUnir,
             podeConfigurar: () => _podeConfigurar,
+            // A aba 📣 Marketing exige também a flag de UI (`FLAG_MARKETING`).
+            podeMarketing: () => _podeMarketing && flagLiberada(BGL_CONST.CRM.FLAG_MARKETING),
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
               _podeConfigurar = !!(p && p.configurar === true);
+              _podeMarketing = !!(p && p.marketing === true);
             },
           },
           ui: {
@@ -9514,6 +9766,23 @@
         return { mostrar };
       })();
 
+      // ─── MarketingAba ────────────────────────────────────────────────────
+      // Issue #550: a aba 📣 Marketing é a fila de posts do Instagram (`crm-marketing.js`). Só DOM aqui. Lê e
+      // grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`). A aba só
+      // aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING`.
+      const MarketingAba = (function () {
+        let _ativa = false;
+        /** Chamado pelo `UIRenderer.render()`. Monta (e relê a fila) só quando a aba passa a ser a ativa. */
+        function mostrar(ativa) {
+          const aba = document.getElementById('marketing-aba');
+          aba.hidden = !ativa;
+          if (ativa && !_ativa) CrmMarketing.montar(aba, { api: ApiClient });
+          _ativa = ativa;
+        }
+
+        return { mostrar };
+      })();
+
       // ─── Rótulos de estado ───────────────────────────────────────────────
       // `status`, `confirmacao` e `pagamentoPE` chegam CRUS da API, sem
       // interpretação (docs/CRM_FASE3_API.md). A tela só traduz o que conhece;
@@ -12926,6 +13195,137 @@
           );
         }
 
+        const ROTULO_JORNADA = [
+          ['lead', 'Lead'],
+          ['agendou', 'Agendou'],
+          ['compareceu', 'Compareceu'],
+          ['fechou', 'Fechou'],
+        ];
+
+        /**
+         * Dia `AAAA-MM-DD` (hora da unidade) de um valor de data do detalhe, ou `null` se não der para ler. Aceita
+         * `AAAA-MM-DD[ HH:MM[:SS]]` (já na hora local, como o `origemEm`), `dd/MM/AAAA[ HH:mm[:ss]]` (planilha,
+         * `primeiroContatoEm`) e instante ISO com `T`/`Z` (convertido para a hora da unidade).
+         */
+        function _diaIso(valor) {
+          if (valor === null || valor === undefined || valor === '') return null;
+          const texto = String(valor).trim();
+          let m = /^(\d{4})-(\d{2})-(\d{2})(?: \d{1,2}:\d{2}(?::\d{2})?)?$/.exec(texto);
+          if (m) return m[1] + '-' + m[2] + '-' + m[3];
+          m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: \d{1,2}:\d{2}(?::\d{2})?)?$/.exec(texto);
+          if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+          if (!/^\d{4}-\d{2}-\d{2}T/.test(texto) || !Number.isFinite(Date.parse(texto)))
+            return null;
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: BGL_CONST.TZ,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date(texto));
+        }
+
+        /** Só o instante ISO (com `T`), o formato do `criadoEm` do agendamento; o resto não é carimbo confiável. */
+        function _diaDoInstanteIso(valor) {
+          return /^\d{4}-\d{2}-\d{2}T/.test(String(valor || '')) ? _diaIso(valor) : null;
+        }
+
+        /**
+         * Dia em que o lead nasceu: o MAIS ANTIGO entre `criadoEm` do lead, `primeiroContatoEm` e o `criadoEm` e o
+         * `origemEm` de todos os agendamentos. O `criadoEm` do lead sozinho não serve: o backfill o grava com a hora em que
+         * rodou, então um lead histórico apareceria depois do Fechou. Valor ilegível é ignorado.
+         */
+        function _diaDoLead(lead, agendamentos) {
+          const dias = [
+            _diaIso(lead.criadoEm),
+            _diaIso(lead.primeiroContatoEm),
+            ...agendamentos.map((a) => _diaDoInstanteIso(a.criadoEm)),
+            ...agendamentos.map((a) => _diaIso(a.origemEm)),
+          ].filter(Boolean);
+          return dias.length ? dias.sort()[0] : null;
+        }
+
+        /**
+         * Agendamento que conta a história da família (issue #730): o que fechou (o mais recente), senão o mais
+         * recente ainda em jogo, senão o mais recente de todos (cancelado ou reagendado). `agendamentos` já vem
+         * do mais recente para o mais antigo.
+         */
+        function _agendamentoDaJornada(agendamentos) {
+          const encerrados = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
+          return (
+            agendamentos.find((a) => a.fechou) ||
+            agendamentos.find((a) => !encerrados.includes(a.status)) ||
+            agendamentos[0] ||
+            null
+          );
+        }
+
+        /**
+         * Faixa Lead → Agendou → Compareceu → Fechou no topo do detalhe (issue #730). Só desenha o que o
+         * detalhe já traz, sem regra de funil: Lead = a data mais antiga entre `criadoEm`, `primeiroContatoEm` e
+         * o `criadoEm` dos agendamentos; Agendou = `origemEm` do agendamento da jornada, senão o `criadoEm` dele,
+         * senão a data da PE; Compareceu = data da PE (não há carimbo de presença); Fechou = `fechouEm`, senão
+         * a data da PE.
+         * Cancelado e reagendado entram como marca na etapa Agendou. Campo ausente deixa a etapa sem data.
+         */
+        function _jornada(lead, agendamentos) {
+          const ref = _agendamentoDaJornada(agendamentos);
+          const encerrados = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
+          const dataPE = ref && ref.data ? dataBR(ref.data) : '';
+          const alcancou = {
+            lead: true,
+            agendou: !!ref,
+            compareceu: !!(ref && (ref.compareceu || ref.fechou)),
+            fechou: !!(ref && ref.fechou),
+          };
+          const datas = {
+            lead: dataBR(_diaDoLead(lead, agendamentos) || ''),
+            agendou: ref
+              ? dataBR(_diaIso(ref.origemEm) || _diaDoInstanteIso(ref.criadoEm) || ref.data || '')
+              : '',
+            compareceu: dataPE,
+            fechou: ref && ref.fechou ? dataBR(_diaIso(ref.fechouEm) || '') || dataPE : '',
+          };
+          let marca = '';
+          if (ref && encerrados.includes(ref.status)) {
+            marca = ref.status === BGL_CONST.CRM.EVENTO.CANCELADO ? 'Cancelado' : 'Reagendado';
+          } else {
+            const n = agendamentos.filter(
+              (a) =>
+                a.bebe === (ref && ref.bebe) &&
+                encerrados.includes(a.status) &&
+                a.status !== BGL_CONST.CRM.EVENTO.CANCELADO,
+            ).length;
+            if (n) marca = 'Reagendado' + (n > 1 ? ' ' + n + '×' : '');
+          }
+          const atual = ROTULO_JORNADA.map(([k]) => k)
+            .filter((k) => alcancou[k])
+            .pop();
+          return (
+            '<ol class="jornada" aria-label="Jornada da família">' +
+            ROTULO_JORNADA.map(([k, rotulo]) => {
+              const estado = !alcancou[k] ? 'futura' : k === atual ? 'atual' : 'feita';
+              return (
+                '<li class="jornada-etapa" data-etapa="' +
+                k +
+                '" data-estado="' +
+                estado +
+                '"' +
+                (estado === 'atual' ? ' aria-current="step"' : '') +
+                '><span class="jornada-nome">' +
+                esc(rotulo) +
+                '</span><span class="jornada-data">' +
+                esc(alcancou[k] ? datas[k] || '—' : '') +
+                '</span>' +
+                (k === 'agendou' && marca
+                  ? '<span class="jornada-marca" data-marca>' + esc(marca) + '</span>'
+                  : '') +
+                '</li>'
+              );
+            }).join('') +
+            '</ol>'
+          );
+        }
+
         function render(resposta) {
           const lead = (resposta && resposta.lead) || {};
           const wpp = LinkBuilder.conversa(lead.telefone || resposta.id);
@@ -12961,6 +13361,7 @@
                   : '') +
                 '</div>'
               : '') +
+            _jornada(lead, agendamentos) +
             '<dl>' +
             _campo(
               'Responsável',
@@ -13082,10 +13483,26 @@
           );
         }
 
+        /**
+         * Detalhe do erro de envio (issue #635), só quando o envio não saiu. É o corpo de erro de um terceiro
+         * (GPT Maker): sai escapado e, nas mensagens conhecidas do GPT Maker, SEM o destino ("ao enviar para
+         * <chatID>:" vira "ao enviar:" e "ao abrir conversa com <telefone>:" vira "ao abrir conversa:", como em
+         * `whatsapp.js`). Outro texto de erro sai como veio.
+         */
+        function _detalheDoErro(detalhe) {
+          if (!detalhe) return '';
+          const limpo = String(detalhe)
+            .replace(/ao enviar para \S*?(?=:\s|$)/g, 'ao enviar')
+            .replace(/ao abrir conversa com \S*?(?=:\s|$)/g, 'ao abrir conversa');
+          return '<div class="comunicacao-detalhe">' + esc(limpo) + '</div>';
+        }
+
         function _comunicacao(c) {
           const resultado = c.ok
             ? badge('Enviada', 'ok')
-            : badge('Não saiu', 'warn') + (c.motivo ? ' ' + esc(c.motivo) : '');
+            : badge('Não saiu', 'warn') +
+              (c.motivo ? ' ' + esc(c.motivo) : '') +
+              _detalheDoErro(c.detalhe);
           return (
             '<tr data-comunicacao>' +
             '<td>' +
@@ -13587,7 +14004,8 @@
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
           { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
-          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: true },
+          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: 'podeConfigurar' },
+          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeMarketing' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -13599,7 +14017,7 @@
         function renderTabs() {
           const nav = document.getElementById('tabs');
           nav.innerHTML = ABAS.filter(
-            (a) => !a.soComPermissao || CrmState.permissoes.podeConfigurar(),
+            (a) => !a.soComPermissao || CrmState.permissoes[a.soComPermissao](),
           )
             .map(
               (a) =>
@@ -13615,8 +14033,7 @@
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
-          if (CrmState.ui.getAba() === ABA.PROPOSTA || CrmState.ui.getAba() === ABA.CONFIG)
-            return '';
+          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.MARKETING].includes(CrmState.ui.getAba())) return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -13645,9 +14062,13 @@
           document.getElementById('status-linha').textContent = _status();
           // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
           document.getElementById('btn-atualizar').disabled =
-            aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG;
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.MARKETING;
           PropostaAba.mostrar(aba === ABA.PROPOSTA);
           ConfigAba.mostrar(aba === ABA.CONFIG);
+          MarketingAba.mostrar(aba === ABA.MARKETING);
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -13681,7 +14102,7 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
-          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) {
             // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
           } else if (dados) {
             const sub =
@@ -13887,6 +14308,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
+            aba === ABA.MARKETING ||
             aba === ABA.FRIOS ||
             aba === ABA.MES
           )
@@ -13912,7 +14334,8 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
-          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return; // o proposta.html busca sozinho
+          // A proposta, a configuração e o marketing buscam sozinhos.
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) return;
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
@@ -14117,7 +14540,13 @@
 
         function atualizarAgora() {
           const aba = CrmState.ui.getAba();
-          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG)
+          if (
+            aba === ABA.BUSCA ||
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.MARKETING
+          )
             return;
           buscar();
         }
@@ -14521,10 +14950,14 @@
             .catch(() => {});
         }
 
-        /** A aba ⚙️ Configuração aparece ou some com a permissão; sem ela, quem estava lá volta ao Painel. */
+        /** As abas ⚙️ Configuração e 📣 Marketing aparecem ou somem com a permissão; sem ela, volta ao Painel. */
         function _aplicarPermissoes() {
           UIRenderer.renderTabs();
-          if (CrmState.ui.getAba() === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) {
+          const aba = CrmState.ui.getAba();
+          if (
+            (aba === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) ||
+            (aba === ABA.MARKETING && !CrmState.permissoes.podeMarketing())
+          ) {
             irPara(ABA.PAINEL);
             return;
           }
