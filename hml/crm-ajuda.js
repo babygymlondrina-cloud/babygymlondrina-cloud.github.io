@@ -137,20 +137,20 @@ const BGL_CRM_AJUDA = {
         <div class="tabela-wrap"><table>
           <thead><tr><th>Botão</th><th>O que faz</th></tr></thead>
           <tbody>
-            <tr><td><b>Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
-            <tr><td><b>Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
+            <tr><td><b>✅ Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
+            <tr><td><b>🤝 Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>marca a presença junto</b> (coluna V), porque quem fechou compareceu. Também <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
             <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Fica sempre no mesmo lugar e só funciona para quem tem a permissão e em agendamento com identificação; nos outros casos fica desabilitado. Veja a seção "Desfazer presença e fechou".</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Fica no topo da tela, ao lado de ↻ Atualizar, e só aparece quando o Michel libera. Cria a Primeira Experiência de uma família e a linha na planilha. Veja a seção "Agendar uma Primeira Experiência".</td></tr>
             <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo. Quando a PE já consta como paga, o mesmo lugar mostra o <b>✏️ Corrigir</b>. Veja a seção "Marcar a PE como paga à mão".</td></tr>
-            <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer. Se a família tem um PIX da Primeira Experiência em aberto, o CRM cancela o PIX também. Se a família já pagou, ou se o PIX não pôde ser cancelado, a tela avisa o que fazer.</td></tr>
+            <tr><td><b>🚫 Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer. Se a família tem um PIX da Primeira Experiência em aberto, o CRM cancela o PIX também. Se a família já pagou, ou se o PIX não pôde ser cancelado, a tela avisa o que fazer.</td></tr>
             <tr><td><b>📄 Proposta</b></td><td>Só na faixa "Já passou". Abre o detalhe do lead, de onde sai a proposta.</td></tr>
-            <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel). Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
+            <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel) e nos cards das faixas "Agora" e "Ainda vem" do Painel, como 🔍 Detalhe. Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
             <tr><td><b>💬 Conversa</b></td><td>Abre a conversa no WhatsApp com o telefone do lead. Só aparece se há telefone.</td></tr>
           </tbody>
         </table></div>
         <p>Cada clique aparece na tela <b>na hora</b>, antes de a planilha confirmar. O botão fica desabilitado enquanto o pedido está no ar, o que evita clique duplo. Se algo falhar (sem internet, sessão expirada), a tela desfaz o que mostrou e avisa em vermelho: clique de novo.</p>
         <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só funciona</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
-        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, nesta ordem: Presença, Fechou, ↩️ Desfazer, 📤 Proposta, 💰 PE paga (ou ✏️ Corrigir), 📅 Reagendar e Cancelar. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
+        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, numa grade de três por três. A primeira fileira segue o caminho da família: ✅ Presença, 📤 Proposta e 🤝 Fechou. A segunda tem 🚫 Cancelar, 📅 Reagendar e 💰 PE paga (ou ✏️ Corrigir). A terceira tem 💬 Conversa, 🔍 Detalhe e ↩️ Desfazer. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
       `,
     },
     {
@@ -350,10 +350,11 @@ const BGL_CRM_AJUDA = {
       titulo: 'Desfazer presença e fechou',
       desde: '3.37',
       html: `
-        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica logo depois do selo "✓ Fechou" e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
+        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica no canto de baixo, à direita, da grade de botões e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
         <ul>
           <li>O botão só funciona em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
           <li>Para desfazer a presença de quem já fechou, <b>desfaça o Fechou primeiro</b>: não existe fechou sem presença.</li>
+          <li>Desfazer o Fechou <b>não</b> desfaz a presença que o Fechou marcou junto. Se a família não veio, clique no ↩️ Desfazer de novo.</li>
           <li>A tela pede confirmação e diz o que <b>não</b> volta. Ao confirmar, a marca some do CRM e a célula da planilha (V ou X) é desmarcada. Fica registrado quem desfez e quando, no histórico de alterações do lead.</li>
         </ul>
         <div class="aviso aviso-info"><b>O que o desfazer NÃO faz:</b><ul>
@@ -849,6 +850,22 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.92',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Os botões de ação de cada linha ficam numa grade de três por três (Painel, Semana, Mês e detalhe do lead): ✅ Presença, 📤 Proposta e 🤝 Fechou em cima; 🚫 Cancelar, 📅 Reagendar e 💰 PE paga no meio; 💬 Conversa, 🔍 Detalhe e ↩️ Desfazer embaixo. Todo botão tem ícone (#754).',
+          'Os botões da grade mostram o nome curto (✅ Presença, 📤 Proposta, 🤝 Fechou), sem cortar o texto. O nome completo aparece ao passar o mouse (#754).',
+          'O 🤝 Marcar fechou marca a presença junto, também quando o plano é pago online. Quem fechou compareceu (#754).',
+        ],
+        corrigido: [
+          'O agendamento criado pela tela (➕ Agendar e 📅 Reagendar) entra na confirmação da véspera. Antes a coluna T ficava vazia e a família não recebia a mensagem do D-1 (#755).',
+          'As listas de aviso da rotina horária (resumo da agenda e falha da confirmação) usam o campo de telefone com país, DDD e número na ⚙️ Configuração (#756).',
+          'Os cards das faixas "Agora" e "Ainda vem" do Painel do Dia ganharam o 🔍 Detalhe. Antes o detalhe só abria pela faixa de conferência ou pela tabela do rodapé (#754).',
+        ],
+      },
+    },
     {
       versao: '3.91',
       data: '2026-12-20',

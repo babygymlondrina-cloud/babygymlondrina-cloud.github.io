@@ -589,6 +589,78 @@
         gap: 0.35rem;
         margin-top: 0.5rem;
       }
+      /* Grade 3 × 3 das ações da linha (issue #754): cada ação tem a SUA célula, em toda linha, no Painel, na
+         Semana, no Mês e no detalhe do lead. Colunas de largura igual: rótulo que muda (Desfazer presença ou
+         fechou, Marcar ou Corrigir PE paga) não empurra nada. Ação ausente (flag desligada, sem telefone)
+         deixa a célula vazia. A 1ª linha segue o funil do dia (Presença → Proposta → Fechou). O DOM e os
+         `data-*` não mudam: quem posiciona é só o CSS (`grid-area`). */
+      .acoes.grade-acoes {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-areas:
+          'presenca proposta fechou'
+          'cancelar reagendar pe'
+          'conversa detalhe desfazer';
+        align-items: stretch;
+        gap: 0.25rem;
+      }
+      .acoes.grade-acoes > * {
+        grid-row: auto;
+        width: auto;
+        min-width: 0;
+        justify-self: stretch;
+        justify-content: center;
+        text-align: center;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+      /* Na tabela (Semana, Mês e rodapé do Painel) as colunas têm largura FIXA: com `1fr` a tabela espremia a
+         coluna de ações. Até 1024px só ícone; a partir dele, com o rótulo curto (abaixo). */
+      .tabela-compacta .acoes.grade-acoes {
+        grid-template-columns: repeat(3, 1.6rem);
+        gap: 0.1rem;
+      }
+      .acoes.grade-acoes > [data-acao='compareceu'],
+      .acoes.grade-acoes > [data-slot='compareceu'] {
+        grid-area: presenca;
+      }
+      .acoes.grade-acoes > [data-acao='proposta'] {
+        grid-area: proposta;
+      }
+      .acoes.grade-acoes > [data-acao='fechou'],
+      .acoes.grade-acoes > [data-slot='fechou'] {
+        grid-area: fechou;
+      }
+      .acoes.grade-acoes > [data-acao='cancelado'] {
+        grid-area: cancelar;
+      }
+      .acoes.grade-acoes > [data-acao='reagendar'] {
+        grid-area: reagendar;
+      }
+      .acoes.grade-acoes > [data-acao='pe_paga'],
+      .acoes.grade-acoes > [data-acao='pe_corrigir'] {
+        grid-area: pe;
+      }
+      .acoes.grade-acoes > a[href] {
+        grid-area: conversa;
+      }
+      .acoes.grade-acoes > [data-lead] {
+        grid-area: detalhe;
+      }
+      .acoes.grade-acoes > [data-acao='compareceu_desfeito'],
+      .acoes.grade-acoes > [data-acao='fechou_desfeito'] {
+        grid-area: desfazer;
+      }
+      /* Rótulo curto em todas as larguras (issue #754): a grade 3 × 3 mostra "✅ Presença" no lugar de "Marcar
+         presença". O texto do botão some (fonte 0) e o `::after` mostra o `data-curto`. O nome acessível segue o
+         texto completo, e o `title` mostra o nome completo ao passar o mouse. */
+      .acoes.grade-acoes > .btn-acao[data-curto] {
+        font-size: 0;
+      }
+      .acoes.grade-acoes > .btn-acao[data-curto]::after {
+        content: attr(data-curto);
+        font-size: 0.72rem;
+      }
       .btn-acao {
         display: inline-block;
         border: 1.5px solid var(--teal-dark);
@@ -676,10 +748,7 @@
         width: 11.4rem;
       }
       .tabela-compacta col.c-acoes {
-        width: 15.1rem;
-      }
-      .tabela-compacta.sem-reagendar col.c-acoes {
-        width: 13.5rem;
+        width: 5.6rem;
       }
       .tabela-compacta .cel-corte .badge {
         max-width: 100%;
@@ -705,59 +774,19 @@
         overflow: hidden;
         text-overflow: ellipsis;
       }
-      /* Cada ação tem a sua COLUNA FIXA: linha sem Enviar proposta (ou sem Detalhe) deixa o
-         buraco no lugar, e o 💬 fica no mesmo x em todas as linhas, como numa planilha.
-         Sem o Reagendar liberado a coluna dele some (`sem-reagendar`). */
+      /* As ações das tabelas da agenda ficam na grade 3 × 3 (issue #754, `.grade-acoes`, abaixo). Aqui fica
+         só o que a Frios (`tabela-estreita`) ainda usa: uma fileira de ícones em colunas fixas. */
       .tabela-compacta .acoes {
         display: grid;
         grid-template-columns: repeat(9, 1.5rem);
         gap: 0.1rem;
         margin-top: 0;
       }
-      .tabela-compacta.sem-reagendar .acoes {
-        grid-template-columns: repeat(8, 1.5rem);
-      }
-      .tabela-compacta .acoes > * {
+      .tabela-estreita .acoes > * {
         grid-row: 1;
       }
-      .tabela-compacta [data-lead].btn-icone {
+      .tabela-estreita [data-lead].btn-icone {
         grid-column: 1;
-      }
-      .tabela-compacta [data-acao='compareceu'],
-      .tabela-compacta .slot-icone[data-slot='compareceu'] {
-        grid-column: 2;
-      }
-      .tabela-compacta [data-acao='fechou'],
-      .tabela-compacta .slot-icone[data-slot='fechou'] {
-        grid-column: 3;
-      }
-      /* Desfazer com coluna própria (issue #669): desde que todo botão aparece em toda linha, ele não pode
-         mais dividir a coluna com o Reagendar. */
-      .tabela-compacta [data-acao='compareceu_desfeito'],
-      .tabela-compacta [data-acao='fechou_desfeito'] {
-        grid-column: 4;
-      }
-      .tabela-compacta [data-acao='proposta'] {
-        grid-column: 5;
-      }
-      .tabela-compacta [data-acao='pe_paga'],
-      .tabela-compacta [data-acao='pe_corrigir'] {
-        grid-column: 6;
-      }
-      .tabela-compacta [data-acao='reagendar'] {
-        grid-column: 7;
-      }
-      .tabela-compacta [data-acao='cancelado'] {
-        grid-column: 8;
-      }
-      .tabela-compacta a.btn-icone {
-        grid-column: 9;
-      }
-      .tabela-compacta.sem-reagendar [data-acao='cancelado'] {
-        grid-column: 7;
-      }
-      .tabela-compacta.sem-reagendar a.btn-icone {
-        grid-column: 8;
       }
       /* Rótulo curto ao lado do ícone (issue #641): só a partir de 1024px, com as ações em fluxo (abaixo). Entre
          600px e 1024px a tabela volta a só ícone, em colunas fixas; até 600px a linha vira cartão (issue #642). */
@@ -778,19 +807,13 @@
         .tabela-compacta:not(.tabela-estreita) col.c-data {
           width: 4rem;
         }
-        .tabela-compacta:not(.tabela-estreita) col.c-acoes,
-        .tabela-compacta.sem-reagendar:not(.tabela-estreita) col.c-acoes {
-          width: 18.9rem;
+        /* Grade 3 × 3 com rótulo (issue #754): três colunas de largura igual. */
+        .tabela-compacta:not(.tabela-estreita) col.c-acoes {
+          width: 16.5rem;
         }
-        /* Sem espaço reservado para ação ausente (devolução da #641): as ações em fluxo, na ordem fixa do markup,
-           alinhadas à esquerda; quebram em duas fileiras quando não cabem. */
-        .tabela-compacta:not(.tabela-estreita) .acoes,
-        .tabela-compacta.sem-reagendar:not(.tabela-estreita) .acoes {
-          display: flex;
-          flex-wrap: wrap;
-          justify-content: flex-start;
-          align-items: center;
-          gap: 0.25rem 0.35rem;
+        .tabela-compacta .acoes.grade-acoes {
+          grid-template-columns: repeat(3, 5.1rem);
+          gap: 0.2rem 0.25rem;
         }
         .tabela-compacta .btn-icone,
         .tabela-compacta .slot-icone {
@@ -1013,6 +1036,12 @@
           align-items: center;
           gap: 0.4rem;
           width: 100%;
+        }
+        /* A grade 3 × 3 (issue #754) também no cartão: três colunas iguais na largura do cartão. */
+        .tabela-wrap.tabela-compacta .acoes.grade-acoes {
+          display: grid;
+          grid-template-columns: repeat(3, minmax(0, 1fr));
+          gap: 0.4rem;
         }
         .tabela-wrap.tabela-compacta .btn-icone,
         .tabela-wrap.tabela-compacta .slot-icone {
@@ -5851,6 +5880,7 @@
           const local = _itemAgenda(item.id, item.bebe, item.lane, item.agendamentoId);
           if (local) item = local.item;
           const antes = item.fechou;
+          const presencaAntes = item.compareceu;
           _executar({
             acao: 'fechou',
             evento: EVENTO.FECHOU,
@@ -5858,11 +5888,14 @@
             bebe: item.bebe,
             dados,
             web,
+            // O servidor marca a presença junto com o Fechou (issue #754): a tela mostra o mesmo.
             aplicarOtimista: () => {
               item.fechou = true;
+              item.compareceu = true;
             },
             reverter: () => {
               item.fechou = antes;
+              item.compareceu = presencaAntes;
             },
           });
         }
@@ -9512,6 +9545,8 @@
       function botaoAcao(acao, rotulo, { id, bebe, pendente, icone, lane, agendamento, motivo }) {
         const nome = icone ? rotulo.replace(/^[^\p{L}]+/u, '') : rotulo;
         const texto = motivo ? nome + ': ' + motivo : nome;
+        const chaveCurta =
+          acao === 'recuperacao' ? (rotulo.startsWith('Destravar') ? 'destravar' : 'travar') : acao;
         return (
           '<button type="button" class="btn-acao' +
           (icone ? ' btn-icone' : '') +
@@ -9525,20 +9560,23 @@
           (agendamento ? ' data-agendamento="' + esc(agendamento) + '"' : '') +
           (icone ? ' data-tip="' + esc(texto) + '" aria-label="' + esc(texto) + '"' : '') +
           // No modo compacto o tooltip próprio (`data-tip`) já leva o motivo: `title` junto mostraria dois.
-          (motivo && !icone ? ' title="' + esc(texto) + '"' : '') +
+          // Fora dele o `title` leva o nome completo (issue #754: a grade mostra só o rótulo curto).
+          (!icone && (motivo || ROTULO_CURTO[chaveCurta])
+            ? ' title="' +
+              esc(rotulo.replace(/^[^\p{L}]+/u, '') + (motivo ? ': ' + motivo : '')) +
+              '"'
+            : '') +
+          // Rótulo curto (issue #754): o CSS mostra o `data-curto` no lugar do texto, em todas as larguras.
+          // O texto do botão e o nome acessível não mudam.
+          (!icone && ROTULO_CURTO[chaveCurta]
+            ? ' data-curto="' +
+              esc(rotulo.replace(/[\p{L}].*$/u, '') + ROTULO_CURTO[chaveCurta]) +
+              '"'
+            : '') +
           (pendente || motivo ? ' disabled' : '') +
           '>' +
           (icone
-            ? '<span class="ico">' +
-              esc(icone) +
-              '</span>' +
-              rotCurto(
-                acao === 'recuperacao'
-                  ? rotulo.startsWith('Destravar')
-                    ? 'destravar'
-                    : 'travar'
-                  : acao,
-              )
+            ? '<span class="ico">' + esc(icone) + '</span>' + rotCurto(chaveCurta)
             : esc(rotulo)) +
           '</button>'
         );
@@ -9635,6 +9673,8 @@
           return (
             '<span class="acao-slot' +
             (marcado ? ' marcado' : '') +
+            '" data-slot="' +
+            esc(chave) +
             '">' +
             (marcado ? '✓ ' : '') +
             esc(rotulo) +
@@ -9672,7 +9712,7 @@
           const partes = [];
           if (escritaPlena && !item.compareceu) {
             partes.push(
-              botaoAcao('compareceu', 'Marcar presença', {
+              botaoAcao('compareceu', '✅ Marcar presença', {
                 icone: ic('compareceu'),
                 id: item.id,
                 bebe: item.bebe,
@@ -9696,7 +9736,7 @@
           }
           if (escritaPlena && !item.fechou) {
             partes.push(
-              botaoAcao('fechou', 'Marcar fechou', {
+              botaoAcao('fechou', '🤝 Marcar fechou', {
                 icone: ic('fechou'),
                 id: item.id,
                 bebe: item.bebe,
@@ -9823,7 +9863,7 @@
           // Quem já veio (presença marcada) ou já fechou não se cancela (issue #467). O servidor aceita
           // `cancelado` em qualquer agendamento, então a regra mora só na tela.
           partes.push(
-            botaoAcao('cancelado', 'Cancelar', {
+            botaoAcao('cancelado', '🚫 Cancelar', {
               ...base,
               icone: ic('cancelado'),
               pendente: pend('cancelado'),
@@ -9878,8 +9918,22 @@
           return partes;
         }
 
+        /**
+         * Card do Painel. Sem o 📄 Proposta (faixas "Agora" e "Próximos"), o
+         * card ganha o 🔍 Detalhe na célula dele da grade (issue #754): antes
+         * o detalhe só abria pela faixa de conferência ou pela tabela do rodapé.
+         * Com o 📄 Proposta, ele já abre o detalhe pelo mesmo `data-lead`.
+         */
         function acoes(item, opcoes) {
-          return '<div class="acoes">' + _partesAcoes(item, opcoes).join('') + '</div>';
+          const partes = _partesAcoes(item, opcoes);
+          if (!(opcoes && opcoes.proposta) && item.telefone) {
+            partes.push(
+              '<button type="button" class="btn-acao" data-lead="' +
+                esc(item.telefone) +
+                '">🔍 Detalhe</button>',
+            );
+          }
+          return '<div class="acoes grade-acoes">' + partes.join('') + '</div>';
         }
 
         /** Um agendamento dentro de um bloco de horário. */
@@ -10018,7 +10072,7 @@
                         'Confirmação',
                       )) +
                 celBadge(badgePagamentoPE(i.pagamentoPE), rotuloPagamentoPE(i.pagamentoPE), 'PE') +
-                '<td data-rotulo="Ações"><div class="acoes">' +
+                '<td data-rotulo="Ações"><div class="acoes grade-acoes">' +
                 acoesCel.join('') +
                 '</div></td>' +
                 '</tr>'
@@ -10035,13 +10089,7 @@
             : '';
           return (
             '<div class="tabela-wrap' +
-            (compacta
-              ? ' tabela-compacta' +
-                (comData ? ' com-data' : '') +
-                (BGL_CONST.CRM.FLAG_ACOES_ESCRITA && flagLiberada(BGL_CONST.CRM.FLAG_REAGENDAR_TELA)
-                  ? ''
-                  : ' sem-reagendar')
-              : '') +
+            (compacta ? ' tabela-compacta' + (comData ? ' com-data' : '') : '') +
             '"><table>' +
             colgroup +
             '<thead><tr>' +
@@ -12693,7 +12741,7 @@
           if (!item) return '';
           const partes = AgendaRenderer.partesDeEscrita(item, { compacta: false });
           return partes.some((h) => h.startsWith('<button'))
-            ? '<div class="acoes">' + partes.join('') + '</div>'
+            ? '<div class="acoes grade-acoes">' + partes.join('') + '</div>'
             : '';
         }
 
