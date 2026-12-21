@@ -419,6 +419,21 @@ const BrowserEnv = (function () {
   return { isIos, isInAppBrowser, browserRecomendado };
 })();
 
+// ─── linkWhatsApp ────────────────────────────────────────────────────────────
+// Issue #753: link do WhatsApp com texto pronto. UMA regra só para a proposta e o CRM.
+// A página intermediária do WhatsApp (`wa.me` e `api.whatsapp.com`, a tela "Abrir app")
+// corrompe emoji de 4 bytes ao repassar o texto ao WhatsApp Web (vira `�`). No computador
+// o link vai direto ao `web.whatsapp.com/send`, sem essa página. No celular não existe
+// WhatsApp Web: o link fica no `api.whatsapp.com`, que o app abre.
+function linkWhatsApp(telefone, texto, userAgent) {
+  const digitos = String(telefone || '').replace(/\D/g, '');
+  const celular = /Android|iPhone|iPad|iPod|Mobile/i.test(String(userAgent || ''));
+  const base = celular ? 'https://api.whatsapp.com/send/?' : 'https://web.whatsapp.com/send?';
+  return (
+    base + (digitos ? 'phone=' + digitos + '&' : '') + 'text=' + encodeURIComponent(texto || '')
+  );
+}
+
 // ─── linkDaEquipe ────────────────────────────────────────────────────────────
 // Issue #538: todo link de `planos.html` que a EQUIPE abre leva `equipe=1` na query (antes do `#`),
 // para a abertura dela não contar como abertura da família. UMA regra só, no shared.js.

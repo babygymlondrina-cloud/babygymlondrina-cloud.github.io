@@ -5694,17 +5694,11 @@
 
         /**
          * Link do WhatsApp Web com o texto pronto — o escape quando a Alice
-         * não mandou (#297). `api.whatsapp.com/send` e não `wa.me`: o `wa.me`
-         * redireciona e corrompe emoji de 4 bytes (mesma nota do proposta.html).
+         * não mandou (#297). A regra mora em `shared.js:linkWhatsApp` (#753):
+         * a página intermediária do WhatsApp corrompe emoji de 4 bytes.
          */
         function _linkWhatsAppWeb(telefone, texto) {
-          const digitos = soDigitos(telefone);
-          return (
-            'https://api.whatsapp.com/send/?' +
-            (digitos ? 'phone=' + digitos + '&' : '') +
-            'text=' +
-            encodeURIComponent(texto)
-          );
+          return linkWhatsApp(telefone, texto, navigator.userAgent);
         }
 
         /**
@@ -8641,12 +8635,8 @@
           _el('ag-tentar-de-novo').style.display = falhou ? 'block' : 'none';
           const web = _el('ag-resultado-web');
           if (textosAMao.length) {
-            const tel = soDigitos(_lead ? _lead.lead.telefone : normalizeTelefone(f.telefone));
-            web.href =
-              'https://api.whatsapp.com/send/?' +
-              (tel ? 'phone=' + tel + '&' : '') +
-              'text=' +
-              encodeURIComponent(textosAMao.join('\n\n'));
+            const tel = _lead ? _lead.lead.telefone : normalizeTelefone(f.telefone);
+            web.href = linkWhatsApp(tel, textosAMao.join('\n\n'), navigator.userAgent);
             web.style.display = 'block';
           } else {
             web.style.display = 'none';
@@ -9152,12 +9142,7 @@
           _el('rg-tentar-de-novo').style.display = falhou ? '' : 'none';
           const web = _el('rg-resultado-web');
           if (textosAMao.length) {
-            const tel = soDigitos(_item.telefone);
-            web.href =
-              'https://api.whatsapp.com/send/?' +
-              (tel ? 'phone=' + tel + '&' : '') +
-              'text=' +
-              encodeURIComponent(textosAMao.join('\n\n'));
+            web.href = linkWhatsApp(_item.telefone, textosAMao.join('\n\n'), navigator.userAgent);
             web.style.display = '';
           } else {
             web.style.display = 'none';

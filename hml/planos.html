@@ -2888,8 +2888,11 @@
               : '';
           document.getElementById('cta-sub').innerHTML =
             `<strong>${escaparHtml(subText)}</strong>${peHtml}<br>${ctaSubTexto}`;
-          document.getElementById('btn-fechar').href =
-            'https://wa.me/' + BGL_CONFIG.whatsapp + '?text=' + encodeURIComponent(msgWpp);
+          document.getElementById('btn-fechar').href = linkWhatsApp(
+            BGL_CONFIG.whatsapp,
+            msgWpp,
+            navigator.userAgent,
+          );
           // GA: plan selected
           Analytics.gaEvent('plano_selecionado', {
             id: Analytics.gaId(d.mae, d.filho, d.sexo),
@@ -3870,10 +3873,18 @@
           var waBase = 'https://wa.me/' + BGL_CONFIG.whatsapp;
           var elOut = document.querySelector('#outdated-screen .btn-wpp-expired');
           if (elOut)
-            elOut.href = waBase + '?text=' + encodeURIComponent(BGL_MESSAGES.outdatedWppMsg);
+            elOut.href = linkWhatsApp(
+              BGL_CONFIG.whatsapp,
+              BGL_MESSAGES.outdatedWppMsg,
+              navigator.userAgent,
+            );
           var elExp = document.querySelector('#expired-screen .btn-wpp-expired');
           if (elExp)
-            elExp.href = waBase + '?text=' + encodeURIComponent(BGL_MESSAGES.expiredWppMsg);
+            elExp.href = linkWhatsApp(
+              BGL_CONFIG.whatsapp,
+              BGL_MESSAGES.expiredWppMsg,
+              navigator.userAgent,
+            );
           var btnFechar = document.getElementById('btn-fechar');
           if (btnFechar) btnFechar.href = waBase;
           var footerNote = document.querySelector('.footer-note');

@@ -861,6 +861,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.98',
+      data: '2026-12-21',
+      mudancas: {
+        corrigido: [
+          'Os emojis do texto pronto não quebram mais ao abrir o WhatsApp Web, no CRM e no botão de fechar da proposta. No computador o link abre direto o WhatsApp Web (#753).',
+        ],
+      },
+    },
+    {
       versao: '3.97',
       data: '2026-12-21',
       mudancas: {
