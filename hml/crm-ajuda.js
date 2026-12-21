@@ -429,7 +429,7 @@ const BGL_CRM_AJUDA = {
         <ol>
           <li>A aba abre em <b>📋 Minhas propostas</b>. Para gerar uma proposta, ache a família na aba 🔎 Buscar e use <b>📄 Gerar proposta</b> no detalhe do lead (ou <b>Editar a proposta</b> na agenda). O formulário abre como painel desta aba, já preenchido.</li>
           <li>Ajuste o que precisar nos cartões <b>Família</b>, <b>O link</b>, <b>Desconto especial</b> e <b>Itens extras</b>. Tipo, sexo, plano em destaque e validade são botões: toque na opção. O que você digitou nunca é trocado pelo preenchimento automático.</li>
-          <li>Confira o resumo <b>A família vai ver</b>, ao lado. Ele descreve o que você escolheu, sem calcular preço: quem calcula é o servidor.</li>
+          <li>Confira o resumo <b>A família vai ver</b>, ao lado. Ele descreve o que você escolheu e mostra os <b>valores</b> de cada plano, por frequência: o que a família vai ver, no cartão e no PIX, com o preço cheio riscado quando há desconto. Os valores mudam na hora quando você muda o tipo, a PE, o desconto ou a avulsa. O link gravado é sempre o do servidor.</li>
           <li>Clique em <b>✨ Gerar link</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
           <li>Abre a janela com o texto da mensagem. Edite o texto, se quiser, e clique em <b>📤 Enviar pela Alice</b>. Nada sai sozinho. Se a Alice não mandar, use <b>📲 Abrir no WhatsApp Web</b>.</li>
         </ol>
@@ -473,6 +473,8 @@ const BGL_CRM_AJUDA = {
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
         </ul>
+        <h4>Dados da unidade: razão social e CNPJ</h4>
+        <p>A <b>razão social</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. Preencha os dois juntos. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem os dois, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -516,7 +518,7 @@ const BGL_CRM_AJUDA = {
         <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
         <h4>Dados e Gráfico</h4>
         <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos meses em volta do mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
-        <p><small>(desde a versão 3.89)</small> O gráfico mostra 9 meses, com o mês escolhido no meio. Use <b>−</b> e <b>+</b> para ver de 5 a 13 meses. O gráfico nunca passa do mês de hoje: no mês de hoje, os meses extras ficam para trás. Os dois gráficos ficam um embaixo do outro.</p>
+        <p>Escolha o período do gráfico nos botões <b>6 meses</b>, <b>12 meses</b> e <b>No ano</b> (de janeiro até o mês escolhido). O padrão é 12 meses. O período termina no mês escolhido no <b>◀ Mês ▶</b>: voltar um mês desloca o gráfico inteiro um mês para trás. Os dois gráficos ficam um embaixo do outro.</p>
         <ul>
           <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
           <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
@@ -665,6 +667,7 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
           <li>A coluna <b>Abertura</b> mostra "👀 abriu há 2 h (3×)" (quando foi a última abertura e quantas vezes a família abriu o link) ou "ainda não abriu". O botão <b>🔗 Abrir</b> não conta como abertura da família. Link aberto antes desta versão aparece como "ainda não abriu". O traço "—" quer dizer que a contagem de aberturas está desligada. O link aberto pelo CRM leva <code>?equipe=1</code> na barra de endereço: não copie esse endereço para a família, porque as aberturas dela não contariam.</li>
+          <li>A coluna <b>Aceite</b> mostra o plano que a família aceitou pela página (plano, frequência, valor e quando) e a situação do pagamento: <b>💰 Pago</b> (passe o mouse para ver quando), <b>PIX aguardando</b>, <b>Chave enviada</b> (confira o comprovante antes de marcar o Fechou) ou <b>PIX cancelado</b>. O traço "—" quer dizer que a família não aceitou por ali. Com o plano pago, a família passa a ver a tela "Proposta aceita" no link; o botão <b>🔗 Abrir</b> continua mostrando a proposta original à equipe.</li>
           <li>A lista carrega depois do resto do detalhe ("Carregando…"). Se falhar, aparece a mensagem na própria seção.</li>
           <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas por um link sem lead, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
         </ul>
@@ -860,6 +863,22 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.99',
+      data: '2026-12-21',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: a lista Propostas ganha a coluna Aceite, com o plano que a família aceitou pela página e a situação do pagamento (💰 Pago, PIX aguardando, Chave enviada ou PIX cancelado) (#595).',
+          'Aba ⚙️ Configuração, Dados da unidade: razão social e CNPJ do recebedor do PIX do plano. A família vê os dois junto do PIX (#667).',
+          'Proposta: o resumo A família vai ver mostra os valores de cada plano, por frequência, com o preço cheio riscado e o valor com desconto, no cartão e no PIX. A aula avulsa aparece quando marcada (#751).',
+        ],
+        alterado: [
+          'Página dos planos: depois do pagamento do plano, a proposta encerra. A família vê a tela "Proposta aceita" com o botão do WhatsApp, e não consegue escolher outro plano. O 🔗 Abrir do CRM continua mostrando a proposta original (#668).',
+          'Página dos planos: o título do aceite muda enquanto o PIX espera e depois do pagamento. No modo chave PIX, fica um botão de copiar só (o do código) e a validade aparece uma vez (#667).',
+          'Aba 📊 Resumo, 📈 Gráfico: o período se escolhe em 6 meses, 12 meses ou No ano (de janeiro até o mês), no lugar do − e +. O período termina no mês escolhido no ◀ Mês ▶, então voltar um mês desloca o gráfico inteiro (#800).',
+        ],
+      },
+    },
     {
       versao: '3.98',
       data: '2026-12-21',

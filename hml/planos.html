@@ -868,7 +868,8 @@
       }
       /* Expired screen */
       #outdated-screen,
-      #expired-screen {
+      #expired-screen,
+      #aceita-screen {
         display: none;
         min-height: 100vh;
         background:
@@ -905,6 +906,9 @@
         font-weight: 600;
         line-height: 1.6;
         margin-bottom: 1.5rem;
+      }
+      #aceita-texto {
+        white-space: pre-line;
       }
       .btn-wpp-expired {
         display: flex;
@@ -1495,6 +1499,12 @@
         white-space: pre-line;
         margin-bottom: 0.6rem;
       }
+      .aceite-recebedor {
+        font-size: 0.8rem;
+        font-weight: 600;
+        color: var(--text-light);
+        margin-bottom: 0.6rem;
+      }
       .aceite-chave-conferencia {
         margin-top: 0.4rem;
         font-size: 0.8rem;
@@ -1661,6 +1671,29 @@
             />
           </svg>
           <span id="expired-botao-label">Falar com a Baby Gym</span>
+        </a>
+      </div>
+    </div>
+    <!-- ═══════════════════════════════════════ PROPOSTA ACEITA (#668) ══ -->
+    <!-- Plano pago: a proposta encerra. Textos do config/messages (propostaAceita*), por textContent. -->
+    <div id="aceita-screen">
+      <div class="expired-card">
+        <span class="expired-icon" aria-hidden="true">🎉</span>
+        <div class="expired-title" id="aceita-titulo"></div>
+        <p class="expired-sub" id="aceita-texto"></p>
+        <a class="btn-wpp-expired" id="aceita-wpp" href="#" target="_blank" rel="noopener">
+          <svg
+            width="18"
+            height="18"
+            viewBox="0 0 24 24"
+            fill="white"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"
+            />
+          </svg>
+          <span id="aceita-botao-label"></span>
         </a>
       </div>
     </div>
@@ -2154,6 +2187,7 @@
             <div class="aceite-msg" id="aceite-msg" role="status" style="display: none"></div>
             <div class="aceite-pix" id="aceite-pix" style="display: none">
               <div class="aceite-pix-titulo" id="aceite-pix-titulo"></div>
+              <div class="aceite-recebedor" id="aceite-pix-recebedor"></div>
               <img class="aceite-qr" id="aceite-qr" alt="QR Code PIX" style="display: none" />
               <textarea class="aceite-emv" id="aceite-emv" readonly rows="4"></textarea>
               <button class="aceite-copiar" id="aceite-copiar" type="button"></button>
@@ -2170,11 +2204,9 @@
             <div class="aceite-pix" id="aceite-chave" style="display: none">
               <div class="aceite-pix-titulo" id="aceite-chave-titulo"></div>
               <div class="aceite-chave-texto" id="aceite-chave-instrucao"></div>
-              <input class="aceite-emv" id="aceite-chave-valor" type="text" readonly />
-              <button class="aceite-copiar" id="aceite-chave-copiar-chave" type="button"></button>
+              <div class="aceite-recebedor" id="aceite-chave-recebedor"></div>
               <textarea class="aceite-emv" id="aceite-chave-emv" readonly rows="4"></textarea>
               <button class="aceite-copiar" id="aceite-chave-copiar-emv" type="button"></button>
-              <div class="aceite-pix-validade" id="aceite-chave-validade"></div>
               <div class="aceite-chave-conferencia" id="aceite-chave-conferencia"></div>
             </div>
             <button class="aceite-confirmar" id="aceite-confirmar" type="button" disabled></button>
@@ -3012,32 +3044,43 @@
         return { clearSelection, select, selectAvulsa, swap };
       })();
 
+      // ─── PropostaAceita ───────────────────────────────────────────────────────
+      // A proposta paga encerra (issue #668): a tela de proposta aceita no lugar dos planos, com o
+      // WhatsApp da unidade. Abre pela rota pública (`encerrada: 'paga'`) ou quando o modal do aceite
+      // confirma o pagamento. Textos do `config/messages` (`ConfigNegocio.propostaAceita`), sem padrão
+      // aqui: falta um = a tela de link expirado (falha fechado), nunca os planos.
+      const PropostaAceita = (function () {
+        function mostrar() {
+          document.getElementById('client-mode').style.display = 'none';
+          const falta = ConfigNegocio.faltando({ messages: BGL_MESSAGES }, 'propostaAceita');
+          if (falta.length) {
+            console.warn('[PropostaAceita] texto faltando:', falta.join(', '));
+            document.getElementById('expired-screen').style.display = 'flex';
+            return;
+          }
+          document.getElementById('aceita-titulo').textContent = BGL_MESSAGES.propostaAceitaTitulo;
+          document.getElementById('aceita-texto').textContent = BGL_MESSAGES.propostaAceitaTexto;
+          document.getElementById('aceita-botao-label').textContent =
+            BGL_MESSAGES.propostaAceitaBotao;
+          document.getElementById('aceita-wpp').href = 'https://wa.me/' + BGL_CONFIG.whatsapp;
+          document.getElementById('aceita-screen').style.display = 'flex';
+        }
+        return { mostrar };
+      })();
+
       // ─── AceiteOnline ─────────────────────────────────────────────────────────
       // Aceite e PIX do plano pela página (issues #541 e #542, épico #539). A regra é do servidor: o
       // pedido NUNCA leva valor, e o valor que o modal mostra é a prévia que o servidor calcula. Textos
       // de negócio vêm do `config/messages` (sem padrão aqui); tudo que vem da API entra por textContent.
       const AceiteOnline = (function () {
-        // Lista fechada das chaves do `config/messages`. Sem alguma, o botão não aparece (falha fechado).
-        const CHAVES = [
-          'aceiteBotao',
-          'aceiteTitulo',
-          'aceiteCaixaTermos',
-          'aceiteConfirmar',
-          'aceiteRegistrado',
-          'aceiteErro',
-          'aceiteJaPago',
-          'aceitePixTitulo',
-          'aceitePixValidade',
-          'aceitePixCopiar',
-          'aceitePixSemPix',
-          'aceitePago',
-        ];
-        // Modo chave PIX (#593): textos próprios da fase "chave". NÃO entram em CHAVES (não escondem o botão):
-        // faltando qualquer um, a página mostra o `aceitePixSemPix` no lugar da chave (falha fechado).
+        // Os textos do `config/messages` e a razão social e o CNPJ do recebedor (#667) que o aceite exige
+        // vêm do `ConfigNegocio.aceite` (shared.js, a regra que o diagnóstico também usa). Sem algum, o botão
+        // não aparece (falha fechado, ANTES de criar qualquer cobrança).
+        // Modo chave PIX (#593): textos próprios da fase "chave". NÃO escondem o botão: faltando qualquer
+        // um, a página mostra o `aceitePixSemPix` no lugar da chave (falha fechado).
         const CHAVES_MODO_CHAVE = [
           'aceiteChaveTitulo',
           'aceiteChaveInstrucao',
-          'aceiteChaveCopiarChave',
           'aceiteChaveConferencia',
         ];
         const CONSULTA_MS = 5000; // consulta do pagamento
@@ -3049,6 +3092,7 @@
         let _aberto = false;
         let _enviando = false;
         let _fim = false; // pago ou recusa final: nada mais a confirmar
+        let _encerrada = false; // plano pago (#668): fechar o modal leva à tela de proposta aceita
         let _timer = null;
         let _consultaDesde = 0;
         let _previaOk = false;
@@ -3068,6 +3112,12 @@
         function _termosValidos(t) {
           return !!t && _texto(t.versao) && _texto(t.texto);
         }
+        function _configCompleta() {
+          return (
+            ConfigNegocio.faltando({ messages: BGL_MESSAGES, unidade: BGL_CONFIG }, 'aceite')
+              .length === 0
+          );
+        }
         function _elegivel() {
           return !!(
             _ctx &&
@@ -3075,9 +3125,16 @@
             _ctx.aceiteOnline &&
             _ctx.aceiteOnline.disponivel === true &&
             _termosValidos(_ctx.termos) &&
-            CHAVES.every((k) => _texto(BGL_MESSAGES[k])) &&
+            _configCompleta() &&
             _flagLiberada()
           );
+        }
+        // Para quem vai o dinheiro (#667): razão social e CNPJ da unidade, no bloco do PIX e no da chave.
+        function _recebedor(id) {
+          _el(id).textContent = _txt('aceitePixRecebedor', {
+            razaoSocial: BGL_CONFIG.razaoSocial,
+            cnpj: BGL_CONFIG.cnpj,
+          });
         }
         function _cliente() {
           if (!_api) _api = ApiHttp.criar({ getToken: null, tag: '[Aceite]' });
@@ -3093,7 +3150,7 @@
         // ── Botão do CTA: só com plano parcelado e PIX selecionados ──────────────
         function atualizar() {
           const btn = _el('btn-aceitar');
-          if (!btn) return;
+          if (!btn || _encerrada) return;
           const sp = AppState.getSelectedPlan();
           const mostra =
             _elegivel() &&
@@ -3147,6 +3204,8 @@
           _aberto = false;
           _el('aceite-overlay').style.display = 'none';
           document.body.style.overflow = '';
+          // #668: com o plano pago a proposta encerrou; nunca volta aos planos.
+          if (_encerrada) PropostaAceita.mostrar();
         }
 
         // Devolve false quando não abre (sem PIX ou sem plano selecionado).
@@ -3290,20 +3349,18 @@
           const valor = _dinheiro(valorTexto, valorCentavos);
           const validade = exp.toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' });
           _fase('chave');
+          _el('aceite-titulo').textContent = _txt('aceiteAguardandoTitulo');
           _el('aceite-chave-titulo').textContent = _txt('aceiteChaveTitulo');
+          _recebedor('aceite-chave-recebedor');
           _el('aceite-chave-instrucao').textContent = _txt('aceiteChaveInstrucao', {
             valor: valor,
             recebedor: pg.recebedor,
             chave: pg.chave,
             validade: validade,
           });
-          _el('aceite-chave-valor').value = pg.chave;
-          _el('aceite-chave-copiar-chave').textContent = _txt('aceiteChaveCopiarChave');
+          // Um botão de copiar só, o do copia-e-cola; a chave e a validade ficam na instrução (#667).
           _el('aceite-chave-emv').value = pg.pixEmv;
           _el('aceite-chave-copiar-emv').textContent = _txt('aceitePixCopiar');
-          _el('aceite-chave-validade').textContent = _txt('aceitePixValidade', {
-            validade: validade,
-          });
           _el('aceite-chave-conferencia').textContent = _txt('aceiteChaveConferencia');
         }
         async function _copiarCampo(campo, botao, chaveTexto) {
@@ -3330,7 +3387,9 @@
         }
         function _mostrarPix(pix) {
           _fase('pix');
+          _el('aceite-titulo').textContent = _txt('aceiteAguardandoTitulo');
           _el('aceite-pix-titulo').textContent = _txt('aceitePixTitulo');
+          _recebedor('aceite-pix-recebedor');
           const qr = _el('aceite-qr');
           if (_texto(pix.qrCodeBase64) && _BASE64.test(pix.qrCodeBase64)) {
             qr.src = 'data:image/png;base64,' + pix.qrCodeBase64;
@@ -3377,8 +3436,11 @@
         }
         function _pago() {
           _fim = true;
+          _encerrada = true; // #668: nada mais é clicável; fechar o modal leva à tela de proposta aceita
+          _el('btn-aceitar').style.display = 'none';
           _pararConsulta();
           _fase('nenhuma');
+          _el('aceite-titulo').textContent = _txt('aceitePagoTitulo');
           _mensagem(_txt('aceitePago'));
           _abrirModal(); // a família pode ter fechado o modal enquanto esperava
           _atualizarConfirmar();
@@ -3450,8 +3512,7 @@
               _mensagem(_txt('aceiteRegistrado', { valor: r.aceite.valorTexto || '' }));
               _mostrarPix(pg);
             } else {
-              _fase('nenhuma');
-              _mensagem(_txt('aceitePago'));
+              _pago();
             }
           } catch (_) {
             // sem a consulta, a página abre normal e o botão continua disponível
@@ -3473,13 +3534,6 @@
             _el('aceite-fechar').addEventListener('click', fechar);
             _el('aceite-confirmar').addEventListener('click', confirmar);
             _el('aceite-copiar').addEventListener('click', copiar);
-            _el('aceite-chave-copiar-chave').addEventListener('click', () =>
-              _copiarCampo(
-                _el('aceite-chave-valor'),
-                _el('aceite-chave-copiar-chave'),
-                'aceiteChaveCopiarChave',
-              ),
-            );
             _el('aceite-chave-copiar-emv').addEventListener('click', () =>
               _copiarCampo(
                 _el('aceite-chave-emv'),
@@ -3919,6 +3973,11 @@
         _initPlanData();
 
         UIRenderer.initClickHandler();
+        // #668: proposta com o plano pago encerra. Nada de planos nem de aceite, nem com o link vencido.
+        if (_proposta && _proposta.encerrada === BGL_CONST.ACEITE.ENCERRADA.PAGA) {
+          PropostaAceita.mostrar();
+          return;
+        }
         if (_hashData) {
           if (!_hashData.v || _hashData.v < LinkEncoder.LINK_MIN_VERSION) {
             document.getElementById('outdated-screen').style.display = 'flex';
@@ -4060,6 +4119,8 @@
             );
             proposta = {
               linkPayload: (resp.proposta || {}).linkPayload,
+              // #668: plano pago = a proposta encerrou (a página mostra a tela de proposta aceita).
+              encerrada: (resp.proposta || {}).encerrada,
               proposalId: window.location.hash.slice(1),
               aceiteOnline: resp.aceiteOnline,
               // Os termos vêm do config/ mesmo no modo de teste que não aplica o resto (BGL_SKIP_REMOTE_CONFIG).

@@ -30,6 +30,8 @@ const CrmConfigEditor = (function () {
     instagram: 'Instagram',
     recebedor: 'Recebedor do PIX',
     chavePix: 'Chave PIX (deixe vazia para desligar o modo chave PIX)',
+    razaoSocial: 'Razão social do recebedor do PIX do plano',
+    cnpj: 'CNPJ do recebedor do PIX do plano',
     email: 'E-mail',
   };
 
@@ -95,8 +97,8 @@ const CrmConfigEditor = (function () {
     },
     {
       rotulo: 'Aceite online',
-      descricao: 'Os passos do aceite da proposta e do PIX do plano.',
-      prefixos: ['aceite'],
+      descricao: 'Os passos do aceite da proposta e do PIX do plano, e a tela da proposta paga.',
+      prefixos: ['aceite', 'propostaAceita'],
     },
   ];
 
@@ -117,6 +119,8 @@ const CrmConfigEditor = (function () {
     valor: 'R$ 1.000,00',
     chave: 'chave PIX da unidade',
     recebedor: 'nome do recebedor',
+    razaoSocial: 'razão social',
+    cnpj: 'CNPJ',
     horarios: 'terças às 9h',
     extras: 'Avental',
     versao: '1',

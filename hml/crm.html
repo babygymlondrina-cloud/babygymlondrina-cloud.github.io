@@ -1787,18 +1787,7 @@
         gap: 0.35rem;
       }
       .graf-meses .graf-chip {
-        min-width: 2rem;
         justify-content: center;
-        font-size: 0.9rem;
-      }
-      .graf-meses .graf-chip:disabled {
-        opacity: 0.4;
-        cursor: default;
-      }
-      .graf-meses-n {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--text);
       }
       .graf-cabecalho {
         display: flex;
@@ -3465,6 +3454,45 @@
         font-weight: 600;
         overflow-wrap: anywhere;
       }
+      /* Valores por plano no resumo (#751). */
+      #proposta-form .pf-valores {
+        display: grid;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+      }
+      #proposta-form .pf-valores-nome {
+        font-weight: 800;
+      }
+      #proposta-form .pf-valores-plano {
+        display: grid;
+        gap: 0.3rem;
+      }
+      #proposta-form .pf-valores-freq {
+        padding-left: 0.6rem;
+        border-left: 2px solid var(--neutral-bg);
+      }
+      #proposta-form .pf-valores-rotulo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores s,
+      #proposta-form .pf-valores strong {
+        white-space: nowrap;
+      }
+      #proposta-form .pf-valores-forma {
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores-forma strong {
+        color: var(--text);
+      }
+      #proposta-form .pf-valores s {
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores-nota {
+        margin: 0;
+        color: var(--text-light);
+      }
       #proposta-form .pf-gerar {
         width: 100%;
         height: 3.1rem;
@@ -5075,8 +5103,8 @@
         // volume escolhido nas colunas.
         const _resumoSeriesOcultas = new Set();
         let _resumoVolume = 'leadsCaptados';
-        // Quantos meses o gráfico mostra (#723): ímpar, para o mês escolhido ficar no meio.
-        let _resumoMesesGrafico = 9;
+        // Período do gráfico (#800): '6', '12' ou 'ano' (janeiro até o mês escolhido).
+        let _resumoPeriodoGrafico = '12';
         // Filtros de estado ATIVOS na aba Mês — client-side, sobre os itens já
         // carregados (não refaz a chamada). Combináveis: com mais de um
         // ativo, o item só entra se casar com TODOS (AND), não com qualquer
@@ -5172,9 +5200,9 @@
               if (_resumoSeriesOcultas.has(id)) _resumoSeriesOcultas.delete(id);
               else _resumoSeriesOcultas.add(id);
             },
-            getResumoMesesGrafico: () => _resumoMesesGrafico,
-            setResumoMesesGrafico: (n) => {
-              _resumoMesesGrafico = n;
+            getResumoPeriodoGrafico: () => _resumoPeriodoGrafico,
+            setResumoPeriodoGrafico: (p) => {
+              _resumoPeriodoGrafico = p;
             },
             getResumoVolume: () => _resumoVolume,
             setResumoVolume: (v) => {
@@ -10980,8 +11008,16 @@
         let LARGURA = 480;
         let ALTURA = 220;
         const MARGEM = { esq: 36, dir: 46, topo: 14, base: 26 };
-        /** Meses do gráfico (#723): ímpar, o escolhido no meio; ± de 2 em 2. O servidor aceita 14. */
-        const MESES = { MIN: 5, MAX: 13, PASSO: 2 };
+        /**
+         * Períodos do gráfico (#800), como o mercado usa: os últimos 6 ou 12 meses, ou o ano até o mês
+         * (YTD). O período termina no mês escolhido no ◀ Mês ▶. O servidor aceita 14 meses.
+         */
+        const PERIODOS = [
+          { id: '6', rotulo: '6 meses', meses: 6 },
+          { id: '12', rotulo: '12 meses', meses: 12 },
+          { id: 'ano', rotulo: 'No ano', meses: null },
+        ];
+        const PERIODO_PADRAO = '12';
 
         /** Nome curto de cada conversão (legenda e tooltip) e a cor fixa dela (segue a conversão, nunca a ordem). */
         const CURTO = {
@@ -11020,22 +11056,21 @@
         }
 
         /**
-         * Meses do gráfico (#723): o escolhido no meio, com o mesmo tanto antes e depois. Perto do mês
-         * atual, mostra os meses à frente que existem e completa para trás (nov escolhido, dez atual, 9
-         * meses: abr a dez).
+         * Meses do gráfico (#800): o período termina no mês escolhido, então voltar um mês desloca o
+         * gráfico inteiro. "No ano" começa em janeiro do ano do mês escolhido (em janeiro, 1 mês).
          */
         function intervalo(escolhido) {
-          const n = quantosMeses();
-          const depois = (n - 1) / 2;
-          const atual = Relogio.mesAtual();
-          const fim = Relogio.mesSoma(escolhido, depois);
-          const ate = fim > atual ? atual : fim;
-          return { de: Relogio.mesSoma(ate, -(n - 1)), ate };
+          const p = periodo();
+          const de =
+            p.meses === null
+              ? String(escolhido).slice(0, 4) + '-01'
+              : Relogio.mesSoma(escolhido, -(p.meses - 1));
+          return { de, ate: escolhido };
         }
 
-        function quantosMeses() {
-          const n = CrmState.ui.getResumoMesesGrafico();
-          return Math.min(MESES.MAX, Math.max(MESES.MIN, n));
+        function periodo() {
+          const id = CrmState.ui.getResumoPeriodoGrafico();
+          return PERIODOS.find((x) => x.id === id) || PERIODOS.find((x) => x.id === PERIODO_PADRAO);
         }
 
         /** O que a aba pede ao servidor: os meses dos cartões (`ResumoRenderer.janela`) e os do gráfico. */
@@ -11517,31 +11552,29 @@
           );
         }
 
-        /** − N meses + (#723): muda a quantidade de meses do gráfico, sempre ímpar. */
-        function _controleMeses() {
-          const n = quantosMeses();
+        /** 6 meses · 12 meses · No ano (#800): o período do gráfico, um ligado por vez. */
+        function _controlePeriodo() {
+          const atual = periodo().id;
           return (
-            '<div class="graf-meses" role="group" aria-label="Quantos meses mostrar">' +
-            '<button type="button" class="graf-chip" data-graf-meses="-' +
-            MESES.PASSO +
-            '" aria-label="Mostrar menos meses"' +
-            (n <= MESES.MIN ? ' disabled' : '') +
-            '>−</button><span class="graf-meses-n">' +
-            n +
-            ' meses</span><button type="button" class="graf-chip" data-graf-meses="' +
-            MESES.PASSO +
-            '" aria-label="Mostrar mais meses"' +
-            (n >= MESES.MAX ? ' disabled' : '') +
-            '>+</button></div>'
+            '<div class="graf-meses" role="group" aria-label="Período do gráfico">' +
+            PERIODOS.map(
+              (p) =>
+                '<button type="button" class="graf-chip" data-graf-periodo="' +
+                p.id +
+                '" aria-pressed="' +
+                (p.id === atual) +
+                '">' +
+                p.rotulo +
+                '</button>',
+            ).join('') +
+            '</div>'
           );
         }
 
-        /** Nova quantidade de meses (#723), dentro dos limites; devolve se mudou. */
-        function mudarMeses(delta) {
-          const atual = quantosMeses();
-          const novo = Math.min(MESES.MAX, Math.max(MESES.MIN, atual + delta));
-          if (novo === atual) return false;
-          CrmState.ui.setResumoMesesGrafico(novo);
+        /** Troca o período (#800); devolve se mudou (período desconhecido não muda nada). */
+        function mudarPeriodo(id) {
+          if (!PERIODOS.some((p) => p.id === id) || id === periodo().id) return false;
+          CrmState.ui.setResumoPeriodoGrafico(id);
           return true;
         }
 
@@ -11559,17 +11592,18 @@
           return (
             '<div class="graf-topo"><p class="resumo-legenda">' +
             esc(
-              janela.length +
-                ' meses, de ' +
-                rotulo(janela[0].id) +
-                ' a ' +
-                rotulo(janela[janela.length - 1].id) +
-                ', com ' +
+              (periodo().meses === null ? 'No ano: ' : '') +
+                janela.length +
+                (janela.length === 1 ? ' mês, ' : ' meses, de ') +
+                (janela.length === 1
+                  ? ''
+                  : rotulo(janela[0].id) + ' a ' + rotulo(janela[janela.length - 1].id) + ', ') +
+                'com ' +
                 rotulo(escolhido) +
                 ' em destaque. Mês em andamento aparece vazado e marcado como parcial.',
             ) +
             '</p>' +
-            _controleMeses() +
+            _controlePeriodo() +
             '</div><div class="graf-grade-cards">' +
             _graficoConversoes(janela, escolhido, configResumo) +
             _graficoVolumes(janela, escolhido) +
@@ -11781,7 +11815,7 @@
           expandidoAgora,
           conversoes,
           intervaloDaAba,
-          mudarMeses,
+          mudarPeriodo,
         };
       })();
 
@@ -12995,7 +13029,8 @@
           return (
             titulo +
             '<div class="tabela-wrap"><table><thead><tr>' +
-            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th>Abertura</th><th></th>' +
+            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th>Abertura</th>' +
+            '<th>Aceite</th><th></th>' +
             '</tr></thead><tbody>' +
             itens.map(_proposta).join('') +
             '</tbody></table></div>'
@@ -13290,6 +13325,44 @@
           );
         }
 
+        // Aceite online e pagamento do plano (issue #595): o servidor manda só o resumo
+        // (`store-propostas.js:resumir`); aqui só se desenha.
+        const ROTULO_PLANO = {
+          [BGL_CONST.PLANO.ANUAL]: 'Anual',
+          [BGL_CONST.PLANO.SEMESTRAL]: 'Semestral',
+          [BGL_CONST.PLANO.TRIMESTRAL]: 'Trimestral',
+        };
+        const SELO_PAGAMENTO_PLANO = {
+          [BGL_CONST.ACEITE.STATUS.PAGO]: ['badge-ok', '💰 Pago'],
+          [BGL_CONST.ACEITE.STATUS.PIX_GERADO]: ['badge-warn', 'PIX aguardando'],
+          [BGL_CONST.ACEITE.STATUS.CHAVE_ENVIADA]: ['badge-warn', 'Chave enviada'],
+          [BGL_CONST.ACEITE.STATUS.CANCELADO]: ['badge-neutro', 'PIX cancelado'],
+        };
+
+        /** "Semestral 2x · R$ 2.262,90 (12/12/2026 10:00)" + o selo do pagamento; "—" sem aceite. */
+        function _aceite(p) {
+          const a = p.aceite;
+          if (!a) return '—';
+          const resumo = [ROTULO_PLANO[a.plano] || a.plano, a.freq].filter(Boolean).join(' ');
+          const pg = p.pagamentoPlano;
+          const selo = pg ? SELO_PAGAMENTO_PLANO[pg.status] || ['badge-neutro', pg.status] : null;
+          return (
+            esc(resumo + (a.valorTexto ? ' · ' + a.valorTexto : '')) +
+            (a.em ? ' <small>(' + esc(instanteBr(a.em)) + ')</small>' : '') +
+            (selo
+              ? ' <span class="badge ' +
+                selo[0] +
+                '" data-pagamento-plano="' +
+                esc(pg.status) +
+                '"' +
+                (pg.pagoEm ? ' title="pago em ' + esc(instanteBr(pg.pagoEm)) + '"' : '') +
+                '>' +
+                esc(selo[1]) +
+                '</span>'
+              : '')
+          );
+        }
+
         function _proposta(p) {
           return (
             '<tr>' +
@@ -13312,6 +13385,9 @@
               : '') +
             '>' +
             esc(_abertura(p)) +
+            '</td>' +
+            '<td data-proposta-aceite>' +
+            _aceite(p) +
             '</td>' +
             '<td>' +
             (linkSeguro(p.linkUrl)
@@ -13823,7 +13899,7 @@
           if (!dados || !dados.janela) return false;
           // Resumo: a janela é de MESES (`YYYY-MM`) e acaba no mês corrente; virou o mês com a tela aberta.
           // Mês escolhido no passado (#692) não envelhece: só o mês corrente sem escolha acompanha a virada.
-          // Com o gráfico (#723) a janela pode ir além do escolhido: compara com a que a aba pediria agora.
+          // O fim da janela é o mês escolhido (#800): compara com a que a aba pediria agora.
           if (aba === ABA.RESUMO) {
             return (
               dados.janela.ate !== ResumoGrafico.intervaloDaAba(ResumoRenderer.mesEscolhido()).ate
@@ -13947,9 +14023,9 @@
           buscar();
         }
 
-        /** − / + meses do gráfico (#723): a janela muda, então a aba pede os meses de novo. */
-        function mudarMesesDoGrafico(delta) {
-          if (!ResumoGrafico.mudarMeses(delta)) return;
+        /** Período do gráfico (#800): a janela muda, então a aba pede os meses de novo. */
+        function mudarPeriodoDoGrafico(id) {
+          if (!ResumoGrafico.mudarPeriodo(id)) return;
           CrmState.dados.set(ABA.RESUMO, null);
           UIRenderer.render();
           buscar();
@@ -14246,9 +14322,9 @@
               UIRenderer.render();
               return;
             }
-            const mesesGraf = e.target.closest('[data-graf-meses]');
-            if (mesesGraf) {
-              mudarMesesDoGrafico(Number(mesesGraf.dataset.grafMeses));
+            const periodoGraf = e.target.closest('[data-graf-periodo]');
+            if (periodoGraf) {
+              mudarPeriodoDoGrafico(periodoGraf.dataset.grafPeriodo);
               return;
             }
             const vistaResumo = e.target.closest('[data-resumo-vista]');
