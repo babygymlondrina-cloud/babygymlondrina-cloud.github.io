@@ -851,6 +851,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.93',
+      data: '2026-12-21',
+      mudancas: {
+        corrigido: [
+          'Nas abas Semana e Mês, o nome da ação volta a aparecer ao passar o mouse sobre o botão (#784).',
+        ],
+      },
+    },
+    {
       versao: '3.92',
       data: '2026-12-20',
       mudancas: {
