@@ -1787,18 +1787,7 @@
         gap: 0.35rem;
       }
       .graf-meses .graf-chip {
-        min-width: 2rem;
         justify-content: center;
-        font-size: 0.9rem;
-      }
-      .graf-meses .graf-chip:disabled {
-        opacity: 0.4;
-        cursor: default;
-      }
-      .graf-meses-n {
-        font-size: 0.78rem;
-        font-weight: 700;
-        color: var(--text);
       }
       .graf-cabecalho {
         display: flex;
@@ -2211,6 +2200,80 @@
         color: var(--purple-dark);
         line-height: 1.3;
       }
+      /* ─── Jornada do lead no topo do detalhe (issue #730) ─── */
+      .jornada {
+        display: flex;
+        gap: 0.3rem;
+        list-style: none;
+        margin: 0 0 0.9rem;
+        padding: 0;
+      }
+      .jornada-etapa {
+        flex: 1 1 0;
+        min-width: 0;
+        display: flex;
+        flex-direction: column;
+        gap: 0.1rem;
+        padding: 0.5rem 0.6rem;
+        border-top: 4px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface-muted);
+        color: var(--text-light);
+        opacity: 0.6;
+      }
+      .jornada-etapa[data-estado='feita'] {
+        border-top-color: var(--purple);
+        background: var(--surface);
+        color: var(--text);
+        opacity: 1;
+      }
+      .jornada-etapa[data-estado='atual'] {
+        border-top-color: var(--pink-hot);
+        background: var(--tint-purple);
+        color: var(--purple-dark);
+        opacity: 1;
+        box-shadow: var(--shadow-sm);
+      }
+      .jornada-nome {
+        font-family: 'Baloo 2', cursive;
+        font-weight: 800;
+        font-size: 0.95rem;
+        line-height: 1.2;
+        overflow-wrap: anywhere;
+      }
+      .jornada-data {
+        font-size: 0.78rem;
+        min-height: 1.1em;
+      }
+      .jornada-marca {
+        align-self: flex-start;
+        font-size: 0.7rem;
+        font-weight: 700;
+        padding: 0.05rem 0.4rem;
+        border-radius: 999px;
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      @media (max-width: 600px) {
+        .jornada {
+          gap: 0.2rem;
+        }
+        .jornada-etapa {
+          padding: 0.4rem 0.3rem;
+        }
+        .jornada-nome {
+          font-size: 0.78rem;
+        }
+        .jornada-data {
+          font-size: 0.68rem;
+        }
+      }
+      .comunicacao-detalhe {
+        margin-top: 0.2rem;
+        font-size: 0.78rem;
+        color: var(--text-light);
+        overflow-wrap: anywhere;
+      }
       .ag-bebe {
         font-size: 0.82rem;
         color: var(--text-light);
@@ -2536,6 +2599,178 @@
         clip: rect(0, 0, 0, 0);
         white-space: nowrap;
       }
+      /* ─── ABA MARKETING (issue #550) ─── */
+      /* Escopo: tudo sob #marketing-aba. Cartões brancos sobre o creme, tokens do :root (#630). */
+      #marketing-aba[hidden] {
+        display: none;
+      }
+      #marketing-aba .mkt {
+        font-family: 'Outfit', sans-serif;
+        color: var(--text);
+      }
+      #marketing-aba .mkt-cabeca {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.6rem;
+      }
+      #marketing-aba h2,
+      #marketing-aba h3 {
+        font-family: 'Baloo 2', sans-serif;
+        color: var(--purple-deep);
+        margin: 0.4rem 0;
+      }
+      #marketing-aba .mkt-nota,
+      #marketing-aba .mkt-meta,
+      #marketing-aba .mkt-vazio {
+        color: var(--text-light);
+        font-size: 0.85rem;
+      }
+      #marketing-aba .mkt-aviso {
+        padding: 0.6rem 0.9rem;
+        border-radius: var(--radius-sm);
+        background: var(--neutral-bg);
+        margin: 0.6rem 0;
+      }
+      #marketing-aba .mkt-aviso.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #marketing-aba .mkt-aviso.erro {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-bloco {
+        margin: 1.2rem 0;
+      }
+      #marketing-aba .mkt-card {
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        box-shadow: var(--shadow-sm);
+        padding: 0.8rem 1rem;
+        margin: 0.6rem 0;
+      }
+      #marketing-aba .mkt-card-cabeca {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.5rem;
+        align-items: center;
+      }
+      #marketing-aba .mkt-formato {
+        color: var(--text-light);
+      }
+      #marketing-aba .mkt-status {
+        margin-left: auto;
+        padding: 0.1rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+      }
+      #marketing-aba .mkt-status-aprovado,
+      #marketing-aba .mkt-status-publicado {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #marketing-aba .mkt-status-bloqueado,
+      #marketing-aba .mkt-status-ajustar,
+      #marketing-aba .mkt-status-atrasado {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      #marketing-aba .mkt-status-erro {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-tema {
+        font-weight: 600;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-alerta,
+      #marketing-aba .mkt-ajuste {
+        color: var(--warn);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-erro {
+        color: var(--danger);
+        font-size: 0.85rem;
+        margin-top: 0.3rem;
+      }
+      #marketing-aba .mkt-midias {
+        display: flex;
+        gap: 0.4rem;
+        overflow-x: auto;
+        margin-top: 0.5rem;
+      }
+      #marketing-aba .mkt-midias img {
+        width: 96px;
+        height: 96px;
+        object-fit: cover;
+        border-radius: 8px;
+        background: var(--surface-muted);
+        flex: none;
+      }
+      #marketing-aba .mkt-legenda {
+        margin-top: 0.4rem;
+      }
+      #marketing-aba .mkt-legenda summary,
+      #marketing-aba .mkt-resolvidos summary {
+        cursor: pointer;
+        color: var(--purple-dark);
+        font-weight: 600;
+      }
+      #marketing-aba .mkt-texto {
+        white-space: pre-wrap;
+        font-size: 0.88rem;
+        padding: 0.4rem 0;
+      }
+      #marketing-aba .mkt-acoes,
+      #marketing-aba .mkt-form-botoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+        margin-top: 0.6rem;
+      }
+      #marketing-aba .mkt-form {
+        flex-basis: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 0.4rem;
+      }
+      #marketing-aba .mkt-form label {
+        display: flex;
+        flex-direction: column;
+        font-size: 0.85rem;
+        gap: 0.2rem;
+      }
+      #marketing-aba .mkt-btn {
+        padding: 0.4rem 0.9rem;
+        border: 1px solid var(--purple);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--purple-dark);
+        font-family: 'Outfit', sans-serif;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #marketing-aba .mkt-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #marketing-aba .mkt-btn-perigo {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      #marketing-aba .mkt-link {
+        display: inline-block;
+        margin-top: 0.4rem;
+        color: var(--purple-dark);
+      }
+
       /* ─── ABA CONFIGURAÇÃO (issues #568 e #638) ─── */
       /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Design system (#630):
          Baloo 2 nos títulos, Outfit no texto, fundo creme, cartões brancos, tokens do :root. */
@@ -2810,6 +3045,24 @@
       }
       #config-aba .cfg-grupo-cabeca strong {
         font-size: 1.05rem;
+      }
+      /* Cartão dobrável (issue #791): fechado, só o título aparece. */
+      #config-aba .cfg-dobra-rotulo {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+      }
+      #config-aba .cfg-dobra {
+        border: 0;
+        background: none;
+        padding: 0 0.2rem;
+        font: inherit;
+        color: var(--purple);
+        cursor: pointer;
+      }
+      #config-aba .cfg-fechado > :not(.cfg-grupo-cabeca):not(.cfg-cartao-titulo) {
+        display: none;
       }
       #config-aba .cfg-grupo-corpo,
       #config-aba .cfg-linha-campos,
@@ -3447,6 +3700,45 @@
         font-weight: 600;
         overflow-wrap: anywhere;
       }
+      /* Valores por plano no resumo (#751). */
+      #proposta-form .pf-valores {
+        display: grid;
+        gap: 0.6rem;
+        font-size: 0.85rem;
+      }
+      #proposta-form .pf-valores-nome {
+        font-weight: 800;
+      }
+      #proposta-form .pf-valores-plano {
+        display: grid;
+        gap: 0.3rem;
+      }
+      #proposta-form .pf-valores-freq {
+        padding-left: 0.6rem;
+        border-left: 2px solid var(--neutral-bg);
+      }
+      #proposta-form .pf-valores-rotulo {
+        font-size: 0.78rem;
+        font-weight: 700;
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores s,
+      #proposta-form .pf-valores strong {
+        white-space: nowrap;
+      }
+      #proposta-form .pf-valores-forma {
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores-forma strong {
+        color: var(--text);
+      }
+      #proposta-form .pf-valores s {
+        color: var(--text-light);
+      }
+      #proposta-form .pf-valores-nota {
+        margin: 0;
+        color: var(--text-light);
+      }
       #proposta-form .pf-gerar {
         width: 100%;
         height: 3.1rem;
@@ -3828,6 +4120,7 @@
     <!-- Preço (fonte única, #540): a conferência do PIX da aba ⚙️ Configuração usa o pixEsperado (#638). -->
     <script src="functions/preco-plano.js"></script>
     <script src="crm-config-editor.js"></script>
+    <script src="crm-marketing.js"></script>
     <script>
       // Detecta HML pelo URL — mesmo critério do planos.html/proposta.html, e é
       // dele que `configDocId()` e `apiBaseUrl()` (shared.js) tiram o ambiente.
@@ -3950,6 +4243,7 @@
         </div>
         <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
         <div id="config-aba" class="config-aba" hidden></div>
+        <div id="marketing-aba" class="marketing-aba" hidden></div>
       </main>
     </div>
 
@@ -5057,8 +5351,8 @@
         // volume escolhido nas colunas.
         const _resumoSeriesOcultas = new Set();
         let _resumoVolume = 'leadsCaptados';
-        // Quantos meses o gráfico mostra (#723): ímpar, para o mês escolhido ficar no meio.
-        let _resumoMesesGrafico = 9;
+        // Período do gráfico (#800): '6', '12' ou 'ano' (janeiro até o mês escolhido).
+        let _resumoPeriodoGrafico = '12';
         // Filtros de estado ATIVOS na aba Mês — client-side, sobre os itens já
         // carregados (não refaz a chamada). Combináveis: com mais de um
         // ativo, o item só entra se casar com TODOS (AND), não com qualquer
@@ -5104,16 +5398,20 @@
         let _podeDesfazer = false;
         let _podeUnir = false;
         let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
+        let _podeMarketing = false; // aba 📣 Marketing (issue #550)
 
         return {
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
             podeUnir: () => _podeUnir,
             podeConfigurar: () => _podeConfigurar,
+            // A aba 📣 Marketing exige também a flag de UI (`FLAG_MARKETING`).
+            podeMarketing: () => _podeMarketing && flagLiberada(BGL_CONST.CRM.FLAG_MARKETING),
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
               _podeConfigurar = !!(p && p.configurar === true);
+              _podeMarketing = !!(p && p.marketing === true);
             },
           },
           ui: {
@@ -5154,9 +5452,9 @@
               if (_resumoSeriesOcultas.has(id)) _resumoSeriesOcultas.delete(id);
               else _resumoSeriesOcultas.add(id);
             },
-            getResumoMesesGrafico: () => _resumoMesesGrafico,
-            setResumoMesesGrafico: (n) => {
-              _resumoMesesGrafico = n;
+            getResumoPeriodoGrafico: () => _resumoPeriodoGrafico,
+            setResumoPeriodoGrafico: (p) => {
+              _resumoPeriodoGrafico = p;
             },
             getResumoVolume: () => _resumoVolume,
             setResumoVolume: (v) => {
@@ -5676,17 +5974,11 @@
 
         /**
          * Link do WhatsApp Web com o texto pronto — o escape quando a Alice
-         * não mandou (#297). `api.whatsapp.com/send` e não `wa.me`: o `wa.me`
-         * redireciona e corrompe emoji de 4 bytes (mesma nota do proposta.html).
+         * não mandou (#297). A regra mora em `shared.js:linkWhatsApp` (#753):
+         * a página intermediária do WhatsApp corrompe emoji de 4 bytes.
          */
         function _linkWhatsAppWeb(telefone, texto) {
-          const digitos = soDigitos(telefone);
-          return (
-            'https://api.whatsapp.com/send/?' +
-            (digitos ? 'phone=' + digitos + '&' : '') +
-            'text=' +
-            encodeURIComponent(texto)
-          );
+          return linkWhatsApp(telefone, texto, navigator.userAgent);
         }
 
         /**
@@ -8623,12 +8915,8 @@
           _el('ag-tentar-de-novo').style.display = falhou ? 'block' : 'none';
           const web = _el('ag-resultado-web');
           if (textosAMao.length) {
-            const tel = soDigitos(_lead ? _lead.lead.telefone : normalizeTelefone(f.telefone));
-            web.href =
-              'https://api.whatsapp.com/send/?' +
-              (tel ? 'phone=' + tel + '&' : '') +
-              'text=' +
-              encodeURIComponent(textosAMao.join('\n\n'));
+            const tel = _lead ? _lead.lead.telefone : normalizeTelefone(f.telefone);
+            web.href = linkWhatsApp(tel, textosAMao.join('\n\n'), navigator.userAgent);
             web.style.display = 'block';
           } else {
             web.style.display = 'none';
@@ -9134,12 +9422,7 @@
           _el('rg-tentar-de-novo').style.display = falhou ? '' : 'none';
           const web = _el('rg-resultado-web');
           if (textosAMao.length) {
-            const tel = soDigitos(_item.telefone);
-            web.href =
-              'https://api.whatsapp.com/send/?' +
-              (tel ? 'phone=' + tel + '&' : '') +
-              'text=' +
-              encodeURIComponent(textosAMao.join('\n\n'));
+            web.href = linkWhatsApp(_item.telefone, textosAMao.join('\n\n'), navigator.userAgent);
             web.style.display = '';
           } else {
             web.style.display = 'none';
@@ -9478,6 +9761,23 @@
           const aba = document.getElementById('config-aba');
           aba.hidden = !ativa;
           if (ativa) CrmConfigEditor.montar(aba, { api: ApiClient, env: BGL_CONFIG.env });
+        }
+
+        return { mostrar };
+      })();
+
+      // ─── MarketingAba ────────────────────────────────────────────────────
+      // Issue #550: a aba 📣 Marketing é a fila de posts do Instagram (`crm-marketing.js`). Só DOM aqui. Lê e
+      // grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`). A aba só
+      // aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING`.
+      const MarketingAba = (function () {
+        let _ativa = false;
+        /** Chamado pelo `UIRenderer.render()`. Monta (e relê a fila) só quando a aba passa a ser a ativa. */
+        function mostrar(ativa) {
+          const aba = document.getElementById('marketing-aba');
+          aba.hidden = !ativa;
+          if (ativa && !_ativa) CrmMarketing.montar(aba, { api: ApiClient });
+          _ativa = ativa;
         }
 
         return { mostrar };
@@ -10977,8 +11277,16 @@
         let LARGURA = 480;
         let ALTURA = 220;
         const MARGEM = { esq: 36, dir: 46, topo: 14, base: 26 };
-        /** Meses do gráfico (#723): ímpar, o escolhido no meio; ± de 2 em 2. O servidor aceita 14. */
-        const MESES = { MIN: 5, MAX: 13, PASSO: 2 };
+        /**
+         * Períodos do gráfico (#800), como o mercado usa: os últimos 6 ou 12 meses, ou o ano até o mês
+         * (YTD). O período termina no mês escolhido no ◀ Mês ▶. O servidor aceita 14 meses.
+         */
+        const PERIODOS = [
+          { id: '6', rotulo: '6 meses', meses: 6 },
+          { id: '12', rotulo: '12 meses', meses: 12 },
+          { id: 'ano', rotulo: 'No ano', meses: null },
+        ];
+        const PERIODO_PADRAO = '12';
 
         /** Nome curto de cada conversão (legenda e tooltip) e a cor fixa dela (segue a conversão, nunca a ordem). */
         const CURTO = {
@@ -11017,22 +11325,21 @@
         }
 
         /**
-         * Meses do gráfico (#723): o escolhido no meio, com o mesmo tanto antes e depois. Perto do mês
-         * atual, mostra os meses à frente que existem e completa para trás (nov escolhido, dez atual, 9
-         * meses: abr a dez).
+         * Meses do gráfico (#800): o período termina no mês escolhido, então voltar um mês desloca o
+         * gráfico inteiro. "No ano" começa em janeiro do ano do mês escolhido (em janeiro, 1 mês).
          */
         function intervalo(escolhido) {
-          const n = quantosMeses();
-          const depois = (n - 1) / 2;
-          const atual = Relogio.mesAtual();
-          const fim = Relogio.mesSoma(escolhido, depois);
-          const ate = fim > atual ? atual : fim;
-          return { de: Relogio.mesSoma(ate, -(n - 1)), ate };
+          const p = periodo();
+          const de =
+            p.meses === null
+              ? String(escolhido).slice(0, 4) + '-01'
+              : Relogio.mesSoma(escolhido, -(p.meses - 1));
+          return { de, ate: escolhido };
         }
 
-        function quantosMeses() {
-          const n = CrmState.ui.getResumoMesesGrafico();
-          return Math.min(MESES.MAX, Math.max(MESES.MIN, n));
+        function periodo() {
+          const id = CrmState.ui.getResumoPeriodoGrafico();
+          return PERIODOS.find((x) => x.id === id) || PERIODOS.find((x) => x.id === PERIODO_PADRAO);
         }
 
         /** O que a aba pede ao servidor: os meses dos cartões (`ResumoRenderer.janela`) e os do gráfico. */
@@ -11514,31 +11821,29 @@
           );
         }
 
-        /** − N meses + (#723): muda a quantidade de meses do gráfico, sempre ímpar. */
-        function _controleMeses() {
-          const n = quantosMeses();
+        /** 6 meses · 12 meses · No ano (#800): o período do gráfico, um ligado por vez. */
+        function _controlePeriodo() {
+          const atual = periodo().id;
           return (
-            '<div class="graf-meses" role="group" aria-label="Quantos meses mostrar">' +
-            '<button type="button" class="graf-chip" data-graf-meses="-' +
-            MESES.PASSO +
-            '" aria-label="Mostrar menos meses"' +
-            (n <= MESES.MIN ? ' disabled' : '') +
-            '>−</button><span class="graf-meses-n">' +
-            n +
-            ' meses</span><button type="button" class="graf-chip" data-graf-meses="' +
-            MESES.PASSO +
-            '" aria-label="Mostrar mais meses"' +
-            (n >= MESES.MAX ? ' disabled' : '') +
-            '>+</button></div>'
+            '<div class="graf-meses" role="group" aria-label="Período do gráfico">' +
+            PERIODOS.map(
+              (p) =>
+                '<button type="button" class="graf-chip" data-graf-periodo="' +
+                p.id +
+                '" aria-pressed="' +
+                (p.id === atual) +
+                '">' +
+                p.rotulo +
+                '</button>',
+            ).join('') +
+            '</div>'
           );
         }
 
-        /** Nova quantidade de meses (#723), dentro dos limites; devolve se mudou. */
-        function mudarMeses(delta) {
-          const atual = quantosMeses();
-          const novo = Math.min(MESES.MAX, Math.max(MESES.MIN, atual + delta));
-          if (novo === atual) return false;
-          CrmState.ui.setResumoMesesGrafico(novo);
+        /** Troca o período (#800); devolve se mudou (período desconhecido não muda nada). */
+        function mudarPeriodo(id) {
+          if (!PERIODOS.some((p) => p.id === id) || id === periodo().id) return false;
+          CrmState.ui.setResumoPeriodoGrafico(id);
           return true;
         }
 
@@ -11556,17 +11861,18 @@
           return (
             '<div class="graf-topo"><p class="resumo-legenda">' +
             esc(
-              janela.length +
-                ' meses, de ' +
-                rotulo(janela[0].id) +
-                ' a ' +
-                rotulo(janela[janela.length - 1].id) +
-                ', com ' +
+              (periodo().meses === null ? 'No ano: ' : '') +
+                janela.length +
+                (janela.length === 1 ? ' mês, ' : ' meses, de ') +
+                (janela.length === 1
+                  ? ''
+                  : rotulo(janela[0].id) + ' a ' + rotulo(janela[janela.length - 1].id) + ', ') +
+                'com ' +
                 rotulo(escolhido) +
                 ' em destaque. Mês em andamento aparece vazado e marcado como parcial.',
             ) +
             '</p>' +
-            _controleMeses() +
+            _controlePeriodo() +
             '</div><div class="graf-grade-cards">' +
             _graficoConversoes(janela, escolhido, configResumo) +
             _graficoVolumes(janela, escolhido) +
@@ -11778,7 +12084,7 @@
           expandidoAgora,
           conversoes,
           intervaloDaAba,
-          mudarMeses,
+          mudarPeriodo,
         };
       })();
 
@@ -12889,6 +13195,137 @@
           );
         }
 
+        const ROTULO_JORNADA = [
+          ['lead', 'Lead'],
+          ['agendou', 'Agendou'],
+          ['compareceu', 'Compareceu'],
+          ['fechou', 'Fechou'],
+        ];
+
+        /**
+         * Dia `AAAA-MM-DD` (hora da unidade) de um valor de data do detalhe, ou `null` se não der para ler. Aceita
+         * `AAAA-MM-DD[ HH:MM[:SS]]` (já na hora local, como o `origemEm`), `dd/MM/AAAA[ HH:mm[:ss]]` (planilha,
+         * `primeiroContatoEm`) e instante ISO com `T`/`Z` (convertido para a hora da unidade).
+         */
+        function _diaIso(valor) {
+          if (valor === null || valor === undefined || valor === '') return null;
+          const texto = String(valor).trim();
+          let m = /^(\d{4})-(\d{2})-(\d{2})(?: \d{1,2}:\d{2}(?::\d{2})?)?$/.exec(texto);
+          if (m) return m[1] + '-' + m[2] + '-' + m[3];
+          m = /^(\d{1,2})\/(\d{1,2})\/(\d{4})(?: \d{1,2}:\d{2}(?::\d{2})?)?$/.exec(texto);
+          if (m) return m[3] + '-' + m[2].padStart(2, '0') + '-' + m[1].padStart(2, '0');
+          if (!/^\d{4}-\d{2}-\d{2}T/.test(texto) || !Number.isFinite(Date.parse(texto)))
+            return null;
+          return new Intl.DateTimeFormat('en-CA', {
+            timeZone: BGL_CONST.TZ,
+            year: 'numeric',
+            month: '2-digit',
+            day: '2-digit',
+          }).format(new Date(texto));
+        }
+
+        /** Só o instante ISO (com `T`), o formato do `criadoEm` do agendamento; o resto não é carimbo confiável. */
+        function _diaDoInstanteIso(valor) {
+          return /^\d{4}-\d{2}-\d{2}T/.test(String(valor || '')) ? _diaIso(valor) : null;
+        }
+
+        /**
+         * Dia em que o lead nasceu: o MAIS ANTIGO entre `criadoEm` do lead, `primeiroContatoEm` e o `criadoEm` e o
+         * `origemEm` de todos os agendamentos. O `criadoEm` do lead sozinho não serve: o backfill o grava com a hora em que
+         * rodou, então um lead histórico apareceria depois do Fechou. Valor ilegível é ignorado.
+         */
+        function _diaDoLead(lead, agendamentos) {
+          const dias = [
+            _diaIso(lead.criadoEm),
+            _diaIso(lead.primeiroContatoEm),
+            ...agendamentos.map((a) => _diaDoInstanteIso(a.criadoEm)),
+            ...agendamentos.map((a) => _diaIso(a.origemEm)),
+          ].filter(Boolean);
+          return dias.length ? dias.sort()[0] : null;
+        }
+
+        /**
+         * Agendamento que conta a história da família (issue #730): o que fechou (o mais recente), senão o mais
+         * recente ainda em jogo, senão o mais recente de todos (cancelado ou reagendado). `agendamentos` já vem
+         * do mais recente para o mais antigo.
+         */
+        function _agendamentoDaJornada(agendamentos) {
+          const encerrados = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
+          return (
+            agendamentos.find((a) => a.fechou) ||
+            agendamentos.find((a) => !encerrados.includes(a.status)) ||
+            agendamentos[0] ||
+            null
+          );
+        }
+
+        /**
+         * Faixa Lead → Agendou → Compareceu → Fechou no topo do detalhe (issue #730). Só desenha o que o
+         * detalhe já traz, sem regra de funil: Lead = a data mais antiga entre `criadoEm`, `primeiroContatoEm` e
+         * o `criadoEm` dos agendamentos; Agendou = `origemEm` do agendamento da jornada, senão o `criadoEm` dele,
+         * senão a data da PE; Compareceu = data da PE (não há carimbo de presença); Fechou = `fechouEm`, senão
+         * a data da PE.
+         * Cancelado e reagendado entram como marca na etapa Agendou. Campo ausente deixa a etapa sem data.
+         */
+        function _jornada(lead, agendamentos) {
+          const ref = _agendamentoDaJornada(agendamentos);
+          const encerrados = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
+          const dataPE = ref && ref.data ? dataBR(ref.data) : '';
+          const alcancou = {
+            lead: true,
+            agendou: !!ref,
+            compareceu: !!(ref && (ref.compareceu || ref.fechou)),
+            fechou: !!(ref && ref.fechou),
+          };
+          const datas = {
+            lead: dataBR(_diaDoLead(lead, agendamentos) || ''),
+            agendou: ref
+              ? dataBR(_diaIso(ref.origemEm) || _diaDoInstanteIso(ref.criadoEm) || ref.data || '')
+              : '',
+            compareceu: dataPE,
+            fechou: ref && ref.fechou ? dataBR(_diaIso(ref.fechouEm) || '') || dataPE : '',
+          };
+          let marca = '';
+          if (ref && encerrados.includes(ref.status)) {
+            marca = ref.status === BGL_CONST.CRM.EVENTO.CANCELADO ? 'Cancelado' : 'Reagendado';
+          } else {
+            const n = agendamentos.filter(
+              (a) =>
+                a.bebe === (ref && ref.bebe) &&
+                encerrados.includes(a.status) &&
+                a.status !== BGL_CONST.CRM.EVENTO.CANCELADO,
+            ).length;
+            if (n) marca = 'Reagendado' + (n > 1 ? ' ' + n + '×' : '');
+          }
+          const atual = ROTULO_JORNADA.map(([k]) => k)
+            .filter((k) => alcancou[k])
+            .pop();
+          return (
+            '<ol class="jornada" aria-label="Jornada da família">' +
+            ROTULO_JORNADA.map(([k, rotulo]) => {
+              const estado = !alcancou[k] ? 'futura' : k === atual ? 'atual' : 'feita';
+              return (
+                '<li class="jornada-etapa" data-etapa="' +
+                k +
+                '" data-estado="' +
+                estado +
+                '"' +
+                (estado === 'atual' ? ' aria-current="step"' : '') +
+                '><span class="jornada-nome">' +
+                esc(rotulo) +
+                '</span><span class="jornada-data">' +
+                esc(alcancou[k] ? datas[k] || '—' : '') +
+                '</span>' +
+                (k === 'agendou' && marca
+                  ? '<span class="jornada-marca" data-marca>' + esc(marca) + '</span>'
+                  : '') +
+                '</li>'
+              );
+            }).join('') +
+            '</ol>'
+          );
+        }
+
         function render(resposta) {
           const lead = (resposta && resposta.lead) || {};
           const wpp = LinkBuilder.conversa(lead.telefone || resposta.id);
@@ -12924,6 +13361,7 @@
                   : '') +
                 '</div>'
               : '') +
+            _jornada(lead, agendamentos) +
             '<dl>' +
             _campo(
               'Responsável',
@@ -12992,7 +13430,8 @@
           return (
             titulo +
             '<div class="tabela-wrap"><table><thead><tr>' +
-            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th>Abertura</th><th></th>' +
+            '<th>Gerada em</th><th>Bebê</th><th>Operador</th><th>Validade</th><th>Abertura</th>' +
+            '<th>Aceite</th><th></th>' +
             '</tr></thead><tbody>' +
             itens.map(_proposta).join('') +
             '</tbody></table></div>'
@@ -13044,10 +13483,26 @@
           );
         }
 
+        /**
+         * Detalhe do erro de envio (issue #635), só quando o envio não saiu. É o corpo de erro de um terceiro
+         * (GPT Maker): sai escapado e, nas mensagens conhecidas do GPT Maker, SEM o destino ("ao enviar para
+         * <chatID>:" vira "ao enviar:" e "ao abrir conversa com <telefone>:" vira "ao abrir conversa:", como em
+         * `whatsapp.js`). Outro texto de erro sai como veio.
+         */
+        function _detalheDoErro(detalhe) {
+          if (!detalhe) return '';
+          const limpo = String(detalhe)
+            .replace(/ao enviar para \S*?(?=:\s|$)/g, 'ao enviar')
+            .replace(/ao abrir conversa com \S*?(?=:\s|$)/g, 'ao abrir conversa');
+          return '<div class="comunicacao-detalhe">' + esc(limpo) + '</div>';
+        }
+
         function _comunicacao(c) {
           const resultado = c.ok
             ? badge('Enviada', 'ok')
-            : badge('Não saiu', 'warn') + (c.motivo ? ' ' + esc(c.motivo) : '');
+            : badge('Não saiu', 'warn') +
+              (c.motivo ? ' ' + esc(c.motivo) : '') +
+              _detalheDoErro(c.detalhe);
           return (
             '<tr data-comunicacao>' +
             '<td>' +
@@ -13287,6 +13742,44 @@
           );
         }
 
+        // Aceite online e pagamento do plano (issue #595): o servidor manda só o resumo
+        // (`store-propostas.js:resumir`); aqui só se desenha.
+        const ROTULO_PLANO = {
+          [BGL_CONST.PLANO.ANUAL]: 'Anual',
+          [BGL_CONST.PLANO.SEMESTRAL]: 'Semestral',
+          [BGL_CONST.PLANO.TRIMESTRAL]: 'Trimestral',
+        };
+        const SELO_PAGAMENTO_PLANO = {
+          [BGL_CONST.ACEITE.STATUS.PAGO]: ['badge-ok', '💰 Pago'],
+          [BGL_CONST.ACEITE.STATUS.PIX_GERADO]: ['badge-warn', 'PIX aguardando'],
+          [BGL_CONST.ACEITE.STATUS.CHAVE_ENVIADA]: ['badge-warn', 'Chave enviada'],
+          [BGL_CONST.ACEITE.STATUS.CANCELADO]: ['badge-neutro', 'PIX cancelado'],
+        };
+
+        /** "Semestral 2x · R$ 2.262,90 (12/12/2026 10:00)" + o selo do pagamento; "—" sem aceite. */
+        function _aceite(p) {
+          const a = p.aceite;
+          if (!a) return '—';
+          const resumo = [ROTULO_PLANO[a.plano] || a.plano, a.freq].filter(Boolean).join(' ');
+          const pg = p.pagamentoPlano;
+          const selo = pg ? SELO_PAGAMENTO_PLANO[pg.status] || ['badge-neutro', pg.status] : null;
+          return (
+            esc(resumo + (a.valorTexto ? ' · ' + a.valorTexto : '')) +
+            (a.em ? ' <small>(' + esc(instanteBr(a.em)) + ')</small>' : '') +
+            (selo
+              ? ' <span class="badge ' +
+                selo[0] +
+                '" data-pagamento-plano="' +
+                esc(pg.status) +
+                '"' +
+                (pg.pagoEm ? ' title="pago em ' + esc(instanteBr(pg.pagoEm)) + '"' : '') +
+                '>' +
+                esc(selo[1]) +
+                '</span>'
+              : '')
+          );
+        }
+
         function _proposta(p) {
           return (
             '<tr>' +
@@ -13309,6 +13802,9 @@
               : '') +
             '>' +
             esc(_abertura(p)) +
+            '</td>' +
+            '<td data-proposta-aceite>' +
+            _aceite(p) +
             '</td>' +
             '<td>' +
             (linkSeguro(p.linkUrl)
@@ -13508,7 +14004,8 @@
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
           { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
-          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: true },
+          { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: 'podeConfigurar' },
+          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeMarketing' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -13520,7 +14017,7 @@
         function renderTabs() {
           const nav = document.getElementById('tabs');
           nav.innerHTML = ABAS.filter(
-            (a) => !a.soComPermissao || CrmState.permissoes.podeConfigurar(),
+            (a) => !a.soComPermissao || CrmState.permissoes[a.soComPermissao](),
           )
             .map(
               (a) =>
@@ -13536,8 +14033,7 @@
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
-          if (CrmState.ui.getAba() === ABA.PROPOSTA || CrmState.ui.getAba() === ABA.CONFIG)
-            return '';
+          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.MARKETING].includes(CrmState.ui.getAba())) return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -13566,9 +14062,13 @@
           document.getElementById('status-linha').textContent = _status();
           // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
           document.getElementById('btn-atualizar').disabled =
-            aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG;
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.MARKETING;
           PropostaAba.mostrar(aba === ABA.PROPOSTA);
           ConfigAba.mostrar(aba === ABA.CONFIG);
+          MarketingAba.mostrar(aba === ABA.MARKETING);
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -13602,7 +14102,7 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
-          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) {
             // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
           } else if (dados) {
             const sub =
@@ -13808,6 +14308,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
+            aba === ABA.MARKETING ||
             aba === ABA.FRIOS ||
             aba === ABA.MES
           )
@@ -13820,7 +14321,7 @@
           if (!dados || !dados.janela) return false;
           // Resumo: a janela é de MESES (`YYYY-MM`) e acaba no mês corrente; virou o mês com a tela aberta.
           // Mês escolhido no passado (#692) não envelhece: só o mês corrente sem escolha acompanha a virada.
-          // Com o gráfico (#723) a janela pode ir além do escolhido: compara com a que a aba pediria agora.
+          // O fim da janela é o mês escolhido (#800): compara com a que a aba pediria agora.
           if (aba === ABA.RESUMO) {
             return (
               dados.janela.ate !== ResumoGrafico.intervaloDaAba(ResumoRenderer.mesEscolhido()).ate
@@ -13833,7 +14334,8 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
-          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return; // o proposta.html busca sozinho
+          // A proposta, a configuração e o marketing buscam sozinhos.
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) return;
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
@@ -13944,9 +14446,9 @@
           buscar();
         }
 
-        /** − / + meses do gráfico (#723): a janela muda, então a aba pede os meses de novo. */
-        function mudarMesesDoGrafico(delta) {
-          if (!ResumoGrafico.mudarMeses(delta)) return;
+        /** Período do gráfico (#800): a janela muda, então a aba pede os meses de novo. */
+        function mudarPeriodoDoGrafico(id) {
+          if (!ResumoGrafico.mudarPeriodo(id)) return;
           CrmState.dados.set(ABA.RESUMO, null);
           UIRenderer.render();
           buscar();
@@ -14038,7 +14540,13 @@
 
         function atualizarAgora() {
           const aba = CrmState.ui.getAba();
-          if (aba === ABA.BUSCA || aba === ABA.AJUDA || aba === ABA.PROPOSTA || aba === ABA.CONFIG)
+          if (
+            aba === ABA.BUSCA ||
+            aba === ABA.AJUDA ||
+            aba === ABA.PROPOSTA ||
+            aba === ABA.CONFIG ||
+            aba === ABA.MARKETING
+          )
             return;
           buscar();
         }
@@ -14243,9 +14751,9 @@
               UIRenderer.render();
               return;
             }
-            const mesesGraf = e.target.closest('[data-graf-meses]');
-            if (mesesGraf) {
-              mudarMesesDoGrafico(Number(mesesGraf.dataset.grafMeses));
+            const periodoGraf = e.target.closest('[data-graf-periodo]');
+            if (periodoGraf) {
+              mudarPeriodoDoGrafico(periodoGraf.dataset.grafPeriodo);
               return;
             }
             const vistaResumo = e.target.closest('[data-resumo-vista]');
@@ -14442,10 +14950,14 @@
             .catch(() => {});
         }
 
-        /** A aba ⚙️ Configuração aparece ou some com a permissão; sem ela, quem estava lá volta ao Painel. */
+        /** As abas ⚙️ Configuração e 📣 Marketing aparecem ou somem com a permissão; sem ela, volta ao Painel. */
         function _aplicarPermissoes() {
           UIRenderer.renderTabs();
-          if (CrmState.ui.getAba() === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) {
+          const aba = CrmState.ui.getAba();
+          if (
+            (aba === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) ||
+            (aba === ABA.MARKETING && !CrmState.permissoes.podeMarketing())
+          ) {
             irPara(ABA.PAINEL);
             return;
           }

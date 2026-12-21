@@ -5,7 +5,8 @@
 // O que mora aqui: DOM do formulário, "Minhas propostas" e o fluxo gerar → prévia →
 // enviar. O que NÃO mora aqui:
 //  - preço, desconto e texto da proposta: são do servidor (`POST /leads/{id}/propostas`
-//    com `edicao`); a tela não valida nada além do tipo do `input`. O 422 do servidor
+//    com `edicao`); a tela não valida nada além do tipo do `input`. Os valores do cartão
+//    "A família vai ver" (#751) são só prévia, pelo `BGL_PRECO.resumoDosPlanos`. O 422 do servidor
 //    (`erros: [{campo, mensagem}]`) aparece debaixo do campo;
 //  - lógica sem DOM: `PropostaPrefill` e `PropostaForm` (shared.js);
 //  - HTTP: o `ApiClient` do crm.html (por cima do `ApiHttp`), injetado em `criar`;
@@ -172,6 +173,8 @@ const CrmProposta = (function () {
       '<div class="pf-cartao pf-resumo-cartao">' +
       '<div class="pf-resumo-titulo">A FAMÍLIA VAI VER</div>' +
       '<dl id="pf-resumo" class="pf-resumo"></dl>' +
+      '<div class="pf-resumo-titulo pf-valores-titulo">VALORES</div>' +
+      '<div id="pf-valores" class="pf-valores" aria-live="polite"></div>' +
       '<button type="submit" class="pf-gerar" id="pf-gerar">✨ Gerar link</button>' +
       '<p class="pf-resumo-nota">Depois você revê a mensagem e envia pela Alice.</p>' +
       '</div>' +
@@ -276,6 +279,9 @@ const CrmProposta = (function () {
     let _enviando = false;
     // Última proposta gerada: base do "Enviar pela Alice" e do WhatsApp Web.
     let _ultima = null;
+    // Config de planos do cartão de valores (#751): `undefined` = carregando; `null` = não veio.
+    let _planosConfig;
+    let _carregandoPlanos = false;
 
     // ── Leitura e escrita dos campos ──
     function _ler() {
@@ -407,7 +413,7 @@ const CrmProposta = (function () {
       });
     }
 
-    // ── Resumo "A família vai ver" (#638): descreve o formulário, sem calcular preço ──
+    // ── Resumo "A família vai ver" (#638): descreve o formulário; os valores (#751) vêm do BGL_PRECO ──
     const _textoDaOpcao = (id) => {
       const o = $(id).selectedOptions[0];
       return o ? o.textContent : '';
@@ -467,6 +473,92 @@ const CrmProposta = (function () {
         const dd = document.createElement('dd');
         dd.textContent = valor;
         dl.append(dt, dd);
+      });
+      _desenharValores(d);
+    }
+
+    // ── Valores por plano (#751): a conta é do `BGL_PRECO.resumoDosPlanos`, nunca da tela ──
+    async function _carregarPlanos() {
+      try {
+        const r = await api.get('/publico/config');
+        const planos = r && r.config && r.config.planos;
+        _planosConfig = planos && typeof planos === 'object' ? planos : null;
+      } catch (e) {
+        _planosConfig = null;
+        if (!e.amigavel) console.warn('[CRM proposta] preços não carregaram:', e);
+      }
+      _carregandoPlanos = false;
+      _atualizarResumo();
+    }
+    function _desenharValores(d) {
+      const caixa = $('pf-valores');
+      caixa.textContent = '';
+      const nota = (texto) => {
+        const p = document.createElement('p');
+        p.className = 'pf-valores-nota';
+        p.textContent = texto;
+        caixa.append(p);
+      };
+      if (_planosConfig === undefined) return nota('Carregando os preços…');
+      const agora = Date.now();
+      const resumo =
+        _planosConfig && typeof BGL_PRECO !== 'undefined'
+          ? BGL_PRECO.resumoDosPlanos({
+              planos: _planosConfig,
+              data: PropostaForm.previaDoLink(d, agora),
+              agora,
+            })
+          : null;
+      if (!resumo || !resumo.length) return nota('Não consegui carregar os preços dos planos.');
+      const nomePlano = (p) => p.charAt(0).toUpperCase() + p.slice(1);
+      /** "de → por": o cheio riscado só quando o módulo o manda (final menor). */
+      const valor = (cheio, final) => {
+        const span = document.createElement('span');
+        if (cheio && cheio !== final) {
+          const s = document.createElement('s');
+          s.textContent = cheio;
+          span.append(s, ' ');
+        }
+        const b = document.createElement('strong');
+        b.textContent = final;
+        span.append(b);
+        return span;
+      };
+      resumo.forEach((p) => {
+        const bloco = document.createElement('div');
+        bloco.className = 'pf-valores-plano';
+        bloco.dataset.plano = p.plano;
+        const titulo = document.createElement('div');
+        titulo.className = 'pf-valores-nome';
+        if (p.plano === BGL_CONST.PLANO.AVULSA) {
+          titulo.textContent = 'Aula avulsa';
+          bloco.append(titulo, valor(p.texto, p.texto));
+          caixa.append(bloco);
+          return;
+        }
+        titulo.textContent = nomePlano(p.plano);
+        bloco.append(titulo);
+        p.frequencias.forEach((f) => {
+          const linha = document.createElement('div');
+          linha.className = 'pf-valores-freq';
+          linha.dataset.freq = String(f.freq);
+          const rotulo = document.createElement('span');
+          rotulo.className = 'pf-valores-rotulo';
+          rotulo.textContent = f.freq + '/semana';
+          const forma = (nome, cheio, final) => {
+            const div = document.createElement('div');
+            div.className = 'pf-valores-forma';
+            div.append(nome + ' ', valor(cheio, final));
+            return div;
+          };
+          linha.append(
+            rotulo,
+            forma('Cartão', f.cheio.cartao, f.cartao),
+            forma('PIX', f.cheio.pix, f.pix),
+          );
+          bloco.append(linha);
+        });
+        caixa.append(bloco);
       });
     }
 
@@ -622,6 +714,13 @@ const CrmProposta = (function () {
       $('pf-sem-lead').hidden = !!_ctx.leadId;
       $('pf-gerar').disabled = !_ctx.leadId;
       if (_ctx.leadId) _carregarLead(pedido);
+      // Os preços do cartão de valores (#751): lidos de novo a cada abertura do
+      // formulário, para pegar preço salvo na ⚙️ e tentar de novo depois de falha.
+      if (!_carregandoPlanos) {
+        _carregandoPlanos = true;
+        _carregarPlanos();
+      }
+      _atualizarResumo();
     }
 
     // ── Gerar ──

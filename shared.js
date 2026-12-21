@@ -37,6 +37,8 @@ function configDocId(id) {
 // o doc é a única fonte, e campo que falta faz a página falhar fechado (ConfigNegocio).
 // `chavePix` (#593) é a chave PIX da unidade (e-mail, telefone +55…, CPF/CNPJ ou chave aleatória) do modo chave
 // PIX: opcional — vazia, o modo não existe. Mora aqui para a aba ⚙️ Configuração a mostrar e editar.
+// `razaoSocial` e `cnpj` (#667) dizem à família para quem vai o PIX do plano: opcionais (sem eles, o botão de
+// aceite não aparece; a página abre). A validação (CNPJ com dígitos verificadores) é do servidor.
 const BGL_UNIDADE_CAMPOS = [
   'nome',
   'cidade',
@@ -45,7 +47,11 @@ const BGL_UNIDADE_CAMPOS = [
   'instagram',
   'recebedor',
   'chavePix',
+  'razaoSocial',
+  'cnpj',
 ];
+// Campos de `BGL_UNIDADE_CAMPOS` que só um recurso opcional usa: nunca exigidos por quem não os declara.
+const BGL_UNIDADE_OPCIONAIS = ['chavePix', 'razaoSocial', 'cnpj'];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
 // vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
@@ -56,7 +62,9 @@ function aplicarDadosUnidade(config, dados) {
   BGL_UNIDADE_CAMPOS.forEach(function (campo) {
     if (typeof dados[campo] !== 'string') return;
     // whatsapp: normalizeTelefone (a regra do projeto) põe o DDI 55; sem ele `wa.me/43…` abre
-    // outro país. Valor que não normaliza (ou é internacional) mantém o padrão.
+    // outro país. Valor que não normaliza (ou é internacional) não é aplicado: sem padrão (#563), o
+    // ConfigNegocio acusa a falta. No Salvar o servidor recusa o número brasileiro inválido e o valor que
+    // não é texto (`config-validar.js`, #560); o internacional ele aceita (divergência declarada, abaixo).
     var valor = campo === 'whatsapp' ? normalizeTelefone(dados[campo]) : dados[campo].trim();
     if (valor) config[campo] = valor;
   });
@@ -419,6 +427,21 @@ const BrowserEnv = (function () {
   return { isIos, isInAppBrowser, browserRecomendado };
 })();
 
+// ─── linkWhatsApp ────────────────────────────────────────────────────────────
+// Issue #753: link do WhatsApp com texto pronto. UMA regra só para a proposta e o CRM.
+// A página intermediária do WhatsApp (`wa.me` e `api.whatsapp.com`, a tela "Abrir app")
+// corrompe emoji de 4 bytes ao repassar o texto ao WhatsApp Web (vira `�`). No computador
+// o link vai direto ao `web.whatsapp.com/send`, sem essa página. No celular não existe
+// WhatsApp Web: o link fica no `api.whatsapp.com`, que o app abre.
+function linkWhatsApp(telefone, texto, userAgent) {
+  const digitos = String(telefone || '').replace(/\D/g, '');
+  const celular = /Android|iPhone|iPad|iPod|Mobile/i.test(String(userAgent || ''));
+  const base = celular ? 'https://api.whatsapp.com/send/?' : 'https://web.whatsapp.com/send?';
+  return (
+    base + (digitos ? 'phone=' + digitos + '&' : '') + 'text=' + encodeURIComponent(texto || '')
+  );
+}
+
 // ─── linkDaEquipe ────────────────────────────────────────────────────────────
 // Issue #538: todo link de `planos.html` que a EQUIPE abre leva `equipe=1` na query (antes do `#`),
 // para a abertura dela não contar como abertura da família. UMA regra só, no shared.js.
@@ -559,7 +582,38 @@ const PropostaForm = (function () {
     };
   }
 
-  return { corpo };
+  /**
+   * Prévia do `linkPayload` que o servidor grava (`functions/proposta-editada.js`), só com os
+   * campos que mudam o preço (issue #751): `created`, `tipo`, `avulsa`, `pePaga`,
+   * `precos.primeiraExp` e `desconto`. Serve ao `BGL_PRECO.resumoDosPlanos` do cartão "A família
+   * vai ver"; um teste compara com o do servidor. Campo inválido fica como veio: o módulo de preço
+   * o ignora e o servidor o recusa ao gerar.
+   */
+  function previaDoLink(v, agora) {
+    const c = corpo(v);
+    const renovacao = c.tipo === BGL_CONST.TIPO.RENOVACAO;
+    const dados = { created: agora, precos: {} };
+    if (renovacao) dados.tipo = BGL_CONST.TIPO.RENOVACAO;
+    if (c.avulsa) dados.avulsa = true;
+    if (c.pe) {
+      dados[BGL_CONST.PRIMEIRA_EXP] = true;
+      const valor = c.peValor === null ? null : parseValorPE(c.peValor);
+      if (valor !== null) dados.precos.primeiraExp = { valor };
+    }
+    if (c.desconto) {
+      dados.desconto = {
+        pct: c.desconto.pct,
+        motivo: c.desconto.motivo,
+        exp: agora + c.desconto.dias * 86400000,
+        planos: c.desconto.planos,
+      };
+      if (c.desconto.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA)
+        dados.desconto.modo = c.desconto.modo;
+    }
+    return dados;
+  }
+
+  return { corpo, previaDoLink };
 })();
 
 // ─── ConfigNegocio (issue #563, épico #428) ──────────────────────────────────
@@ -595,6 +649,36 @@ const ConfigNegocio = (function () {
       mensagens: ['chavePixPe'],
       planos: false,
     },
+    // Aceite online na `planos.html` (#541, #542, #667): OPCIONAL. Faltando algo, o botão de aceite não
+    // aparece (o WhatsApp continua) e o diagnóstico avisa. A página lê esta lista (uma regra só).
+    aceite: {
+      unidade: ['razaoSocial', 'cnpj'],
+      mensagens: [
+        'aceiteBotao',
+        'aceiteTitulo',
+        'aceiteCaixaTermos',
+        'aceiteConfirmar',
+        'aceiteRegistrado',
+        'aceiteErro',
+        'aceiteJaPago',
+        'aceitePixTitulo',
+        'aceitePixValidade',
+        'aceitePixCopiar',
+        'aceitePixSemPix',
+        'aceitePago',
+        'aceitePixRecebedor',
+        'aceiteAguardandoTitulo',
+        'aceitePagoTitulo',
+      ],
+      planos: false,
+    },
+    // Tela de proposta aceita (#668): OPCIONAL. Faltando um texto, a proposta paga mostra a tela de
+    // link expirado (nunca os planos) e o diagnóstico avisa.
+    propostaAceita: {
+      unidade: [],
+      mensagens: ['propostaAceitaTitulo', 'propostaAceitaTexto', 'propostaAceitaBotao'],
+      planos: false,
+    },
   };
   const PLANOS = ['anual', 'semestral', 'trimestral'];
 
@@ -610,9 +694,9 @@ const ConfigNegocio = (function () {
    */
   function faltando(estado, consumidor) {
     const req = REQUISITOS[consumidor] || {
-      // `chavePix` é opcional: consumidor desconhecido não a exige (só quem usa o modo chave).
+      // Os opcionais (chave PIX, razão social, CNPJ): consumidor desconhecido não os exige.
       unidade: BGL_UNIDADE_CAMPOS.filter(function (c) {
-        return c !== 'chavePix';
+        return BGL_UNIDADE_OPCIONAIS.indexOf(c) === -1;
       }),
       mensagens: [].concat(REQUISITOS.planos.mensagens, REQUISITOS.proposta.mensagens),
       planos: true,
@@ -641,8 +725,8 @@ const ConfigNegocio = (function () {
 
   /** Os consumidores que o diagnóstico confere como OBRIGATÓRIOS (as duas páginas e o PIX do servidor). */
   const CONSUMIDORES = ['planos', 'proposta', 'pix'];
-  /** Os opcionais: o que falta é AVISO (o modo chave PIX só existe com isto preenchido). */
-  const OPCIONAIS = ['chavePix'];
+  /** Os opcionais: o que falta é AVISO (o modo chave PIX e o aceite online só existem com isto preenchido). */
+  const OPCIONAIS = ['chavePix', 'aceite', 'propostaAceita'];
 
   return { faltando, CONSUMIDORES, OPCIONAIS };
 })();

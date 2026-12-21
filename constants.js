@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.95',
+  APP_VERSION: '3.100',
   APP_DATE: '2026-12-21',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -32,6 +32,8 @@ const BGL_CONST = {
     MODO: { CHAVE_PIX: 'chave_pix' },
     RECUSA: { TERMOS_MUDARAM: 'termos_mudaram', JA_PAGO: 'ja_pago' },
     MOTIVO_PIX: { DESLIGADO: 'desligado' },
+    // Por que a proposta encerrou (`encerrada` do `GET /publico/propostas/{id}`, issue #668).
+    ENCERRADA: { PAGA: 'paga' },
   },
   PLANO: {
     ANUAL: 'anual',
@@ -104,6 +106,7 @@ const BGL_CONST = {
       BUSCA: 'busca',
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
+      MARKETING: 'marketing',
       AJUDA: 'ajuda',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
@@ -333,5 +336,32 @@ const BGL_CONST = {
      * servidor (`docs/COMANDOS.md`).
      */
     FLAG_CORRIGIR_TELEFONE: true,
+    /**
+     * Aba 📣 Marketing (issue #550, épico #544): a fila de posts do Instagram. Valores: `false` · `'hml'` (nasce
+     * assim) · `true`. Também exige `BGL_MARKETING_API` no servidor e a permissão do login
+     * (`GET /permissoes` → `marketing`, lista `marketing.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
+     */
+    FLAG_MARKETING: 'hml',
+    /**
+     * Status de um post da fila — espelha `STATUS` de `functions/marketing-fila.js` (um teste compara). A tela só
+     * PEDE a mudança: quem decide se ela vale é o servidor.
+     */
+    POST_STATUS: {
+      PENDENTE: 'PENDENTE',
+      AJUSTAR: 'AJUSTAR',
+      APROVADO: 'APROVADO',
+      BLOQUEADO: 'BLOQUEADO',
+      PUBLICANDO: 'PUBLICANDO',
+      PUBLICADO: 'PUBLICADO',
+      ERRO: 'ERRO',
+      ATRASADO: 'ATRASADO',
+      DESCARTADO: 'DESCARTADO',
+    },
+    /** Blocos da aba 📣 Marketing — espelha `BLOCO` de `functions/marketing-fila.js` (um teste compara). */
+    POST_BLOCO: {
+      ACAO: 'acao',
+      APROVAR: 'aprovar',
+      VAI_SAIR: 'vai_sair',
+    },
   },
 };

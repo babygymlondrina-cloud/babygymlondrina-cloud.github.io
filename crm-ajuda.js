@@ -55,6 +55,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
             <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Resumo e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>📣 Marketing</b></td><td>A fila de posts do Instagram: aprovar, pedir ajuste, descartar e republicar. Só aparece para quem tem a permissão.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
@@ -429,7 +430,7 @@ const BGL_CRM_AJUDA = {
         <ol>
           <li>A aba abre em <b>📋 Minhas propostas</b>. Para gerar uma proposta, ache a família na aba 🔎 Buscar e use <b>📄 Gerar proposta</b> no detalhe do lead (ou <b>Editar a proposta</b> na agenda). O formulário abre como painel desta aba, já preenchido.</li>
           <li>Ajuste o que precisar nos cartões <b>Família</b>, <b>O link</b>, <b>Desconto especial</b> e <b>Itens extras</b>. Tipo, sexo, plano em destaque e validade são botões: toque na opção. O que você digitou nunca é trocado pelo preenchimento automático.</li>
-          <li>Confira o resumo <b>A família vai ver</b>, ao lado. Ele descreve o que você escolheu, sem calcular preço: quem calcula é o servidor.</li>
+          <li>Confira o resumo <b>A família vai ver</b>, ao lado. Ele descreve o que você escolheu e mostra os <b>valores</b> de cada plano, por frequência: o que a família vai ver, no cartão e no PIX, com o preço cheio riscado quando há desconto. Os valores mudam na hora quando você muda o tipo, a PE, o desconto ou a avulsa. O link gravado é sempre o do servidor.</li>
           <li>Clique em <b>✨ Gerar link</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
           <li>Abre a janela com o texto da mensagem. Edite o texto, se quiser, e clique em <b>📤 Enviar pela Alice</b>. Nada sai sozinho. Se a Alice não mandar, use <b>📲 Abrir no WhatsApp Web</b>.</li>
         </ol>
@@ -452,9 +453,10 @@ const BGL_CRM_AJUDA = {
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
           <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar e Mensagens programadas.</li>
+          <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, cada turma é um grupo. Em Perguntas frequentes e Turmas, cada item é um grupo. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
-          <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
+          <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o grupo dele abre, o erro aparece debaixo do campo e nada é gravado.</li>
         </ol>
         <h4>Planos e preços: conferência do PIX</h4>
         <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
@@ -472,11 +474,39 @@ const BGL_CRM_AJUDA = {
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
         </ul>
+        <h4>Dados da unidade: razão social e CNPJ</h4>
+        <p>A <b>razão social</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. Preencha os dois juntos. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem os dois, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
         <p>Cada Salvar guarda no histórico a versão que existia <b>antes</b> dele. <b>↩️ Restaurar</b> só carrega aquela versão no formulário: nada muda até você clicar em <b>Salvar</b>. O histórico mostra quem salvou e quando.</p>
         <p>Itens de configuração que a tela ainda não conhece não são apagados ao salvar.</p>
+      `,
+    },
+    {
+      id: 'marketing',
+      titulo: 'Aba 📣 Marketing',
+      desde: '3.100',
+      html: `
+        <p>A fila de posts do Instagram, a mesma da planilha <b>BGL · Fila de Posts</b>. Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel.</p>
+        <h4>Os blocos</h4>
+        <ul>
+          <li><b>🔧 Precisa de ação</b>: post bloqueado (falta algo, por exemplo a arte do Canva), com erro na publicação ou atrasado.</li>
+          <li><b>✅ Para aprovar</b>: post pendente ou com ajuste pedido.</li>
+          <li><b>🗓️ Vai sair</b>: post aprovado, esperando o horário.</li>
+          <li><b>📚 Últimos 30 dias</b>: os já publicados e os descartados, só para consulta.</li>
+        </ul>
+        <h4>O que fazer em cada post</h4>
+        <ol>
+          <li>Abra a <b>Legenda</b> e confira o texto e as mídias.</li>
+          <li>Clique em <b>✅ Aprovar</b> para o post sair no horário. O CRM grava quem aprovou.</li>
+          <li>Use <b>✏️ Pedir ajuste</b> para escrever o que precisa mudar.</li>
+          <li>Use <b>↩️ Voltar a pendente</b> num post bloqueado depois de resolver o que faltava.</li>
+          <li>Use <b>🔁 Republicar</b> num post com erro ou atrasado: escolha a nova data e a hora.</li>
+          <li>Use <b>🗑️ Descartar</b> para tirar o post da fila. Confirme no segundo botão.</li>
+        </ol>
+        <h4>A planilha continua valendo</h4>
+        <p>O Make ainda publica a partir da planilha. Por isso a aprovação no CRM também grava a coluna Status da planilha. Post novo na planilha entra no CRM pelo botão <b>🔄 Atualizar da planilha</b>. Até o Make sair, a planilha manda: o botão deixa cada post igual à planilha, inclusive o status e o que o Make publicou. Se a planilha não responder, clique em <b>🔄 Atualizar da planilha</b> e confira o post antes de tentar de novo.</p>
       `,
     },
     {
@@ -515,7 +545,7 @@ const BGL_CRM_AJUDA = {
         <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
         <h4>Dados e Gráfico</h4>
         <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos meses em volta do mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
-        <p><small>(desde a versão 3.89)</small> O gráfico mostra 9 meses, com o mês escolhido no meio. Use <b>−</b> e <b>+</b> para ver de 5 a 13 meses. O gráfico nunca passa do mês de hoje: no mês de hoje, os meses extras ficam para trás. Os dois gráficos ficam um embaixo do outro.</p>
+        <p>Escolha o período do gráfico nos botões <b>6 meses</b>, <b>12 meses</b> e <b>No ano</b> (de janeiro até o mês escolhido). O padrão é 12 meses. O período termina no mês escolhido no <b>◀ Mês ▶</b>: voltar um mês desloca o gráfico inteiro um mês para trás. Os dois gráficos ficam um embaixo do outro.</p>
         <ul>
           <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
           <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
@@ -664,15 +694,24 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li>É onde se responde "já mandaram proposta para essa mãe?". Se houver mais de uma, vale a mais recente: a hora de geração sai junto da data.</li>
           <li>A coluna <b>Abertura</b> mostra "👀 abriu há 2 h (3×)" (quando foi a última abertura e quantas vezes a família abriu o link) ou "ainda não abriu". O botão <b>🔗 Abrir</b> não conta como abertura da família. Link aberto antes desta versão aparece como "ainda não abriu". O traço "—" quer dizer que a contagem de aberturas está desligada. O link aberto pelo CRM leva <code>?equipe=1</code> na barra de endereço: não copie esse endereço para a família, porque as aberturas dela não contariam.</li>
+          <li>A coluna <b>Aceite</b> mostra o plano que a família aceitou pela página (plano, frequência, valor e quando) e a situação do pagamento: <b>💰 Pago</b> (passe o mouse para ver quando), <b>PIX aguardando</b>, <b>Chave enviada</b> (confira o comprovante antes de marcar o Fechou) ou <b>PIX cancelado</b>. O traço "—" quer dizer que a família não aceitou por ali. Com o plano pago, a família passa a ver a tela "Proposta aceita" no link; o botão <b>🔗 Abrir</b> continua mostrando a proposta original à equipe.</li>
           <li>A lista carrega depois do resto do detalhe ("Carregando…"). Se falhar, aparece a mensagem na própria seção.</li>
           <li>Só aparecem propostas ligadas ao lead. As geradas antes dessa ligação existir, ou abertas por um link sem lead, podem não aparecer. <b>Lista vazia não prova que ninguém mandou proposta</b>: confira antes de reenviar.</li>
         </ul>
+        <h4>Jornada da família</h4>
+        <ul>
+          <li>No topo do detalhe do lead, a faixa <b>Lead → Agendou → Compareceu → Fechou</b> mostra até onde a família chegou. A etapa atual fica em destaque e as etapas que ainda não aconteceram ficam apagadas.</li>
+          <li>As datas: <b>Lead</b> é a data mais antiga entre a criação do lead, o primeiro contato e a criação dos agendamentos. <b>Agendou</b> é o dia em que o agendamento foi feito (se o sistema não tiver esse dia, mostra a data da Primeira Experiência). <b>Compareceu</b> mostra a data da Primeira Experiência, porque o sistema não guarda a hora da presença. <b>Fechou</b> mostra o dia em que o Fechou foi marcado, ou a data da Primeira Experiência quando esse dia não existe. Etapa sem dado mostra "—".</li>
+          <li>A faixa usa o agendamento que fechou; sem ele, o mais recente ainda em jogo; sem ele, o mais recente (cancelado ou reagendado).</li>
+          <li>Se esse agendamento foi cancelado, ou o bebê já reagendou, a etapa <b>Agendou</b> ganha essa marca. A faixa só mostra o que já está no detalhe: ela não muda nada.</li>
+        </ul>
+
         <h4>Comunicações <small>(desde a versão 3.17)</small></h4>
         <ul>
           <li>É onde se responde "o que a mãe recebeu?" sem abrir o WhatsApp. A lista mostra a mais nova primeiro: data e hora, tipo (Boas-vindas, Proposta…), quem mandou (o e-mail de quem clicou), se <b>Enviada</b> ou <b>Não saiu</b> (com o motivo) e o texto, que abre em <b>Ver texto</b>.</li>
           <li>Texto que a equipe mudou na janela de revisão aparece com a etiqueta <b>Editada</b>, e o texto original fica ao lado.</li>
-          <li>Registra também as tentativas que <b>falharam</b>, para você saber que a família não recebeu.</li>
-          <li>Só aparecem as mensagens enviadas pelo sistema (Boas-vindas do Fechou e propostas pela Alice). <b>O que foi digitado à mão no WhatsApp não aparece</b>, e as mensagens automáticas do Make (confirmação do dia anterior, pesquisa de satisfação e PIX) aparecem aqui, com "make" em Quem, <b>só depois</b> que o cenário correspondente for ajustado para registrar; até lá, não aparecem.</li>
+          <li>Registra também as tentativas que <b>falharam</b>, para você saber que a família não recebeu. Embaixo do motivo aparece o <b>detalhe do erro</b>, por exemplo o código HTTP do GPT Maker (401 token, 404 canal, 429 limite, 5xx falha passageira). Nas mensagens de erro conhecidas do GPT Maker, o sistema tira o destino da mensagem.</li>
+          <li>Só aparecem as mensagens enviadas pelo sistema: Boas-vindas do Fechou, propostas pela Alice, PIX da Primeira Experiência e, desde que a rotina automática saiu do Make, a confirmação do dia anterior e a pesquisa de satisfação. <b>O que foi digitado à mão no WhatsApp não aparece.</b></li>
         </ul>
         <h4>Histórico de alterações <small>(desde a versão 3.44)</small></h4>
         <ul>
@@ -859,6 +898,63 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.100',
+      data: '2026-12-21',
+      mudancas: {
+        adicionado: [
+          'Aba 📣 Marketing: a fila de posts do Instagram dentro do CRM. Aprove, peça ajuste, descarte ou republique cada post, e veja as mídias e a legenda. O Make segue publicando a partir da planilha, e a aprovação grava a planilha também. Só para quem tem a permissão (#550).',
+          'No topo do detalhe do lead, uma faixa mostra a jornada da família: Lead, Agendou, Compareceu e Fechou, cada etapa com a sua data (Lead = a mais antiga entre criação, primeiro contato e agendamentos; Agendou = o dia em que se agendou). A etapa atual fica em destaque, as futuras ficam apagadas, e cancelado ou reagendado aparece como marca na etapa Agendou (#730).',
+        ],
+        alterado: [
+          'Na seção Comunicações, o envio que não saiu mostra também o detalhe do erro (por exemplo, o código HTTP do GPT Maker). O sistema tira o destino das mensagens de erro conhecidas do GPT Maker (#635).',
+        ],
+      },
+    },
+    {
+      versao: '3.99',
+      data: '2026-12-21',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: a lista Propostas ganha a coluna Aceite, com o plano que a família aceitou pela página e a situação do pagamento (💰 Pago, PIX aguardando, Chave enviada ou PIX cancelado) (#595).',
+          'Aba ⚙️ Configuração, Dados da unidade: razão social e CNPJ do recebedor do PIX do plano. A família vê os dois junto do PIX (#667).',
+          'Proposta: o resumo A família vai ver mostra os valores de cada plano, por frequência, com o preço cheio riscado e o valor com desconto, no cartão e no PIX. A aula avulsa aparece quando marcada (#751).',
+        ],
+        alterado: [
+          'Página dos planos: depois do pagamento do plano, a proposta encerra. A família vê a tela "Proposta aceita" com o botão do WhatsApp, e não consegue escolher outro plano. O 🔗 Abrir do CRM continua mostrando a proposta original (#668).',
+          'Página dos planos: o título do aceite muda enquanto o PIX espera e depois do pagamento. No modo chave PIX, fica um botão de copiar só (o do código) e a validade aparece uma vez (#667).',
+          'Aba 📊 Resumo, 📈 Gráfico: o período se escolhe em 6 meses, 12 meses ou No ano (de janeiro até o mês), no lugar do − e +. O período termina no mês escolhido no ◀ Mês ▶, então voltar um mês desloca o gráfico inteiro (#800).',
+        ],
+      },
+    },
+    {
+      versao: '3.98',
+      data: '2026-12-21',
+      mudancas: {
+        corrigido: [
+          'Os emojis do texto pronto não quebram mais ao abrir o WhatsApp Web, no CRM e no botão de fechar da proposta. No computador o link abre direto o WhatsApp Web (#753).',
+        ],
+      },
+    },
+    {
+      versao: '3.97',
+      data: '2026-12-21',
+      mudancas: {
+        alterado: [
+          'Aba ⚙️ Configuração: os grupos de cada seção abrem fechados, só com o título. Em Horários, cada turma é um grupo; em Perguntas frequentes e Turmas, cada item. Um clique no título abre o grupo. O grupo com erro do Salvar ou com alteração do Restaurar abre sozinho (#791).',
+        ],
+      },
+    },
+    {
+      versao: '3.96',
+      data: '2026-12-21',
+      mudancas: {
+        alterado: [
+          'A confirmação do dia anterior, a pesquisa de satisfação, o resumo de status e a lista de amanhã saem pelo CRM, não mais pelo Make (#707).',
+          'A confirmação do dia anterior e a pesquisa enviadas pela rotina aparecem no histórico de Comunicações da família (#707).',
+        ],
+      },
+    },
     {
       versao: '3.95',
       data: '2026-12-21',

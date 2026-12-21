@@ -401,6 +401,57 @@
     return Math.round((Math.round(p * 100) * n * (100 - PCT_PIX)) / 100) / 100;
   }
 
+  /**
+   * Resumo dos valores que a família vai ver, por plano e frequência (issue #751). O cartão
+   * "A família vai ver" do formulário da proposta usa: a conta é o `valorFinal`, nunca outra.
+   * `planos` é a config (o snapshot `data.precos` vai por cima). Cada frequência leva o preço
+   * cheio da config (`cheio.cartao`, `cheio.pix`) e o que a família vê (`cartao`, `pix`).
+   * A avulsa entra só se o link a oferece. Sem `planos` = `null`.
+   */
+  function resumoDosPlanos({ planos, data, agora }) {
+    if (!planos || typeof planos !== 'object') return null;
+    const d = data || {};
+    const mesclado = mesclarPrecos(planos, d.precos);
+    const out = [];
+    PLANOS_PARCELADOS.forEach(function (plano) {
+      const cfg = mesclado[plano];
+      if (!cfg || !Array.isArray(cfg.frequencias)) return;
+      const frequencias = [];
+      cfg.frequencias.forEach(function (f) {
+        const t = textosDoPlano(mesclado, plano, f.freq);
+        const base = { planos: mesclado, data: d, plano, freq: f.freq, agora };
+        const cartao = valorFinal(Object.assign({ forma: C.PAGAMENTO.CARTAO }, base));
+        const pix = valorFinal(Object.assign({ forma: C.PAGAMENTO.PIX }, base));
+        if (!t || !cartao || !pix) return;
+        // O cheio só sai quando o final é MENOR: no modo 1ª parcela o PIX
+        // (soma das parcelas, sem os 5%) pode passar do PIX da config, e
+        // riscar um valor menor pareceria desconto.
+        const cheioCartao = _centavos(cfg.parcelas * Number(f.preco));
+        const cheioPix = _centavos(Number(f.pix));
+        frequencias.push({
+          freq: f.freq,
+          cheio: {
+            cartao: cartao.total < cheioCartao ? t.preco : null,
+            pix: pix.total < cheioPix ? t.pix : null,
+          },
+          cartao: cartao.texto,
+          pix: pix.texto,
+        });
+      });
+      if (frequencias.length) out.push({ plano, parcelas: cfg.parcelas, frequencias });
+    });
+    const av = valorFinal({
+      planos: mesclado,
+      data: d,
+      plano: C.PLANO.AVULSA,
+      freq: null,
+      forma: C.PAGAMENTO.CARTAO,
+      agora,
+    });
+    if (av) out.push({ plano: C.PLANO.AVULSA, texto: av.texto });
+    return out;
+  }
+
   return {
     linkExpirado,
     pixEsperado,
@@ -418,5 +469,6 @@
     mesclarPrecos,
     textosDoPlano,
     valorFinal,
+    resumoDosPlanos,
   };
 });

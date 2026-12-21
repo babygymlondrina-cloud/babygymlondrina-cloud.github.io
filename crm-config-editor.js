@@ -30,6 +30,8 @@ const CrmConfigEditor = (function () {
     instagram: 'Instagram',
     recebedor: 'Recebedor do PIX',
     chavePix: 'Chave PIX (deixe vazia para desligar o modo chave PIX)',
+    razaoSocial: 'Razão social do recebedor do PIX do plano',
+    cnpj: 'CNPJ do recebedor do PIX do plano',
     email: 'E-mail',
   };
 
@@ -95,8 +97,8 @@ const CrmConfigEditor = (function () {
     },
     {
       rotulo: 'Aceite online',
-      descricao: 'Os passos do aceite da proposta e do PIX do plano.',
-      prefixos: ['aceite'],
+      descricao: 'Os passos do aceite da proposta e do PIX do plano, e a tela da proposta paga.',
+      prefixos: ['aceite', 'propostaAceita'],
     },
   ];
 
@@ -117,6 +119,8 @@ const CrmConfigEditor = (function () {
     valor: 'R$ 1.000,00',
     chave: 'chave PIX da unidade',
     recebedor: 'nome do recebedor',
+    razaoSocial: 'razão social',
+    cnpj: 'CNPJ',
     horarios: 'terças às 9h',
     extras: 'Avental',
     versao: '1',
@@ -900,6 +904,10 @@ const CrmConfigEditor = (function () {
     // Busca e campo da prévia das mensagens: sobrevivem ao redesenho (Salvar, Restaurar).
     let termoBusca = '';
     let previaCaminho = null;
+    // Cartões dobráveis (issue #791): a escolha da pessoa (abrir/fechar) vale até trocar de seção.
+    // Sem escolha, o cartão abre na busca e, com o doc já salvo, quando tem alteração não salva.
+    let dobras = new Map();
+    let docExiste = false;
 
     function atualizarSujo() {
       const n = estado === null ? 0 : contarMudancas(salvo, estado);
@@ -1461,6 +1469,7 @@ const CrmConfigEditor = (function () {
           grupos +
           (grupos === 1 ? ' grupo' : ' grupos');
       }
+      atualizarDobras();
     }
 
     /** Prévia do texto em foco: o `msg()` do shared.js troca as variáveis pelo exemplo. */
@@ -1492,8 +1501,108 @@ const CrmConfigEditor = (function () {
         formulario.appendChild(renderCampo(campo, estado, ''));
       });
       atualizarSujo();
+      prepararDobras();
       filtrarMensagens();
       desenharPrevia();
+    }
+
+    // ── Cartões dobráveis (issue #791) ──
+    // Só os cartões do 1º nível (grupo, lista e cartão de mensagens), e só com 2 ou mais na seção.
+    // O mapa na raiz ou no 1º nível (Horários, Itens adicionais) conta cada item como cartão.
+    // Seção com uma lista só (Perguntas frequentes, Turmas) dobra cada item de vários campos.
+    function cartoesDobraveis() {
+      const lista = Array.from(
+        formulario.querySelectorAll(
+          ':scope > .cfg-grupo, :scope > .cfg-lista, :scope > .cfg-mapa > .cfg-grupo, .cfg-cartao',
+        ),
+      );
+      if (lista.length === 1 && lista[0].matches('.cfg-lista')) {
+        const itens = Array.from(
+          lista[0].querySelectorAll(
+            ':scope > .cfg-linha:not(.cfg-linha-simples):not(.cfg-linha-tabela)',
+          ),
+        );
+        return itens.length >= 2 ? itens.map((item, i) => comCabeca(item, lista[0], i)) : [];
+      }
+      return lista.length >= 2 ? lista : [];
+    }
+
+    // Item de lista não tem título: ganha "Pergunta 1: texto do 1º campo".
+    function comCabeca(item, lista, i) {
+      const desc = descritorDe(lista.dataset.caminho);
+      const primeiro = item.querySelector('input, textarea');
+      const resumo = primeiro && primeiro.value.trim() ? ': ' + primeiro.value.trim() : '';
+      const texto =
+        ((desc && desc.rotuloItem) || 'Item') +
+        ' ' +
+        (i + 1) +
+        (resumo.length > 62 ? resumo.slice(0, 60) + '…' : resumo);
+      item.insertBefore(
+        h('div', { classe: 'cfg-grupo-cabeca' }, h('strong', { texto })),
+        item.firstChild,
+      );
+      return item;
+    }
+
+    const chaveDaDobra = (c) => c.dataset.grupoMsg || c.dataset.caminho || '';
+    const cabecaDaDobra = (c) =>
+      c.querySelector(':scope > .cfg-grupo-cabeca, :scope > .cfg-cartao-titulo');
+
+    function prepararDobras() {
+      cartoesDobraveis().forEach((cartao) => {
+        const cabeca = cabecaDaDobra(cartao);
+        if (!cabeca) return;
+        const rotulo = (cabeca.matches('h4') ? cabeca : cabeca.querySelector('strong')) || cabeca;
+        const nome = rotulo.textContent;
+        const btn = h('button', {
+          type: 'button',
+          classe: 'cfg-dobra',
+          'data-acao': 'dobrar',
+          'aria-expanded': 'false',
+          'aria-label': 'Abrir ' + nome,
+          texto: '▸',
+        });
+        rotulo.insertBefore(btn, rotulo.firstChild);
+        rotulo.classList.add('cfg-dobra-rotulo');
+        cartao.classList.add('cfg-dobravel');
+      });
+      atualizarDobras();
+    }
+
+    function cartaoAberto(cartao) {
+      if (termoBusca.trim()) return true;
+      const chave = chaveDaDobra(cartao);
+      const escolha = dobras.get(chave);
+      if (escolha !== undefined) return escolha;
+      // Aberto por alteração não salva (Restaurar): fica aberto depois do Salvar e do Descartar.
+      if (docExiste && cartao.querySelector('.cfg-mudou')) {
+        dobras.set(chave, true);
+        return true;
+      }
+      return false;
+    }
+
+    function atualizarDobras() {
+      formulario.querySelectorAll('.cfg-dobravel').forEach((cartao) => {
+        const aberto = cartaoAberto(cartao);
+        cartao.classList.toggle('cfg-fechado', !aberto);
+        const btn = cabecaDaDobra(cartao).querySelector('.cfg-dobra');
+        const nome = btn.parentNode.textContent.slice(btn.textContent.length);
+        btn.textContent = aberto ? '▾' : '▸';
+        btn.setAttribute('aria-expanded', aberto ? 'true' : 'false');
+        btn.setAttribute('aria-label', (aberto ? 'Fechar ' : 'Abrir ') + nome);
+      });
+    }
+
+    function dobrar(cartao, aberto) {
+      dobras.set(chaveDaDobra(cartao), aberto);
+      atualizarDobras();
+    }
+
+    // Erro do Salvar dentro de um cartão fechado: o cartão abre para o erro aparecer.
+    function abrirDobraDe(el) {
+      const cartao = el && el.closest('.cfg-dobravel');
+      if (cartao && cartao.classList.contains('cfg-fechado')) dobrar(cartao, true);
     }
 
     // A prévia segue o último texto em foco da seção com prévia.
@@ -1551,6 +1660,8 @@ const CrmConfigEditor = (function () {
       if (!alvo) return;
       const meuPedido = ++pedido;
       secao = alvo;
+      dobras = new Map();
+      docExiste = false;
       termoBusca = '';
       previaCaminho = null;
       conferencias = [];
@@ -1573,6 +1684,7 @@ const CrmConfigEditor = (function () {
         const r = await api.get('/config/' + id);
         if (meuPedido !== pedido) return;
         const dados = r && ehObjeto(r.dados) ? r.dados : {};
+        docExiste = !!(r && ehObjeto(r.dados));
         // Doc que ainda não existe e tem modelo no servidor (#750: os feriados nacionais): o formulário
         // abre preenchido e "não salvo". Só o Salvar o grava.
         const modelo = r && !ehObjeto(r.dados) && ehObjeto(r.modelo) ? r.modelo : null;
@@ -1632,6 +1744,7 @@ const CrmConfigEditor = (function () {
           return;
         }
         slot.textContent = slot.textContent ? slot.textContent + ' ' + e.mensagem : e.mensagem;
+        abrirDobraDe(slot);
         if (!primeiro) primeiro = el;
       });
       mostrarAviso(
@@ -1663,6 +1776,7 @@ const CrmConfigEditor = (function () {
         // O servidor devolve o doc como gravou (ex.: o 55 nos avisos, #694): a tela mostra o que vale.
         if (r && r.dados && typeof r.dados === 'object') estado = clonar(r.dados);
         salvo = clonar(estado);
+        docExiste = true;
         mostrarAviso('✅ Salvo', 'ok');
         desenhar();
         await carregarHistorico(id, meuPedido);
@@ -1735,6 +1849,12 @@ const CrmConfigEditor = (function () {
     }
 
     function aoClicar(e) {
+      // O título do cartão dobrável abre e fecha, como a seta ao lado dele.
+      const rotuloDobra = e.target.closest('.cfg-dobra-rotulo');
+      if (rotuloDobra && formulario.contains(rotuloDobra)) {
+        const cartao = rotuloDobra.closest('.cfg-dobravel');
+        return dobrar(cartao, cartao.classList.contains('cfg-fechado'));
+      }
       const alvo = e.target.closest('button');
       if (!alvo || !container.contains(alvo)) return;
       if (alvo.dataset.secao) return trocarSecao(alvo.dataset.secao);
@@ -1753,6 +1873,7 @@ const CrmConfigEditor = (function () {
           arr = lerCaminho(estado, abs);
         }
         arr.push(campo.novo());
+        dobras.set(abs + '.' + (arr.length - 1), true);
         desenhar();
         const ultima = abs + '.' + (arr.length - 1);
         const foco = [...formulario.querySelectorAll('[data-caminho]')].find((x) =>
@@ -1762,11 +1883,15 @@ const CrmConfigEditor = (function () {
           foco && (foco.matches('input, textarea') ? foco : foco.querySelector('input, textarea'));
         if (el) el.focus();
       } else if (acao === 'remover') {
+        // Os itens seguintes mudam de número: a escolha de abrir e fechar deles se perde.
+        const prefixo = paiDe(alvo.dataset.item) + '.';
+        [...dobras.keys()].filter((k) => k.startsWith(prefixo)).forEach((k) => dobras.delete(k));
         gravarCaminho(estado, alvo.dataset.item, undefined);
         desenhar();
       } else if (acao === 'criar-grupo') {
         const abs = alvo.dataset.grupo;
         gravarCaminho(estado, abs, descritorDe(abs).novo());
+        dobras.set(abs, true);
         desenhar();
       } else if (acao === 'remover-grupo') {
         gravarCaminho(estado, alvo.dataset.grupo, undefined);
@@ -1795,6 +1920,7 @@ const CrmConfigEditor = (function () {
         }
         mostrarAviso('', '');
         gravarCaminho(estado, junta(abs, chave), campo.novo());
+        dobras.set(junta(abs, chave), true);
         desenhar();
       }
     }
