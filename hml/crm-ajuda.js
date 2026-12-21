@@ -451,7 +451,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe e Cadastro no Agendar.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar e Mensagens programadas.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
@@ -462,7 +462,16 @@ const BGL_CRM_AJUDA = {
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
         <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. A caixa do número põe o hífen sozinha (0000-0000 ou 00000-0000). Número sem DDD ou com menos de 8 dígitos, o Salvar recusa. As listas do resumo da agenda e das falhas da rotina usam a mesma caixa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
-        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status às 10h e às 17h e a lista dos agendamentos de amanhã às 18h. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
+        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status e a lista dos agendamentos de amanhã, nos horários de <b>Mensagens programadas</b>. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
+        <h4>Mensagens programadas: textos e horários da rotina automática</h4>
+        <p>Em <b>CRM → Mensagens programadas</b> ficam os textos da confirmação D-1 e da pesquisa pós-PE e o horário de cada mensagem da rotina automática.</p>
+        <ul>
+          <li><b>Horários</b>: hora cheia de Londrina, de 0 a 23. Cada mensagem aceita mais de uma hora (o resumo de status sai às 10h e às 17h). Sem hora, a mensagem não sai. A mudança vale a partir da próxima hora cheia.</li>
+          <li><b>Textos</b>: a confirmação D-1 tem dois textos. Um é para a PE paga ou dispensada. O outro é para o PIX da PE ainda não pago. O link do formulário da pesquisa vai escrito no próprio texto.</li>
+          <li><b>Variáveis</b>: [responsavel] e [bebe] (primeiros nomes), [dia] (dia da semana), [data] (dd/mm), [hora], [turma]. O gênero sai do sexo do bebê: [artigo] vira a/o, [do] vira da/do e [pequeno] vira pequena/pequeno. A pesquisa não tem dia, data, hora nem turma. Variável escrita errada, o Salvar recusa.</li>
+          <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
+          <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
+        </ul>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -850,6 +859,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.95',
+      data: '2026-12-21',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, CRM → Mensagens programadas: os textos da confirmação D-1 e da pesquisa pós-PE e os horários de cada mensagem da rotina automática. Hoje valem em HML; em produção, depois da troca do Make (#707).',
+        ],
+      },
+    },
     {
       versao: '3.94',
       data: '2026-12-21',

@@ -127,7 +127,7 @@ const CrmConfigEditor = (function () {
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro', 'rotina'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -505,7 +505,7 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'agendaEquipe',
-          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h)',
+          rotulo: 'Resumo da agenda e lista de amanhã (horários em Mensagens programadas)',
           tipo: 'lista',
           rotuloItem: 'Número',
           itens: 'telefone',
@@ -553,6 +553,82 @@ const CrmConfigEditor = (function () {
           rotuloItem: 'Domínio',
           itens: 'texto',
           novo: () => '',
+        },
+      ],
+    },
+    {
+      // Mensagens programadas da rotina horária (issue #789): os textos do D-1 e da pesquisa e as horas de cada
+      // tarefa. Sem este doc nada sai (a rotina avisa a equipe). Sem o doc, o servidor manda o modelo.
+      id: 'rotina',
+      rotulo: 'Mensagens programadas',
+      campos: [
+        {
+          caminho: 'horarios',
+          rotulo:
+            'Horários de envio (hora cheia de Londrina, 0 a 23; sem hora = a mensagem não sai)',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'confirmacaoD1',
+              rotulo: 'Confirmação D-1 às famílias',
+              tipo: 'lista',
+              rotuloItem: 'Hora',
+              itens: 'numero',
+              novo: () => null,
+            },
+            {
+              caminho: 'pesquisa',
+              rotulo: 'Pesquisa pós-PE às famílias',
+              tipo: 'lista',
+              rotuloItem: 'Hora',
+              itens: 'numero',
+              novo: () => null,
+            },
+            {
+              caminho: 'resumoStatus',
+              rotulo: 'Resumo de status à equipe',
+              tipo: 'lista',
+              rotuloItem: 'Hora',
+              itens: 'numero',
+              novo: () => null,
+            },
+            {
+              caminho: 'amanha',
+              rotulo: 'Lista de amanhã à equipe',
+              tipo: 'lista',
+              rotuloItem: 'Hora',
+              itens: 'numero',
+              novo: () => null,
+            },
+          ],
+        },
+        {
+          caminho: 'textos',
+          rotulo: 'Textos às famílias. O gênero sai do sexo do bebê no cadastro.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'confirmacaoD1',
+              rotulo:
+                'Confirmação D-1 (PE paga ou dispensada). Variáveis: [responsavel], [bebe], [dia], [data], [hora], [turma], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              tipo: 'textoLongo',
+              linhas: 10,
+            },
+            {
+              caminho: 'confirmacaoD1Pagamento',
+              rotulo:
+                'Confirmação D-1 com o PIX da PE ainda não pago. Variáveis: [responsavel], [bebe], [dia], [data], [hora], [turma], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              tipo: 'textoLongo',
+              linhas: 10,
+            },
+            {
+              caminho: 'pesquisa',
+              rotulo:
+                'Pesquisa pós-PE (o link do formulário vai no texto). Variáveis: [responsavel], [bebe], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              tipo: 'textoLongo',
+              linhas: 8,
+            },
+          ],
         },
       ],
     },
@@ -1150,7 +1226,7 @@ const CrmConfigEditor = (function () {
           },
           'cfg-perigo',
         );
-        if (campo.itens === 'texto' || campo.itens === 'telefone') {
+        if (campo.itens === 'texto' || campo.itens === 'telefone' || campo.itens === 'numero') {
           el.appendChild(
             h(
               'div',
