@@ -12,10 +12,13 @@
 //   • Cada seção do `manual` diz `desde` qual versão a funcionalidade existe,
 //     como os "added in vX" das documentações de produto.
 //
-// REGRA DE ENTREGA (CLAUDE.md): versão nova com funcionalidade nova atualiza,
-// NO MESMO COMMIT, (1) a seção do manual que mudou e (2) a primeira entrada de
-// `novidades`. O teste `crm-ajuda.spec.js` reprova se o topo de `novidades`
-// não for `APP_VERSION`/`APP_DATE`.
+// VERSÃO AUTOMÁTICA (issue #761): a PR NÃO edita o array `novidades` nem o
+// APP_VERSION. Ela cria `novidades/<issue>.md` (formato em novidades/README.md),
+// e seção nova do manual leva o desde = 'proxima'. No merge na `staging`, o job
+// `versionar` do deploy-hml.yml sobe a versão, junta os arquivos numa entrada
+// nova no topo deste array e troca o 'proxima' pela versão. A PR que mexe aqui
+// à mão reprova no CI. A seção do manual que mudou continua sendo editada pela
+// própria PR, no mesmo commit.
 //
 // O `html` das seções é conteúdo NOSSO, escrito aqui, nunca dado de lead ou da
 // API — por isso entra na tela sem `esc()`. Não cole texto vindo de fora.
@@ -51,7 +54,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online e as metas do Resumo (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Resumo e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
@@ -134,20 +137,20 @@ const BGL_CRM_AJUDA = {
         <div class="tabela-wrap"><table>
           <thead><tr><th>Botão</th><th>O que faz</th></tr></thead>
           <tbody>
-            <tr><td><b>Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
-            <tr><td><b>Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
+            <tr><td><b>✅ Marcar presença</b></td><td>Registra que a família compareceu (planilha, coluna V) e abre a pergunta sobre a proposta (próxima seção). Depois vira "✓ Presença". Se marcou errado, quem tem a permissão usa o <b>↩️ Desfazer presença</b> (veja "Desfazer presença e fechou"); quem não tem, avisa o Michel. Aparece nas três faixas, porque a presença é marcada quando a mãe chega, dentro do horário corrente.</td></tr>
+            <tr><td><b>🤝 Marcar fechou</b></td><td>Registra que a família fechou o plano (coluna X) e <b>marca a presença junto</b> (coluna V), porque quem fechou compareceu. Também <b>manda a mensagem de boas-vindas pelo WhatsApp</b>. Depois vira "✓ Fechou" e o botão some (para corrigir um clique errado, veja o ↩️ Desfazer fechou logo abaixo). Quem fechou continua na lista, com o selo.</td></tr>
             <tr><td><b>↩️ Desfazer presença / ↩️ Desfazer fechou</b></td><td>Corrige um clique errado (planilha, colunas V e X voltam a vazio). Fica sempre no mesmo lugar e só funciona para quem tem a permissão e em agendamento com identificação; nos outros casos fica desabilitado. Veja a seção "Desfazer presença e fechou".</td></tr>
             <tr><td><b>➕ Agendar</b></td><td>Fica no topo da tela, ao lado de ↻ Atualizar, e só aparece quando o Michel libera. Cria a Primeira Experiência de uma família e a linha na planilha. Veja a seção "Agendar uma Primeira Experiência".</td></tr>
             <tr><td><b>💰 Marcar PE paga</b></td><td>Registra à mão que a Primeira Experiência foi paga (planilha, colunas AB, AN, AO e AP, e a T de "aguardando_pagamento" para "a confirmar"). Pede o valor recebido e o motivo. Quando a PE já consta como paga, o mesmo lugar mostra o <b>✏️ Corrigir</b>. Veja a seção "Marcar a PE como paga à mão".</td></tr>
-            <tr><td><b>Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer.</td></tr>
+            <tr><td><b>🚫 Cancelar</b></td><td>Cancela o agendamento (coluna T). Pede confirmação ("Cancelar o agendamento de [bebê]? Ele sai da agenda."), por ser a ação mais difícil de desfazer. Se a família tem um PIX da Primeira Experiência em aberto, o CRM cancela o PIX também. Se a família já pagou, ou se o PIX não pôde ser cancelado, a tela avisa o que fazer.</td></tr>
             <tr><td><b>📄 Proposta</b></td><td>Só na faixa "Já passou". Abre o detalhe do lead, de onde sai a proposta.</td></tr>
-            <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel). Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
+            <tr><td><b>📄 Detalhe</b></td><td>Nas tabelas (Semana, Mês, Frios, lista do rodapé do Painel) e nos cards das faixas "Agora" e "Ainda vem" do Painel, como 🔍 Detalhe. Abre o detalhe do lead. Na Semana, no Mês e em Frios aparece como 🔍.</td></tr>
             <tr><td><b>💬 Conversa</b></td><td>Abre a conversa no WhatsApp com o telefone do lead. Só aparece se há telefone.</td></tr>
           </tbody>
         </table></div>
         <p>Cada clique aparece na tela <b>na hora</b>, antes de a planilha confirmar. O botão fica desabilitado enquanto o pedido está no ar, o que evita clique duplo. Se algo falhar (sem internet, sessão expirada), a tela desfaz o que mostrou e avisa em vermelho: clique de novo.</p>
         <p>Presença, Fechou e Cancelar funcionam no Painel, na Semana e no Mês. <b>Cancelar só funciona</b> enquanto a presença não foi marcada e o agendamento não fechou: quem já veio não se cancela.</p>
-        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, nesta ordem: Presença, Fechou, ↩️ Desfazer, 📤 Proposta, 💰 PE paga (ou ✏️ Corrigir), 📅 Reagendar e Cancelar. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
+        <p><b>Cada botão fica sempre no mesmo lugar</b>, em todas as linhas, numa grade de três por três. A primeira fileira segue o caminho da família: ✅ Presença, 📤 Proposta e 🤝 Fechou. A segunda tem 🚫 Cancelar, 📅 Reagendar e 💰 PE paga (ou ✏️ Corrigir). A terceira tem 💬 Conversa, 🔍 Detalhe e ↩️ Desfazer. O botão que não vale para aquela linha fica <b>apagado (desabilitado)</b>. Passe o mouse sobre ele para ver o motivo, por exemplo "já fechou" ou "sem permissão para desfazer".</p>
       `,
     },
     {
@@ -206,7 +209,16 @@ const BGL_CRM_AJUDA = {
         <p>O botão <b>➕ Agendar</b> marca a Primeira Experiência de uma família que você captou e <b>cria a linha na planilha sozinho</b>, no lugar certo. Acabou o "colar a linha": o sistema grava, e você só confere.</p>
         <ol>
           <li><b>Procure a família primeiro.</b> Atalho: no detalhe do lead, o botão <b>➕ Agendar</b> já abre o formulário com a família (desde a versão 3.53). Digite o <b>telefone</b> ou o <b>nome</b> (da mãe ou do bebê) e clique em 🔎 Buscar. Se a família aparecer, clique em <b>Usar esta família</b>: o formulário já vem com o cadastro dela. <b>Só cadastre uma família nova se ela não estiver na lista</b>: o botão para isso diz "Nenhuma destas é a família", justamente para ninguém criar uma família repetida só porque ela está com outro número. <b>O número com e sem o 9º dígito é o mesmo:</b> se você digitar o telefone sem o 9 e a família estiver cadastrada com ele (ou o contrário), a busca a mostra com o aviso "mesmo número, com ou sem o 9º dígito". Se mesmo assim você tentar criar uma família nova nesse número, o sistema recusa e diz qual família já existe.</li>
-          <li><b>Preencha o formulário.</b> Os <b>9 dados são obrigatórios</b>, para família nova ou antiga, e o sistema <b>não deixa agendar</b> se algum faltar (nem pela tela, nem pela Alice): <b>nome do responsável, e-mail, nome completo do bebê, data de nascimento, sexo do bebê, se possui alguma alergia</b> (escreva "Nenhuma" se não tiver), <b>se é prematuro(a)</b> (Sim ou Não), <b>como chegou até nós</b> e a <b>turma</b>. Se o cadastro antigo da família não tiver o e-mail ou o responsável, o campo vem liberado para você completar. Além disso: telefone (família nova), o <b>horário</b> da Primeira Experiência e a <b>cobrança da PE</b>. A <b>turma é sugerida pelo nascimento</b> (Pitocos 2 a 6 meses, Sapecas 6 a 12, Exploradores 12 a 18, Artistas 18 meses a 2 anos, Atletas 2 a 4 anos). É só uma sugestão: se a turma que cabe no horário for outra, troque, e a sugestão não volta a mexer. Fora das faixas, escolha você.</li>
+          <li><b>Preencha o formulário.</b> Os <b>9 dados são obrigatórios</b>, para família nova ou antiga, e o sistema <b>não deixa agendar</b> se algum faltar (nem pela tela, nem pela Alice): <b>nome do responsável, e-mail, nome completo do bebê, data de nascimento, sexo do bebê, se possui alguma alergia</b>, <b>se é prematuro(a)</b>, <b>como chegou até nós</b> e a <b>turma</b>. Se o cadastro antigo da família não tiver o e-mail ou o responsável, o campo vem liberado para você completar. Além disso: telefone (família nova), o <b>horário</b> da Primeira Experiência e a <b>cobrança da PE</b>. A <b>turma é sugerida pelo nascimento</b> (Pitocos 2 a 6 meses, Sapecas 6 a 12, Exploradores 12 a 18, Artistas 18 meses a 2 anos, Atletas 2 a 4 anos). É só uma sugestão: se a turma que cabe no horário for outra, troque, e a sugestão não volta a mexer. Fora das faixas, escolha você.
+            <p><b>Atalhos para preencher rápido</b> (desde a versão 3.90):</p>
+            <ul>
+              <li><b>E-mail:</b> digite só o começo (por exemplo <i>maria</i>) e toque no fim do e-mail (<b>@gmail.com</b>, <b>@hotmail.com</b>…). Se o fim vier digitado errado (<i>gmial.com</i>), a tela pergunta "Você quis dizer…?" e o botão <b>Corrigir</b> arruma.</li>
+              <li><b>Como chegou até nós:</b> toque numa das opções. A opção padrão (por exemplo Instagram) já vem marcada: troque se for outra. <b>Outro</b> abre o campo para escrever.</li>
+              <li><b>Sexo, alergia e prematuro:</b> um toque. Alergia: <b>Não tem</b>, <b>Não sei</b> ou escreva qual. Prematuro: <b>Não</b>, <b>Sim</b> ou <b>Não sei</b>. Nada vem marcado: confirme com a família.</li>
+              <li><b>Nomes:</b> pode digitar em minúsculas. Ao sair do campo, a tela põe a maiúscula (<i>maria da silva</i> vira <i>Maria da Silva</i>).</li>
+            </ul>
+            <p>As opções de "como chegou" e os fins de e-mail ficam na aba ⚙️ Configuração, seção <b>Cadastro no Agendar</b>. Sem essa configuração, "como chegou" é um campo de texto.</p>
+          </li>
           <li><b>Escolha o horário da turma.</b> Não se digita data nem hora: com a turma escolhida, aparecem os <b>horários dela</b> (por exemplo "Terça 11:00" e "Quinta 14:00"). Clique no horário e a tela lista as <b>próximas datas</b> que caem naquele dia da semana; clique na data. A Primeira Experiência <b>só pode ser marcada dentro dos horários cadastrados</b>, nunca fora (o sistema recusa). A lista mostra os horários da turma, não as vagas: confira a lotação como sempre. Se mudar a turma, escolha o horário de novo. Se a lista disser que não conseguiu carregar, clique em "Tentar de novo".</li>
           <li><b>Escolha a cobrança da PE.</b> Não vem nada marcado de propósito:
             <ul>
@@ -262,6 +274,35 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'feriados',
+      titulo: 'Feriados e recesso: dias sem Primeira Experiência',
+      desde: '3.91',
+      html: `
+        <p>Nos feriados e no recesso da unidade (férias coletivas) não se marca Primeira Experiência. O cadastro fica na aba <b>⚙️ Configuração</b>, seção <b>Feriados e recesso</b> (grupo Unidade).</p>
+        <h4>Cadastrar</h4>
+        <ol>
+          <li>Na primeira vez, a seção já abre com os <b>feriados nacionais</b>. Confira e clique em <b>💾 Salvar</b>: até o primeiro Salvar, nada é conferido.</li>
+          <li>Para um feriado estadual ou municipal, clique em <b>Adicionar</b> e preencha o nome e a abrangência.</li>
+          <li>Escolha a <b>repetição</b>:
+            <ul>
+              <li><b>Todo ano na mesma data</b>: preencha o dia e o mês (ex.: <code>10/12</code>).</li>
+              <li><b>Pela Páscoa</b>: preencha quantos dias antes (número negativo) ou depois da Páscoa. Ex.: Sexta-feira Santa = −2, Corpus Christi = 60. O sistema calcula a data de cada ano.</li>
+              <li><b>Só uma vez</b>: preencha a data.</li>
+            </ul>
+          </li>
+          <li>Para o <b>recesso</b>, preencha o nome, o início e o fim. Os dois dias entram no recesso.</li>
+          <li>Ponto facultativo não fecha a unidade: não o cadastre.</li>
+        </ol>
+        <h4>O que muda no dia a dia</h4>
+        <ul>
+          <li>No <b>➕ Agendar</b> e no <b>📅 Reagendar</b>, as datas fechadas não aparecem. Uma nota diz qual data saiu e por quê.</li>
+          <li>O servidor recusa o dia fechado, inclusive quando a Alice agenda. Ela recebe o motivo e oferece outra data à mãe.</li>
+          <li>Uma PE já marcada num dia que depois fechou mostra <b>Dia fechado</b> na agenda. Ao entrar no CRM, um aviso lista essas PEs: ligue para a família e reagende.</li>
+          <li>Se o cadastro não estiver salvo ou tiver erro, o agendamento continua sem conferir feriados, e a tela avisa.</li>
+        </ul>
+      `,
+    },
+    {
       id: 'fechou',
       titulo: 'Marcar fechou: a mensagem que a família recebe',
       desde: '3.12',
@@ -309,10 +350,11 @@ const BGL_CRM_AJUDA = {
       titulo: 'Desfazer presença e fechou',
       desde: '3.37',
       html: `
-        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica logo depois do selo "✓ Fechou" e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
+        <p>Marcou presença ou fechou no agendamento errado? O botão <b>↩️ Desfazer</b> fica no canto de baixo, à direita, da grade de botões e desfaz o último passo marcado: o Fechou, ou a presença quando não há Fechou. Quem <b>não</b> tem a permissão vê o botão apagado: peça ao Michel, que define quem pode.</p>
         <ul>
           <li>O botão só funciona em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
           <li>Para desfazer a presença de quem já fechou, <b>desfaça o Fechou primeiro</b>: não existe fechou sem presença.</li>
+          <li>Desfazer o Fechou <b>não</b> desfaz a presença que o Fechou marcou junto. Se a família não veio, clique no ↩️ Desfazer de novo.</li>
           <li>A tela pede confirmação e diz o que <b>não</b> volta. Ao confirmar, a marca some do CRM e a célula da planilha (V ou X) é desmarcada. Fica registrado quem desfez e quando, no histórico de alterações do lead.</li>
         </ul>
         <div class="aviso aviso-info"><b>O que o desfazer NÃO faz:</b><ul>
@@ -409,7 +451,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários. Em <b>CRM</b>: Resumo e metas e Avisos à equipe.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe e Cadastro no Agendar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
@@ -419,7 +461,7 @@ const BGL_CRM_AJUDA = {
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
-        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. Número sem DDD ou com dígitos a menos, o Salvar recusa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
+        <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. A caixa do número põe o hífen sozinha (0000-0000 ou 00000-0000). Número sem DDD ou com menos de 8 dígitos, o Salvar recusa. As listas do resumo da agenda e das falhas da rotina usam a mesma caixa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
         <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status às 10h e às 17h e a lista dos agendamentos de amanhã às 18h. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
@@ -463,13 +505,15 @@ const BGL_CRM_AJUDA = {
         <h4>Escolher o mês</h4>
         <p><small>(desde a versão 3.64)</small> No topo da aba, o cabeçalho <b>◀ Mês ▶</b> funciona como o da aba 📅 Mês. O <b>◀</b> volta um mês e o <b>▶</b> avança até o mês de hoje. Num mês passado, a coluna do mês se chama <b>Mês escolhido</b>, e o mês anterior e a média de 6 meses contam a partir dele. O mês escolhido no Resumo não muda o mês da aba 📅 Mês. O quadro do dia mostra sempre o mês de hoje.</p>
         <h4>Dados e Gráfico</h4>
-        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos 8 meses até o mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos meses em volta do mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
+        <p><small>(desde a versão 3.89)</small> O gráfico mostra 9 meses, com o mês escolhido no meio. Use <b>−</b> e <b>+</b> para ver de 5 a 13 meses. O gráfico nunca passa do mês de hoje: no mês de hoje, os meses extras ficam para trás. Os dois gráficos ficam um embaixo do outro.</p>
         <ul>
           <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
           <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
-          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li>Passe o mouse num mês, toque nele no celular ou use a tecla Tab para ver os números do mês. Os números aparecem na faixa acima do gráfico, sem cobrir as linhas. Nas conversões aparecem também os dois números da conta. Nos volumes aparece a diferença contra o mês anterior.</li>
+          <li><b>⤢ Expandir</b> abre o gráfico na tela toda. No celular Android, a tela gira para o modo paisagem. No iPhone, o gráfico gira na tela: vire o celular de lado. Toque em <b>Fechar</b> ou use Esc para voltar.</li>
           <li>O mês em andamento aparece <b>vazado</b> (ponto vazio ou coluna clara) e com o selo parcial. Mês sem número não tem ponto: a linha fica interrompida.</li>
-          <li>Clique em <b>Ver os números em tabela</b> para ver todos os números do gráfico numa tabela.</li>
+          <li>Clique em <b>Ver os números em tabela</b> para ver os números de cada gráfico. Passe o mouse numa linha da tabela para destacar o mês no gráfico, ou num título de coluna para destacar a conversão.</li>
         </ul>
         <h4>Tendência do mês em andamento</h4>
         <p><small>(desde a versão 3.69)</small> No mês de hoje, os cartões mostram se o mês vai bem ou precisa de atenção. O funil muda com a época do ano. Por isso a comparação usa duas referências: o <b>mês anterior</b> e o <b>mesmo mês do ano passado</b>, sempre <b>até o mesmo dia</b>. Exemplo: no dia 14 de dezembro, a comparação é com 1 a 14 de novembro e com 1 a 14 de dezembro do ano passado.</p>
@@ -497,7 +541,7 @@ const BGL_CRM_AJUDA = {
         <h4>Os indicadores</h4>
         <ul>
           <li><b>Volumes</b>: leads captados, Primeiras Experiências agendadas, agendamentos confirmados (D-1), comparecimentos e planos fechados.</li>
-          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês da véspera da PE, o dia da confirmação. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
+          <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês em que a família confirmou <small>(desde a versão 3.89)</small>; agendamento antigo sem essa data conta no mês da véspera da PE. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
           <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
           <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
           <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
@@ -507,6 +551,7 @@ const BGL_CRM_AJUDA = {
         <h4>Quadro do dia</h4>
         <p><small>(desde a versão 3.59)</small> No primeiro login do dia, o CRM abre um quadro com as conversões do mês atual. Cada linha mostra o número atual, a média dos 6 meses e a meta.</p>
         <ul>
+          <li><small>(desde a versão 3.87)</small> O quadro tem a forma de um funil, na ordem do atendimento: Leads → Agendamentos, Agendamento → PE paga, Agendamentos → Comparecimento e Comparecimento → Fechamento. Embaixo da ponta fica o <b>Resultado do funil</b>: Lead → Fechamento. A largura de cada faixa é só desenho e não mostra o tamanho do número.</li>
           <li>Abaixo do quadro aparece uma mensagem de incentivo: <b>meta batida</b>, <b>quase lá</b> (dentro da margem da meta) ou <b>mês em andamento</b>.</li>
           <li>O quadro abre uma vez por dia em cada navegador. Feche no <b>Fechar</b> ou abra a aba inteira no <b>Ver o Resumo completo</b>.</li>
           <li>As metas, a margem do "quase lá" e os textos moram na aba ⚙️ Configuração, seção <b>Resumo e metas</b>. Sem essa seção, o quadro não abre. A linha "Pelo funil" também precisa do grupo <b>Tendência do mês</b> da mesma seção.</li>
@@ -805,6 +850,71 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.92',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Os botões de ação de cada linha ficam numa grade de três por três (Painel, Semana, Mês e detalhe do lead): ✅ Presença, 📤 Proposta e 🤝 Fechou em cima; 🚫 Cancelar, 📅 Reagendar e 💰 PE paga no meio; 💬 Conversa, 🔍 Detalhe e ↩️ Desfazer embaixo. Todo botão tem ícone (#754).',
+          'Os botões da grade mostram o nome curto (✅ Presença, 📤 Proposta, 🤝 Fechou), sem cortar o texto. O nome completo aparece ao passar o mouse (#754).',
+          'O 🤝 Marcar fechou marca a presença junto, também quando o plano é pago online. Quem fechou compareceu (#754).',
+        ],
+        corrigido: [
+          'O agendamento criado pela tela (➕ Agendar e 📅 Reagendar) entra na confirmação da véspera. Antes a coluna T ficava vazia e a família não recebia a mensagem do D-1 (#755).',
+          'As listas de aviso da rotina horária (resumo da agenda e falha da confirmação) usam o campo de telefone com país, DDD e número na ⚙️ Configuração (#756).',
+          'Os cards das faixas "Agora" e "Ainda vem" do Painel do Dia ganharam o 🔍 Detalhe. Antes o detalhe só abria pela faixa de conferência ou pela tabela do rodapé (#754).',
+        ],
+      },
+    },
+    {
+      versao: '3.91',
+      data: '2026-12-20',
+      mudancas: {
+        adicionado: [
+          'Feriados e recesso: nova seção na aba ⚙️ Configuração, com os feriados nacionais já preenchidos. Feriado pode repetir todo ano, seguir a Páscoa ou valer uma vez só; o recesso tem início e fim. O ➕ Agendar, o 📅 Reagendar e a Alice não marcam Primeira Experiência nesses dias (#750).',
+          'Aviso ao entrar no CRM e etiqueta Dia fechado na agenda para a PE já marcada num dia em que a unidade fecha (#750).',
+        ],
+        alterado: [
+          'O CRM ganhou a cara da antiga página da proposta: logo da Baby Gym Londrina no login e no topo, carinhas e formas da marca no login e uma carinha no canto da tela (#729).',
+        ],
+      },
+    },
+    {
+      versao: '3.90',
+      data: '2026-12-20',
+      mudancas: {
+        adicionado: [
+          '➕ Agendar mais rápido: o fim do e-mail num toque (@gmail.com, @hotmail.com…) e "Você quis dizer…?" quando o fim vem digitado errado; "como chegou até nós" em botões, com a opção padrão já marcada; sexo, alergia (Não tem / Não sei) e prematuro (Não / Sim / Não sei) em botões; nomes com maiúscula automática (#725).',
+          'Aba ⚙️ Configuração: seção Cadastro no Agendar, com as opções de "como chegou até nós", a opção que já vem marcada e os fins de e-mail sugeridos (#725).',
+        ],
+        corrigido: [
+          'Detalhe do lead: o bebê aparecia como "prematuro" mesmo com a resposta Não. Agora não aparece com Não, e aparece "prematuro: não sei" quando a família não soube (#725).',
+        ],
+      },
+    },
+    {
+      versao: '3.89',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Aba 📊 Resumo, 📈 Gráfico: 9 meses com o mês escolhido no meio, com − e + para ver de 5 a 13 meses. Os dois gráficos ficam um embaixo do outro, e os números do mês aparecem acima do gráfico, sem cobrir as linhas. Cada gráfico tem a sua tabela, e a tabela e o gráfico se destacam juntos. ⤢ Expandir abre o gráfico na tela toda, em paisagem no celular (#723).',
+          'Aba 📊 Resumo: Confirmados D-1 conta no mês em que a família confirmou. O sistema guarda a data da confirmação a partir desta versão (#722).',
+        ],
+        corrigido: [
+          'Cancelar um agendamento com o PIX da Primeira Experiência ainda pendente cancela o PIX. PIX já pago nunca é cancelado, e a tela avisa quando o PIX não pôde ser cancelado (#726).',
+          'Aba ⚙️ Configuração: o número do telefone ganha a máscara 0000-0000 ou 00000-0000, e número com menos de 8 dígitos é recusado (#721).',
+        ],
+      },
+    },
+    {
+      versao: '3.87',
+      data: '2026-12-20',
+      mudancas: {
+        alterado: [
+          'Quadro do dia: as conversões aparecem em forma de funil, na ordem do atendimento, com Lead → Fechamento embaixo como resultado do funil (#734).',
+        ],
+      },
+    },
     {
       versao: '3.86',
       data: '2026-12-20',

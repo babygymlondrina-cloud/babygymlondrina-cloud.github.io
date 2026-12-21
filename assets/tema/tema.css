@@ -1,0 +1,40 @@
+/*
+ * Tema da marca (issue #729). Liga cada papel visual da tela à imagem da marca.
+ * O crm.html só usa os papéis (classes abaixo): tamanho, posição e animação moram nele.
+ * Outra marca troca esta pasta inteira (imagens + este arquivo) e mantém os nomes das classes.
+ * Os caminhos são relativos a este arquivo.
+ */
+
+/* Logo da unidade (login e topo). */
+.tema-logo {
+  background-image: url('logo.png');
+}
+
+/* Carinhas: formas com olhinhos. Use 1 ou 2 por tela (regra do design system). */
+.tema-carinha-1 {
+  background-image: url('carinha-estrela.png');
+}
+.tema-carinha-2 {
+  background-image: url('carinha-bolinha.png');
+}
+.tema-carinha-3 {
+  background-image: url('carinha-quadrado.png');
+}
+.tema-carinha-4 {
+  background-image: url('carinha-estrela-rosa.png');
+}
+
+/* Formas do kit, sem olhinhos: fundo do login e ícone da lista vazia. */
+.tema-forma-1 {
+  background-image: url('forma-blob.png');
+}
+.tema-forma-2,
+.tema-icone-vazio::before {
+  background-image: url('forma-estrela.png');
+}
+.tema-forma-3 {
+  background-image: url('forma-arco.png');
+}
+.tema-forma-4 {
+  background-image: url('forma-espiral.png');
+}

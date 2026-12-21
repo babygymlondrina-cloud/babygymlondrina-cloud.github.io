@@ -7,7 +7,7 @@
 //
 // SEÇÃO NOVA (#564 a #567): acrescente UMA entrada em `SECOES` abaixo, com a lista de campos.
 // O renderizador não muda. Tipos de campo: texto, textoLongo, reais, numero, data, simNao,
-// grupo, lista e mapa. Opções de apresentação (issue #638), todas opcionais:
+// escolha (`opcoes: [{valor, rotulo}]`, #750), grupo, lista e mapa. `numero` aceita `minimo` (padrão 0). Opções de apresentação (issue #638), todas opcionais:
 //  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai)` → `{ok, texto}` (só AVISO;
 //    quem recusa é o servidor);
 //  - `mapa`: `grupos` (cartões por prefixo da chave), `busca: true` e `previa: true` (texto do campo
@@ -126,8 +126,8 @@ const CrmConfigEditor = (function () {
   // Menu da aba: seções por assunto. Seção que não está aqui aparece em "Outros".
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
-    { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos'] },
+    { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -401,6 +401,71 @@ const CrmConfigEditor = (function () {
       ],
     },
     {
+      // Feriados e recesso (issue #750): dias em que a Primeira Experiência não pode ser marcada. Ponto
+      // facultativo não entra. A regra das datas é a do `functions/calendario.js`; a validação, do servidor.
+      id: 'calendario',
+      rotulo: 'Feriados e recesso',
+      campos: [
+        {
+          caminho: 'feriados',
+          rotulo: 'Feriados (ponto facultativo não entra: ele não fecha a unidade)',
+          tipo: 'lista',
+          rotuloItem: 'Feriado',
+          novo: () => ({ nome: '', abrangencia: '', repeticao: 'anual', diaMes: '' }),
+          itens: [
+            { caminho: 'nome', rotulo: 'Nome', tipo: 'texto' },
+            {
+              caminho: 'abrangencia',
+              rotulo: 'Abrangência',
+              tipo: 'escolha',
+              opcoes: [
+                { valor: 'nacional', rotulo: 'Nacional' },
+                { valor: 'estadual', rotulo: 'Estadual (Paraná)' },
+                { valor: 'municipal', rotulo: 'Municipal (Londrina)' },
+              ],
+            },
+            {
+              caminho: 'repeticao',
+              rotulo: 'Repetição',
+              tipo: 'escolha',
+              opcoes: [
+                { valor: 'anual', rotulo: 'Todo ano na mesma data' },
+                { valor: 'pascoa', rotulo: 'Todo ano, calculado pela Páscoa' },
+                { valor: 'unica', rotulo: 'Só uma vez' },
+              ],
+            },
+            {
+              caminho: 'diaMes',
+              rotulo: 'Dia/mês, se repete todo ano na mesma data (exemplo: 07/09)',
+              tipo: 'texto',
+              opcional: true,
+            },
+            {
+              caminho: 'deslocamentoPascoa',
+              rotulo:
+                'Dias a partir da Páscoa, se calculado pela Páscoa (Sexta-feira Santa: -2; Corpus Christi: 60)',
+              tipo: 'numero',
+              minimo: -100,
+              opcional: true,
+            },
+            { caminho: 'data', rotulo: 'Data, se é só uma vez', tipo: 'data', opcional: true },
+          ],
+        },
+        {
+          caminho: 'recessos',
+          rotulo: 'Recesso da unidade (férias coletivas)',
+          tipo: 'lista',
+          rotuloItem: 'Recesso',
+          novo: () => ({ nome: '', inicio: '', fim: '' }),
+          itens: [
+            { caminho: 'nome', rotulo: 'Nome', tipo: 'texto' },
+            { caminho: 'inicio', rotulo: 'Primeiro dia fechado', tipo: 'data' },
+            { caminho: 'fim', rotulo: 'Último dia fechado', tipo: 'data' },
+          ],
+        },
+      ],
+    },
+    {
       // Avisos internos à equipe pelo WhatsApp (issue #666). Lista vazia = o aviso não sai.
       // Os nomes das listas são os de `functions/avisos-equipe.js:LISTAS_AVISO` (um teste compara).
       id: 'avisos',
@@ -440,17 +505,52 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'agendaEquipe',
-          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h) (números com DDD)',
+          rotulo: 'Resumo da agenda (10h e 17h) e lista de amanhã (18h)',
           tipo: 'lista',
           rotuloItem: 'Número',
-          itens: 'texto',
+          itens: 'telefone',
           novo: () => '',
         },
         {
           caminho: 'falhaRotina',
-          rotulo: 'Confirmação D-1 ou pesquisa que não saiu (números com DDD)',
+          rotulo: 'Confirmação D-1 ou pesquisa que não saiu',
           tipo: 'lista',
           rotuloItem: 'Número',
+          itens: 'telefone',
+          novo: () => '',
+        },
+      ],
+    },
+    {
+      // Opções prontas do ➕ Agendar (issue #725). Sem este doc, a tela volta ao texto livre.
+      id: 'cadastro',
+      rotulo: 'Cadastro no Agendar',
+      campos: [
+        {
+          caminho: 'comoConheceu',
+          rotulo: 'Como chegou até nós',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'opcoes',
+              rotulo: 'Opções em botões (a tela acrescenta "Outro")',
+              tipo: 'lista',
+              rotuloItem: 'Opção',
+              itens: 'texto',
+              novo: () => '',
+            },
+            {
+              caminho: 'padrao',
+              rotulo: 'Opção que já vem marcada (escreva igual a uma opção; vazio = nenhuma)',
+              tipo: 'texto',
+            },
+          ],
+        },
+        {
+          caminho: 'emailDominios',
+          rotulo: 'Domínios de e-mail sugeridos (sem o @, ex.: gmail.com)',
+          tipo: 'lista',
+          rotuloItem: 'Domínio',
           itens: 'texto',
           novo: () => '',
         },
@@ -473,6 +573,17 @@ const CrmConfigEditor = (function () {
     if (d.startsWith('55') && d.length >= 12) d = d.slice(2);
     if (d.length >= 10) return { ddd: d.slice(0, 2), numero: d.slice(2) };
     return { ddd: '', numero: d };
+  }
+  /**
+   * A máscara da caixa do número (#721): `0000-0000` (8 dígitos) ou `00000-0000` (9). Só exibição: o valor
+   * gravado segue só com dígitos (`telefoneDasPartes`). Até 4 dígitos fica sem hífen.
+   */
+  function mascaraDoNumero(numero) {
+    const n = soDigitos(numero).slice(0, 9);
+    if (n.length <= 4) return n;
+    // Digitando, o hífen entra depois do 4º dígito; com 9 dígitos ele passa para depois do 5º.
+    const corte = n.length === 9 ? 5 : 4;
+    return n.slice(0, corte) + '-' + n.slice(corte);
   }
   function telefoneDasPartes(ddd, numero) {
     const d = soDigitos(ddd);
@@ -730,24 +841,34 @@ const CrmConfigEditor = (function () {
     /** Destaca o campo alterado e mostra o valor salvo ("antes: …") nos campos de uma linha. */
     function marcarMudados() {
       if (estado === null) return;
-      formulario.querySelectorAll('input[data-caminho], textarea[data-caminho]').forEach((el) => {
-        const caixa = el.closest('.cfg-campo');
-        if (!caixa) return;
-        const antes = lerCaminho(salvo, el.dataset.caminho);
-        const mudou = !iguais(antes, lerCaminho(estado, el.dataset.caminho));
-        caixa.classList.toggle('cfg-mudou', mudou);
-        let nota = caixa.querySelector(':scope > .cfg-antes');
-        if (!mudou || el.tagName === 'TEXTAREA') {
-          if (nota) nota.remove();
-          return;
-        }
-        if (!nota) {
-          nota = h('div', { classe: 'cfg-antes' });
-          caixa.insertBefore(nota, caixa.querySelector(':scope > .cfg-erro'));
-        }
-        nota.textContent =
-          'antes: ' + textoDoValor(antes, el.type === 'number', el.step === '0.01');
-      });
+      formulario
+        .querySelectorAll('input[data-caminho], textarea[data-caminho], select[data-caminho]')
+        .forEach((el) => {
+          const caixa = el.closest('.cfg-campo');
+          if (!caixa) return;
+          const antes = lerCaminho(salvo, el.dataset.caminho);
+          const mudou = !iguais(antes, lerCaminho(estado, el.dataset.caminho));
+          caixa.classList.toggle('cfg-mudou', mudou);
+          let nota = caixa.querySelector(':scope > .cfg-antes');
+          if (!mudou || el.tagName === 'TEXTAREA') {
+            if (nota) nota.remove();
+            return;
+          }
+          if (!nota) {
+            nota = h('div', { classe: 'cfg-antes' });
+            caixa.insertBefore(nota, caixa.querySelector(':scope > .cfg-erro'));
+          }
+          // Campo de escolha (#750): o "antes" mostra o rótulo da opção, nunca o valor gravado.
+          const opcao =
+            el.tagName === 'SELECT' && antes !== undefined && antes !== ''
+              ? Array.from(el.options).find((o) => o.value === String(antes))
+              : null;
+          nota.textContent =
+            'antes: ' +
+            (opcao
+              ? opcao.textContent
+              : textoDoValor(antes, el.type === 'number', el.step === '0.01'));
+        });
     }
 
     function atualizarConferencias() {
@@ -795,20 +916,40 @@ const CrmConfigEditor = (function () {
         entrada = h('input', { ...comum, type: 'checkbox' });
         entrada.checked = valor === true;
         entrada.addEventListener('change', () => editou(abs, entrada.checked));
+      } else if (campo.tipo === 'escolha') {
+        // Lista fechada de opções (#750). Valor fora da lista aparece como "(escolha)" e o servidor recusa.
+        entrada = h(
+          'select',
+          comum,
+          h('option', { value: '', texto: '(escolha)' }),
+          (campo.opcoes || []).map((o) => h('option', { value: o.valor, texto: o.rotulo })),
+        );
+        entrada.value = (campo.opcoes || []).some((o) => o.valor === valor) ? valor : '';
+        entrada.addEventListener('change', () => {
+          editou(abs, entrada.value === '' ? undefined : entrada.value);
+          const slot = slotDe(entrada);
+          if (slot) slot.textContent = '';
+        });
       } else if (campo.tipo === 'reais' || campo.tipo === 'numero') {
         entrada = h('input', {
           ...comum,
           type: 'number',
           step: campo.tipo === 'reais' ? '0.01' : '1',
-          min: '0',
-          inputmode: 'decimal',
+          min: campo.minimo !== undefined ? String(campo.minimo) : '0',
+          inputmode: campo.minimo !== undefined && campo.minimo < 0 ? 'text' : 'decimal',
         });
         entrada.value = typeof valor === 'number' ? String(valor) : '';
         entrada.addEventListener('input', () => {
           const n = entrada.valueAsNumber;
           editou(
             abs,
-            Number.isNaN(n) ? null : campo.tipo === 'reais' ? Math.round(n * 100) / 100 : n,
+            Number.isNaN(n)
+              ? campo.opcional
+                ? undefined
+                : null
+              : campo.tipo === 'reais'
+                ? Math.round(n * 100) / 100
+                : n,
           );
         });
       } else if (campo.tipo === 'telefone') {
@@ -831,13 +972,14 @@ const CrmConfigEditor = (function () {
           'data-parte': 'numero',
           classe: 'cfg-tel-numero',
         });
-        numero.value = partes.numero;
-        // Só dígitos na caixa (colar "(43)" ou "99977-6933" vale); o DDD fica com 2.
+        numero.value = mascaraDoNumero(partes.numero);
+        // Só dígitos no DDD (2) e no número (até 9, com a máscara da #721); colar "(43)" ou "99977-6933" vale.
         const mudar = () => {
           const d = soDigitos(ddd.value).slice(0, 2);
-          const n = soDigitos(numero.value);
+          const n = soDigitos(numero.value).slice(0, 9);
+          const mascarado = mascaraDoNumero(n);
           if (ddd.value !== d) ddd.value = d;
-          if (numero.value !== n) numero.value = n;
+          if (numero.value !== mascarado) numero.value = mascarado;
           editou(abs, telefoneDasPartes(d, n));
         };
         ddd.addEventListener('input', mudar);
@@ -1355,11 +1497,20 @@ const CrmConfigEditor = (function () {
         const r = await api.get('/config/' + id);
         if (meuPedido !== pedido) return;
         const dados = r && ehObjeto(r.dados) ? r.dados : {};
+        // Doc que ainda não existe e tem modelo no servidor (#750: os feriados nacionais): o formulário
+        // abre preenchido e "não salvo". Só o Salvar o grava.
+        const modelo = r && !ehObjeto(r.dados) && ehObjeto(r.modelo) ? r.modelo : null;
         salvo = clonar(dados);
-        estado = clonar(dados);
-        mostrarAviso('', '');
+        estado = clonar(modelo || dados);
+        mostrarAviso(
+          modelo
+            ? 'Esta seção ainda não foi salva. Os itens abaixo vieram pré-preenchidos: confira e clique em Salvar.'
+            : '',
+          '',
+        );
         btnSalvar.disabled = false;
         desenhar();
+        if (modelo) atualizarSujo();
       } catch (e) {
         if (meuPedido !== pedido) return;
         mostrarAviso('Erro ao carregar: ' + e.message, 'erro');
@@ -1593,5 +1744,6 @@ const CrmConfigEditor = (function () {
     conferirPix,
     partesDoTelefone,
     telefoneDasPartes,
+    mascaraDoNumero,
   };
 })();
