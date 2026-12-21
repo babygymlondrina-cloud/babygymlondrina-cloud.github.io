@@ -274,6 +274,35 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'feriados',
+      titulo: 'Feriados e recesso: dias sem Primeira Experiência',
+      desde: '3.91',
+      html: `
+        <p>Nos feriados e no recesso da unidade (férias coletivas) não se marca Primeira Experiência. O cadastro fica na aba <b>⚙️ Configuração</b>, seção <b>Feriados e recesso</b> (grupo Unidade).</p>
+        <h4>Cadastrar</h4>
+        <ol>
+          <li>Na primeira vez, a seção já abre com os <b>feriados nacionais</b>. Confira e clique em <b>💾 Salvar</b>: até o primeiro Salvar, nada é conferido.</li>
+          <li>Para um feriado estadual ou municipal, clique em <b>Adicionar</b> e preencha o nome e a abrangência.</li>
+          <li>Escolha a <b>repetição</b>:
+            <ul>
+              <li><b>Todo ano na mesma data</b>: preencha o dia e o mês (ex.: <code>10/12</code>).</li>
+              <li><b>Pela Páscoa</b>: preencha quantos dias antes (número negativo) ou depois da Páscoa. Ex.: Sexta-feira Santa = −2, Corpus Christi = 60. O sistema calcula a data de cada ano.</li>
+              <li><b>Só uma vez</b>: preencha a data.</li>
+            </ul>
+          </li>
+          <li>Para o <b>recesso</b>, preencha o nome, o início e o fim. Os dois dias entram no recesso.</li>
+          <li>Ponto facultativo não fecha a unidade: não o cadastre.</li>
+        </ol>
+        <h4>O que muda no dia a dia</h4>
+        <ul>
+          <li>No <b>➕ Agendar</b> e no <b>📅 Reagendar</b>, as datas fechadas não aparecem. Uma nota diz qual data saiu e por quê.</li>
+          <li>O servidor recusa o dia fechado, inclusive quando a Alice agenda. Ela recebe o motivo e oferece outra data à mãe.</li>
+          <li>Uma PE já marcada num dia que depois fechou mostra <b>Dia fechado</b> na agenda. Ao entrar no CRM, um aviso lista essas PEs: ligue para a família e reagende.</li>
+          <li>Se o cadastro não estiver salvo ou tiver erro, o agendamento continua sem conferir feriados, e a tela avisa.</li>
+        </ul>
+      `,
+    },
+    {
       id: 'fechou',
       titulo: 'Marcar fechou: a mensagem que a família recebe',
       desde: '3.12',
@@ -421,7 +450,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas e Horários. Em <b>CRM</b>: Resumo e metas, Avisos à equipe e Cadastro no Agendar.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe e Cadastro no Agendar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
@@ -820,6 +849,19 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.91',
+      data: '2026-12-20',
+      mudancas: {
+        adicionado: [
+          'Feriados e recesso: nova seção na aba ⚙️ Configuração, com os feriados nacionais já preenchidos. Feriado pode repetir todo ano, seguir a Páscoa ou valer uma vez só; o recesso tem início e fim. O ➕ Agendar, o 📅 Reagendar e a Alice não marcam Primeira Experiência nesses dias (#750).',
+          'Aviso ao entrar no CRM e etiqueta Dia fechado na agenda para a PE já marcada num dia em que a unidade fecha (#750).',
+        ],
+        alterado: [
+          'O CRM ganhou a cara da antiga página da proposta: logo da Baby Gym Londrina no login e no topo, carinhas e formas da marca no login e uma carinha no canto da tela (#729).',
+        ],
+      },
+    },
     {
       versao: '3.90',
       data: '2026-12-20',

@@ -17,6 +17,8 @@
       href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Baloo+2:wght@700;800&display=swap"
       rel="stylesheet"
     />
+    <!-- Tema da marca (issue #729): logo, carinhas e formas. Outra marca troca a pasta. -->
+    <link rel="stylesheet" href="assets/tema/tema.css" />
     <style>
       /* Paleta — TODA cor do arquivo sai daqui (regra 4 do CLAUDE.md).
          Nenhum hexadecimal solto abaixo deste bloco. */
@@ -76,7 +78,118 @@
       body {
         font-family: 'Outfit', sans-serif;
         background: var(--cream);
+        /* Pontilhado suave da antiga proposta.html (issue #729). */
+        background-image: radial-gradient(
+          circle at 1px 1px,
+          var(--tint-purple-soft) 1px,
+          transparent 0
+        );
+        background-size: 28px 28px;
         color: var(--text);
+      }
+      /* ─── MARCA E ELEMENTOS DO KIT (issue #729) ───
+         A imagem vem do tema (assets/tema/tema.css, classes .tema-*). Aqui só tamanho e posição. */
+      .marca-img {
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
+      }
+      .marca-logo-login {
+        width: 170px;
+        height: 108px;
+        margin: 0 auto 0.75rem;
+      }
+      .marca-logo-topo {
+        width: 52px;
+        height: 33px;
+        flex: none;
+      }
+      .deco {
+        position: absolute;
+        pointer-events: none;
+        animation: deco-flutua 6s ease-in-out infinite;
+      }
+      .deco-fundo {
+        position: fixed;
+        z-index: -1;
+      }
+      @keyframes deco-flutua {
+        0%,
+        100% {
+          transform: translateY(0) rotate(0deg);
+        }
+        50% {
+          transform: translateY(-12px) rotate(6deg);
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .deco {
+          animation: none;
+        }
+      }
+      /* Login: formas no fundo roxo e uma carinha no canto do cartão. */
+      .deco-login-1 {
+        top: -40px;
+        right: -50px;
+        width: 220px;
+        height: 220px;
+        opacity: 0.18;
+      }
+      .deco-login-2 {
+        top: 45%;
+        left: 6%;
+        width: 60px;
+        height: 60px;
+        opacity: 0.45;
+        animation-duration: 5s;
+        animation-direction: reverse;
+      }
+      .deco-login-3 {
+        bottom: 12%;
+        right: 10%;
+        width: 80px;
+        height: 80px;
+        opacity: 0.35;
+        animation-duration: 4.5s;
+      }
+      .deco-login-4 {
+        top: 12%;
+        left: 12%;
+        width: 90px;
+        height: 90px;
+        opacity: 0.3;
+        animation-duration: 7s;
+      }
+      /* Os olhos olham para o centro: a roxa embaixo à esquerda, a rosa em cima à direita. */
+      .deco-login-carinha {
+        bottom: -28px;
+        left: -22px;
+        width: 76px;
+        height: 76px;
+        animation-duration: 4s;
+      }
+      .deco-login-carinha-2 {
+        top: -24px;
+        right: -18px;
+        width: 60px;
+        height: 60px;
+        animation-duration: 5s;
+      }
+      /* Tela do CRM: só a carinha roxa no canto inferior esquerdo, atrás do conteúdo (z-index -1). */
+      /* A roxa embaixo à esquerda: os olhos olham para o centro da tela. */
+      .deco-app-carinha {
+        bottom: 28px;
+        left: 32px;
+        width: 76px;
+        height: 76px;
+        opacity: 0.9;
+        animation-duration: 4s;
+      }
+      @media (max-width: 1100px) {
+        /* Sem margem livre: as carinhas cobririam o conteúdo. */
+        .deco-fundo {
+          display: none;
+        }
       }
       /* ─── LOGIN ─── */
       #login-screen {
@@ -86,12 +199,15 @@
         align-items: center;
         justify-content: center;
         padding: 2rem 1rem;
+        position: relative;
+        overflow: hidden;
         background:
           radial-gradient(ellipse at 20% 80%, var(--tint-pink) 0%, transparent 52%),
           radial-gradient(ellipse at 85% 10%, var(--tint-teal) 0%, transparent 45%),
           linear-gradient(145deg, var(--purple) 0%, var(--purple-dark) 55%, var(--purple-deep) 100%);
       }
       .login-card {
+        position: relative;
         background: var(--white);
         border-radius: 28px;
         padding: 2.5rem 2rem;
@@ -100,17 +216,11 @@
         box-shadow: var(--shadow-lg);
         text-align: center;
       }
-      .login-brand {
-        font-size: 0.75rem;
-        font-weight: 800;
-        letter-spacing: 0.12em;
-        text-transform: uppercase;
-        color: var(--purple);
-        margin-bottom: 0.5rem;
-      }
       .login-title {
-        font-size: 1.35rem;
+        font-family: 'Baloo 2', cursive;
+        font-size: 1.45rem;
         font-weight: 800;
+        color: var(--purple-dark);
         margin-bottom: 0.6rem;
       }
       .login-desc {
@@ -333,6 +443,20 @@
         border: 1px solid var(--orange);
         color: var(--warn);
       }
+      /* PEs marcadas em feriado ou recesso (#750). */
+      .lista-dias-fechados {
+        margin: 0.4rem 0 0.6rem 1.1rem;
+      }
+      .lista-dias-fechados .link-lead {
+        background: none;
+        border: none;
+        padding: 0.15rem 0;
+        font: inherit;
+        color: inherit;
+        text-decoration: underline;
+        cursor: pointer;
+        text-align: left;
+      }
       /* Histórico de comunicações (issue #335): o texto cabe numa linha só até abrir. */
       .comunicacao-texto {
         white-space: pre-wrap;
@@ -346,6 +470,19 @@
         text-align: center;
         color: var(--text-light);
         font-size: 0.85rem;
+      }
+      /* Ícone da lista vazia (issue #729): forma sem olhinhos, a imagem vem do tema.
+         Só nas listas ("Nenhum …"), nunca em carregando, erro ou rótulo que também usam .vazio. */
+      .tema-icone-vazio::before {
+        content: '';
+        display: block;
+        width: 28px;
+        height: 28px;
+        margin: 0 auto 0.4rem;
+        opacity: 0.45;
+        background-position: center;
+        background-size: contain;
+        background-repeat: no-repeat;
       }
       /* ─── FAIXAS DO PAINEL DO DIA ─── */
       .faixa {
@@ -2531,6 +2668,7 @@
       #config-aba input[type='number'],
       #config-aba input[type='date'],
       #config-aba input[type='search'],
+      #config-aba select,
       #config-aba textarea {
         width: 100%;
         min-height: 2.6rem;
@@ -2559,6 +2697,7 @@
         line-height: 1.45;
       }
       #config-aba input:focus,
+      #config-aba select:focus,
       #config-aba textarea:focus {
         outline: none;
         border-color: var(--purple);
@@ -2566,6 +2705,7 @@
       }
       /* Campo alterado e ainda não salvo (#638). */
       #config-aba .cfg-mudou input,
+      #config-aba .cfg-mudou select,
       #config-aba .cfg-mudou textarea {
         border-color: var(--orange);
         background: var(--warn-bg);
@@ -3666,8 +3806,18 @@
   </head>
   <body>
     <div id="login-screen">
+      <div class="deco marca-img tema-forma-1 deco-login-1" aria-hidden="true"></div>
+      <div class="deco marca-img tema-forma-2 deco-login-2" aria-hidden="true"></div>
+      <div class="deco marca-img tema-forma-3 deco-login-3" aria-hidden="true"></div>
+      <div class="deco marca-img tema-forma-4 deco-login-4" aria-hidden="true"></div>
       <div class="login-card">
-        <div class="login-brand">Baby Gym Londrina</div>
+        <div class="deco marca-img tema-carinha-2 deco-login-carinha" aria-hidden="true"></div>
+        <div class="deco marca-img tema-carinha-3 deco-login-carinha-2" aria-hidden="true"></div>
+        <div
+          class="marca-img tema-logo marca-logo-login"
+          role="img"
+          aria-label="Logo da unidade"
+        ></div>
         <div class="login-title">CRM — acesso restrito</div>
         <p class="login-desc">
           Entre com sua conta Google autorizada para ver a agenda do dia e os leads.
@@ -3700,8 +3850,17 @@
     </div>
 
     <div id="crm-app" style="display: none">
+      <div
+        class="deco deco-fundo marca-img tema-carinha-2 deco-app-carinha"
+        aria-hidden="true"
+      ></div>
       <div class="crm-topo">
         <div class="user-bar">
+          <div
+            class="marca-img tema-logo marca-logo-topo"
+            role="img"
+            aria-label="Logo da unidade"
+          ></div>
           <span class="user-bar-email" id="user-email"></span>
           <span id="env-badge"></span>
           <span class="app-version-badge" id="app-version-badge"></span>
@@ -3714,6 +3873,8 @@
       </div>
 
       <main>
+        <!-- PEs marcadas em feriado ou recesso (#750): o aviso do login. -->
+        <div id="aviso-dias-fechados" class="aviso aviso-info" role="status" hidden></div>
         <div class="status-linha" id="status-linha"></div>
         <div id="conteudo"></div>
         <!-- Fora do #conteudo de propósito (issue #532): o render() reescreve o
@@ -3933,6 +4094,7 @@
                 <div class="ag-chips" id="ag-slots"></div>
                 <div class="pe-dica" id="ag-datas-dica"></div>
                 <div class="ag-chips" id="ag-datas"></div>
+                <div class="pe-dica" id="ag-datas-fechados"></div>
                 <div class="ag-escolhido" id="ag-escolhido"></div>
                 <input type="hidden" id="ag-data" />
                 <input type="hidden" id="ag-hora" />
@@ -4114,6 +4276,7 @@
               <div class="ag-chips" id="rg-slots"></div>
               <div class="pe-dica" id="rg-datas-dica"></div>
               <div class="ag-chips" id="rg-datas"></div>
+              <div class="pe-dica" id="rg-datas-fechados"></div>
               <div class="ag-escolhido" id="rg-escolhido"></div>
             </div>
             <div class="aviso aviso-info" id="rg-pe-tratada" style="display: none"></div>
@@ -7157,16 +7320,50 @@
          * As próximas `n` datas (`AAAA-MM-DD`) que caem no dia da semana do horário, de
          * `hoje` em diante. Hoje só entra se a hora ainda não passou (`agora` = `HH:MM`).
          */
-        function proximasDatas(h, hoje, agora, n) {
+        function proximasDatas(h, hoje, agora, n, fechados) {
+          // Feriado e recesso (#750): o servidor manda os dias fechados já calculados; aqui só se pulam.
+          const pular = new Set((fechados || []).map((f) => f.data));
           const [a, m, d] = hoje.split('-').map(Number);
           const datas = [];
-          for (let i = 0; datas.length < n && i < 7 * n + 7; i++) {
+          for (let i = 0; datas.length < n && i < 7 * n + 7 + 7 * pular.size; i++) {
             const t = new Date(Date.UTC(a, m - 1, d + i));
             if (t.getUTCDay() !== h.diaSemana) continue;
             if (i === 0 && h.hora <= agora) continue;
-            datas.push(t.toISOString().slice(0, 10));
+            const iso = t.toISOString().slice(0, 10);
+            if (pular.has(iso)) continue;
+            datas.push(iso);
           }
           return datas;
+        }
+
+        /**
+         * A nota de feriados debaixo das datas (#750): os dias fechados do mesmo dia da semana que
+         * ficaram de fora da lista, ou o aviso de que o cadastro não vale (o servidor agenda sem conferir).
+         * `cal` = `{calendario, diasFechados}` do `GET /horarios`; servidor antigo (sem o campo) não avisa.
+         */
+        function notaDosFechados(h, cal, datas) {
+          if (!cal) return '';
+          if (cal.calendario && cal.calendario !== 'ok') {
+            return '⚠️ O cadastro de feriados e recesso não está valendo (aba ⚙️ Configuração): confira se a unidade abre nesse dia.';
+          }
+          const ultima = datas[datas.length - 1];
+          const pulados = (cal.diasFechados || []).filter(
+            (f) =>
+              ultima &&
+              f.data <= ultima &&
+              new Date(f.data + 'T12:00:00Z').getUTCDay() === h.diaSemana,
+          );
+          if (!pulados.length) return '';
+          return (
+            'Fora da lista, unidade fechada: ' +
+            pulados.map((f) => dataCurta(f.data) + ' (' + f.nome + ')').join(', ') +
+            '.'
+          );
+        }
+
+        /** A data cai num dia fechado que o servidor mandou? (o servidor repete a conferência) */
+        function diaFechado(cal, data) {
+          return !!(cal && (cal.diasFechados || []).some((f) => f.data === data));
         }
 
         /** Esse `data` + `hora` caem num dos horários da turma? (o servidor repete a conferência) */
@@ -7270,6 +7467,8 @@
           nomeProprio,
           rotuloDoHorario,
           proximasDatas,
+          notaDosFechados,
+          diaFechado,
           dentroDosHorarios,
         };
       })();
@@ -7303,6 +7502,7 @@
         let _enviando = false;
         // Grade de horários da turma (issue #413): a PE só vale dentro dela.
         let _grade = {}; // turma → horarios[] (cache do diálogo; recarrega a cada abertura)
+        let _cal = null; // feriados e recesso (#750): {calendario, diasFechados} do GET /horarios
         let _gradeTurma = ''; // turma cujos botões estão na tela
         let _gradeErro = '';
         let _gradePedida = ''; // turma com pedido em voo
@@ -7647,6 +7847,7 @@
           try {
             const r = await ApiClient.get('/horarios', { turma });
             _grade[turma] = r.horarios || [];
+            _cal = { calendario: r.calendario, diasFechados: r.diasFechados || [] };
           } catch (e) {
             if (e.sessaoExpirada) {
               fechar();
@@ -7674,7 +7875,11 @@
           // Data que já passou (ou hoje com a hora vencida) não é opção: os botões nunca a oferecem.
           const hoje = Relogio.hojeISO();
           const vencido = p.data < hoje || (p.data === hoje && p.hora <= Relogio.horaAgora());
-          if (!vencido && AgendarForm.dentroDosHorarios(horarios, p.data, p.hora)) {
+          if (
+            !vencido &&
+            !AgendarForm.diaFechado(_cal, p.data) &&
+            AgendarForm.dentroDosHorarios(horarios, p.data, p.hora)
+          ) {
             const dow = new Date(p.data + 'T12:00:00Z').getUTCDay();
             _slot = horarios.find((h) => h.diaSemana === dow && h.hora === p.hora) || null;
             _el('ag-data').value = p.data;
@@ -7685,7 +7890,7 @@
               p.data +
               ' às ' +
               p.hora +
-              ') não está na grade da turma (ou já passou): escolha um horário abaixo.';
+              ') não está na grade da turma, já passou ou cai num dia fechado: escolha um horário abaixo.';
           }
         }
 
@@ -7704,6 +7909,7 @@
           let slots = '';
           let datas = '';
           let datasDica = '';
+          let fechados = '';
           if (!turma) dica = 'Escolha a turma para ver os horários.';
           else if (_gradeErro) dica = _gradeErro;
           else if (!horarios) dica = 'Carregando os horários da turma…';
@@ -7730,7 +7936,15 @@
             if (_slot) {
               datasDica = 'Próximas datas — ' + AgendarForm.rotuloDoHorario(_slot) + ':';
               const escolhida = _el('ag-data').value;
-              datas = AgendarForm.proximasDatas(_slot, Relogio.hojeISO(), Relogio.horaAgora(), 6)
+              const lista = AgendarForm.proximasDatas(
+                _slot,
+                Relogio.hojeISO(),
+                Relogio.horaAgora(),
+                6,
+                _cal && _cal.diasFechados,
+              );
+              fechados = AgendarForm.notaDosFechados(_slot, _cal, lista);
+              datas = lista
                 .map(
                   (iso) =>
                     '<button type="button" class="ag-chip' +
@@ -7758,6 +7972,7 @@
           );
           _pintar('ag-slots', slots);
           _el('ag-datas-dica').textContent = datasDica;
+          _el('ag-datas-fechados').textContent = fechados;
           _pintar('ag-datas', datas);
           const d = _el('ag-data').value;
           const h = _el('ag-hora').value;
@@ -7837,6 +8052,7 @@
           _tentativa = null;
           _enviando = false;
           _grade = {};
+          _cal = null;
           _ofertas = null;
           _ofertasPedida = false;
           _ofertasErro = false;
@@ -8450,6 +8666,7 @@
         let _aoReagendar = null;
         let _item = null;
         let _grade = {}; // turma → horarios[]
+        let _cal = null; // feriados e recesso (#750): {calendario, diasFechados} do GET /horarios
         let _gradeTurma = '';
         let _gradeErro = '';
         let _gradePedida = '';
@@ -8535,6 +8752,7 @@
           try {
             const r = await ApiClient.get('/horarios', { turma });
             _grade[turma] = r.horarios || [];
+            _cal = { calendario: r.calendario, diasFechados: r.diasFechados || [] };
           } catch (e) {
             if (e.sessaoExpirada) {
               fechar();
@@ -8572,6 +8790,7 @@
           let slots = '';
           let datas = '';
           let datasDica = '';
+          let fechados = '';
           if (!turma) dica = 'Escolha a turma para ver os horários.';
           else if (_gradeErro) dica = _gradeErro;
           else if (!horarios) dica = 'Carregando os horários da turma…';
@@ -8597,7 +8816,15 @@
               .join('');
             if (_slot) {
               datasDica = 'Próximas datas — ' + AgendarForm.rotuloDoHorario(_slot) + ':';
-              datas = AgendarForm.proximasDatas(_slot, Relogio.hojeISO(), Relogio.horaAgora(), 6)
+              const lista = AgendarForm.proximasDatas(
+                _slot,
+                Relogio.hojeISO(),
+                Relogio.horaAgora(),
+                6,
+                _cal && _cal.diasFechados,
+              );
+              fechados = AgendarForm.notaDosFechados(_slot, _cal, lista);
+              datas = lista
                 .map(
                   (iso) =>
                     '<button type="button" class="ag-chip' +
@@ -8620,6 +8847,7 @@
               : '');
           _el('rg-slots').innerHTML = slots;
           _el('rg-datas-dica').textContent = datasDica;
+          _el('rg-datas-fechados').textContent = fechados;
           _el('rg-datas').innerHTML = datas;
           _el('rg-escolhido').textContent =
             _data && _slot ? 'Escolhido: ' + dataCurta(_data) + ' às ' + _slot.hora : '';
@@ -8646,6 +8874,7 @@
         function abrir(item) {
           _item = item;
           _grade = {};
+          _cal = null;
           _gradeTurma = '';
           _gradeErro = '';
           _gradePedida = '';
@@ -9239,6 +9468,7 @@
 
       // Falta a remarcar (#616): o selo da Confirmação diz isso, senão a linha leria "Confirmado".
       const ROTULO_A_REMARCAR = 'A remarcar';
+      const ROTULO_DIA_FECHADO = 'Dia fechado';
 
       function badgeConfirmacao(valor) {
         const tom = valor === BGL_CONST.CRM.CONFIRMACAO.CONFIRMADO ? 'ok' : 'warn';
@@ -9775,11 +10005,18 @@
                 '</td>' +
                 (i.aRemarcar
                   ? celBadge(badge(ROTULO_A_REMARCAR, 'warn'), ROTULO_A_REMARCAR, 'Confirmação')
-                  : celBadge(
-                      badgeConfirmacao(i.confirmacao),
-                      rotuloConfirmacao(i.confirmacao),
-                      'Confirmação',
-                    )) +
+                  : i.diaFechado
+                    ? // PE num dia que a unidade fecha (#750): a equipe liga para a família e reagenda.
+                      celBadge(
+                        badge(ROTULO_DIA_FECHADO + ': ' + i.diaFechado.nome, 'warn'),
+                        ROTULO_DIA_FECHADO + ' (' + i.diaFechado.nome + '): avise a família',
+                        'Confirmação',
+                      )
+                    : celBadge(
+                        badgeConfirmacao(i.confirmacao),
+                        rotuloConfirmacao(i.confirmacao),
+                        'Confirmação',
+                      )) +
                 celBadge(badgePagamentoPE(i.pagamentoPE), rotuloPagamentoPE(i.pagamentoPE), 'PE') +
                 '<td data-rotulo="Ações"><div class="acoes">' +
                 acoesCel.join('') +
@@ -9860,7 +10097,7 @@
         function _faixa(def, grupos) {
           const corpo = grupos.length
             ? grupos.map((g) => AgendaRenderer.bloco(g, { proposta: def.proposta })).join('')
-            : '<div class="vazio">' + esc(def.vazio) + '</div>';
+            : '<div class="vazio tema-icone-vazio">' + esc(def.vazio) + '</div>';
           return (
             '<section class="faixa faixa-' +
             def.id +
@@ -9880,7 +10117,7 @@
         function render(resposta) {
           const itens = (resposta && resposta.itens) || [];
           if (!itens.length) {
-            return '<div class="vazio">Nenhum agendamento para hoje.</div>';
+            return '<div class="vazio tema-icone-vazio">Nenhum agendamento para hoje.</div>';
           }
           const comHora = itens.filter((i) => i.hora);
           const semHora = itens.filter((i) => !i.hora);
@@ -9926,7 +10163,7 @@
           // no clique de "Marcar fechou", junto com o aviso do que aconteceu.
           const itens = (resposta && resposta.itens) || [];
           if (!itens.length) {
-            return '<div class="vazio">Nenhum agendamento nos últimos ou próximos 7 dias.</div>';
+            return '<div class="vazio tema-icone-vazio">Nenhum agendamento nos últimos ou próximos 7 dias.</div>';
           }
           const porDia = new Map();
           itens.forEach((i) => {
@@ -10079,9 +10316,9 @@
           const filtrados = _aplicarFiltros(itens, ativos);
 
           const corpo = !itens.length
-            ? '<div class="vazio">Nenhum agendamento neste mês.</div>'
+            ? '<div class="vazio tema-icone-vazio">Nenhum agendamento neste mês.</div>'
             : !filtrados.length
-              ? '<div class="vazio">Nenhum agendamento com os filtros marcados.</div>'
+              ? '<div class="vazio tema-icone-vazio">Nenhum agendamento com os filtros marcados.</div>'
               : '<h2 class="secao-titulo">' +
                 filtrados.length +
                 (filtrados.length === 1 ? ' agendamento' : ' agendamentos') +
@@ -10101,7 +10338,7 @@
         function render(resposta) {
           const itens = (resposta && resposta.itens) || [];
           if (!itens.length) {
-            return '<div class="vazio">Nenhum lead na lista de recuperação.</div>';
+            return '<div class="vazio tema-icone-vazio">Nenhum lead na lista de recuperação.</div>';
           }
           const { ICONES_COMPACTOS: ICONES } = AgendaRenderer;
           const celCorte = (texto, rotulo) =>
@@ -11486,6 +11723,82 @@
       // - Mês em andamento: abaixo da faixa "perto" sai o texto de ritmo, nunca "abaixo da meta".
       // - "Já viu hoje" é conveniência do navegador (`localStorage`, por e-mail e dia de Londrina):
       //   cada aparelho mostra uma vez. Sem `localStorage`, o quadro abre a cada login.
+      // ─── AvisoDiasFechados (#750) ────────────────────────────────────────
+      // No login, as PEs de hoje em diante marcadas num feriado ou recesso cadastrado: a equipe liga para a
+      // família e reagenda (nada muda sozinho). A lista e o "dia fechado" vêm do servidor
+      // (`GET /leads?view=dias-fechados`); a tela só desenha. Sem o cadastro de feriados valendo, avisa isso.
+      const AvisoDiasFechados = (function () {
+        const _el = () => document.getElementById('aviso-dias-fechados');
+
+        /** O HTML do aviso para a resposta da view, ou `''` (nada a avisar). Dado de família passa por `esc`. */
+        function render(corpo) {
+          if (!corpo) return '';
+          const partes = [];
+          if (corpo.calendario && corpo.calendario !== 'ok') {
+            partes.push(
+              '<p>⚠️ O cadastro de <strong>feriados e recesso</strong> não está valendo (aba ⚙️ Configuração): ' +
+                'até ele ser salvo, o agendamento não confere feriados.</p>',
+            );
+          }
+          const itens = corpo.itens || [];
+          if (itens.length) {
+            partes.push(
+              '<p>⚠️ <strong>' +
+                (itens.length === 1
+                  ? '1 Primeira Experiência está marcada'
+                  : itens.length + ' Primeiras Experiências estão marcadas') +
+                ' num dia em que a unidade fecha.</strong> Avise a família e reagende:</p><ul class="lista-dias-fechados">' +
+                itens
+                  .map(
+                    (i) =>
+                      '<li><button type="button" class="link-lead" data-lead="' +
+                      esc(i.id) +
+                      '">' +
+                      esc(dataCurta(i.data)) +
+                      (i.hora ? ' às ' + esc(i.hora) : '') +
+                      ' · ' +
+                      esc(ou(i.bebe)) +
+                      ' (' +
+                      esc(ou(i.nome)) +
+                      ')' +
+                      ' · ' +
+                      esc((i.diaFechado && i.diaFechado.nome) || '') +
+                      '</button></li>',
+                  )
+                  .join('') +
+                '</ul>',
+            );
+          }
+          if (!partes.length) return '';
+          return (
+            partes.join('') +
+            '<button type="button" class="btn-bar" data-fechar-aviso>Fechar aviso</button>'
+          );
+        }
+
+        function mostrar(corpo) {
+          const html = render(corpo);
+          _el().innerHTML = html;
+          _el().hidden = !html;
+        }
+
+        function esconder() {
+          _el().hidden = true;
+        }
+
+        async function carregar() {
+          try {
+            mostrar(await ApiClient.get('/leads', { view: 'dias-fechados' }));
+          } catch (e) {
+            // Sem a lista o CRM segue: a etiqueta "Dia fechado" da agenda continua valendo.
+            esconder();
+            if (!e.amigavel && !e.sessaoExpirada) console.error('[CRM]', e);
+          }
+        }
+
+        return { render, carregar, esconder };
+      })();
+
       const QuadroDoDia = (function () {
         const CHAVE = 'bgl_quadro_dia:';
         const TEXTOS = ['titulo', 'acima', 'perto', 'ritmo'];
@@ -12171,7 +12484,7 @@
             return '<div class="vazio">Digite o nome do bebê, do responsável ou o telefone.</div>';
           }
           if (!resultados.length) {
-            return '<div class="vazio" id="busca-resultado">Nenhum resultado.</div>';
+            return '<div class="vazio tema-icone-vazio" id="busca-resultado">Nenhum resultado.</div>';
           }
           return '<div class="busca-lista">' + resultados.map(_item).join('') + '</div>';
         }
@@ -13807,6 +14120,15 @@
           });
           // Delegação em vez de `onclick` no HTML gerado: nome de lead vem da
           // API e não tem por que virar código.
+          // Aviso das PEs em dia fechado (#750): fora do #conteudo, com ouvinte próprio.
+          document.getElementById('aviso-dias-fechados').addEventListener('click', (e) => {
+            if (e.target.closest('[data-fechar-aviso]')) {
+              AvisoDiasFechados.esconder();
+              return;
+            }
+            const alvo = e.target.closest('[data-lead]');
+            if (alvo) abrirLead(alvo.dataset.lead);
+          });
           document.getElementById('conteudo').addEventListener('click', (e) => {
             // Botões de escrita (T6) primeiro: `[data-acao]` nunca carrega
             // `data-lead` junto, mas checar antes evita qualquer ambiguidade.
@@ -14135,6 +14457,7 @@
           const veioDaProposta = PropostaNoCrm.queryDoCrm(window.location.search) !== null;
           CrmController.iniciar();
           if (!veioDaProposta) QuadroDoDia.talvezAbrir(sessao.email);
+          AvisoDiasFechados.carregar();
         }
 
         function _mostrarAvisoWebview() {
