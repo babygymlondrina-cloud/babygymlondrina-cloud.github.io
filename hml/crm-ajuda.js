@@ -452,9 +452,10 @@ const BGL_CRM_AJUDA = {
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
           <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar e Mensagens programadas.</li>
+          <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, cada turma é um grupo. Em Perguntas frequentes e Turmas, cada item é um grupo. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
-          <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o erro aparece debaixo do campo e nada é gravado.</li>
+          <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o grupo dele abre, o erro aparece debaixo do campo e nada é gravado.</li>
         </ol>
         <h4>Planos e preços: conferência do PIX</h4>
         <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
@@ -859,6 +860,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.97',
+      data: '2026-12-21',
+      mudancas: {
+        alterado: [
+          'Aba ⚙️ Configuração: os grupos de cada seção abrem fechados, só com o título. Em Horários, cada turma é um grupo; em Perguntas frequentes e Turmas, cada item. Um clique no título abre o grupo. O grupo com erro do Salvar ou com alteração do Restaurar abre sozinho (#791).',
+        ],
+      },
+    },
     {
       versao: '3.96',
       data: '2026-12-21',

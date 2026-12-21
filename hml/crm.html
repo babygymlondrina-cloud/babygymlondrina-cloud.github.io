@@ -2811,6 +2811,24 @@
       #config-aba .cfg-grupo-cabeca strong {
         font-size: 1.05rem;
       }
+      /* Cartão dobrável (issue #791): fechado, só o título aparece. */
+      #config-aba .cfg-dobra-rotulo {
+        display: flex;
+        align-items: center;
+        gap: 0.4rem;
+        cursor: pointer;
+      }
+      #config-aba .cfg-dobra {
+        border: 0;
+        background: none;
+        padding: 0 0.2rem;
+        font: inherit;
+        color: var(--purple);
+        cursor: pointer;
+      }
+      #config-aba .cfg-fechado > :not(.cfg-grupo-cabeca):not(.cfg-cartao-titulo) {
+        display: none;
+      }
       #config-aba .cfg-grupo-corpo,
       #config-aba .cfg-linha-campos,
       #config-aba .cfg-mapa,
