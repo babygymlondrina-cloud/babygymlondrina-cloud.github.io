@@ -3073,7 +3073,7 @@
       // pedido NUNCA leva valor, e o valor que o modal mostra é a prévia que o servidor calcula. Textos
       // de negócio vêm do `config/messages` (sem padrão aqui); tudo que vem da API entra por textContent.
       const AceiteOnline = (function () {
-        // Os textos do `config/messages` e a razão social e o CNPJ do recebedor (#667) que o aceite exige
+        // Os textos do `config/messages` e o recebedor e o CNPJ (#667, #805) que o aceite exige
         // vêm do `ConfigNegocio.aceite` (shared.js, a regra que o diagnóstico também usa). Sem algum, o botão
         // não aparece (falha fechado, ANTES de criar qualquer cobrança).
         // Modo chave PIX (#593): textos próprios da fase "chave". NÃO escondem o botão: faltando qualquer
@@ -3129,10 +3129,12 @@
             _flagLiberada()
           );
         }
-        // Para quem vai o dinheiro (#667): razão social e CNPJ da unidade, no bloco do PIX e no da chave.
+        // Para quem vai o dinheiro (#667): o recebedor e o CNPJ da unidade, no bloco do PIX e no da chave.
+        // Desde a #805 o recebedor é a razão social: `[razaoSocial]`, dos textos salvos antes, recebe o mesmo nome.
         function _recebedor(id) {
           _el(id).textContent = _txt('aceitePixRecebedor', {
-            razaoSocial: BGL_CONFIG.razaoSocial,
+            recebedor: BGL_CONFIG.recebedor,
+            razaoSocial: BGL_CONFIG.recebedor,
             cnpj: BGL_CONFIG.cnpj,
           });
         }

@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.100',
-  APP_DATE: '2026-12-21',
+  APP_VERSION: '3.101',
+  APP_DATE: '2026-12-22',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -137,6 +137,10 @@ const BGL_CONST = {
       FAMILIAS_UNIDAS: 'familias_unidas',
       TELEFONE_INFORMADO: 'telefone_informado',
       TELEFONE_CORRIGIDO: 'telefone_corrigido',
+      OUTRA_FAMILIA_MARCADA: 'outra_familia_marcada',
+      OUTRA_FAMILIA_DESMARCADA: 'outra_familia_desmarcada',
+      BEBE_MOVIDO_SAIDA: 'bebe_movido_saida',
+      BEBE_MOVIDO_ENTRADA: 'bebe_movido_entrada',
       TRAVAR_RECUPERACAO: 'travar_recuperacao',
       DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
     },
@@ -266,6 +270,9 @@ const BGL_CONST = {
       /** Desfazer Presença e Fechou marcados por engano (issue #398) — exigem `agendamentoId`. */
       COMPARECEU_DESFEITO: 'compareceu_desfeito',
       FECHOU_DESFEITO: 'fechou_desfeito',
+      /** Selo "bebê de outra família" no agendamento (issue #491) — exigem `agendamentoId`. */
+      OUTRA_FAMILIA: 'outra_familia',
+      OUTRA_FAMILIA_DESFEITO: 'outra_familia_desfeito',
     },
     /**
      * Observação obrigatória ao marcar a PE como paga (issue #397): o motivo de
@@ -336,6 +343,20 @@ const BGL_CONST = {
      * servidor (`docs/COMANDOS.md`).
      */
     FLAG_CORRIGIR_TELEFONE: true,
+    /**
+     * 🏷️ Selo "De outra família" no agendamento (issue #491): marca à mão o bebê que a mãe agendou para uma amiga,
+     * para a comissão não o contar. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
+     * `FLAG_ACOES_ESCRITA`, `BGL_SELO_OUTRA_FAMILIA` no servidor e a permissão do login (`GET /permissoes` →
+     * `outraFamilia`, lista `outraFamilia.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
+     */
+    FLAG_SELO_OUTRA_FAMILIA: 'hml',
+    /**
+     * 👪 Mover para outra família (issue #491): o bebê e os agendamentos dele passam para outro cadastro, com a
+     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e reescreve a planilha mestre). Valores: `false` ·
+     * `'hml'` (nasce assim) · `true`. Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
+     * permissão do login (`GET /permissoes` → `moverBebe`).
+     */
+    FLAG_MOVER_BEBE: 'hml',
     /**
      * Aba 📣 Marketing (issue #550, épico #544): a fila de posts do Instagram. Valores: `false` · `'hml'` (nasce
      * assim) · `true`. Também exige `BGL_MARKETING_API` no servidor e a permissão do login

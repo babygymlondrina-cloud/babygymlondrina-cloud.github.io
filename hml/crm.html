@@ -2926,6 +2926,90 @@
         font-weight: 700;
         color: var(--text);
       }
+      /* O (i) da explicação do campo (issue #805): hover e foco mostram; o clique abre e fecha (toque). */
+      /* A caixa do texto se ancora na linha do título (não no (i)): no celular, o (i) de um título longo fica
+         na borda direita, e ancorado nele o texto sairia da tela. */
+      #config-aba .cfg-rotulo-linha,
+      #config-aba .cfg-cabeca-titulo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      #config-aba .cfg-cabeca-titulo {
+        display: inline-flex;
+      }
+      #config-aba .cfg-tabela-cabeca > span {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      #config-aba .cfg-info-caixa {
+        display: inline-flex;
+        vertical-align: middle;
+      }
+      #config-aba .cfg-info {
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        border: 1.5px solid var(--purple);
+        border-radius: 50%;
+        background: var(--white);
+        color: var(--purple);
+        font:
+          italic 800 0.72rem/1 Georgia,
+          serif;
+        cursor: help;
+        flex: none;
+      }
+      #config-aba .cfg-info:focus-visible,
+      #config-aba .cfg-info[aria-expanded='true'] {
+        background: var(--purple);
+        color: var(--white);
+      }
+      #config-aba .cfg-info-texto {
+        display: none;
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 0.4rem);
+        left: 0;
+        width: max-content;
+        max-width: min(22rem, calc(100vw - 3rem));
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--radius-sm);
+        background: var(--purple-deep);
+        color: var(--white);
+        box-shadow: var(--shadow);
+        font:
+          500 0.82rem/1.4 'Outfit',
+          sans-serif;
+        white-space: normal;
+        text-align: left;
+        /* O texto aberto não segura o clique: o toque passa ao campo de baixo (e fecha o texto). */
+        pointer-events: none;
+      }
+      #config-aba .cfg-info:focus-visible + .cfg-info-texto,
+      #config-aba .cfg-info[aria-expanded='true'] + .cfg-info-texto {
+        display: block;
+      }
+      /* O hover só onde há mouse: no toque, o :hover gruda no botão e o segundo toque não fecharia. */
+      @media (hover: hover) {
+        #config-aba .cfg-info:hover {
+          background: var(--purple);
+          color: var(--white);
+        }
+        #config-aba .cfg-info:hover + .cfg-info-texto {
+          display: block;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #config-aba .cfg-info {
+          transition:
+            background 0.15s,
+            color 0.15s;
+        }
+      }
       #config-aba .cfg-mapa .cfg-rotulo {
         font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
         font-size: 0.78rem;
@@ -3109,6 +3193,14 @@
         padding: 0;
         border: 0;
         background: none;
+      }
+      /* Na tabela do computador o (i) fica na cabeça da coluna, nunca em cada linha (#805). A linha do
+         rótulo (invisível aqui) sai do fluxo, para o gap do campo não descer a célula. */
+      #config-aba .cfg-linha-tabela .cfg-info-caixa {
+        display: none;
+      }
+      #config-aba .cfg-linha-tabela .cfg-rotulo-linha {
+        display: contents;
       }
       #config-aba .cfg-linha-tabela .cfg-rotulo {
         position: absolute;
@@ -3404,11 +3496,18 @@
           border-radius: var(--radius-sm);
           background: var(--white);
         }
+        #config-aba .cfg-linha-tabela .cfg-info-caixa {
+          display: inline-flex;
+        }
+        #config-aba .cfg-linha-tabela .cfg-rotulo-linha {
+          display: flex;
+        }
         #config-aba .cfg-linha-tabela .cfg-rotulo {
           position: static;
           width: auto;
           height: auto;
           clip: auto;
+          white-space: normal;
         }
         #config-aba .cfg-linha-tabela > .cfg-btn {
           grid-column: 1 / -1;
@@ -5016,6 +5115,82 @@
         </div>
       </div>
     </div>
+    <div id="mover-bebe-modal" class="modal-backdrop" style="display: none">
+      <div
+        class="modal-card presenca-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mb-titulo"
+      >
+        <div class="modal-header">
+          <h2 id="mb-titulo">Mover para outra família</h2>
+          <button class="modal-close" data-mb="cancelar" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body pe-corpo">
+          <div id="mb-form">
+            <p class="presenca-pergunta">
+              Mover
+              <strong id="mb-bebe"></strong>
+              e TODOS os agendamentos dele para a família que tem este telefone. O que é dele
+              (presença, Fechou, pagamento da PE, mensagens e propostas) vai junto. A conversa do
+              WhatsApp desta mãe não vai, e o Travado dela fica com ela.
+            </p>
+            <label class="pe-rotulo" for="mb-telefone">Telefone da outra família</label>
+            <input id="mb-telefone" class="pe-input" type="tel" maxlength="20" autocomplete="off" />
+            <div class="aviso aviso-erro" id="mb-erro" role="alert" style="display: none"></div>
+            <button type="button" class="btn-presenca" id="mb-continuar" data-mb="continuar">
+              Continuar
+            </button>
+            <button type="button" class="btn-presenca-cancelar" data-mb="cancelar">Cancelar</button>
+          </div>
+          <div id="mb-mesma" style="display: none">
+            <p class="presenca-pergunta">
+              Este telefone já é de uma família cadastrada. É esta família?
+            </p>
+            <div class="ag-resumo" id="mb-mesma-texto"></div>
+            <button type="button" class="btn-presenca" id="mb-mesma-sim" data-mb="mesma-sim">
+              Sim, mover o bebê para esta família
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="mb-mesma-nao"
+              data-mb="mesma-nao"
+            >
+              Não, digitar outro telefone
+            </button>
+          </div>
+          <div id="mb-novo" style="display: none">
+            <p class="presenca-pergunta">
+              Não há família com este telefone. Preencha os dados da nova família.
+            </p>
+            <label class="pe-rotulo" for="mb-nome">Nome do responsável</label>
+            <input id="mb-nome" class="pe-input" type="text" maxlength="120" autocomplete="off" />
+            <label class="pe-rotulo" for="mb-email">E-mail do responsável</label>
+            <input id="mb-email" class="pe-input" type="email" maxlength="120" autocomplete="off" />
+            <label class="pe-rotulo" for="mb-como">Como chegou até nós</label>
+            <input id="mb-como" class="pe-input" type="text" maxlength="120" autocomplete="off" />
+            <div
+              class="aviso aviso-erro"
+              id="mb-erro-novo"
+              role="alert"
+              style="display: none"
+            ></div>
+            <button type="button" class="btn-presenca" id="mb-criar" data-mb="criar">
+              Mover para a nova família
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="mb-novo-voltar"
+              data-mb="novo-voltar"
+            >
+              Voltar e digitar outro telefone
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
     <div id="corrigir-telefone-modal" class="modal-backdrop" style="display: none">
       <div
         class="modal-card presenca-card"
@@ -5397,6 +5572,8 @@
         // dizer que sim: a tela só esconde o botão, quem recusa de verdade é o servidor.
         let _podeDesfazer = false;
         let _podeUnir = false;
+        let _podeOutraFamilia = false; // selo "De outra família" (issue #491)
+        let _podeMoverBebe = false; // mover o bebê para outra família (issue #491)
         let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
         let _podeMarketing = false; // aba 📣 Marketing (issue #550)
 
@@ -5404,12 +5581,16 @@
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
             podeUnir: () => _podeUnir,
+            podeOutraFamilia: () => _podeOutraFamilia,
+            podeMoverBebe: () => _podeMoverBebe,
             podeConfigurar: () => _podeConfigurar,
             // A aba 📣 Marketing exige também a flag de UI (`FLAG_MARKETING`).
             podeMarketing: () => _podeMarketing && flagLiberada(BGL_CONST.CRM.FLAG_MARKETING),
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
+              _podeOutraFamilia = !!(p && p.outraFamilia === true);
+              _podeMoverBebe = !!(p && p.moverBebe === true);
               _podeConfigurar = !!(p && p.configurar === true);
               _podeMarketing = !!(p && p.marketing === true);
             },
@@ -6378,8 +6559,54 @@
           if (CrmState.lead.getDoc() === doc) UIRenderer.renderLead();
         }
 
+        /**
+         * 🏷️ Marca ou tira o selo "De outra família" (issue #491). Sem otimismo: o selo muda a comissão, então a
+         * tela só o mostra depois que o servidor confirmar. Idempotente no servidor.
+         */
+        async function alternarSelo(botao) {
+          const doc = CrmState.lead.getDoc();
+          const agendamentoId = botao.dataset.agendamento;
+          if (!doc || !agendamentoId) return;
+          const ag = ((doc.lead && doc.lead.agendamentos) || []).find(
+            (a) => a.agendamentoId === agendamentoId,
+          );
+          if (!ag) return;
+          const marcar = botao.dataset.selo === 'marcar';
+          const chave = 'selo:' + agendamentoId;
+          if (_pendentes.has(chave)) return;
+          _pendentes.add(chave);
+          botao.disabled = true;
+          try {
+            const resposta = await ApiClient.patch('/leads/' + encodeURIComponent(doc.id), {
+              evento: marcar ? EVENTO.OUTRA_FAMILIA : EVENTO.OUTRA_FAMILIA_DESFEITO,
+              agendamentoId,
+            });
+            if (marcar) ag.outraFamilia = true;
+            else {
+              delete ag.outraFamilia;
+              delete ag.outraFamiliaEm;
+            }
+            CrmState.lead.setAviso(_avisoDosEfeitos(resposta));
+          } catch (e) {
+            if (e.sessaoExpirada) {
+              CrmState.lead.limpar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            CrmState.lead.setAviso(_mensagemErro(e));
+            if (!e.amigavel) console.error('[CRM]', e);
+          } finally {
+            _pendentes.delete(chave);
+          }
+          if (CrmState.lead.getDoc() === doc) UIRenderer.renderLead();
+        }
+
         /** Delegado a partir de `[data-pospe]` no modal — ver `CrmController.iniciar`. */
         function aoClicarNoLead(botao) {
+          if (botao.dataset.selo) {
+            alternarSelo(botao);
+            return;
+          }
           if (botao.dataset.acao) {
             aoClicar(botao);
             return;
@@ -6447,6 +6674,7 @@
           recarregarDetalhe,
           aoClicar,
           aoClicarNoLead,
+          alternarSelo,
           digitarPosPE,
           marcarCompareceu,
           marcarFechou,
@@ -7318,6 +7546,185 @@
               _el('ct-telefone').value = '';
               _mostrar('form');
               _el('ct-telefone').focus();
+            } else if (acao === 'cancelar' && !_enviando) fechar();
+          });
+        }
+
+        return { abrir, iniciar };
+      })();
+
+      // ─── MoverBebeDialog ─────────────────────────────────────────────────
+      // Issue #491 (decisão C): move o bebê e TODOS os agendamentos dele para outra família
+      // (`POST /leads/{id}/mover-bebe`, a maquinaria do Unir). Só DOM; quem decide é o servidor. Telefone que já
+      // é de uma família: a tela pergunta "é esta família?" (sim confirma o destino). Telefone sem família: o
+      // servidor responde `dados_da_familia` e a tela pede nome, e-mail e "como chegou".
+      const MoverBebeDialog = (function () {
+        const _el = (id) => document.getElementById(id);
+        let _aoMover = null;
+        let _ctx = null; // { doc, bebe, agendamentoId, telefone, confirmadoId }
+        let _enviando = false;
+
+        function _mostrar(etapa) {
+          _el('mb-form').style.display = etapa === 'form' ? '' : 'none';
+          _el('mb-mesma').style.display = etapa === 'mesma' ? '' : 'none';
+          _el('mb-novo').style.display = etapa === 'novo' ? '' : 'none';
+        }
+
+        function _erro(id, mensagem) {
+          const caixa = _el(id);
+          caixa.textContent = mensagem || '';
+          caixa.style.display = mensagem ? 'block' : 'none';
+        }
+
+        function _botoes() {
+          ['mb-continuar', 'mb-mesma-sim', 'mb-mesma-nao', 'mb-criar', 'mb-novo-voltar'].forEach(
+            (id) => {
+              _el(id).disabled = _enviando;
+            },
+          );
+        }
+
+        function abrir(doc, bebe, agendamentoId) {
+          _ctx = { doc, bebe, agendamentoId, telefone: '', confirmadoId: '' };
+          _enviando = false;
+          _erro('mb-erro', '');
+          _erro('mb-erro-novo', '');
+          _botoes();
+          _mostrar('form');
+          _el('mb-bebe').textContent = bebe;
+          ['mb-telefone', 'mb-nome', 'mb-email', 'mb-como'].forEach((id) => {
+            _el(id).value = '';
+          });
+          _el('mover-bebe-modal').style.display = 'flex';
+          _el('mb-telefone').focus();
+        }
+
+        function fechar() {
+          _ctx = null;
+          _enviando = false;
+          _el('mover-bebe-modal').style.display = 'none';
+        }
+
+        function _perguntarFamilia(corpo) {
+          const familia = corpo.familia || {};
+          _ctx.familiaId = corpo.familiaId;
+          _el('mb-mesma-texto').textContent =
+            'Responsável: ' +
+            ou(familia.responsavel, 'sem nome') +
+            '\nBebês: ' +
+            ((familia.bebes || []).join(', ') || 'nenhum cadastrado');
+          _mostrar('mesma');
+          _el('mb-mesma-sim').focus();
+        }
+
+        function _corpo(extra) {
+          return { agendamentoId: _ctx.agendamentoId, telefone: _ctx.telefone, ...extra };
+        }
+
+        async function _enviar(extra, etapaDoErro) {
+          const ctx = _ctx;
+          if (!ctx || _enviando) return;
+          _enviando = true;
+          _erro('mb-erro', '');
+          _erro('mb-erro-novo', '');
+          _botoes();
+          try {
+            const origemId = ctx.doc.id;
+            const r = await ApiClient.post(
+              '/leads/' + encodeURIComponent(origemId) + '/mover-bebe',
+              _corpo(extra),
+            );
+            if (_ctx !== ctx) return;
+            fechar();
+            if (_aoMover) await _aoMover(r, origemId);
+          } catch (e) {
+            if (_ctx !== ctx) return;
+            if (e.sessaoExpirada) {
+              fechar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            if (e.motivo === 'telefone_ja_cadastrado' && e.corpo && e.corpo.familiaId) {
+              _perguntarFamilia(e.corpo);
+              return;
+            }
+            if (e.motivo === 'dados_da_familia' && etapaDoErro === 'form') {
+              _mostrar('novo');
+              _el('mb-nome').focus();
+              return;
+            }
+            const mensagem = e.amigavel ? e.message : 'Não consegui mover agora. Tente de novo.';
+            if (etapaDoErro === 'novo' || e.motivo === 'dados_da_familia') {
+              _mostrar('novo');
+              _erro('mb-erro-novo', mensagem);
+            } else {
+              _mostrar('form');
+              _erro('mb-erro', mensagem);
+            }
+            if (!e.amigavel) console.error('[CRM]', e);
+          } finally {
+            if (_ctx === ctx) {
+              _enviando = false;
+              _botoes();
+            }
+          }
+        }
+
+        function continuar() {
+          if (!_ctx || _enviando) return;
+          const telefone = normalizeTelefone(_el('mb-telefone').value);
+          if (!telefone) {
+            _mostrar('form');
+            _erro('mb-erro', 'Telefone inválido: digite o DDD e o número.');
+            return;
+          }
+          if (telefone === _ctx.doc.id) {
+            _mostrar('form');
+            _erro('mb-erro', 'Este é o telefone desta própria família.');
+            return;
+          }
+          _ctx.telefone = telefone;
+          _ctx.confirmadoId = '';
+          return _enviar({}, 'form');
+        }
+
+        function criar() {
+          if (!_ctx || _enviando) return;
+          const nome = _el('mb-nome').value.trim();
+          const email = _el('mb-email').value.trim();
+          const como = _el('mb-como').value.trim();
+          if (!nome || !email || !como) {
+            _erro('mb-erro-novo', 'Preencha o nome, o e-mail e como a família chegou até nós.');
+            return;
+          }
+          return _enviar({ responsavel: { nome, email }, comoConheceu: como }, 'novo');
+        }
+
+        function iniciar({ aoMover }) {
+          _aoMover = aoMover;
+          _el('mb-telefone').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              continuar();
+            }
+          });
+          _el('mover-bebe-modal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !_enviando && _ctx) fechar();
+          });
+          _el('mover-bebe-modal').addEventListener('click', (e) => {
+            const botao = e.target.closest('[data-mb]');
+            if (!botao || botao.disabled || !_ctx) return;
+            const acao = botao.dataset.mb;
+            if (acao === 'continuar') continuar();
+            else if (acao === 'criar') criar();
+            else if (acao === 'mesma-sim') {
+              _ctx.confirmadoId = _ctx.familiaId;
+              _enviar({ destinoConfirmadoId: _ctx.confirmadoId }, 'form');
+            } else if ((acao === 'mesma-nao' || acao === 'novo-voltar') && !_enviando) {
+              _el('mb-telefone').value = '';
+              _erro('mb-erro', '');
+              _mostrar('form');
+              _el('mb-telefone').focus();
             } else if (acao === 'cancelar' && !_enviando) fechar();
           });
         }
@@ -12982,6 +13389,46 @@
         }
 
         /**
+         * 👪 Mover para outra família (issue #491): o bebê e TODOS os agendamentos dele. Só com a flag de escrita,
+         * a flag própria, a permissão do login e a identidade (`agendamentoId`) de um agendamento do bebê: sem
+         * o UUID da linha o espelho não acha onde escrever.
+         */
+        function _botaoMoverBebe(bebe, agendamentos) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_MOVER_BEBE)) return '';
+          if (!CrmState.permissoes.podeMoverBebe()) return '';
+          const alvo = agendamentos.find((a) => a.agendamentoId);
+          if (!alvo) return '';
+          return (
+            '<button type="button" class="btn-acao" data-mover-bebe="abrir" data-bebe="' +
+            esc(bebe.nome) +
+            '" data-agendamento="' +
+            esc(alvo.agendamentoId) +
+            '">👪 Mover para outra família</button>'
+          );
+        }
+
+        /**
+         * 🏷️ Selo "De outra família" do agendamento (issue #491): só com a flag de escrita, a flag própria, a
+         * permissão do login e o `agendamentoId`. Quem recusa de verdade é o servidor.
+         */
+        function _botaoSelo(a) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_SELO_OUTRA_FAMILIA)) return '';
+          if (!CrmState.permissoes.podeOutraFamilia()) return '';
+          if (!a.agendamentoId) return '';
+          return (
+            '<div class="acoes"><button type="button" class="btn-acao" data-selo="' +
+            (a.outraFamilia ? 'desmarcar' : 'marcar') +
+            '" data-agendamento="' +
+            esc(a.agendamentoId) +
+            '">' +
+            (a.outraFamilia ? '🏷️ Tirar o selo de outra família' : '🏷️ De outra família') +
+            '</button></div>'
+          );
+        }
+
+        /**
          * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Minhas propostas
          * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
          */
@@ -13026,6 +13473,7 @@
             esc(href) +
             '" target="_blank" rel="noopener">📄 Gerar proposta</a>' +
             _botaoCorrigir(bebe, agendamentos) +
+            _botaoMoverBebe(bebe, agendamentos) +
             '</div>' +
             _notaCorrigir(agendamentos) +
             '</div>'
@@ -13095,8 +13543,10 @@
             badgePagamentoPE(a.pagamentoPE && a.pagamentoPE.status) +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
+            (a.outraFamilia ? badge('De outra família', 'warn') : '') +
             '</div>' +
             _acoesDaLinha(_itemDe(doc, a)) +
+            _botaoSelo(a) +
             '</article>'
           );
         }
@@ -13556,6 +14006,10 @@
           [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
           [EVENTO_AUD.TELEFONE_INFORMADO]: 'Telefone informado',
           [EVENTO_AUD.TELEFONE_CORRIGIDO]: 'Telefone corrigido',
+          [EVENTO_AUD.OUTRA_FAMILIA_MARCADA]: 'Marcado como bebê de outra família',
+          [EVENTO_AUD.OUTRA_FAMILIA_DESMARCADA]: 'Selo de outra família retirado',
+          [EVENTO_AUD.BEBE_MOVIDO_SAIDA]: 'Bebê movido para outra família',
+          [EVENTO_AUD.BEBE_MOVIDO_ENTRADA]: 'Bebê recebido de outra família',
           [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
           [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
         };
@@ -13619,7 +14073,14 @@
           }
           if (r.para != null) return texto + ': ' + r.para;
           if (r.fichaUnida) return texto + ': ' + _fichaUnida(r.fichaUnida);
+          if (r.movimento) return texto + ': ' + _movimento(r.movimento);
           return texto;
+        }
+
+        /** O que andou no mover do bebê (#491): só contagens, nunca o telefone nem o chatID. */
+        function _movimento(m) {
+          const n = Number(m.agendamentos) || 0;
+          return n + ' ' + (n === 1 ? 'agendamento' : 'agendamentos');
         }
 
         /**
@@ -14538,6 +14999,19 @@
           buscar();
         }
 
+        /** Depois do 👪 Mover para outra família (#491): o detalhe reabre na ficha de ORIGEM, sem o bebê. */
+        async function aoMoverBebe(resposta, origemId) {
+          await abrirLead(origemId);
+          const falhou = resposta && resposta.copias && resposta.copias.ok === false;
+          CrmState.lead.setAviso(
+            falhou
+              ? 'O bebê foi movido, mas parte do histórico (mensagens, propostas) não terminou de ser movida. Avise o responsável pelo CRM: repetir o pedido termina o serviço.'
+              : 'O bebê e os agendamentos dele foram movidos para a outra família. Esta ficha ficou só com o resto.',
+          );
+          UIRenderer.renderLead();
+          buscar();
+        }
+
         function atualizarAgora() {
           const aba = CrmState.ui.getAba();
           if (
@@ -14872,6 +15346,7 @@
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           CorrigirTelefoneDialog.iniciar({ aoCorrigir: aoCorrigirTelefone });
+          MoverBebeDialog.iniciar({ aoMover: aoMoverBebe });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
           // Aberto pelo detalhe do lead (#629), o detalhe também mostra o agendamento novo.
           AgendarDialog.iniciar({
@@ -14912,13 +15387,20 @@
               if (doc) AgendarDialog.abrirFamilia(doc.id);
               return;
             }
+            const moverBebe = e.target.closest('[data-mover-bebe]');
+            if (moverBebe) {
+              const doc = CrmState.lead.getDoc();
+              if (doc)
+                MoverBebeDialog.abrir(doc, moverBebe.dataset.bebe, moverBebe.dataset.agendamento);
+              return;
+            }
             if (e.target.closest('[data-corrigir-telefone]')) {
               const doc = CrmState.lead.getDoc();
               if (doc) CorrigirTelefoneDialog.abrir(doc);
               return;
             }
             const botao = e.target.closest(
-              '[data-pospe], [data-corrigir], [data-unir], [data-acao]',
+              '[data-pospe], [data-corrigir], [data-unir], [data-selo], [data-acao]',
             );
             if (botao) AcoesController.aoClicarNoLead(botao);
           });

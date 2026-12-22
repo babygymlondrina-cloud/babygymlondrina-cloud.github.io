@@ -37,8 +37,10 @@ function configDocId(id) {
 // o doc é a única fonte, e campo que falta faz a página falhar fechado (ConfigNegocio).
 // `chavePix` (#593) é a chave PIX da unidade (e-mail, telefone +55…, CPF/CNPJ ou chave aleatória) do modo chave
 // PIX: opcional — vazia, o modo não existe. Mora aqui para a aba ⚙️ Configuração a mostrar e editar.
-// `razaoSocial` e `cnpj` (#667) dizem à família para quem vai o PIX do plano: opcionais (sem eles, o botão de
-// aceite não aparece; a página abre). A validação (CNPJ com dígitos verificadores) é do servidor.
+// `recebedor` é o nome de quem recebe o PIX, em toda mensagem e no aceite do plano. Desde a #805 ele é também a
+// razão social do aceite (#667): o campo `razaoSocial` saiu, porque repetia o mesmo nome. `cnpj` (#667) diz à
+// família para quem vai o PIX do plano: opcional (sem ele, o botão de aceite não aparece; a página abre). A
+// validação (CNPJ com dígitos verificadores) é do servidor.
 const BGL_UNIDADE_CAMPOS = [
   'nome',
   'cidade',
@@ -47,11 +49,10 @@ const BGL_UNIDADE_CAMPOS = [
   'instagram',
   'recebedor',
   'chavePix',
-  'razaoSocial',
   'cnpj',
 ];
 // Campos de `BGL_UNIDADE_CAMPOS` que só um recurso opcional usa: nunca exigidos por quem não os declara.
-const BGL_UNIDADE_OPCIONAIS = ['chavePix', 'razaoSocial', 'cnpj'];
+const BGL_UNIDADE_OPCIONAIS = ['chavePix', 'cnpj'];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
 // vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
@@ -652,7 +653,7 @@ const ConfigNegocio = (function () {
     // Aceite online na `planos.html` (#541, #542, #667): OPCIONAL. Faltando algo, o botão de aceite não
     // aparece (o WhatsApp continua) e o diagnóstico avisa. A página lê esta lista (uma regra só).
     aceite: {
-      unidade: ['razaoSocial', 'cnpj'],
+      unidade: ['recebedor', 'cnpj'],
       mensagens: [
         'aceiteBotao',
         'aceiteTitulo',
@@ -694,7 +695,7 @@ const ConfigNegocio = (function () {
    */
   function faltando(estado, consumidor) {
     const req = REQUISITOS[consumidor] || {
-      // Os opcionais (chave PIX, razão social, CNPJ): consumidor desconhecido não os exige.
+      // Os opcionais (chave PIX, CNPJ): consumidor desconhecido não os exige.
       unidade: BGL_UNIDADE_CAMPOS.filter(function (c) {
         return BGL_UNIDADE_OPCIONAIS.indexOf(c) === -1;
       }),

@@ -400,6 +400,27 @@ const BGL_CRM_AJUDA = {
       `,
     },
     {
+      id: 'bebe-de-outra-familia',
+      titulo: 'Bebê de outra família: selo e mover',
+      desde: '3.101',
+      html: `
+        <p>A mãe agenda a Primeira Experiência de uma criança que não é dela, por exemplo a de uma amiga. Se essa criança fecha, a comissão não pode contar como fechamento do lead da mãe. Há duas ferramentas no detalhe do lead. Só aparecem para quem a configuração autoriza (hoje, o Michel e a conta do estúdio).</p>
+        <ul>
+          <li><b>🏷️ De outra família</b> (no agendamento): marca à mão que aquele agendamento é de outra família. O agendamento ganha a etiqueta <b>De outra família</b> e o Fechou dele não conta na comissão de lead travado. <b>🏷️ Tirar o selo</b> desfaz. O selo vale só para aquele agendamento e acompanha o reagendamento.</li>
+          <li><b>👪 Mover para outra família</b> (no bebê): leva o bebê e TODOS os agendamentos dele para a ficha da outra família. Digite o telefone dela. Se ele já é de uma família, a tela mostra o responsável e os bebês e pergunta <b>É esta família?</b>. <b>Sim</b> move. <b>Não</b> volta para você digitar outro número. Se o número é novo, a tela pede nome, e-mail e "como chegou" da nova família.</li>
+        </ul>
+        <ul>
+          <li><b>O que vai junto:</b> presença, Fechou, pagamento da PE, anotações pós-PE, e as mensagens, o histórico e as propostas daquele bebê. As linhas da planilha ganham o telefone e os dados da outra família.</li>
+          <li><b>O que fica na mãe:</b> a conversa do WhatsApp dela, o Lead travado e os outros bebês. A conversa da mãe nunca passa para a outra família.</li>
+          <li><b>O selo some ao mover:</b> na ficha certa, o Fechou conta normalmente.</li>
+          <li>O Histórico de alterações registra <b>Bebê movido para outra família</b> na ficha de origem e <b>Bebê recebido de outra família</b> na de destino, só com a contagem de agendamentos.</li>
+          <li><b>Não dá para desfazer pela tela.</b> Confira o telefone antes de confirmar.</li>
+        </ul>
+        <div class="aviso aviso-info"><b>Quando a tela recusa:</b> o telefone é o da própria família; o mesmo bebê tem agendamento ativo nas duas fichas (cancele ou reagende um antes); uma linha antiga está sem identificação (use a planilha); ou a planilha não aceitou a alteração (nada muda; tente de novo).</div>
+        <div class="aviso aviso-info"><b>Limite conhecido:</b> se a mãe pedir pela Alice para remarcar a criança que você moveu, a Alice não acha o bebê na ficha dela e cria um agendamento novo ali. Avise a equipe quando mover.</div>
+      `,
+    },
+    {
       id: 'unir-familias',
       titulo: 'Unir duas fichas da mesma família',
       desde: '3.43',
@@ -454,12 +475,15 @@ const BGL_CRM_AJUDA = {
         <ol>
           <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar e Mensagens programadas.</li>
           <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, cada turma é um grupo. Em Perguntas frequentes e Turmas, cada item é um grupo. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
+          <li>Na dúvida sobre um campo, ponha o mouse no ícone <b>(i)</b> ao lado do título, ou toque nele no celular. A explicação diz para que serve o campo e onde ele aparece. Toque de novo, ou fora, para fechar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o grupo dele abre, o erro aparece debaixo do campo e nada é gravado.</li>
         </ol>
         <h4>Planos e preços: conferência do PIX</h4>
         <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
+        <h4>Dados da unidade: recebedor, chave PIX e CNPJ</h4>
+        <p>O <b>recebedor do PIX</b> é a razão social da empresa que recebe. A família o lê nas mensagens do PIX ("O pagamento será para …") e no aceite online do plano, ao lado do CNPJ. A <b>chave PIX</b> é para onde a família paga no modo chave PIX, e pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória. O <b>CNPJ</b> aparece no aceite online do plano. A chave e o CNPJ podem ter o mesmo valor, mas são campos separados, porque a chave pode ser outra. O (i) de cada campo explica os detalhes.</p>
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
@@ -474,8 +498,8 @@ const BGL_CRM_AJUDA = {
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
         </ul>
-        <h4>Dados da unidade: razão social e CNPJ</h4>
-        <p>A <b>razão social</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. Preencha os dois juntos. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem os dois, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
+        <h4>Dados da unidade: CNPJ</h4>
+        <p>O <b>recebedor do PIX</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem o CNPJ, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -898,6 +922,22 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.101',
+      data: '2026-12-22',
+      mudancas: {
+        adicionado: [
+          'Detalhe do lead: selo 🏷️ De outra família no agendamento, para o Fechou de uma criança que não é da mãe não contar na comissão de lead travado. Por enquanto só em homologação (#491).',
+          'Detalhe do lead: botão 👪 Mover para outra família, que leva o bebê e todos os agendamentos dele para a ficha da outra família, com a planilha, as mensagens e as propostas. Por enquanto só em homologação (#491).',
+          'Histórico de alterações: quatro eventos novos, Marcado como bebê de outra família, Selo de outra família retirado, Bebê movido para outra família e Bebê recebido de outra família (#491).',
+          'Aba ⚙️ Configuração: ícone (i) ao lado de cada campo. Passe o mouse, ou toque no celular, para ver para que serve o campo e onde ele aparece (#805).',
+        ],
+        alterado: [
+          'Aba ⚙️ Configuração, Dados da unidade: o recebedor do PIX passa a ser também a razão social do aceite online. O campo Razão social saiu, porque repetia o mesmo nome (#805).',
+          'Aba ⚙️ Configuração, Dados da unidade: os títulos do recebedor, da chave PIX e do CNPJ dizem onde cada um aparece (#805).',
+        ],
+      },
+    },
     {
       versao: '3.100',
       data: '2026-12-21',
