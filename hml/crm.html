@@ -1251,6 +1251,11 @@
         background: var(--tint-pink);
         color: var(--pink-hot);
       }
+      /* Aba 📣 Marketing (#746): nome de campanha da Meta costuma ser longo e quebra linha. */
+      #marketing-campanhas td[data-rotulo='Nome'] {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
       /* ─── ABA RESUMO (issue #253) ─── */
       .resumo-legenda {
         font-size: 0.78rem;
@@ -5512,6 +5517,7 @@
           [ABA.MES]: null,
           [ABA.QUADRO]: null,
           [ABA.RESUMO]: null,
+          [ABA.MARKETING]: null,
           [ABA.FRIOS]: null,
         };
         // Mês navegado na aba Mês (`YYYY-MM`); `null` = ainda não visitada,
@@ -5520,6 +5526,10 @@
         // Mês escolhido na aba Resumo (`YYYY-MM`, #692), independente do da aba Mês; `null` = o
         // mês corrente (acompanha a virada do mês com a tela aberta).
         let _resumoMes = null;
+        // Mês escolhido na aba 📣 Marketing (#746), com estado próprio como o do Resumo; `null` = o corrente.
+        let _marketingMes = null;
+        // Subaba da 📣 Marketing (#746 + #550): 'custos' (com a permissão de marketing) ou 'fila' (também com a flag).
+        let _marketingVista = 'custos';
         // Subaba do Resumo (#699): 'dados' (os cartões) ou 'grafico'. Não refaz a chamada.
         let _resumoVista = 'dados';
         // Gráfico do Resumo (#699): conversões DESLIGADAS nos chips (vazio = todas ligadas) e o
@@ -5575,7 +5585,8 @@
         let _podeOutraFamilia = false; // selo "De outra família" (issue #491)
         let _podeMoverBebe = false; // mover o bebê para outra família (issue #491)
         let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
-        let _podeMarketing = false; // aba 📣 Marketing (issue #550)
+        let _podeMarketing = false; // subaba 📸 Fila de posts (issue #550)
+        let _podeCustos = false; // aba 📣 Marketing, subaba 💰 Custos (issue #746)
 
         return {
           permissoes: {
@@ -5584,8 +5595,10 @@
             podeOutraFamilia: () => _podeOutraFamilia,
             podeMoverBebe: () => _podeMoverBebe,
             podeConfigurar: () => _podeConfigurar,
-            // A aba 📣 Marketing exige também a flag de UI (`FLAG_MARKETING`).
+            // A subaba 📸 Fila de posts exige também a flag de UI (`FLAG_MARKETING`).
             podeMarketing: () => _podeMarketing && flagLiberada(BGL_CONST.CRM.FLAG_MARKETING),
+            // A aba 📣 Marketing (💰 Custos): a mesma lista `marketing.emails`, sem a flag da fila.
+            podeCustos: () => _podeCustos,
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
@@ -5593,6 +5606,7 @@
               _podeMoverBebe = !!(p && p.moverBebe === true);
               _podeConfigurar = !!(p && p.configurar === true);
               _podeMarketing = !!(p && p.marketing === true);
+              _podeCustos = !!(p && p.marketingCustos === true);
             },
           },
           ui: {
@@ -5619,6 +5633,14 @@
             getMesReferencia: () => _mesReferencia,
             setMesReferencia: (v) => {
               _mesReferencia = v;
+            },
+            getMarketingVista: () => _marketingVista,
+            setMarketingVista: (v) => {
+              _marketingVista = v;
+            },
+            getMarketingMes: () => _marketingMes,
+            setMarketingMes: (v) => {
+              _marketingMes = v;
             },
             getResumoMes: () => _resumoMes,
             setResumoMes: (v) => {
@@ -10174,9 +10196,9 @@
       })();
 
       // ─── MarketingAba ────────────────────────────────────────────────────
-      // Issue #550: a aba 📣 Marketing é a fila de posts do Instagram (`crm-marketing.js`). Só DOM aqui. Lê e
-      // grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`). A aba só
-      // aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING`.
+      // Issue #550: a subaba 📸 Fila de posts da aba 📣 Marketing é a fila do Instagram (`crm-marketing.js`). Só
+      // DOM aqui. Lê e grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`).
+      // A subaba só aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING` (#746).
       const MarketingAba = (function () {
         let _ativa = false;
         /** Chamado pelo `UIRenderer.render()`. Monta (e relê a fila) só quando a aba passa a ser a ativa. */
@@ -14451,6 +14473,215 @@
         return { render, mostrar, irPara, buscar, aoDesenhar };
       })();
 
+      // ─── MarketingRenderer (issue #746, épico #588) ──────────────────────
+      // Aba 📣 Marketing, subaba Custos: o gasto da Meta dividido pelo funil do mês. Só DESENHA a resposta de
+      // `GET /marketing/custos`: a conta (custos e números do funil) é do servidor (`marketing-custos.js`).
+      const MarketingRenderer = (function () {
+        const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        /** Os cartões, na ordem do funil. `div` = o número do funil que divide o gasto (mostrado embaixo). */
+        const CARTOES = [
+          { id: 'gastoCentavos', rotulo: 'Gasto na Meta', dinheiro: true },
+          {
+            id: 'custoPorConversa',
+            rotulo: 'Custo por conversa iniciada',
+            dinheiro: true,
+            div: ['conversas', 'conversas'],
+          },
+          {
+            id: 'custoPorLead',
+            rotulo: 'Custo por lead',
+            dinheiro: true,
+            div: ['leadsCaptados', 'leads captados'],
+          },
+          {
+            id: 'custoPorAgendada',
+            rotulo: 'Custo por PE agendada',
+            dinheiro: true,
+            div: ['agendadas', 'PEs agendadas'],
+          },
+          {
+            id: 'custoPorPePaga',
+            rotulo: 'Custo por PE paga',
+            dinheiro: true,
+            div: ['pesPagas', 'PEs pagas'],
+          },
+          {
+            id: 'custoPorMatricula',
+            rotulo: 'Custo por matrícula',
+            dinheiro: true,
+            div: ['fechados', 'planos fechados'],
+          },
+        ];
+
+        /** Mês escolhido no cabeçalho; sem escolha, o mês corrente (acompanha a virada do mês). */
+        function mesEscolhido() {
+          return CrmState.ui.getMarketingMes() || Relogio.mesAtual();
+        }
+
+        /**
+         * Subaba ativa: 'custos' (permissão de marketing) ou 'fila' (fila de posts da #550). A fila exige a
+         * permissão de marketing e a `FLAG_MARKETING`; sem elas, a aba é só Custos.
+         */
+        function vista() {
+          return CrmState.ui.getMarketingVista() === 'fila' && CrmState.permissoes.podeMarketing()
+            ? 'fila'
+            : 'custos';
+        }
+
+        /** Subabas Custos e Fila de posts, no estilo das do Resumo. Sem a permissão, não aparecem. */
+        function subabas() {
+          if (!CrmState.permissoes.podeMarketing()) return '';
+          const atual = vista();
+          const botao = (id, texto) =>
+            '<button type="button" class="resumo-subaba" data-marketing-vista="' +
+            id +
+            '" aria-pressed="' +
+            (atual === id) +
+            '">' +
+            texto +
+            '</button>';
+          return (
+            '<div class="resumo-subabas" role="group" aria-label="O que ver no marketing">' +
+            botao('custos', '💰 Custos') +
+            botao('fila', '📸 Fila de posts') +
+            '</div>'
+          );
+        }
+
+        function _reais(centavos) {
+          return typeof centavos === 'number' && Number.isFinite(centavos)
+            ? REAIS.format(centavos / 100)
+            : '—';
+        }
+
+        function _inteiro(v) {
+          return typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('pt-BR') : '—';
+        }
+
+        function _bloco(coluna, rotulo, valor, extra) {
+          return (
+            '<div class="resumo-num" data-col="' +
+            coluna +
+            '"><span class="resumo-rotulo">' +
+            esc(rotulo) +
+            '</span><span class="resumo-valor">' +
+            esc(valor) +
+            '</span>' +
+            (extra || '') +
+            '</div>'
+          );
+        }
+
+        function _divisor(c, mes) {
+          if (!c.div || !mes) return '';
+          return (
+            '<span class="resumo-abs">' + esc(_inteiro(mes[c.div[0]]) + ' ' + c.div[1]) + '</span>'
+          );
+        }
+
+        function _cartao(c, atual, anterior, rotuloAtual) {
+          return (
+            '<article class="resumo-card" data-marketing-card="' +
+            esc(c.id) +
+            '"><h3>' +
+            esc(c.rotulo) +
+            '</h3><div class="resumo-nums">' +
+            _bloco(
+              'atual',
+              rotuloAtual,
+              _reais(atual && atual[c.id]),
+              _divisor(c, atual) +
+                (atual && atual.parcial === true
+                  ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
+                  : ''),
+            ) +
+            _bloco(
+              'anterior',
+              'Mês anterior',
+              _reais(anterior && anterior[c.id]),
+              _divisor(c, anterior),
+            ) +
+            '</div></article>'
+          );
+        }
+
+        function _campanhas(lista) {
+          if (!lista.length) return '';
+          const linhas = lista
+            .map(
+              (c) =>
+                '<tr data-campanha="' +
+                esc(c.campanhaId) +
+                '"><td data-rotulo="Nome">' +
+                esc(c.campanhaNome || c.campanhaId) +
+                '</td><td data-rotulo="Gasto">' +
+                esc(_reais(c.gastoCentavos)) +
+                '</td><td data-rotulo="Conversas">' +
+                esc(_inteiro(c.conversas)) +
+                '</td><td data-rotulo="Custo/conversa">' +
+                esc(_reais(c.custoPorConversa)) +
+                '</td><td data-rotulo="Cliques">' +
+                esc(_inteiro(c.cliques)) +
+                '</td><td data-rotulo="Impressões">' +
+                esc(_inteiro(c.impressoes)) +
+                '</td></tr>',
+            )
+            .join('');
+          return (
+            '<h2 class="secao-titulo">Campanhas do mês</h2>' +
+            '<div class="tabela-wrap tabela-compacta tabela-estreita" id="marketing-campanhas"><table><thead><tr>' +
+            '<th>Campanha</th><th>Gasto</th><th>Conversas</th><th>Custo/conversa</th><th>Cliques</th><th>Impressões</th>' +
+            '</tr></thead><tbody>' +
+            linhas +
+            '</tbody></table></div>'
+          );
+        }
+
+        function _quando(iso) {
+          return new Intl.DateTimeFormat('pt-BR', {
+            timeZone: BGL_CONST.TZ,
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          }).format(new Date(iso));
+        }
+
+        function render(dados) {
+          const escolhido = mesEscolhido();
+          const ehCorrente = escolhido === Relogio.mesAtual();
+          const atual = dados && dados.atual;
+          const anterior = dados && dados.anterior;
+          const semMeta = !atual || atual.gastoCentavos === null;
+          const aviso = semMeta
+            ? '<div class="aviso aviso-info" id="marketing-sem-dados">Sem dados da Meta neste mês. A leitura diária dos anúncios ainda não gravou nada para ele.</div>'
+            : '';
+          const legenda =
+            '<p class="resumo-legenda" id="marketing-legenda">' +
+            (dados && dados.lidoEm
+              ? 'Dados da Meta lidos em ' + esc(_quando(dados.lidoEm)) + '. '
+              : '') +
+            'O gasto divide <strong>todos</strong> os leads, PEs e matrículas do mês, de qualquer origem: o CRM ainda não sabe qual lead veio do anúncio.</p>';
+          return (
+            subabas() +
+            MesRenderer.navegacao(escolhido, 'data-marketing-nav', ehCorrente) +
+            '<h2 class="secao-titulo">💰 Custos</h2>' +
+            aviso +
+            legenda +
+            '<div class="resumo-grade">' +
+            CARTOES.map((c) =>
+              _cartao(c, atual, anterior, ehCorrente ? 'Mês atual' : 'Mês escolhido'),
+            ).join('') +
+            '</div>' +
+            _campanhas((dados && Array.isArray(dados.campanhas) && dados.campanhas) || [])
+          );
+        }
+
+        return { render, mesEscolhido, vista, subabas };
+      })();
+
       // ─── UIRenderer ──────────────────────────────────────────────────────
       // Fachada: escolhe o sub-renderer da aba ativa e desenha a barra de
       // status. Mesmo padrão do `UIRenderer` do planos.html.
@@ -14460,13 +14691,13 @@
           { id: ABA.SEMANA, rotulo: '🗓️ Semana' },
           { id: ABA.MES, rotulo: '📅 Mês' },
           { id: ABA.RESUMO, rotulo: '📊 Resumo' },
+          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeCustos' },
           { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
           { id: ABA.FRIOS, rotulo: '❄️ Frios' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
           { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
           { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: 'podeConfigurar' },
-          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeMarketing' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -14494,7 +14725,9 @@
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
-          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.MARKETING].includes(CrmState.ui.getAba())) return '';
+          if ([ABA.PROPOSTA, ABA.CONFIG].includes(CrmState.ui.getAba())) return '';
+          if (CrmState.ui.getAba() === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
+            return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -14526,10 +14759,11 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING;
+            (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila');
           PropostaAba.mostrar(aba === ABA.PROPOSTA);
           ConfigAba.mostrar(aba === ABA.CONFIG);
-          MarketingAba.mostrar(aba === ABA.MARKETING);
+          // A fila de posts (#550) é a subaba Fila da 📣 Marketing; a subaba Custos (#746) desenha no #conteudo.
+          MarketingAba.mostrar(aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila');
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -14563,8 +14797,16 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
-          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) {
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
             // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
+          } else if (aba === ABA.MARKETING && (MarketingRenderer.vista() === 'fila' || !dados)) {
+            // Só as subabas: a fila é o `#marketing-aba`, montado pelo crm-marketing.js. Em Custos sem
+            // dado (carregando ou com erro), as subabas ficam para a equipe ir à fila.
+            html +=
+              MarketingRenderer.subabas() +
+              (MarketingRenderer.vista() === 'custos' && !erro
+                ? '<div class="vazio">Carregando…</div>'
+                : '');
           } else if (dados) {
             const sub =
               aba === ABA.PAINEL
@@ -14577,7 +14819,9 @@
                       ? QuadroRenderer
                       : aba === ABA.RESUMO
                         ? ResumoRenderer
-                        : FriosRenderer;
+                        : aba === ABA.MARKETING
+                          ? MarketingRenderer
+                          : FriosRenderer;
             html += sub.render(dados);
           } else if (!erro) {
             html = '<div class="vazio">Carregando…</div>';
@@ -14769,12 +15013,18 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING ||
             aba === ABA.FRIOS ||
             aba === ABA.MES
           )
             return false;
           const dados = CrmState.dados.get(aba);
+          // Marketing (#746): a resposta é de um mês só; virou o mês com a tela aberta no mês corrente.
+          if (aba === ABA.MARKETING)
+            return (
+              MarketingRenderer.vista() === 'custos' &&
+              !!dados &&
+              dados.mes !== MarketingRenderer.mesEscolhido()
+            );
           // Quadro: não tem janela, mas o servidor diz que "hoje" é ele; virou o dia com a tela aberta.
           if (aba === ABA.QUADRO) {
             return !!dados && typeof dados.hoje === 'string' && dados.hoje !== Relogio.hojeISO();
@@ -14795,13 +15045,23 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
-          // A proposta, a configuração e o marketing buscam sozinhos.
-          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) return;
+          // A proposta, a configuração e a fila de posts buscam sozinhas.
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return;
+          if (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila') return;
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
           UIRenderer.render();
           try {
+            // A aba 📣 Marketing (#746) lê a própria rota, não uma view de `/leads`.
+            if (aba === ABA.MARKETING) {
+              CrmState.dados.set(
+                aba,
+                await ApiClient.get('/marketing/custos', { mes: MarketingRenderer.mesEscolhido() }),
+              );
+              CrmState.ui.setAtualizadoEm(Date.now());
+              return;
+            }
             const params =
               aba === ABA.FRIOS
                 ? { view: VIEW.FRIOS }
@@ -14905,6 +15165,26 @@
           CrmState.dados.set(ABA.RESUMO, null);
           UIRenderer.render();
           buscar();
+        }
+
+        /** ◀/▶ da aba 📣 Marketing (#746): a mesma regra do `navegarResumo`, com estado próprio. */
+        function navegarMarketing(delta) {
+          const corrente = Relogio.mesAtual();
+          const alvo = Relogio.mesSoma(MarketingRenderer.mesEscolhido(), delta);
+          if (alvo > corrente) return;
+          CrmState.ui.setMarketingMes(alvo === corrente ? null : alvo);
+          CrmState.dados.set(ABA.MARKETING, null);
+          UIRenderer.render();
+          buscar();
+        }
+
+        /** Subaba da 📣 Marketing: a Fila monta sozinha; Custos sem dado ainda busca a rota dela. */
+        function mudarVistaMarketing(v) {
+          CrmState.ui.setMarketingVista(v);
+          CrmState.ui.setErro(null);
+          UIRenderer.render();
+          if (MarketingRenderer.vista() === 'custos' && !CrmState.dados.get(ABA.MARKETING))
+            buscar();
         }
 
         /** Período do gráfico (#800): a janela muda, então a aba pede os meses de novo. */
@@ -15019,7 +15299,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING
+            (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
           )
             return;
           buscar();
@@ -15207,6 +15487,16 @@
             const navResumo = e.target.closest('[data-resumo-nav]');
             if (navResumo) {
               navegarResumo(navResumo.dataset.resumoNav === 'anterior' ? -1 : 1);
+              return;
+            }
+            const vistaMarketing = e.target.closest('[data-marketing-vista]');
+            if (vistaMarketing) {
+              mudarVistaMarketing(vistaMarketing.dataset.marketingVista);
+              return;
+            }
+            const navMarketing = e.target.closest('[data-marketing-nav]');
+            if (navMarketing) {
+              navegarMarketing(navMarketing.dataset.marketingNav === 'anterior' ? -1 : 1);
               return;
             }
             const mesGraf = e.target.closest('[data-graf-mes], [data-graf-linha-mes]');
@@ -15438,9 +15728,17 @@
           const aba = CrmState.ui.getAba();
           if (
             (aba === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) ||
-            (aba === ABA.MARKETING && !CrmState.permissoes.podeMarketing())
+            (aba === ABA.MARKETING && !CrmState.permissoes.podeCustos())
           ) {
             irPara(ABA.PAINEL);
+            return;
+          }
+          // Sem a flag da fila, a subaba Fila volta a Custos.
+          if (
+            aba === ABA.MARKETING &&
+            CrmState.ui.getMarketingVista() !== MarketingRenderer.vista()
+          ) {
+            mudarVistaMarketing('custos');
             return;
           }
           UIRenderer.render();

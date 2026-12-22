@@ -50,12 +50,12 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🗓️ Semana</b></td><td>Os 7 dias anteriores e os 7 seguintes, dia a dia.</td></tr>
             <tr><td><b>📅 Mês</b></td><td>O mês inteiro numa tabela só, com filtros.</td></tr>
             <tr><td><b>📊 Resumo</b></td><td>Os indicadores do funil do mês, comparados com o mês anterior e com a média.</td></tr>
+            <tr><td><b>📣 Marketing</b></td><td>Só para quem tem a permissão de marketing, com duas subabas. <b>💰 Custos</b>: quanto o anúncio da Meta custou no mês (gasto, custo por lead, por PE agendada, por PE paga e por matrícula) e as campanhas do mês. <b>📸 Fila de posts</b>: aprovar, pedir ajuste, descartar e republicar os posts do Instagram.</td></tr>
             <tr><td><b>🗂️ Quadro</b></td><td>Os leads em andamento, em 4 colunas: Contato, Agendado, Compareceu e Fechado.</td></tr>
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
             <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Resumo e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
-            <tr><td><b>📣 Marketing</b></td><td>A fila de posts do Instagram: aprovar, pedir ajuste, descartar e republicar. Só aparece para quem tem a permissão.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
@@ -512,7 +512,7 @@ const BGL_CRM_AJUDA = {
       titulo: 'Aba 📣 Marketing',
       desde: '3.100',
       html: `
-        <p>A fila de posts do Instagram, a mesma da planilha <b>BGL · Fila de Posts</b>. Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel.</p>
+        <p>A subaba <b>📸 Fila de posts</b> da aba 📣 Marketing é a fila de posts do Instagram, a mesma da planilha <b>BGL · Fila de Posts</b>. A aba inteira só aparece para quem tem a permissão de marketing. Para liberar outra pessoa, fale com o Michel. A outra subaba é a <b>💰 Custos</b> (seção Marketing: custos).</p>
         <h4>Os blocos</h4>
         <ul>
           <li><b>🔧 Precisa de ação</b>: post bloqueado (falta algo, por exemplo a arte do Canva), com erro na publicação ou atrasado.</li>
@@ -625,6 +625,28 @@ const BGL_CRM_AJUDA = {
           <li>O cartão de cada conversão mostra os dois valores abaixo do percentual (por exemplo, "30 comparecimentos ÷ 33 agendamentos já passados").</li>
           <li>Os <b>planos fechados</b> do CRM podem ser um pouco mais que os da planilha: a planilha desconta o contrato de R$ 0, e o CRM não conhece o valor do contrato.</li>
           <li>A aba atualiza com o botão <b>↻ Atualizar</b> e sozinha a cada poucos minutos, como as outras.</li>
+        </ul>
+      `,
+    },
+    {
+      id: 'marketing-custos',
+      titulo: 'Marketing: custos',
+      desde: '3.102',
+      html: `
+        <p>A subaba <b>💰 Custos</b> da aba <b>📣 Marketing</b> mostra quanto os anúncios da Meta (Facebook e Instagram) custaram no mês e quanto custou cada resultado do funil. A aba só aparece para quem tem a permissão de marketing, a mesma da subaba <b>📸 Fila de posts</b> (seção Aba 📣 Marketing). Custos é a primeira a abrir. Para liberar outra pessoa, fale com o Michel.</p>
+        <h4>Custos</h4>
+        <ul>
+          <li>Use <b>◀</b> e <b>▶</b> para trocar o mês. O ▶ para no mês atual.</li>
+          <li>Cada cartão mostra o mês escolhido e o mês anterior: <b>Gasto na Meta</b>, <b>Custo por conversa iniciada</b>, <b>Custo por lead</b>, <b>Custo por PE agendada</b>, <b>Custo por PE paga</b> e <b>Custo por matrícula</b>.</li>
+          <li>Embaixo do valor aparece o número que divide o gasto (por exemplo, "4 leads captados"). Os números do funil são os mesmos da aba 📊 Resumo.</li>
+          <li><b>—</b> quer dizer que não há como calcular: o mês não tem gasto lido da Meta ou o número que divide é zero.</li>
+          <li>A tabela <b>Campanhas do mês</b> mostra cada campanha com o gasto, as conversas iniciadas, o custo por conversa, os cliques e as impressões, da que mais gastou para a que menos gastou.</li>
+        </ul>
+        <h4>Cuidado ao ler</h4>
+        <ul>
+          <li>O gasto divide <b>todos</b> os leads, PEs e matrículas do mês, de qualquer origem. O CRM ainda não sabe qual lead veio do anúncio.</li>
+          <li>Os dados da Meta são lidos uma vez por dia, de madrugada. A linha acima dos cartões diz quando foi a última leitura.</li>
+          <li>A Meta ainda ajusta as conversas dos últimos 7 dias. Os números da última semana podem mudar um pouco.</li>
         </ul>
       `,
     },
@@ -922,6 +944,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.102',
+      data: '2026-12-22',
+      mudancas: {
+        adicionado: [
+          'Aba 📣 Marketing: o gasto dos anúncios da Meta no mês, o custo por conversa, por lead, por PE agendada, por PE paga e por matrícula, com o mês anterior ao lado, e a tabela das campanhas do mês (#746).',
+        ],
+        alterado: [
+          'Aba 📣 Marketing: a fila de posts do Instagram virou a subaba 📸 Fila de posts, ao lado da nova 💰 Custos. A aba toda continua só para quem tem a permissão de marketing (#746).',
+        ],
+      },
+    },
     {
       versao: '3.101',
       data: '2026-12-22',

@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.101',
+  APP_VERSION: '3.102',
   APP_DATE: '2026-12-22',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -102,11 +102,11 @@ const BGL_CONST = {
       MES: 'mes',
       QUADRO: 'quadro',
       RESUMO: 'resumo',
+      MARKETING: 'marketing',
       FRIOS: 'frios',
       BUSCA: 'busca',
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
-      MARKETING: 'marketing',
       AJUDA: 'ajuda',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
