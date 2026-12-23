@@ -16,6 +16,10 @@
   else raiz.BGL_PRECO = modulo;
 })(typeof window !== 'undefined' ? window : this, function (C) {
   const UM_DIA = 86400000;
+  // % do desconto do primeiro dia (`isHoje`). É fixo, fora da config (issue própria), e é o
+  // PISO do % do PIX (`pctPixDe`, #650): o PIX abaixo dele faria o isHoje tirar a nota do PIX
+  // sem recalcular o PIX, que sairia mais caro que o cartão.
+  const PCT_IS_HOJE = 5;
   const PLANOS_PARCELADOS = [C.PLANO.ANUAL, C.PLANO.SEMESTRAL, C.PLANO.TRIMESTRAL];
 
   // ─── PriceFormatter ─────────────────────────────────────────────────────────
@@ -71,7 +75,7 @@
           }
         : isHoje
           ? {
-              pct: 5,
+              pct: PCT_IS_HOJE,
               motivo: 'Primeiro dia',
               exp: data.created + UM_DIA,
               tipo: C.DESCONTO.HOJE,
@@ -90,13 +94,14 @@
       return !!ad && ad.modo === C.MODO_DESCONTO.PRIMEIRA_PARCELA && appliesTo(ad, plano);
     }
     /**
-     * O desconto vence o PIX de 5% e dispensa o aviso dele? Em todas as parcelas,
-     * vale quando `pct >= 5`. No modo "1ª parcela" vale sempre: o PIX desse plano
-     * não ganha desconto extra (a equipe dá só se a família pedir).
+     * O desconto vence o desconto do PIX e dispensa o aviso dele? Em todas as parcelas,
+     * vale quando `pct >= pctPix` (o % do PIX da config, `pctPixDe`, issue #650). No modo
+     * "1ª parcela" vale sempre: o PIX desse plano não ganha desconto extra (a equipe dá só
+     * se a família pedir).
      */
-    function substituiPix(ad) {
+    function substituiPix(ad, pctPix) {
       if (!ad) return false;
-      return ad.modo === C.MODO_DESCONTO.PRIMEIRA_PARCELA || ad.pct >= 5;
+      return ad.modo === C.MODO_DESCONTO.PRIMEIRA_PARCELA || ad.pct >= pctPix;
     }
     return { resolve, appliesTo, isPrimeiraParcela, substituiPix };
   })();
@@ -144,8 +149,9 @@
       PriceFormatter.formatPE(base);
     return { n: parsed.n, base, primeira, total, preco, pctTotal: pct / parsed.n };
   }
-  function calcPixEfetivo(btn, ad, peValor) {
-    // Primeiro: o `pct > 5` abaixo leria os 50% da 1ª parcela como 50% do total.
+  /** `pctPix`: o % do PIX da config (`pctPixDe`, issue #650), nunca um número do código. */
+  function calcPixEfetivo(btn, ad, peValor, pctPix) {
+    // Primeiro: o `pct > pctPix` abaixo leria os 50% da 1ª parcela como 50% do total.
     if (DiscountStrategy.isPrimeiraParcela(ad, btn.plano) && btn.preco) {
       const pp = calcPrimeiraParcela(btn.preco, ad.pct, peValor);
       if (pp) {
@@ -160,7 +166,7 @@
     if (
       ad &&
       ad.tipo === C.DESCONTO.ESPECIAL &&
-      ad.pct > 5 &&
+      ad.pct > pctPix &&
       DiscountStrategy.appliesTo(ad, btn.plano)
     ) {
       const parsed = PriceFormatter.parseInstallments(btn.preco);
@@ -176,7 +182,7 @@
         return { valor: fmt, pct: ad.pct, especial: true };
       }
     }
-    return { valor: btn.pix, pct: 5, especial: false };
+    return { valor: btn.pix, pct: pctPix, especial: false };
   }
   function calcDeducaoPE(precoStr, peValor) {
     const parsed = PriceFormatter.parseInstallments(precoStr);
@@ -260,6 +266,11 @@
     if (precos.primeiraExp && precos.primeiraExp.valor !== undefined) {
       out.primeiraExp = Object.assign({}, out.primeiraExp, { valor: precos.primeiraExp.valor });
     }
+    // O % do PIX congelado no link (#650): o Total no PIX do snapshot foi calculado com ele.
+    // Link sem o campo usa o da config.
+    if (precos.pix && precos.pix.pct !== undefined) {
+      out.pix = Object.assign({}, out.pix, { pct: precos.pix.pct });
+    }
     return out;
   }
 
@@ -324,6 +335,9 @@
       if (!PLANOS_PARCELADOS.includes(plano)) return null;
       const t = textosDoPlano(planos, plano, freq);
       if (!t) return null;
+      // Sem o % do PIX na config o plano parcelado não tem preço (falha fechado, issue #650).
+      const pctPix = pctPixDe(planos);
+      if (pctPix === null) return null;
       const btn = { plano, preco: t.preco, pix: t.pix, porAula: t.porAula };
       const ad = DiscountStrategy.resolve(d, agora);
       const pePaga = d[C.PRIMEIRA_EXP] && planos.primeiraExp;
@@ -338,11 +352,11 @@
       let total;
       if (pp) {
         // 1ª parcela (#496): a PE já está na conta e o PIX é a soma das parcelas.
-        texto = ehPix ? calcPixEfetivo(btn, ad, peValor).valor : pp.preco;
+        texto = ehPix ? calcPixEfetivo(btn, ad, peValor, pctPix).valor : pp.preco;
         total = _centavos(pp.total);
       } else {
         if (ehPix) {
-          texto = calcPixEfetivo(btn, ad).valor;
+          texto = calcPixEfetivo(btn, ad, 0, pctPix).valor;
           if (pePaga) texto = calcPixComPE(texto, peValor);
           total = _centavos(PriceFormatter.parseBRL(texto.replace('R$', '')));
         } else {
@@ -365,8 +379,8 @@
         texto,
         total,
         desconto: DiscountStrategy.appliesTo(ad, plano) ? ad : null,
-        // % do desconto do PIX (5 padrão; o do especial quando > 5), só para o rótulo da UI
-        pctPix: calcPixEfetivo(btn, ad, peValor).pct,
+        // % do desconto do PIX (o da config; o do especial quando maior), só para o rótulo da UI
+        pctPix: calcPixEfetivo(btn, ad, peValor, pctPix).pct,
       };
     } catch (_e) {
       return null;
@@ -388,17 +402,30 @@
   }
 
   /**
-   * Total à vista no PIX que a configuração deveria ter para um plano: `parcelas × parcela − 5%`
-   * (issue #638). Só a aba ⚙️ Configuração usa, para AVISAR quem edita: o PIX gravado na
-   * config continua sendo o que a família vê. Conta em centavos (19,90 × 3 não vira 56,71).
-   * `null` para entrada que não é número positivo (parcelas inteiras).
+   * O % de desconto do PIX (issue #650): `planos.pix.pct` do `config/planos`, a ÚNICA fonte.
+   * Inteiro de `PCT_IS_HOJE` (5) a 99; qualquer outra coisa (ausente, texto, fração, abaixo do
+   * desconto do primeiro dia, 100) é `null`, e quem lê falha fechado. Nunca há um padrão no código.
+   * O piso existe porque o `isHoje` só recalcula o cartão: com o PIX menor que ele, a página
+   * tiraria a nota do PIX e mostraria um PIX mais caro que o cartão (revisão da #650).
    */
-  const PCT_PIX = 5;
-  function pixEsperado(parcelas, parcela) {
+  function pctPixDe(planos) {
+    const pct = planos && planos.pix ? planos.pix.pct : undefined;
+    return Number.isInteger(pct) && pct >= PCT_IS_HOJE && pct <= 99 ? pct : null;
+  }
+
+  /**
+   * Total à vista no PIX que a configuração deveria ter para um plano: `parcelas × parcela − pct%`
+   * (issue #638; `pctPix` da config desde a #650). Só a aba ⚙️ Configuração usa, para AVISAR quem
+   * edita: o PIX gravado na config continua sendo o que a família vê. Conta em centavos (19,90 × 3
+   * não vira 56,71). `null` para entrada que não é número positivo (parcelas inteiras) ou `pctPix`
+   * fora da regra do `pctPixDe`.
+   */
+  function pixEsperado(parcelas, parcela, pctPix) {
     const n = Number(parcelas);
     const p = Number(parcela);
     if (!Number.isInteger(n) || n <= 0 || !Number.isFinite(p) || p <= 0) return null;
-    return Math.round((Math.round(p * 100) * n * (100 - PCT_PIX)) / 100) / 100;
+    if (pctPixDe({ pix: { pct: pctPix } }) === null) return null;
+    return Math.round((Math.round(p * 100) * n * (100 - pctPix)) / 100) / 100;
   }
 
   /**
@@ -455,7 +482,8 @@
   return {
     linkExpirado,
     pixEsperado,
-    PCT_PIX,
+    pctPixDe,
+    PCT_IS_HOJE,
     ofereceAvulsa,
     PriceFormatter,
     DiscountStrategy,

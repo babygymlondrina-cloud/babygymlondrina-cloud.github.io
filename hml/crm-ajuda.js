@@ -480,8 +480,10 @@ const BGL_CRM_AJUDA = {
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
           <li>Clique em <b>💾 Salvar</b>. O servidor confere tudo. Se um valor estiver errado, o grupo dele abre, o erro aparece debaixo do campo e nada é gravado.</li>
         </ol>
+        <h4>Planos e preços: desconto do PIX</h4>
+        <p>O campo <b>Desconto do PIX</b> guarda o % de desconto à vista no PIX (um número inteiro de 5 a 99: o PIX não fica abaixo do desconto do primeiro dia). Ele vale sem deploy: muda o botão PIX, as notas do PIX e a mensagem do WhatsApp da página dos planos, e decide quando um desconto especial vence o PIX. Os links já enviados guardam o % da hora em que foram gerados. Sem ele, a página dos planos não abre e o Salvar recusa. Nos textos de Mensagens (<b>pixNote</b>, <b>pagPixComOff</b> e <b>pagNote</b>), escreva <b>[pct]</b> no lugar do número.</p>
         <h4>Planos e preços: conferência do PIX</h4>
-        <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − 5%. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor.</p>
+        <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − o % do Desconto do PIX. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor. Ao mudar o %, confira o Total no PIX de cada frequência.</p>
         <h4>Dados da unidade: recebedor, chave PIX e CNPJ</h4>
         <p>O <b>recebedor do PIX</b> é a razão social da empresa que recebe. A família o lê nas mensagens do PIX ("O pagamento será para …") e no aceite online do plano, ao lado do CNPJ. A <b>chave PIX</b> é para onde a família paga no modo chave PIX, e pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória. O <b>CNPJ</b> aparece no aceite online do plano. A chave e o CNPJ podem ter o mesmo valor, mas são campos separados, porque a chave pode ser outra. O (i) de cada campo explica os detalhes.</p>
         <h4>Mensagens: grupos, busca e prévia</h4>
@@ -944,6 +946,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.103',
+      data: '2026-12-23',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, Planos e preços: campo Desconto do PIX. O % do PIX (inteiro de 5 a 99) sai do código e vale, nos links gerados depois da mudança, para o botão PIX, as notas e a mensagem do WhatsApp da página dos planos, para a regra do desconto especial e para a conferência do Total no PIX (#650).',
+        ],
+        alterado: [
+          'Mensagens pixNote, pagPixComOff e pagNote: escreva [pct] no lugar do número. Texto com o número escrito é recusado no Salvar (#650).',
+        ],
+      },
+    },
     {
       versao: '3.102',
       data: '2026-12-22',

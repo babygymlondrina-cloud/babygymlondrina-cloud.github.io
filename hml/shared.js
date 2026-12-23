@@ -627,6 +627,9 @@ const ConfigNegocio = (function () {
   // O que CADA consumidor usa de fato — e só isso é exigido dele, para um item sem uso não derrubar uma
   // página (revisão da #563). `pix` é o servidor (o recebedor da mensagem do PIX), que o diagnóstico
   // também confere. Mensagens: as que já tiveram texto de reserva no código.
+  // `pctPix` (issue #650): exige `planos.pix.pct` pela regra do `BGL_PRECO.pctPixDe`. Os textos do PIX
+  // valem com ou sem `[pct]` aqui (o `msg()` não mexe em texto sem marcador); quem exige o marcador é
+  // só o Salvar do servidor (`config-validar.js:MENSAGENS_COM_PCT`), para o deploy não fechar a página.
   const REQUISITOS = {
     planos: {
       unidade: ['nome', 'whatsapp', 'address', 'instagram'],
@@ -634,8 +637,12 @@ const ConfigNegocio = (function () {
         'bannerTituloPrimeiraParcela',
         'freqNotePrimeiraParcela',
         'wppDiaPrimeiraParcela',
+        'pixNote',
+        'pagPixComOff',
+        'pagNote',
       ],
       planos: true,
+      pctPix: true,
     },
     proposta: {
       unidade: [],
@@ -701,6 +708,7 @@ const ConfigNegocio = (function () {
       }),
       mensagens: [].concat(REQUISITOS.planos.mensagens, REQUISITOS.proposta.mensagens),
       planos: true,
+      pctPix: true,
     };
     const e = estado || {};
     const falta = [];
@@ -720,6 +728,11 @@ const ConfigNegocio = (function () {
         );
       });
       if (!algumPlano) falta.push('planos');
+    }
+    // O % do PIX (#650): regra do módulo de preço, nunca uma cópia. Sem o módulo, falta (fecha).
+    if (req.pctPix) {
+      const preco = typeof BGL_PRECO !== 'undefined' ? BGL_PRECO : null;
+      if (!preco || preco.pctPixDe(e.planos) === null) falta.push('planos.pix.pct');
     }
     return falta;
   }

@@ -8,8 +8,8 @@
 // SEÇÃO NOVA (#564 a #567): acrescente UMA entrada em `SECOES` abaixo, com a lista de campos.
 // O renderizador não muda. Tipos de campo: texto, textoLongo, reais, numero, data, simNao,
 // escolha (`opcoes: [{valor, rotulo}]`, #750), grupo, lista e mapa. `numero` aceita `minimo` (padrão 0). Opções de apresentação (issue #638), todas opcionais:
-//  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai)` → `{ok, texto}` (só AVISO;
-//    quem recusa é o servidor);
+//  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai, doc)` → `{ok, texto}` (só
+//    AVISO; quem recusa é o servidor; `doc` é o documento inteiro em edição, issue #650);
 //  - `mapa`: `grupos` (cartões por prefixo da chave), `busca: true` e `previa: true` (texto do campo
 //    em foco pelo `msg()` do shared.js, com o exemplo `EXEMPLO_PREVIA`).
 // O menu agrupa as seções por `GRUPOS_NAV`; seção fora dele cai em "Outros".
@@ -56,16 +56,21 @@ const CrmConfigEditor = (function () {
 
   /**
    * Conferência do PIX de uma frequência (issue #638): o total no PIX bate com
-   * `parcelas × parcela − 5%`? A conta é do `BGL_PRECO.pixEsperado` (functions/preco-plano.js,
+   * `parcelas × parcela − pct%`? O % é o do campo "Desconto do PIX" do próprio formulário
+   * (`pix.pct`, issue #650), e a conta é do `BGL_PRECO.pixEsperado` (functions/preco-plano.js,
    * a fonte única de preço). Só aviso: a família vê o PIX gravado, e quem valida é o servidor.
    */
-  function conferirPix(item, plano) {
+  function conferirPix(item, plano, doc) {
     if (typeof BGL_PRECO === 'undefined' || !ehObjeto(item) || !ehObjeto(plano)) return null;
-    const esperado = BGL_PRECO.pixEsperado(plano.parcelas, item.preco);
-    if (esperado === null || typeof item.pix !== 'number') return null;
+    if (typeof item.pix !== 'number') return null;
+    const pct = BGL_PRECO.pctPixDe(doc);
+    if (pct === null) {
+      return { ok: false, texto: '⚠️ preencha o Desconto do PIX (%) para conferir' };
+    }
+    const esperado = BGL_PRECO.pixEsperado(plano.parcelas, item.preco, pct);
+    if (esperado === null) return null;
     const brl = BGL_PRECO.PriceFormatter.formatBRL;
-    const conta =
-      plano.parcelas + ' × R$ ' + brl(Number(item.preco)) + ' − ' + BGL_PRECO.PCT_PIX + '%';
+    const conta = plano.parcelas + ' × R$ ' + brl(Number(item.preco)) + ' − ' + pct + '%';
     return Math.abs(item.pix - esperado) < 0.005
       ? { ok: true, texto: '✓ confere com ' + conta }
       : { ok: false, texto: '⚠️ esperado R$ ' + brl(esperado) + ' (' + conta + ')' };
@@ -190,7 +195,7 @@ const CrmConfigEditor = (function () {
           caminho: 'pix',
           rotulo: 'Total no PIX',
           ajuda:
-            'O total à vista no PIX que a família vê. A regra é parcelas × parcela − 5%: a tela confere a conta, mas vale o valor gravado aqui.',
+            'O total à vista no PIX que a família vê. A regra é parcelas × parcela − o % do Desconto do PIX: a tela confere a conta, mas vale o valor gravado aqui.',
           tipo: 'reais',
         },
         {
@@ -242,6 +247,24 @@ const CrmConfigEditor = (function () {
         grupoPlano('anual', 'Plano anual'),
         grupoPlano('semestral', 'Plano semestral'),
         grupoPlano('trimestral', 'Plano trimestral'),
+        {
+          // O % do PIX (issue #650): a ÚNICA fonte do número. Os textos usam [pct].
+          caminho: 'pix',
+          rotulo: 'Desconto do PIX',
+          ajuda:
+            'O desconto de quem paga à vista no PIX. Vale sem deploy para os links gerados depois da mudança.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'pct',
+              rotulo:
+                'Desconto à vista no PIX (%, inteiro até 99, nunca abaixo do desconto do primeiro dia)',
+              ajuda:
+                'Aparece no botão PIX, nas notas e na mensagem do WhatsApp da página dos planos (nos textos, [pct]). Também decide quando um desconto especial vence o PIX.',
+              tipo: 'numero',
+            },
+          ],
+        },
         {
           caminho: 'avulsa',
           rotulo: 'Aula avulsa',
@@ -1254,7 +1277,11 @@ const CrmConfigEditor = (function () {
 
     function atualizarConferencias() {
       conferencias.forEach(({ el, campo, abs }) => {
-        const r = campo.conferir(lerCaminho(estado, abs), lerCaminho(estado, paiDe(paiDe(abs))));
+        const r = campo.conferir(
+          lerCaminho(estado, abs),
+          lerCaminho(estado, paiDe(paiDe(abs))),
+          estado,
+        );
         el.textContent = r ? r.texto : '';
         el.className = 'cfg-confere' + (r ? (r.ok ? ' ok' : ' aviso') : '');
         el.hidden = !r;
