@@ -11222,9 +11222,10 @@
       //     A regra é uniforme de propósito. Se um dia entrar indicador em que subir é
       //     ruim (churn), ele precisa de uma marca própria em `INDICADORES` — não
       //     generalize esta regra.
-      //  2. Conversão entre 0 e 100 (#614): o servidor divide números da mesma população, e a
-      //     tela nunca clampa nem recalcula. Os dois absolutos ficam ao lado. Lead → Agendamento e
-      //     Lead → Fechamento dividem pelos leads EM ABERTO no mês (#670), não pelos captados.
+      //  2. A tela nunca clampa nem recalcula a conversão: os dois absolutos ficam ao lado. Lead →
+      //     Agendamento e Lead → Fechamento dividem pelos leads captados no mês (#814) e podem passar
+      //     de 100% (a barra limita, o eixo do gráfico cresce). Agendamento → Comparecimento conta só
+      //     PE com compromisso (#813).
       //     O mês em andamento vem do servidor com `parcial: true`: a tela o marca "parcial" e
       //     NÃO mostra variação (seta nem cor) contra o mês fechado.
       //  3. `null` é "sem base de cálculo" e aparece como `—`, nunca `0%`.
@@ -11257,7 +11258,7 @@
             rotulo: 'Leads → Agendamentos',
             tipo: CONVERSAO,
             num: ['leadsAgendados', 'agendaram no mês'],
-            den: ['leadsEmAbertoAgendamento', 'leads em aberto'],
+            den: ['leadsCaptados', 'leads novos no mês'],
             anteriores: ['leadsAgendadosAntigos', 'de leads de meses anteriores'],
           },
           {
@@ -11265,7 +11266,7 @@
             rotulo: 'Agendamentos → Comparecimento',
             tipo: CONVERSAO,
             num: ['comparecimentosPassados', 'comparecimentos'],
-            den: ['agendadasPassadas', 'agendamentos'],
+            den: ['passadasComCompromisso', 'PEs com compromisso'],
           },
           {
             id: 'convComparecimentoFechamento',
@@ -11279,7 +11280,7 @@
             rotulo: 'Lead → Fechamento',
             tipo: CONVERSAO,
             num: ['leadsFechados', 'fecharam no mês'],
-            den: ['leadsEmAbertoFechamento', 'leads em aberto'],
+            den: ['leadsCaptados', 'leads novos no mês'],
             anteriores: ['fechadosDePeAnterior', 'de agendamentos de meses anteriores'],
           },
           {
@@ -11939,7 +11940,8 @@
               if (v !== null && v > maximo) maximo = v;
             }
           }
-          const escala = _escala(maximo, 100);
+          // O eixo para em 100%, a não ser que uma conversão de lead passe disso (#814): aí cresce.
+          const escala = _escala(maximo, maximo > 100 ? undefined : 100);
           const geo = _moldura(janela, escolhido, escala, '%');
           const yLim = (v) => geo.y(Math.max(0, Math.min(escala.topo, v)));
           let corpo = geo.svg;

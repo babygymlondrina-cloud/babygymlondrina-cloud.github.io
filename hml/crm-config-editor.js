@@ -556,14 +556,15 @@ const CrmConfigEditor = (function () {
             {
               caminho: 'convLeadAgendamento',
               rotulo: 'Leads → Agendamentos',
-              ajuda: 'Dos leads em aberto no mês, quantos agendaram a Primeira Experiência.',
+              ajuda:
+                'Famílias que agendaram a Primeira Experiência no mês ÷ leads novos do mês. Pode passar de 100%.',
               tipo: 'numero',
             },
             {
               caminho: 'convAgendamentoComparecimento',
               rotulo: 'Agendamentos → Comparecimento',
               ajuda:
-                'Das Primeiras Experiências agendadas no mês, em quantas a família compareceu.',
+                'Das Primeiras Experiências do mês já passadas com compromisso (paga, dispensada ou confirmada), em quantas a família compareceu.',
               tipo: 'numero',
             },
             {
@@ -575,7 +576,7 @@ const CrmConfigEditor = (function () {
             {
               caminho: 'convLeadFechamento',
               rotulo: 'Lead → Fechamento',
-              ajuda: 'Dos leads em aberto no mês, quantos fecharam um plano.',
+              ajuda: 'Famílias que fecharam um plano no mês ÷ leads novos do mês.',
               tipo: 'numero',
             },
             {

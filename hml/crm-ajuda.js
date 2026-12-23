@@ -583,7 +583,7 @@ const BGL_CRM_AJUDA = {
         <h4>Tendência do mês em andamento</h4>
         <p><small>(desde a versão 3.69)</small> No mês de hoje, os cartões mostram se o mês vai bem ou precisa de atenção. O funil muda com a época do ano. Por isso a comparação usa duas referências: o <b>mês anterior</b> e o <b>mesmo mês do ano passado</b>, sempre <b>até o mesmo dia</b>. Exemplo: no dia 14 de dezembro, a comparação é com 1 a 14 de novembro e com 1 a 14 de dezembro do ano passado.</p>
         <ul>
-          <li><b>Pelo funil</b> (conversões): quantos o funil espera nesta etapa, a partir do que já aconteceu na etapa anterior, com a taxa de cada referência até o mesmo dia. Exemplo: 120 leads em aberto × 4,3% = 5 agendamentos esperados. A linha mostra o real e o esperado de cada referência.</li>
+          <li><b>Pelo funil</b> (conversões): quantos o funil espera nesta etapa, a partir do que já aconteceu na etapa anterior, com a taxa de cada referência até o mesmo dia. Exemplo: 120 leads captados × 20% = 24 agendamentos esperados. A linha mostra o real e o esperado de cada referência.</li>
           <li><b>Até hoje</b> (volumes): o número do mês até hoje, ao lado do número de cada referência no mesmo dia.</li>
           <li><b>Previsão do mês</b> (leads, confirmados, comparecimentos e planos fechados): quanto o mês vai ter no fim, se continuar no mesmo ritmo, ao lado do total de cada referência. A previsão só aparece a partir do dia do mês configurado na aba ⚙️.</li>
           <li><b>▲ verde</b> = acima da referência. <b>=</b> = igual. <b>▼ vermelha</b> = abaixo: é a etapa que precisa de atenção.</li>
@@ -609,9 +609,9 @@ const BGL_CRM_AJUDA = {
           <li><b>Cada volume conta no mês em que a ação ocorreu</b> <small>(desde a versão 3.64)</small>. Leads captados: no mês da captação. PEs agendadas e comparecimentos: no mês da PE. Agendamentos confirmados (D-1): no mês em que a família confirmou <small>(desde a versão 3.89)</small>; agendamento antigo sem essa data conta no mês da véspera da PE. Planos fechados: no mês em que o plano fechou, mesmo que a PE seja de um mês anterior. Por isso o volume pode ser diferente do número de fechados no cartão Comparecimento → Fechamento: esse cartão olha só as famílias que vieram à PE do mês.</li>
           <li><b>Conversões</b>: Leads → Agendamentos, Agendamentos → Comparecimento, Comparecimento → Fechamento, Lead → Fechamento e Agendamento → PE paga.</li>
           <li><b>Agendamento → PE paga</b> <small>(desde a versão 3.59)</small>: dos agendamentos do mês, quantos têm a Primeira Experiência paga. A PE dispensada fica fora da conta. A meta fica na aba ⚙️ Configuração, como as outras, e a conversão aparece também no quadro do dia.</li>
-          <li><b>Leads → Agendamentos e Lead → Fechamento olham os leads em aberto no mês</b> <small>(desde a versão 3.59)</small>. A base são os leads captados no mês, mais os leads dos últimos 90 dias que ainda não tinham agendado (ou fechado) no dia 1. O lead de um mês anterior conta no mês em que agenda ou fecha. Exemplo: o lead de novembro que agenda em dezembro conta em dezembro. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, o lead conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números: quantos agendaram (ou fecharam) no mês e quantos leads estavam em aberto. Embaixo aparece quantos vêm de meses anteriores: em Leads → Agendamentos, os agendamentos de leads de um mês anterior; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
-          <li>Agendamentos → Comparecimento olha os agendamentos do mês com data já passada, inclusive a falta que foi remarcada. Por isso toda conversão fica entre 0% e 100%.</li>
-          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Nos volumes, agendamento reagendado ou cancelado não conta. Exceção: na conversão Agendamentos → Comparecimento, a falta remarcada conta como agendamento já passado.</li>
+          <li><b>Leads → Agendamentos e Lead → Fechamento dividem pelos leads novos do mês</b>, como a planilha do funil. A conta é: famílias que agendaram (ou fecharam) no mês ÷ leads captados no mês. Entram as famílias de qualquer mês de captação: o lead de novembro que agenda em dezembro conta em dezembro. Por isso, num mês com muito agendamento de lead antigo, a conversão pode passar de 100%. O mês do agendamento é o mês da Primeira Experiência. Se a família reagenda para outro mês, ela conta nos dois meses: um mês fechado nunca muda. O fechamento conta uma vez só, no mês em que aconteceu. Ao lado do percentual aparecem os dois números da conta. Embaixo aparece quantos vêm de antes: em Leads → Agendamentos, as famílias que não são lead novo do mês; em Lead → Fechamento, os fechamentos de agendamentos de um mês anterior.</li>
+          <li><b>Agendamentos → Comparecimento conta só a PE com compromisso</b>: a data já passou e a família veio, pagou a PE, teve a PE dispensada ou confirmou. A família que agendou e sumiu sem pagar nem confirmar fica fora desta conta, porque ela já aparece em Agendamento → PE paga. A falta remarcada entra com a mesma regra. A família que pagou, faltou e foi reagendada também conta, no mês da falta. Essa conversão fica sempre entre 0% e 100%.</li>
+          <li>Cada agendamento conta uma vez: uma mãe com dois bebês agendados no mês conta 2 Primeiras Experiências. Nos volumes, agendamento reagendado ou cancelado não conta. Exceção: na conversão Agendamentos → Comparecimento, a falta remarcada com compromisso conta como PE já passada.</li>
         </ul>
         <h4>Quadro do dia</h4>
         <p><small>(desde a versão 3.59)</small> No primeiro login do dia, o CRM abre um quadro com as conversões do mês atual. Cada linha mostra o número atual, a média dos 6 meses e a meta.</p>
@@ -946,6 +946,16 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.105',
+      data: '2026-12-23',
+      mudancas: {
+        alterado: [
+          'Aba 📊 Resumo: Agendamentos → Comparecimento conta só a Primeira Experiência com compromisso (paga, dispensada ou confirmada). Quem agenda e some antes de pagar ou confirmar já aparece em Agendamento → PE paga (#813).',
+          'Aba 📊 Resumo: Leads → Agendamentos e Lead → Fechamento dividem pelos leads novos do mês, como a planilha do funil. A conversão pode passar de 100% num mês com muito agendamento de lead antigo. Reveja as metas dessas duas conversões na aba ⚙️ (#814).',
+        ],
+      },
+    },
     {
       versao: '3.104',
       data: '2026-12-23',
