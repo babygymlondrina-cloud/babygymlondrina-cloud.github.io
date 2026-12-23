@@ -947,6 +947,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.104',
+      data: '2026-12-23',
+      mudancas: {
+        alterado: [
+          'A subaba 📸 Fila de posts da aba 📣 Marketing passa a aparecer em produção para quem tem a permissão. Aprovar um post grava a planilha da fila, e o Make o publica no Instagram (#748).',
+        ],
+      },
+    },
+    {
       versao: '3.103',
       data: '2026-12-23',
       mudancas: {
