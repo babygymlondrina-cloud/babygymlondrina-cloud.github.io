@@ -1251,7 +1251,67 @@
         background: var(--tint-pink);
         color: var(--pink-hot);
       }
+      /* Aba 📣 Marketing (#746): nome de campanha da Meta costuma ser longo e quebra linha. */
+      #marketing-campanhas td[data-rotulo='Nome'] {
+        white-space: normal;
+        overflow-wrap: anywhere;
+      }
       /* ─── ABA RESUMO (issue #253) ─── */
+      /* (i) dos indicadores do Resumo e do Marketing (issue #818): o mesmo desenho do (i) da aba ⚙️
+         (#805). Hover e foco mostram; o clique abre e fecha (toque). A caixa se ancora no título do cartão. */
+      .indicador-titulo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+        margin-bottom: 0.5rem;
+      }
+      .indicador-titulo h3 {
+        margin-bottom: 0;
+      }
+      .indicador-info {
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        border: 1.5px solid var(--purple);
+        border-radius: 50%;
+        background: var(--white);
+        color: var(--purple);
+        font:
+          italic 800 0.72rem/1 Georgia,
+          serif;
+        cursor: help;
+        flex: none;
+      }
+      .indicador-info:focus-visible,
+      .indicador-info[aria-expanded='true'] {
+        background: var(--purple);
+        color: var(--white);
+      }
+      .indicador-info-texto {
+        display: none;
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 0.4rem);
+        left: 0;
+        width: max-content;
+        max-width: min(22rem, calc(100vw - 3rem));
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--radius-sm);
+        background: var(--purple-deep);
+        color: var(--white);
+        box-shadow: var(--shadow);
+        font:
+          500 0.82rem/1.4 'Outfit',
+          sans-serif;
+        text-align: left;
+        white-space: normal;
+      }
+      .indicador-info:hover + .indicador-info-texto,
+      .indicador-info:focus-visible + .indicador-info-texto,
+      .indicador-info[aria-expanded='true'] + .indicador-info-texto {
+        display: block;
+      }
       .resumo-legenda {
         font-size: 0.78rem;
         color: var(--text-light);
@@ -1389,6 +1449,62 @@
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.5rem 0.8rem;
+      }
+      .resumo-mini {
+        display: block;
+        width: 100%;
+        height: 2.4rem;
+        margin-top: 0.5rem;
+        padding: 0;
+        border: 0;
+        border-radius: var(--radius-sm);
+        background: none;
+        cursor: pointer;
+        color: var(--cor);
+      }
+      .resumo-mini:focus-visible {
+        outline: 2px solid var(--purple);
+        outline-offset: 2px;
+      }
+      .resumo-mini svg {
+        display: block;
+        width: 100%;
+        height: 100%;
+        overflow: visible;
+      }
+      .resumo-mini-linha {
+        fill: none;
+        stroke: var(--cor);
+        stroke-width: 2;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .resumo-mini-meta {
+        stroke: var(--text-light);
+        stroke-width: 1;
+        stroke-dasharray: 4 3;
+        vector-effect: non-scaling-stroke;
+      }
+      .resumo-mini-ponto,
+      .resumo-mini-miolo {
+        fill: none;
+        stroke-linecap: round;
+        vector-effect: non-scaling-stroke;
+      }
+      .resumo-mini-ponto {
+        stroke: var(--cor);
+        stroke-width: 5;
+      }
+      .resumo-mini-ponto-ultimo {
+        stroke-width: 9;
+      }
+      .resumo-mini-miolo {
+        stroke: var(--surface);
+        stroke-width: 2.5;
+      }
+      .resumo-mini-miolo-ultimo {
+        stroke-width: 5;
       }
       .resumo-rotulo {
         display: block;
@@ -2331,6 +2447,30 @@
         flex-direction: column;
         gap: 0.5rem;
       }
+      .previa-matricula {
+        display: flex;
+        flex-direction: column;
+        gap: 0.3rem;
+        font-size: 0.85rem;
+      }
+      .previa-matricula label {
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
+      .previa-matricula select,
+      .previa-matricula input {
+        border: 1.5px solid var(--line);
+        border-radius: var(--radius-sm);
+        padding: 0.45rem 0.6rem;
+        font: inherit;
+        background: var(--surface);
+        color: var(--text);
+      }
+      .previa-matricula-motivo {
+        font-size: 0.78rem;
+        color: var(--text-light);
+        margin: 0;
+      }
       .previa-texto {
         width: 100%;
         min-height: 14rem;
@@ -2926,7 +3066,91 @@
         font-weight: 700;
         color: var(--text);
       }
-      #config-aba .cfg-mapa .cfg-rotulo {
+      /* O (i) da explicação do campo (issue #805): hover e foco mostram; o clique abre e fecha (toque). */
+      /* A caixa do texto se ancora na linha do título (não no (i)): no celular, o (i) de um título longo fica
+         na borda direita, e ancorado nele o texto sairia da tela. */
+      #config-aba .cfg-rotulo-linha,
+      #config-aba .cfg-cabeca-titulo {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.35rem;
+      }
+      #config-aba .cfg-cabeca-titulo {
+        display: inline-flex;
+      }
+      #config-aba .cfg-tabela-cabeca > span {
+        position: relative;
+        display: flex;
+        align-items: center;
+        gap: 0.3rem;
+      }
+      #config-aba .cfg-info-caixa {
+        display: inline-flex;
+        vertical-align: middle;
+      }
+      #config-aba .cfg-info {
+        width: 1.15rem;
+        height: 1.15rem;
+        padding: 0;
+        border: 1.5px solid var(--purple);
+        border-radius: 50%;
+        background: var(--white);
+        color: var(--purple);
+        font:
+          italic 800 0.72rem/1 Georgia,
+          serif;
+        cursor: help;
+        flex: none;
+      }
+      #config-aba .cfg-info:focus-visible,
+      #config-aba .cfg-info[aria-expanded='true'] {
+        background: var(--purple);
+        color: var(--white);
+      }
+      #config-aba .cfg-info-texto {
+        display: none;
+        position: absolute;
+        z-index: 30;
+        top: calc(100% + 0.4rem);
+        left: 0;
+        width: max-content;
+        max-width: min(22rem, calc(100vw - 3rem));
+        padding: 0.6rem 0.75rem;
+        border-radius: var(--radius-sm);
+        background: var(--purple-deep);
+        color: var(--white);
+        box-shadow: var(--shadow);
+        font:
+          500 0.82rem/1.4 'Outfit',
+          sans-serif;
+        white-space: normal;
+        text-align: left;
+        /* O texto aberto não segura o clique: o toque passa ao campo de baixo (e fecha o texto). */
+        pointer-events: none;
+      }
+      #config-aba .cfg-info:focus-visible + .cfg-info-texto,
+      #config-aba .cfg-info[aria-expanded='true'] + .cfg-info-texto {
+        display: block;
+      }
+      /* O hover só onde há mouse: no toque, o :hover gruda no botão e o segundo toque não fecharia. */
+      @media (hover: hover) {
+        #config-aba .cfg-info:hover {
+          background: var(--purple);
+          color: var(--white);
+        }
+        #config-aba .cfg-info:hover + .cfg-info-texto {
+          display: block;
+        }
+      }
+      @media (prefers-reduced-motion: no-preference) {
+        #config-aba .cfg-info {
+          transition:
+            background 0.15s,
+            color 0.15s;
+        }
+      }
+      #config-aba .cfg-mapa:not(.cfg-mapa-itens) .cfg-rotulo {
         font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
         font-size: 0.78rem;
         font-weight: 500;
@@ -3008,9 +3232,10 @@
       #config-aba .cfg-erro:empty {
         display: none;
       }
-      /* Plano, grupo e lista: cartões brancos. Dentro de um cartão, o subgrupo é uma faixa lilás. */
+      /* Plano, grupo, lista e mapa: cartões brancos. Dentro de um cartão, o subgrupo é uma faixa lilás. */
       #config-aba .cfg-form > .cfg-grupo,
       #config-aba .cfg-form > .cfg-lista,
+      #config-aba .cfg-form > .cfg-mapa-itens,
       #config-aba .cfg-cartao {
         display: flex;
         flex-direction: column;
@@ -3040,7 +3265,8 @@
         gap: 0.5rem;
       }
       #config-aba .cfg-form > .cfg-grupo > .cfg-grupo-cabeca strong,
-      #config-aba .cfg-form > .cfg-lista > .cfg-grupo-cabeca strong {
+      #config-aba .cfg-form > .cfg-lista > .cfg-grupo-cabeca strong,
+      #config-aba .cfg-form > .cfg-mapa-itens > .cfg-grupo-cabeca strong {
         font-size: 1.25rem;
       }
       #config-aba .cfg-grupo-cabeca strong {
@@ -3071,6 +3297,16 @@
         display: flex;
         flex-direction: column;
         gap: 0.85rem;
+      }
+      /* Item de mapa (#824): a mesma caixa do item de lista. */
+      #config-aba .cfg-mapa-itens > .cfg-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        padding: 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--white);
       }
       #config-aba .cfg-linha {
         display: flex;
@@ -3109,6 +3345,14 @@
         padding: 0;
         border: 0;
         background: none;
+      }
+      /* Na tabela do computador o (i) fica na cabeça da coluna, nunca em cada linha (#805). A linha do
+         rótulo (invisível aqui) sai do fluxo, para o gap do campo não descer a célula. */
+      #config-aba .cfg-linha-tabela .cfg-info-caixa {
+        display: none;
+      }
+      #config-aba .cfg-linha-tabela .cfg-rotulo-linha {
+        display: contents;
       }
       #config-aba .cfg-linha-tabela .cfg-rotulo {
         position: absolute;
@@ -3341,6 +3585,10 @@
         gap: 0.5rem;
         align-items: center;
       }
+      #config-aba .cfg-adicionar-chave .cfg-btn {
+        flex: none;
+        white-space: nowrap;
+      }
       #config-aba .cfg-historico {
         margin-top: 1.6rem;
         padding: 1.1rem 1.35rem;
@@ -3404,11 +3652,18 @@
           border-radius: var(--radius-sm);
           background: var(--white);
         }
+        #config-aba .cfg-linha-tabela .cfg-info-caixa {
+          display: inline-flex;
+        }
+        #config-aba .cfg-linha-tabela .cfg-rotulo-linha {
+          display: flex;
+        }
         #config-aba .cfg-linha-tabela .cfg-rotulo {
           position: static;
           width: auto;
           height: auto;
           clip: auto;
+          white-space: normal;
         }
         #config-aba .cfg-linha-tabela > .cfg-btn {
           grid-column: 1 / -1;
@@ -4815,6 +5070,23 @@
         </div>
         <div class="modal-body previa-corpo">
           <p class="presenca-pergunta" id="previa-nota"></p>
+          <!-- Plano fechado (issue #818): só no Fechou. Sem opção marcada; sem a escolha, nada se marca. -->
+          <div class="previa-matricula" id="previa-matricula" style="display: none">
+            <label for="previa-plano">Plano fechado</label>
+            <select id="previa-plano"></select>
+            <label for="previa-outro-valor" id="previa-outro-rotulo" style="display: none">
+              Valor total do contrato (R$)
+            </label>
+            <input
+              id="previa-outro-valor"
+              type="text"
+              inputmode="decimal"
+              autocomplete="off"
+              placeholder="Ex.: 2.400,00"
+              style="display: none"
+            />
+            <p class="previa-matricula-motivo" id="previa-matricula-motivo"></p>
+          </div>
           <textarea
             id="previa-texto"
             class="previa-texto"
@@ -5011,6 +5283,82 @@
             </button>
             <button type="button" class="btn-presenca-cancelar" id="un-voltar" data-un="voltar">
               ← Escolher outra
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div id="mover-bebe-modal" class="modal-backdrop" style="display: none">
+      <div
+        class="modal-card presenca-card"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="mb-titulo"
+      >
+        <div class="modal-header">
+          <h2 id="mb-titulo">Mover para outra família</h2>
+          <button class="modal-close" data-mb="cancelar" aria-label="Fechar">×</button>
+        </div>
+        <div class="modal-body pe-corpo">
+          <div id="mb-form">
+            <p class="presenca-pergunta">
+              Mover
+              <strong id="mb-bebe"></strong>
+              e TODOS os agendamentos dele para a família que tem este telefone. O que é dele
+              (presença, Fechou, pagamento da PE, mensagens e propostas) vai junto. A conversa do
+              WhatsApp desta mãe não vai, e o Travado dela fica com ela.
+            </p>
+            <label class="pe-rotulo" for="mb-telefone">Telefone da outra família</label>
+            <input id="mb-telefone" class="pe-input" type="tel" maxlength="20" autocomplete="off" />
+            <div class="aviso aviso-erro" id="mb-erro" role="alert" style="display: none"></div>
+            <button type="button" class="btn-presenca" id="mb-continuar" data-mb="continuar">
+              Continuar
+            </button>
+            <button type="button" class="btn-presenca-cancelar" data-mb="cancelar">Cancelar</button>
+          </div>
+          <div id="mb-mesma" style="display: none">
+            <p class="presenca-pergunta">
+              Este telefone já é de uma família cadastrada. É esta família?
+            </p>
+            <div class="ag-resumo" id="mb-mesma-texto"></div>
+            <button type="button" class="btn-presenca" id="mb-mesma-sim" data-mb="mesma-sim">
+              Sim, mover o bebê para esta família
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="mb-mesma-nao"
+              data-mb="mesma-nao"
+            >
+              Não, digitar outro telefone
+            </button>
+          </div>
+          <div id="mb-novo" style="display: none">
+            <p class="presenca-pergunta">
+              Não há família com este telefone. Preencha os dados da nova família.
+            </p>
+            <label class="pe-rotulo" for="mb-nome">Nome do responsável</label>
+            <input id="mb-nome" class="pe-input" type="text" maxlength="120" autocomplete="off" />
+            <label class="pe-rotulo" for="mb-email">E-mail do responsável</label>
+            <input id="mb-email" class="pe-input" type="email" maxlength="120" autocomplete="off" />
+            <label class="pe-rotulo" for="mb-como">Como chegou até nós</label>
+            <input id="mb-como" class="pe-input" type="text" maxlength="120" autocomplete="off" />
+            <div
+              class="aviso aviso-erro"
+              id="mb-erro-novo"
+              role="alert"
+              style="display: none"
+            ></div>
+            <button type="button" class="btn-presenca" id="mb-criar" data-mb="criar">
+              Mover para a nova família
+            </button>
+            <button
+              type="button"
+              class="btn-presenca-cancelar"
+              id="mb-novo-voltar"
+              data-mb="novo-voltar"
+            >
+              Voltar e digitar outro telefone
             </button>
           </div>
         </div>
@@ -5337,6 +5685,7 @@
           [ABA.MES]: null,
           [ABA.QUADRO]: null,
           [ABA.RESUMO]: null,
+          [ABA.MARKETING]: null,
           [ABA.FRIOS]: null,
         };
         // Mês navegado na aba Mês (`YYYY-MM`); `null` = ainda não visitada,
@@ -5345,6 +5694,10 @@
         // Mês escolhido na aba Resumo (`YYYY-MM`, #692), independente do da aba Mês; `null` = o
         // mês corrente (acompanha a virada do mês com a tela aberta).
         let _resumoMes = null;
+        // Mês escolhido na aba 📣 Marketing (#746), com estado próprio como o do Resumo; `null` = o corrente.
+        let _marketingMes = null;
+        // Subaba da 📣 Marketing (#746 + #550): 'custos' (com a permissão de marketing) ou 'fila' (também com a flag).
+        let _marketingVista = 'custos';
         // Subaba do Resumo (#699): 'dados' (os cartões) ou 'grafico'. Não refaz a chamada.
         let _resumoVista = 'dados';
         // Gráfico do Resumo (#699): conversões DESLIGADAS nos chips (vazio = todas ligadas) e o
@@ -5397,21 +5750,31 @@
         // dizer que sim: a tela só esconde o botão, quem recusa de verdade é o servidor.
         let _podeDesfazer = false;
         let _podeUnir = false;
+        let _podeOutraFamilia = false; // selo "De outra família" (issue #491)
+        let _podeMoverBebe = false; // mover o bebê para outra família (issue #491)
         let _podeConfigurar = false; // aba ⚙️ Configuração (issue #547)
-        let _podeMarketing = false; // aba 📣 Marketing (issue #550)
+        let _podeMarketing = false; // subaba 📸 Fila de posts (issue #550)
+        let _podeCustos = false; // aba 📣 Marketing, subaba 💰 Custos (issue #746)
 
         return {
           permissoes: {
             podeDesfazer: () => _podeDesfazer,
             podeUnir: () => _podeUnir,
+            podeOutraFamilia: () => _podeOutraFamilia,
+            podeMoverBebe: () => _podeMoverBebe,
             podeConfigurar: () => _podeConfigurar,
-            // A aba 📣 Marketing exige também a flag de UI (`FLAG_MARKETING`).
+            // A subaba 📸 Fila de posts exige também a flag de UI (`FLAG_MARKETING`).
             podeMarketing: () => _podeMarketing && flagLiberada(BGL_CONST.CRM.FLAG_MARKETING),
+            // A aba 📣 Marketing (💰 Custos): a mesma lista `marketing.emails`, sem a flag da fila.
+            podeCustos: () => _podeCustos,
             definir: (p) => {
               _podeDesfazer = !!(p && p.desfazer === true);
               _podeUnir = !!(p && p.unir === true);
+              _podeOutraFamilia = !!(p && p.outraFamilia === true);
+              _podeMoverBebe = !!(p && p.moverBebe === true);
               _podeConfigurar = !!(p && p.configurar === true);
               _podeMarketing = !!(p && p.marketing === true);
+              _podeCustos = !!(p && p.marketingCustos === true);
             },
           },
           ui: {
@@ -5439,6 +5802,14 @@
             setMesReferencia: (v) => {
               _mesReferencia = v;
             },
+            getMarketingVista: () => _marketingVista,
+            setMarketingVista: (v) => {
+              _marketingVista = v;
+            },
+            getMarketingMes: () => _marketingMes,
+            setMarketingMes: (v) => {
+              _marketingMes = v;
+            },
             getResumoMes: () => _resumoMes,
             setResumoMes: (v) => {
               _resumoMes = v;
@@ -5451,6 +5822,11 @@
             toggleResumoSerie: (id) => {
               if (_resumoSeriesOcultas.has(id)) _resumoSeriesOcultas.delete(id);
               else _resumoSeriesOcultas.add(id);
+            },
+            // #731: o clique no minigráfico de uma conversão liga só ela (as outras ficam desligadas).
+            mostrarSoResumoSerie: (id, todos) => {
+              _resumoSeriesOcultas.clear();
+              for (const outro of todos) if (outro !== id) _resumoSeriesOcultas.add(outro);
             },
             getResumoPeriodoGrafico: () => _resumoPeriodoGrafico,
             setResumoPeriodoGrafico: (p) => {
@@ -5568,6 +5944,65 @@
         getToken: () => AuthController.getIdToken(),
         tag: '[CRM]',
       });
+
+      // ─── TurmasConfig ────────────────────────────────────────────────────
+      // Issue #564: as turmas (id, rótulo e faixa de idade em meses) vêm do `config/turmas`, pela API
+      // (`GET /turmas`), UMA vez por sessão. Nenhuma lista de turmas mora no código. Quem consome (➕ Agendar,
+      // 📅 Reagendar, o link e o formulário da proposta, os rótulos das listas) lê `lista()`: `null` = ainda não
+      // veio ou falhou (a tela avisa, e o Agendar bloqueia o "Revisar"). Sem estado em `window`.
+      const TurmasConfig = (function () {
+        let _lista = null;
+        let _pedido = null;
+
+        /** Só o que a tela usa de cada turma; item sem `id` é descartado. */
+        function _normalizar(turmas) {
+          if (!Array.isArray(turmas)) return null;
+          const lista = turmas
+            .filter((t) => t && typeof t.id === 'string' && t.id)
+            .map((t) => ({
+              id: t.id,
+              label: typeof t.label === 'string' && t.label ? t.label : t.id,
+              faixaMeses:
+                t.faixaMeses &&
+                Number.isInteger(t.faixaMeses.de) &&
+                Number.isInteger(t.faixaMeses.ate)
+                  ? { de: t.faixaMeses.de, ate: t.faixaMeses.ate }
+                  : null,
+            }));
+          return lista.length ? lista : null;
+        }
+
+        /** As turmas carregadas, ou `null`. */
+        function lista() {
+          return _lista;
+        }
+
+        /** Carrega uma vez (as chamadas seguintes reusam o pedido); falha volta `null` e deixa tentar de novo. */
+        function carregar() {
+          if (_pedido) return _pedido;
+          _pedido = ApiClient.get('/turmas')
+            .then((r) => {
+              _lista = _normalizar(r && r.turmas);
+              if (!_lista) _pedido = null;
+              return _lista;
+            })
+            .catch((e) => {
+              _lista = null;
+              _pedido = null;
+              if (!e.sessaoExpirada) console.warn('[CRM] turmas:', e.message || e);
+              return null;
+            });
+          return _pedido;
+        }
+
+        /** Novo login: zera a lista do anterior. */
+        function limpar() {
+          _lista = null;
+          _pedido = null;
+        }
+
+        return { lista, carregar, limpar };
+      })();
 
       // ─── AcoesController ─────────────────────────────────────────────────
       // Fase 3, T6. Clique → PATCH pelo ApiClient → atualização otimista da UI
@@ -6142,7 +6577,25 @@
               { bebe: item.bebe || '', agendamentoId: item.agendamentoId || '' },
             );
             // Sem transição (já estava fechado) nada sairia: só marca.
-            if (previa.vaiSair) {
+            if (previa.vaiSair && previa.semTexto) {
+              // O texto da boas-vindas não está configurado (`config/familia`, #795): nada sairia. A
+              // prévia não impede o Fechou; a equipe só confirma que marca sem mensagem.
+              const aviso =
+                'A mensagem de boas-vindas não está configurada (aba ⚙️ Configuração, Mensagens às famílias).';
+              dados = { semMensagem: true };
+              if (previa.matricula) {
+                // O plano fechado (#818) continua obrigatório: sem ele a receita do mês fica incompleta.
+                const r = await PreviaDialog.abrir({
+                  titulo: 'Fechou — ' + ou(item.bebe, 'bebê sem nome'),
+                  nota: aviso + ' Marcar o Fechou agora não manda nada à família.',
+                  semTexto: true,
+                  rotuloEnviar: '✅ Marcar fechou, sem mensagem',
+                  matricula: previa.matricula,
+                });
+                if (r.acao === 'cancelar') return;
+                dados.matricula = r.matricula;
+              } else if (!window.confirm(aviso + '\n\nMarcar o Fechou sem mensagem?')) return;
+            } else if (previa.vaiSair) {
               const ligado = previa.envioLigado;
               const hrefWeb = (texto) => _linkWhatsAppWeb(item.telefone, texto);
               // Fechou desfeito e marcado de novo (#398): a família já recebeu estas boas-vindas. O
@@ -6164,6 +6617,8 @@
                 rotuloEnviar: ligado ? '✅ Marcar e enviar' : '✅ Marcar fechou',
                 rotuloSecundario: ligado ? '☑️ Só marcar, sem mensagem' : null,
                 hrefWeb: ligado ? null : hrefWeb,
+                // Plano fechado (issue #818): o servidor manda as opções; o valor ele calcula no PATCH.
+                matricula: previa.matricula || null,
               });
               if (r.acao === 'cancelar') return;
               if (r.acao === 'enviar' && ligado) {
@@ -6172,6 +6627,7 @@
               } else {
                 dados = { semMensagem: true };
               }
+              if (r.matricula) dados.matricula = r.matricula;
             }
           } catch (e) {
             if (e.sessaoExpirada) {
@@ -6378,8 +6834,54 @@
           if (CrmState.lead.getDoc() === doc) UIRenderer.renderLead();
         }
 
+        /**
+         * 🏷️ Marca ou tira o selo "De outra família" (issue #491). Sem otimismo: o selo muda a comissão, então a
+         * tela só o mostra depois que o servidor confirmar. Idempotente no servidor.
+         */
+        async function alternarSelo(botao) {
+          const doc = CrmState.lead.getDoc();
+          const agendamentoId = botao.dataset.agendamento;
+          if (!doc || !agendamentoId) return;
+          const ag = ((doc.lead && doc.lead.agendamentos) || []).find(
+            (a) => a.agendamentoId === agendamentoId,
+          );
+          if (!ag) return;
+          const marcar = botao.dataset.selo === 'marcar';
+          const chave = 'selo:' + agendamentoId;
+          if (_pendentes.has(chave)) return;
+          _pendentes.add(chave);
+          botao.disabled = true;
+          try {
+            const resposta = await ApiClient.patch('/leads/' + encodeURIComponent(doc.id), {
+              evento: marcar ? EVENTO.OUTRA_FAMILIA : EVENTO.OUTRA_FAMILIA_DESFEITO,
+              agendamentoId,
+            });
+            if (marcar) ag.outraFamilia = true;
+            else {
+              delete ag.outraFamilia;
+              delete ag.outraFamiliaEm;
+            }
+            CrmState.lead.setAviso(_avisoDosEfeitos(resposta));
+          } catch (e) {
+            if (e.sessaoExpirada) {
+              CrmState.lead.limpar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            CrmState.lead.setAviso(_mensagemErro(e));
+            if (!e.amigavel) console.error('[CRM]', e);
+          } finally {
+            _pendentes.delete(chave);
+          }
+          if (CrmState.lead.getDoc() === doc) UIRenderer.renderLead();
+        }
+
         /** Delegado a partir de `[data-pospe]` no modal — ver `CrmController.iniciar`. */
         function aoClicarNoLead(botao) {
+          if (botao.dataset.selo) {
+            alternarSelo(botao);
+            return;
+          }
           if (botao.dataset.acao) {
             aoClicar(botao);
             return;
@@ -6447,6 +6949,7 @@
           recarregarDetalhe,
           aoClicar,
           aoClicarNoLead,
+          alternarSelo,
           digitarPosPE,
           marcarCompareceu,
           marcarFechou,
@@ -6545,6 +7048,45 @@
         return { abrir, iniciar };
       })();
 
+      // ─── RegrasCrm ───────────────────────────────────────────────────────
+      // Issue #566: o teto da PE e o tamanho do motivo da PE paga ou dispensada vêm do
+      // `config/regrasCrm` pela API (`GET /regras`), nunca de uma cópia no código. Sem a
+      // resposta, a tela falha fechado: o motivo nunca fica completo e o valor nunca vale.
+      // Quem recusa de verdade é o servidor.
+      const RegrasCrm = (function () {
+        let _regras = null;
+        let _geracao = 0;
+        const _pe = () => (_regras && _regras.pe) || null;
+        /** Lê as regras do login atual. Falha = sem regras (fechado), em silêncio. */
+        function carregar() {
+          _regras = null;
+          const geracao = ++_geracao;
+          return ApiClient.get('/regras')
+            .then((r) => {
+              if (geracao === _geracao) _regras = (r && r.dados) || null;
+            })
+            .catch(() => {});
+        }
+        return {
+          carregar,
+          /** A dica de quando as regras não carregaram: a mesma em todo diálogo que as usa. */
+          AVISO_SEM_REGRAS:
+            'As regras do CRM não carregaram (aba ⚙️ Configuração → Regras do CRM). Recarregue a página.',
+          disponivel: () => !!_pe(),
+          /** Teto do valor da PE (R$), ou `null` sem as regras. */
+          valorPeMaximo: () => (_pe() ? _pe().valorMaximo : null),
+          /** Tamanho do motivo da PE paga ou dispensada. Sem as regras, nenhum texto basta. */
+          OBSERVACAO: {
+            get MIN() {
+              return _pe() ? _pe().observacaoMin : Number.POSITIVE_INFINITY;
+            },
+            get MAX() {
+              return _pe() ? _pe().observacaoMax : 0;
+            },
+          },
+        };
+      })();
+
       // ─── PePagaDialog ────────────────────────────────────────────────────
       // Issue #397: marcar a PE como paga à mão pede o VALOR recebido e a
       // OBSERVAÇÃO com o motivo de estar fazendo manual. Só DOM e validação de
@@ -6559,10 +7101,11 @@
         // mesmo evento e o mesmo servidor; muda o texto e o que vem preenchido.
         let _corrigindo = false;
         const _el = (id) => document.getElementById(id);
-        const { MIN, MAX } = BGL_CONST.CRM.OBSERVACAO_PE;
+        // Regras do `config/regrasCrm` (issue #566), lidas a cada uso: chegam depois do login.
+        const OBS = RegrasCrm.OBSERVACAO;
 
         function _valor() {
-          return parseValorPE(_el('pe-valor').value);
+          return parseValorPE(_el('pe-valor').value, RegrasCrm.valorPeMaximo());
         }
 
         function _observacao() {
@@ -6572,15 +7115,23 @@
         function _atualizar() {
           const digitado = _el('pe-valor').value.trim();
           const valor = _valor();
-          _el('pe-valor-dica').textContent =
-            digitado && valor === null ? 'Valor inválido: use só números, até R$ 200.' : '';
+          const { MIN, MAX } = OBS;
+          const semRegras = !RegrasCrm.disponivel();
+          _el('pe-valor-dica').textContent = semRegras
+            ? RegrasCrm.AVISO_SEM_REGRAS
+            : digitado && valor === null
+              ? 'Valor inválido: use só números, até R$ ' +
+                RegrasCrm.valorPeMaximo().toFixed(2).replace('.', ',') +
+                '.'
+              : '';
           const tamanho = _observacao().length;
-          _el('pe-obs-dica').textContent =
-            tamanho < MIN
+          _el('pe-obs-dica').textContent = semRegras
+            ? ''
+            : tamanho < MIN
               ? 'Faltam ' + (MIN - tamanho) + ' caracteres para o motivo ficar completo.'
               : tamanho + '/' + MAX;
           _el('pe-confirmar').disabled =
-            _enviando || valor === null || tamanho < MIN || tamanho > MAX;
+            _enviando || semRegras || valor === null || tamanho < MIN || tamanho > MAX;
           // O servidor só responde depois de gravar a planilha (alguns segundos, mais na 1ª chamada do
           // dia): sem isso o diálogo parece travado e a lista atrás dele já mudou (issue #455).
           _el('pe-confirmar').textContent = _enviando
@@ -6620,6 +7171,8 @@
             typeof item.valorPE === 'number' ? String(item.valorPE).replace('.', ',') : '';
           // Corrigindo, o motivo original vem preenchido: a correção o ajusta, não o apaga.
           _el('pe-observacao').value = _corrigindo ? String(item.observacaoPE || '') : '';
+          // O limite do motivo é o do `config/regrasCrm` (#566); o `maxlength` do HTML é só o de partida.
+          if (RegrasCrm.disponivel()) _el('pe-observacao').maxLength = OBS.MAX;
           _el('pe-aviso-pix').style.display =
             !_corrigindo && _pixAindaValido(item) ? 'block' : 'none';
           _mostrarErro('');
@@ -6638,7 +7191,7 @@
           const item = _item;
           const valor = _valor();
           const observacao = _observacao();
-          if (!item || _enviando || valor === null || observacao.length < MIN) return;
+          if (!item || _enviando || valor === null || observacao.length < OBS.MIN) return;
           _enviando = true;
           _mostrarErro('');
           _atualizar();
@@ -7325,6 +7878,185 @@
         return { abrir, iniciar };
       })();
 
+      // ─── MoverBebeDialog ─────────────────────────────────────────────────
+      // Issue #491 (decisão C): move o bebê e TODOS os agendamentos dele para outra família
+      // (`POST /leads/{id}/mover-bebe`, a maquinaria do Unir). Só DOM; quem decide é o servidor. Telefone que já
+      // é de uma família: a tela pergunta "é esta família?" (sim confirma o destino). Telefone sem família: o
+      // servidor responde `dados_da_familia` e a tela pede nome, e-mail e "como chegou".
+      const MoverBebeDialog = (function () {
+        const _el = (id) => document.getElementById(id);
+        let _aoMover = null;
+        let _ctx = null; // { doc, bebe, agendamentoId, telefone, confirmadoId }
+        let _enviando = false;
+
+        function _mostrar(etapa) {
+          _el('mb-form').style.display = etapa === 'form' ? '' : 'none';
+          _el('mb-mesma').style.display = etapa === 'mesma' ? '' : 'none';
+          _el('mb-novo').style.display = etapa === 'novo' ? '' : 'none';
+        }
+
+        function _erro(id, mensagem) {
+          const caixa = _el(id);
+          caixa.textContent = mensagem || '';
+          caixa.style.display = mensagem ? 'block' : 'none';
+        }
+
+        function _botoes() {
+          ['mb-continuar', 'mb-mesma-sim', 'mb-mesma-nao', 'mb-criar', 'mb-novo-voltar'].forEach(
+            (id) => {
+              _el(id).disabled = _enviando;
+            },
+          );
+        }
+
+        function abrir(doc, bebe, agendamentoId) {
+          _ctx = { doc, bebe, agendamentoId, telefone: '', confirmadoId: '' };
+          _enviando = false;
+          _erro('mb-erro', '');
+          _erro('mb-erro-novo', '');
+          _botoes();
+          _mostrar('form');
+          _el('mb-bebe').textContent = bebe;
+          ['mb-telefone', 'mb-nome', 'mb-email', 'mb-como'].forEach((id) => {
+            _el(id).value = '';
+          });
+          _el('mover-bebe-modal').style.display = 'flex';
+          _el('mb-telefone').focus();
+        }
+
+        function fechar() {
+          _ctx = null;
+          _enviando = false;
+          _el('mover-bebe-modal').style.display = 'none';
+        }
+
+        function _perguntarFamilia(corpo) {
+          const familia = corpo.familia || {};
+          _ctx.familiaId = corpo.familiaId;
+          _el('mb-mesma-texto').textContent =
+            'Responsável: ' +
+            ou(familia.responsavel, 'sem nome') +
+            '\nBebês: ' +
+            ((familia.bebes || []).join(', ') || 'nenhum cadastrado');
+          _mostrar('mesma');
+          _el('mb-mesma-sim').focus();
+        }
+
+        function _corpo(extra) {
+          return { agendamentoId: _ctx.agendamentoId, telefone: _ctx.telefone, ...extra };
+        }
+
+        async function _enviar(extra, etapaDoErro) {
+          const ctx = _ctx;
+          if (!ctx || _enviando) return;
+          _enviando = true;
+          _erro('mb-erro', '');
+          _erro('mb-erro-novo', '');
+          _botoes();
+          try {
+            const origemId = ctx.doc.id;
+            const r = await ApiClient.post(
+              '/leads/' + encodeURIComponent(origemId) + '/mover-bebe',
+              _corpo(extra),
+            );
+            if (_ctx !== ctx) return;
+            fechar();
+            if (_aoMover) await _aoMover(r, origemId);
+          } catch (e) {
+            if (_ctx !== ctx) return;
+            if (e.sessaoExpirada) {
+              fechar();
+              AuthController.expirar(e.message);
+              return;
+            }
+            if (e.motivo === 'telefone_ja_cadastrado' && e.corpo && e.corpo.familiaId) {
+              _perguntarFamilia(e.corpo);
+              return;
+            }
+            if (e.motivo === 'dados_da_familia' && etapaDoErro === 'form') {
+              _mostrar('novo');
+              _el('mb-nome').focus();
+              return;
+            }
+            const mensagem = e.amigavel ? e.message : 'Não consegui mover agora. Tente de novo.';
+            if (etapaDoErro === 'novo' || e.motivo === 'dados_da_familia') {
+              _mostrar('novo');
+              _erro('mb-erro-novo', mensagem);
+            } else {
+              _mostrar('form');
+              _erro('mb-erro', mensagem);
+            }
+            if (!e.amigavel) console.error('[CRM]', e);
+          } finally {
+            if (_ctx === ctx) {
+              _enviando = false;
+              _botoes();
+            }
+          }
+        }
+
+        function continuar() {
+          if (!_ctx || _enviando) return;
+          const telefone = normalizeTelefone(_el('mb-telefone').value);
+          if (!telefone) {
+            _mostrar('form');
+            _erro('mb-erro', 'Telefone inválido: digite o DDD e o número.');
+            return;
+          }
+          if (telefone === _ctx.doc.id) {
+            _mostrar('form');
+            _erro('mb-erro', 'Este é o telefone desta própria família.');
+            return;
+          }
+          _ctx.telefone = telefone;
+          _ctx.confirmadoId = '';
+          return _enviar({}, 'form');
+        }
+
+        function criar() {
+          if (!_ctx || _enviando) return;
+          const nome = _el('mb-nome').value.trim();
+          const email = _el('mb-email').value.trim();
+          const como = _el('mb-como').value.trim();
+          if (!nome || !email || !como) {
+            _erro('mb-erro-novo', 'Preencha o nome, o e-mail e como a família chegou até nós.');
+            return;
+          }
+          return _enviar({ responsavel: { nome, email }, comoConheceu: como }, 'novo');
+        }
+
+        function iniciar({ aoMover }) {
+          _aoMover = aoMover;
+          _el('mb-telefone').addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+              e.preventDefault();
+              continuar();
+            }
+          });
+          _el('mover-bebe-modal').addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && !_enviando && _ctx) fechar();
+          });
+          _el('mover-bebe-modal').addEventListener('click', (e) => {
+            const botao = e.target.closest('[data-mb]');
+            if (!botao || botao.disabled || !_ctx) return;
+            const acao = botao.dataset.mb;
+            if (acao === 'continuar') continuar();
+            else if (acao === 'criar') criar();
+            else if (acao === 'mesma-sim') {
+              _ctx.confirmadoId = _ctx.familiaId;
+              _enviar({ destinoConfirmadoId: _ctx.confirmadoId }, 'form');
+            } else if ((acao === 'mesma-nao' || acao === 'novo-voltar') && !_enviando) {
+              _el('mb-telefone').value = '';
+              _erro('mb-erro', '');
+              _mostrar('form');
+              _el('mb-telefone').focus();
+            } else if (acao === 'cancelar' && !_enviando) fechar();
+          });
+        }
+
+        return { abrir, iniciar };
+      })();
+
       // ─── CobrancaPeOpcoes ────────────────────────────────────────────────
       // Issue #593: quais cobranças da PE o servidor CONSEGUE fazer agora (`GET /pe/cobranca`). A tela só
       // esconde a opção que não existe (`gerarPix: false`, `chavePix: false`); quem recusa de verdade é o
@@ -7379,7 +8111,7 @@
       // valida tudo de novo (`functions/agendar.js`): aqui é conforto, não garantia.
       const AgendarForm = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
         function _hojeISO() {
@@ -7398,16 +8130,21 @@
           return meses < 0 ? null : meses;
         }
 
-        /** Turma SUGERIDA pelo nascimento (minúscula), ou `null` fora de qualquer faixa. */
-        function turmaSugerida(nascimento, hoje) {
+        /**
+         * Turma SUGERIDA pelo nascimento (o `id`), ou `null` fora de qualquer faixa. As faixas são as
+         * `faixaMeses` do `config/turmas` (#564, `de` inclusive, `ate` exclusivo); turma sem faixa não é sugerida.
+         */
+        function turmaSugerida(nascimento, hoje, turmas) {
           const meses = idadeEmMeses(nascimento, hoje || _hojeISO());
           if (meses === null) return null;
-          const faixa = BGL_CONST.CRM.FAIXAS_TURMA.find((f) => meses >= f.de && meses < f.ate);
-          return faixa ? faixa.turma : null;
+          const turma = (turmas || []).find(
+            (t) => t.faixaMeses && meses >= t.faixaMeses.de && meses < t.faixaMeses.ate,
+          );
+          return turma ? turma.id : null;
         }
 
-        /** O prompt do ChatGPT, MONTADO a partir de `BGL_CONST.TURMAS` (turma nova entra sozinha). */
-        function montarPrompt() {
+        /** O prompt do ChatGPT, MONTADO a partir das turmas do `config/turmas` (turma nova entra sozinha). */
+        function montarPrompt(turmas) {
           return [
             'Você vai receber o print (imagem) ou o texto de uma conversa de agendamento da Baby Gym Londrina — na mesma mensagem ou na próxima.',
             '',
@@ -7419,7 +8156,7 @@
             '- sexo — m ou f',
             '- data — AAAA-MM-DD, o dia da Primeira Experiência',
             '- hora — HH:MM, 24 horas',
-            '- turma — uma de: ' + BGL_CONST.TURMAS.join(', '),
+            '- turma — uma de: ' + (turmas || []).map((t) => t.id).join(', '),
             '- email, comoConheceu — texto',
             '- alergia — texto ("Nenhuma" se a mãe disse que não tem)',
             '- prematuro — true ou false ("não sei" se a mãe não souber)',
@@ -7441,7 +8178,7 @@
          * ignorada) ou `{erro}` quando não é um JSON de objeto (e aí nada é preenchido).
          * Aceita o JSON dentro de cercas ``` — o ChatGPT adora devolver assim.
          */
-        function lerJson(entrada) {
+        function lerJson(entrada, turmas) {
           const texto = String(entrada || '')
             .trim()
             .replace(/^```(?:json)?\s*/i, '')
@@ -7470,7 +8207,7 @@
           const hora = /^(\d{1,2}):(\d{2})/.exec(_txt(obj.hora));
           if (hora) campos.hora = hora[1].padStart(2, '0') + ':' + hora[2];
           const turma = _txt(obj.turma).toLowerCase();
-          if (BGL_CONST.TURMAS.includes(turma)) campos.turma = turma; // desconhecida cai na sugestão pelo nascimento
+          if ((turmas || []).some((t) => t.id === turma)) campos.turma = turma; // desconhecida cai na sugestão pelo nascimento
           if (_txt(obj.email)) campos.email = _txt(obj.email);
           if (_txt(obj.comoConheceu)) campos.comoConheceu = _txt(obj.comoConheceu);
           if (_txt(obj.alergia)) campos.alergia = _txt(obj.alergia);
@@ -7508,7 +8245,9 @@
           if (!f.alergia.trim()) falta.push('alergia');
           if (!f.prematuro) falta.push('prematuro');
           if (!f.comoConheceu.trim()) falta.push('como chegou até nós');
-          if (!f.turma) falta.push('turma');
+          // Sem as turmas do `config/turmas` (#564) a turma não se escolhe: o Revisar fica bloqueado.
+          if (ctx.semTurmas) falta.push('turmas (não carregaram)');
+          else if (!f.turma) falta.push('turma');
           if (!f.data || !f.hora) falta.push('horário');
           if (!f.cobranca) falta.push('cobrança da PE');
           // Ofertas carregadas (mesmo a lista vazia): o servidor recusa PIX sem valor, então a tela exige a escolha.
@@ -7519,7 +8258,8 @@
             falta.push('valor da PE');
           if (f.cobranca === COBRANCA.NAO_PAGA) {
             const n = f.justificativa.trim().length;
-            if (n < OBS.MIN) falta.push('justificativa (mínimo ' + OBS.MIN + ' caracteres)');
+            if (!RegrasCrm.disponivel()) falta.push(RegrasCrm.AVISO_SEM_REGRAS);
+            else if (n < OBS.MIN) falta.push('justificativa (mínimo ' + OBS.MIN + ' caracteres)');
           }
           return falta;
         }
@@ -7758,8 +8498,6 @@
           return 'R$ ' + Number(o.valor).toFixed(2).replace('.', ',') + ' — ' + o.nome + ate;
         }
 
-        const ROTULO_TURMA = (t) => (t ? t.charAt(0).toUpperCase() + t.slice(1) : 'sem turma');
-
         /** O resumo em texto da confirmação — a conferência que pega o erro plausível (nome trocado, ano errado). */
         function resumo(f, ctx) {
           const quando = f.data.split('-').reverse().join('/') + ' às ' + f.hora;
@@ -7771,7 +8509,10 @@
                 : ''),
             'Responsável: ' + (ctx.novo ? f.responsavel.trim() : ctx.responsavelDoLead || '—'),
             'Telefone: ' + (ctx.telefoneExibido || '—'),
-            'Primeira Experiência: ' + quando + ' · ' + ROTULO_TURMA(f.turma),
+            'Primeira Experiência: ' +
+              quando +
+              ' · ' +
+              (f.turma ? rotuloTurma(f.turma, ctx.turmas) : 'sem turma'),
             'PE: ' + ROTULO_COBRANCA[f.cobranca],
           ];
           if (_cobraPeNaHora(f.cobranca) && ctx.peOfertaRotulo)
@@ -7834,7 +8575,7 @@
       // cancela ao clicar e o Esc não fecha com texto digitado.
       const AgendarDialog = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const ENCERRADOS = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
         const _el = (id) => document.getElementById(id);
 
@@ -7933,6 +8674,8 @@
           const bebe = _bebeDoLead(f.bebeNome);
           return {
             novo: !_lead,
+            turmas: TurmasConfig.lista(),
+            semTurmas: !TurmasConfig.lista(), // `config/turmas` não carregou (#564): sem ele o Revisar fica bloqueado
             ofertasCarregadas: !!_ofertas,
             ofertasPendentes: !_ofertas && !_ofertasErro, // ainda carregando: não deixa passar sem o valor
             peOfertaRotulo: (() => {
@@ -8000,20 +8743,23 @@
                     ? 'O valor vigente hoje já vem marcado.'
                     : 'Nenhum valor de PE cadastrado: peça ao Michel (Config → Planos).';
           const nj = f.justificativa.trim().length;
-          _el('ag-justificativa-dica').textContent =
-            nj < OBS.MIN ? 'Faltam ' + (OBS.MIN - nj) + ' caracteres.' : nj + '/' + OBS.MAX;
+          _el('ag-justificativa-dica').textContent = !RegrasCrm.disponivel()
+            ? RegrasCrm.AVISO_SEM_REGRAS
+            : nj < OBS.MIN
+              ? 'Faltam ' + (OBS.MIN - nj) + ' caracteres.'
+              : nj + '/' + OBS.MAX;
 
           // Turma pela idade: SUGERE, e some da frente assim que a equipe escolhe.
-          const sugerida = AgendarForm.turmaSugerida(f.nascimento);
+          const turmas = TurmasConfig.lista();
+          const sugerida = AgendarForm.turmaSugerida(f.nascimento, undefined, turmas);
           if (!_turmaManual && f.nascimento) _el('ag-turma').value = sugerida || '';
-          _el('ag-turma-dica').textContent = !f.nascimento
-            ? ''
-            : sugerida
-              ? 'Sugerida pela idade: ' +
-                sugerida.charAt(0).toUpperCase() +
-                sugerida.slice(1) +
-                '. Pode trocar.'
-              : 'Idade fora das faixas das turmas: escolha a turma.';
+          _el('ag-turma-dica').textContent = !turmas
+            ? 'Não consegui carregar as turmas agora: feche e abra o ➕ Agendar para tentar de novo.'
+            : !f.nascimento
+              ? ''
+              : sugerida
+                ? 'Sugerida pela idade: ' + rotuloTurma(sugerida, turmas) + '. Pode trocar.'
+                : 'Idade fora das faixas das turmas: escolha a turma.';
 
           _sincronizarGrade(_el('ag-turma').value);
           f.turma = _el('ag-turma').value;
@@ -8263,7 +9009,7 @@
           else if (!horarios.length)
             dica = 'Esta turma não tem horários cadastrados: não dá para agendar.';
           else {
-            dica = 'Horários da turma ' + turma.charAt(0).toUpperCase() + turma.slice(1) + ':';
+            dica = 'Horários da turma ' + rotuloTurma(turma, TurmasConfig.lista()) + ':';
             slots = horarios
               .map((h, i) => {
                 const ativo = _slot && _slot.diaSemana === h.diaSemana && _slot.hora === h.hora;
@@ -8381,14 +9127,9 @@
         function _montarTurmas() {
           _el('ag-turma').innerHTML =
             '<option value="">— escolher —</option>' +
-            BGL_CONST.TURMAS.map(
-              (t) =>
-                '<option value="' +
-                esc(t) +
-                '">' +
-                esc(t.charAt(0).toUpperCase() + t.slice(1)) +
-                '</option>',
-            ).join('');
+            (TurmasConfig.lista() || [])
+              .map((t) => '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>')
+              .join('');
         }
 
         /** `carregando`: o ➕ Agendar do detalhe abre no aviso de carregamento, nunca na busca (#661). */
@@ -8416,7 +9157,18 @@
           _el('ag-busca').value = '';
           _el('ag-resultados').innerHTML = '';
           _mostrar('ag-busca-erro', '');
-          _el('ag-prompt').value = AgendarForm.montarPrompt();
+          _el('ag-prompt').value = AgendarForm.montarPrompt(TurmasConfig.lista());
+          // As turmas vêm do `config/turmas` (#564): se ainda não carregaram, pede de novo e refaz o que depende delas.
+          if (!TurmasConfig.lista()) {
+            TurmasConfig.carregar().then(() => {
+              if (_el('agendar-modal').style.display !== 'flex') return;
+              const turmaAtual = _el('ag-turma').value;
+              _montarTurmas();
+              _el('ag-turma').value = turmaAtual;
+              _el('ag-prompt').value = AgendarForm.montarPrompt(TurmasConfig.lista());
+              _atualizar();
+            });
+          }
           _passo(carregando ? 'carregando' : 'busca');
           _el('agendar-modal').style.display = 'flex';
           if (!carregando) _el('ag-busca').focus();
@@ -8576,7 +9328,7 @@
 
         // ── passo 2: formulário e o JSON ──
         function preencherPeloJson() {
-          const r = AgendarForm.lerJson(_el('ag-json').value);
+          const r = AgendarForm.lerJson(_el('ag-json').value, TurmasConfig.lista());
           _el('ag-json-ok').textContent = '';
           if (r.erro) {
             _mostrar('ag-json-erro', r.erro);
@@ -9003,7 +9755,7 @@
       const ReagendarDialog = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
         const PE = BGL_CONST.CRM.PAGAMENTO_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const _el = (id) => document.getElementById(id);
 
         let _aoReagendar = null;
@@ -9058,7 +9810,8 @@
 
         function _faltando() {
           const falta = [];
-          if (!_turma()) falta.push('a turma');
+          if (!TurmasConfig.lista()) falta.push('as turmas (não carregaram: feche e abra de novo)');
+          else if (!_turma()) falta.push('a turma');
           if (!_data || !_slot) falta.push('o novo horário');
           else if (_data === _item.data && _slot.hora === _item.hora)
             falta.push('um horário diferente do de agora');
@@ -9067,7 +9820,10 @@
             if (!c) falta.push('a cobrança da PE');
             if (c === COBRANCA.NAO_PAGA) {
               const n = _el('rg-justificativa').value.trim().length;
-              if (n < OBS.MIN || n > OBS.MAX) falta.push('a justificativa (mín. ' + OBS.MIN + ')');
+              if (!RegrasCrm.disponivel()) falta.push(RegrasCrm.AVISO_SEM_REGRAS);
+              else if (n < OBS.MIN || n > OBS.MAX) {
+                falta.push('a justificativa (mín. ' + OBS.MIN + ')');
+              }
             }
             const email = _el('rg-email').value.trim();
             if (c === COBRANCA.GERAR_PIX && email && !emailValido(email))
@@ -9233,18 +9989,33 @@
             (item.turma ? ' — turma ' + item.turma : '') +
             '.';
           const turmaAtual = String(item.turma || '').toLowerCase();
-          _el('rg-turma').innerHTML =
-            '<option value="">— escolher —</option>' +
-            BGL_CONST.TURMAS.map(
-              (t) =>
-                '<option value="' +
-                esc(t) +
-                '"' +
-                (t === turmaAtual ? ' selected' : '') +
-                '>' +
-                esc(t.charAt(0).toUpperCase() + t.slice(1)) +
-                '</option>',
-            ).join('');
+          const montarTurmas = () => {
+            _el('rg-turma').innerHTML =
+              '<option value="">— escolher —</option>' +
+              (TurmasConfig.lista() || [])
+                .map(
+                  (t) =>
+                    '<option value="' +
+                    esc(t.id) +
+                    '"' +
+                    (t.id === turmaAtual ? ' selected' : '') +
+                    '>' +
+                    esc(t.label) +
+                    '</option>',
+                )
+                .join('');
+          };
+          montarTurmas();
+          // As turmas vêm do `config/turmas` (#564): se ainda não carregaram, pede de novo e refaz o select.
+          if (!TurmasConfig.lista()) {
+            TurmasConfig.carregar().then(() => {
+              if (_item !== item || !TurmasConfig.lista()) return;
+              const escolhida = _el('rg-turma').value;
+              montarTurmas();
+              if (escolhida) _el('rg-turma').value = escolhida;
+              _aoMudarTurma();
+            });
+          }
           for (const r of document.querySelectorAll('input[name="rg-cobranca"]')) r.checked = false;
           _el('rg-justificativa').value = '';
           _el('rg-email').value = '';
@@ -9500,13 +10271,82 @@
       const PreviaDialog = (function () {
         let _resolver = null;
         let _hrefWeb = null;
+        // Escolha do plano fechado (issue #818): `null` quando o diálogo não pede plano.
+        let _pedeMatricula = false;
+        // `false` quando não há mensagem a revisar (texto não configurado, #795): some a caixa de texto.
+        let _comTexto = true;
 
         const _el = (id) => document.getElementById(id);
+        const OUTRO = '__outro';
+        const CORTESIA = '__cortesia';
+        const ROTULO_PLANO = {
+          [BGL_CONST.PLANO.ANUAL]: 'Anual',
+          [BGL_CONST.PLANO.SEMESTRAL]: 'Semestral',
+          [BGL_CONST.PLANO.TRIMESTRAL]: 'Trimestral',
+        };
+
+        /** "2.400,00", "2400", "2400,5" → centavos; `null` para o que não é valor > 0. */
+        function _centavos(texto) {
+          const limpo = String(texto || '').replace(/[R$\s]/g, '');
+          // "800.5" ou "800.50": ponto decimal no lugar da vírgula. Ambíguo com o milhar, então recusa.
+          if (/^\d+\.\d{1,2}$/.test(limpo)) return null;
+          const t = limpo.replace(/\./g, '').replace(',', '.');
+          if (!/^\d+(\.\d{1,2})?$/.test(t)) return null;
+          const c = Math.round(Number(t) * 100);
+          return c > 0 ? c : null;
+        }
+
+        /** A escolha atual: `{plano, freq}`, `{outroValorCentavos}`, `{cortesia: true}` ou `null`. */
+        function _matricula() {
+          if (!_pedeMatricula) return null;
+          const v = _el('previa-plano').value;
+          if (!v) return null;
+          if (v === CORTESIA) return { cortesia: true };
+          if (v === OUTRO) {
+            const c = _centavos(_el('previa-outro-valor').value);
+            return c ? { outroValorCentavos: c } : null;
+          }
+          const [plano, freq] = v.split('|');
+          return { plano, freq };
+        }
 
         function _atualizar() {
           const texto = _el('previa-texto').value;
-          _el('previa-enviar').disabled = !texto.trim();
+          const outro = _pedeMatricula && _el('previa-plano').value === OUTRO;
+          _el('previa-outro-valor').style.display = outro ? 'block' : 'none';
+          _el('previa-outro-rotulo').style.display = outro ? 'block' : 'none';
+          const faltaPlano = _pedeMatricula && !_matricula();
+          _el('previa-matricula-motivo').textContent = !faltaPlano
+            ? ''
+            : outro
+              ? 'Digite o valor total do contrato para marcar o Fechou.'
+              : 'Escolha o plano fechado para marcar o Fechou.';
+          _el('previa-enviar').disabled = (_comTexto && !texto.trim()) || faltaPlano;
+          _el('previa-secundaria').disabled = faltaPlano;
           if (_hrefWeb) _el('previa-web').href = _hrefWeb(texto);
+        }
+
+        /** As opções do `<select>`: nenhuma marcada, os planos da config, "outro valor" e "cortesia". */
+        function _opcoesMatricula(opcoes) {
+          const sel = _el('previa-plano');
+          sel.textContent = '';
+          const add = (valor, rotulo) => {
+            const o = document.createElement('option');
+            o.value = valor;
+            o.textContent = rotulo;
+            sel.appendChild(o);
+          };
+          add('', 'Escolha o plano fechado…');
+          (opcoes || []).forEach((o) =>
+            add(
+              o.plano + '|' + o.freq,
+              (ROTULO_PLANO[o.plano] || o.plano) + ' ' + o.freq + ' por semana',
+            ),
+          );
+          add(OUTRO, 'Outro plano ou valor');
+          add(CORTESIA, 'Cortesia (R$ 0)');
+          sel.value = '';
+          _el('previa-outro-valor').value = '';
         }
 
         function abrir({
@@ -9517,10 +10357,18 @@
           rotuloSecundario,
           hrefWeb,
           padraoSecundario,
+          matricula,
+          semTexto,
         }) {
           // Um diálogo por vez: abrir outro cancela o anterior.
           if (_resolver) _concluir('cancelar');
           _hrefWeb = hrefWeb || null;
+          // `matricula: {opcoes}` (issue #818): o servidor pede o plano fechado. Sem ele (servidor antigo), não pede.
+          _pedeMatricula = !!matricula;
+          _comTexto = !semTexto;
+          _el('previa-texto').style.display = _comTexto ? '' : 'none';
+          _el('previa-matricula').style.display = _pedeMatricula ? 'flex' : 'none';
+          if (_pedeMatricula) _opcoesMatricula(matricula.opcoes);
           _el('previa-titulo').textContent = titulo;
           _el('previa-nota').textContent = nota || '';
           _el('previa-texto').value = texto || '';
@@ -9532,7 +10380,9 @@
           _atualizar();
           _el('previa-modal').style.display = 'flex';
           // `padraoSecundario`: o foco vai para a opção segura ("Só marcar"), não para o texto.
-          if (padraoSecundario && rotuloSecundario) sec.focus();
+          // Com o plano a escolher, o foco começa nele: sem ele nada se marca.
+          if (_pedeMatricula) _el('previa-plano').focus();
+          else if (padraoSecundario && rotuloSecundario) sec.focus();
           else _el('previa-texto').focus();
           return new Promise((resolve) => {
             _resolver = resolve;
@@ -9543,12 +10393,15 @@
           const resolver = _resolver;
           _resolver = null;
           const texto = _el('previa-texto').value;
+          const matricula = _matricula();
           _el('previa-modal').style.display = 'none';
-          if (resolver) resolver({ acao, texto });
+          if (resolver) resolver({ acao, texto, ...(matricula ? { matricula } : {}) });
         }
 
         function iniciar() {
           _el('previa-texto').addEventListener('input', _atualizar);
+          _el('previa-plano').addEventListener('change', _atualizar);
+          _el('previa-outro-valor').addEventListener('input', _atualizar);
           // Esc cancela, MENOS com o foco no texto: ali um Esc sem querer
           // perderia o que a pessoa acabou de editar.
           _el('previa-modal').addEventListener('keydown', (e) => {
@@ -9609,7 +10462,7 @@
             .toLowerCase();
           // Turma desconhecida sai do link sem o parâmetro — mesmo efeito do
           // IFS da fórmula, que também não casava e deixava o campo vazio.
-          if (BGL_CONST.TURMAS.includes(t)) p.set('turma', t);
+          if ((TurmasConfig.lista() || []).some((x) => x.id === t)) p.set('turma', t);
           p.set('pe', pePaga ? '1' : '0');
           // Valor que a família PAGOU na PE (#358): só com PE paga, e só número
           // finito (zero conta — PE cortesia). O formulário o deixa editável.
@@ -9675,6 +10528,8 @@
           try {
             _carregar(href);
             CrmController.irPara(ABA.PROPOSTA);
+            // Formulário novo começa no topo, mesmo com a aba guardada mais abaixo (issue #823).
+            window.scrollTo({ top: 0 });
           } finally {
             _abrindo = false;
           }
@@ -9706,6 +10561,8 @@
           _el('proposta-hist').hidden = true;
           _el('proposta-form').hidden = false;
           _el('proposta-escolhida').hidden = false;
+          // O formulário volta no topo, não na altura da lista (issue #823).
+          window.scrollTo({ top: 0 });
         }
 
         function _carregar(href) {
@@ -9737,6 +10594,8 @@
             linkSeguro,
             linkDaEquipe,
             dataHoraBr,
+            turmas: TurmasConfig.lista,
+            carregarTurmas: TurmasConfig.carregar,
             previa: PreviaDialog,
             linkWhatsApp: AcoesController.linkWhatsAppWeb,
             expirar: (mensagem) => AuthController.expirar(mensagem),
@@ -9760,16 +10619,27 @@
         function mostrar(ativa) {
           const aba = document.getElementById('config-aba');
           aba.hidden = !ativa;
-          if (ativa) CrmConfigEditor.montar(aba, { api: ApiClient, env: BGL_CONFIG.env });
+          if (ativa)
+            CrmConfigEditor.montar(aba, {
+              api: ApiClient,
+              env: BGL_CONFIG.env,
+              turmas: TurmasConfig.lista,
+              // Turma salva vale já no ➕ Agendar, no 📅 Reagendar e na proposta, sem recarregar a página.
+              aoSalvar: (id) => {
+                if (id !== 'turmas') return;
+                TurmasConfig.limpar();
+                TurmasConfig.carregar();
+              },
+            });
         }
 
         return { mostrar };
       })();
 
       // ─── MarketingAba ────────────────────────────────────────────────────
-      // Issue #550: a aba 📣 Marketing é a fila de posts do Instagram (`crm-marketing.js`). Só DOM aqui. Lê e
-      // grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`). A aba só
-      // aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING`.
+      // Issue #550: a subaba 📸 Fila de posts da aba 📣 Marketing é a fila do Instagram (`crm-marketing.js`). Só
+      // DOM aqui. Lê e grava pela API (`/marketing/*`, pelo `ApiClient`); a regra é do servidor (`marketing-fila.js`).
+      // A subaba só aparece com a permissão (`GET /permissoes` → `marketing`) e a `FLAG_MARKETING` (#746).
       const MarketingAba = (function () {
         let _ativa = false;
         /** Chamado pelo `UIRenderer.render()`. Monta (e relê a fila) só quando a aba passa a ser a ativa. */
@@ -10292,7 +11162,11 @@
             '<div class="bloco">' +
             '<div class="bloco-hora">' +
             esc(grupo.hora) +
-            (turma ? '<span class="bloco-turma">' + esc(rotuloTurma(turma)) + '</span>' : '') +
+            (turma
+              ? '<span class="bloco-turma">' +
+                esc(rotuloTurma(turma, TurmasConfig.lista())) +
+                '</span>'
+              : '') +
             '<small>' +
             n +
             (n === 1 ? ' agendamento' : ' agendamentos') +
@@ -10375,7 +11249,7 @@
                 '</td>' +
                 celCorte(i.bebe, 'Bebê') +
                 celCorte(i.nome, 'Mãe') +
-                celCorte(i.turma ? rotuloTurma(i.turma) : i.turma, 'Turma') +
+                celCorte(i.turma ? rotuloTurma(i.turma, TurmasConfig.lista()) : i.turma, 'Turma') +
                 '<td data-rotulo="Telefone">' +
                 esc(ou(telefoneParaExibir(i.telefone))) +
                 '</td>' +
@@ -10793,15 +11667,57 @@
       //     A regra é uniforme de propósito. Se um dia entrar indicador em que subir é
       //     ruim (churn), ele precisa de uma marca própria em `INDICADORES` — não
       //     generalize esta regra.
-      //  2. Conversão entre 0 e 100 (#614): o servidor divide números da mesma população, e a
-      //     tela nunca clampa nem recalcula. Os dois absolutos ficam ao lado. Lead → Agendamento e
-      //     Lead → Fechamento dividem pelos leads EM ABERTO no mês (#670), não pelos captados.
+      //  2. A tela nunca clampa nem recalcula a conversão: os dois absolutos ficam ao lado. Lead →
+      //     Agendamento e Lead → Fechamento dividem pelos leads captados no mês (#814) e podem passar
+      //     de 100% (a barra limita, o eixo do gráfico cresce). Agendamento → Comparecimento conta só
+      //     PE com compromisso (#813).
       //     O mês em andamento vem do servidor com `parcial: true`: a tela o marca "parcial" e
       //     NÃO mostra variação (seta nem cor) contra o mês fechado.
       //  3. `null` é "sem base de cálculo" e aparece como `—`, nunca `0%`.
       //  4. As METAS vêm do `config/resumo` (issue #671, aba ⚙️ Configuração), pela rota
       //     `GET /resumo/config`, junto com a `view=funil` (`dados.configResumo`). Sem o doc, nenhuma
       //     conversão mostra meta: nunca uma meta escrita no código.
+      // ─── IndicadorInfo ──────────────────────────────────────────────────
+      // O (i) de cada indicador do Resumo e do Marketing (issue #818, pedido do Michel em 2026-12-23): o que o
+      // número é e como ler. O texto mora no descritor do indicador (`ajuda`); um teste reprova indicador sem
+      // ele. O clique abre e fecha (delegação no `#conteudo`); clicar em outro lugar fecha.
+      const IndicadorInfo = (function () {
+        let seq = 0;
+        /** O título do cartão com o (i). Sem `ajuda`, só o `<h3>`. */
+        function titulo(rotulo, ajuda) {
+          if (!ajuda) return '<h3>' + esc(rotulo) + '</h3>';
+          const id = 'indicador-info-' + ++seq;
+          // O (i) fica FORA do `<h3>`: o título segue só com o rótulo (leitores de tela e testes).
+          return (
+            '<div class="indicador-titulo"><h3>' +
+            esc(rotulo) +
+            '</h3><button type="button" class="indicador-info" aria-expanded="false" aria-describedby="' +
+            id +
+            '" aria-label="O que é: ' +
+            esc(rotulo) +
+            '">i</button><span id="' +
+            id +
+            '" role="tooltip" class="indicador-info-texto">' +
+            esc(ajuda) +
+            '</span></div>'
+          );
+        }
+        /** Trata o clique no `#conteudo`: `true` quando foi num (i). Fecha os outros. */
+        function aoClicar(e) {
+          const btn = e.target.closest('.indicador-info');
+          document.querySelectorAll('.indicador-info[aria-expanded="true"]').forEach((b) => {
+            if (b !== btn) b.setAttribute('aria-expanded', 'false');
+          });
+          if (!btn) return false;
+          btn.setAttribute(
+            'aria-expanded',
+            btn.getAttribute('aria-expanded') === 'true' ? 'false' : 'true',
+          );
+          return true;
+        }
+        return { titulo, aoClicar };
+      })();
+
       const ResumoRenderer = (function () {
         /** Quantos meses a tela pede: o corrente + 7 fechados (teto do servidor: 12). */
         const MESES_PEDIDOS = 8;
@@ -10818,29 +11734,65 @@
          * conversão sem meta configurada não mostra o bloco.
          */
         const INDICADORES = [
-          { id: 'leadsCaptados', rotulo: 'Leads captados', tipo: CONTAGEM },
-          { id: 'agendadas', rotulo: 'Primeiras Experiências agendadas', tipo: CONTAGEM },
-          { id: 'confirmados', rotulo: 'Agendamentos confirmados (D-1)', tipo: CONTAGEM },
-          { id: 'comparecimentos', rotulo: 'Comparecimentos', tipo: CONTAGEM },
-          { id: 'fechados', rotulo: 'Planos fechados', tipo: CONTAGEM },
+          {
+            id: 'leadsCaptados',
+            rotulo: 'Leads captados',
+            tipo: CONTAGEM,
+            ajuda:
+              'Famílias que falaram com a unidade pela primeira vez neste mês. Como ler: subir é bom; mostra o alcance da divulgação.',
+          },
+          {
+            id: 'agendadas',
+            rotulo: 'Primeiras Experiências agendadas',
+            tipo: CONTAGEM,
+            ajuda:
+              'Primeiras Experiências marcadas para dias deste mês. Cada bebê conta uma vez; a cancelada não conta. Como ler: subir é bom.',
+          },
+          {
+            id: 'confirmados',
+            rotulo: 'Agendamentos confirmados (D-1)',
+            tipo: CONTAGEM,
+            ajuda:
+              'Agendamentos que a família confirmou na véspera (D-1), contados no mês da confirmação. Como ler: perto das agendadas = poucas faltas pela frente.',
+          },
+          {
+            id: 'comparecimentos',
+            rotulo: 'Comparecimentos',
+            tipo: CONTAGEM,
+            ajuda:
+              'Primeiras Experiências deste mês em que o bebê veio. Como ler: compare com as agendadas; a diferença são as faltas.',
+          },
+          {
+            id: 'fechados',
+            rotulo: 'Planos fechados',
+            tipo: CONTAGEM,
+            ajuda:
+              'Planos fechados neste mês, contados no dia do Fechou (a Primeira Experiência pode ser de um mês anterior). Como ler: subir é bom; é o resultado do funil.',
+          },
           {
             id: 'convLeadAgendamento',
             rotulo: 'Leads → Agendamentos',
+            ajuda:
+              'Famílias com a Primeira Experiência agendada neste mês ÷ leads novos do mês. Como ler: mede o atendimento até o agendamento; pode passar de 100%, porque o lead de um mês anterior também conta quando agenda.',
             tipo: CONVERSAO,
             num: ['leadsAgendados', 'agendaram no mês'],
-            den: ['leadsEmAbertoAgendamento', 'leads em aberto'],
+            den: ['leadsCaptados', 'leads novos no mês'],
             anteriores: ['leadsAgendadosAntigos', 'de leads de meses anteriores'],
           },
           {
             id: 'convAgendamentoComparecimento',
             rotulo: 'Agendamentos → Comparecimento',
+            ajuda:
+              'Das Primeiras Experiências já passadas com compromisso (paga, dispensada ou confirmada), em quantas o bebê veio. Como ler: baixo = muitas faltas; reforce a confirmação da véspera. Quem sumiu sem pagar nem confirmar não entra aqui.',
             tipo: CONVERSAO,
             num: ['comparecimentosPassados', 'comparecimentos'],
-            den: ['agendadasPassadas', 'agendamentos'],
+            den: ['passadasComCompromisso', 'PEs com compromisso'],
           },
           {
             id: 'convComparecimentoFechamento',
             rotulo: 'Comparecimento → Fechamento',
+            ajuda:
+              'Das famílias que vieram à Primeira Experiência no mês, quantas fecharam plano. Como ler: mede a conversa de fechamento depois da Primeira Experiência.',
             tipo: CONVERSAO,
             num: ['fechadosCompareceram', 'fechados'],
             den: ['comparecimentos', 'comparecimentos'],
@@ -10848,14 +11800,18 @@
           {
             id: 'convLeadFechamento',
             rotulo: 'Lead → Fechamento',
+            ajuda:
+              'Famílias que fecharam plano neste mês ÷ leads novos do mês. Como ler: o resultado do funil inteiro, do primeiro contato à matrícula; pode passar de 100%, porque o lead de um mês anterior também conta quando fecha.',
             tipo: CONVERSAO,
             num: ['leadsFechados', 'fecharam no mês'],
-            den: ['leadsEmAbertoFechamento', 'leads em aberto'],
+            den: ['leadsCaptados', 'leads novos no mês'],
             anteriores: ['fechadosDePeAnterior', 'de agendamentos de meses anteriores'],
           },
           {
             id: 'convAgendamentoPePaga',
             rotulo: 'Agendamento → PE paga',
+            ajuda:
+              'Das Primeiras Experiências agendadas que cobram a taxa (sem as dispensadas), quantas foram pagas. Como ler: baixo = taxas em aberto; confira as cobranças.',
             tipo: CONVERSAO,
             num: ['pesPagas', 'PEs pagas'],
             den: ['agendadasCobradas', 'agendamentos'],
@@ -11086,7 +12042,17 @@
           return t && atual && atual.parcial === true && t.mes === atual.mes ? t : null;
         }
 
-        function _card(ind, atual, anterior, fechados, configResumo, rotuloAtual, tend) {
+        function _card(
+          ind,
+          atual,
+          anterior,
+          fechados,
+          configResumo,
+          rotuloAtual,
+          tend,
+          miniMeses,
+          escolhido,
+        ) {
           const campo = ind.id;
           const media = _media(fechados, campo);
           const valorMeta = meta(ind, configResumo);
@@ -11094,9 +12060,9 @@
           return (
             '<article class="resumo-card" data-indicador="' +
             esc(ind.id) +
-            '"><h3>' +
-            esc(ind.rotulo) +
-            '</h3><div class="resumo-nums">' +
+            '">' +
+            IndicadorInfo.titulo(ind.rotulo, ind.ajuda) +
+            '<div class="resumo-nums">' +
             _bloco(
               'atual',
               rotuloAtual,
@@ -11117,7 +12083,10 @@
             ) +
             _bloco('media', 'Média 6 meses', _valor(ind, media, casasMedia)) +
             (valorMeta !== null ? _bloco('meta', 'Meta', _fmt(valorMeta, 2) + '%') : '') +
-            '</div></article>'
+            '</div>' +
+            // Minigráfico dos 8 meses (#731): só posiciona os números que o servidor já mandou.
+            ResumoGrafico.mini(ind, miniMeses, escolhido, configResumo) +
+            '</article>'
           );
         }
 
@@ -11200,6 +12169,7 @@
             esc(rotulo(idsMedia[idsMedia.length - 1])) +
             (ehCorrente ? ', sem o mês atual.</p>' : '.</p>');
 
+          const miniMeses = ResumoGrafico.meses(resposta, janela(escolhido));
           const grupo = (titulo, tipo) =>
             '<h2 class="secao-titulo">' +
             esc(titulo) +
@@ -11214,6 +12184,8 @@
                   configResumo,
                   ehCorrente ? 'Mês atual' : 'Mês escolhido',
                   tend,
+                  miniMeses,
+                  escolhido,
                 ),
               )
               .join('') +
@@ -11225,7 +12197,10 @@
             _subabas(vista) +
             (vista === 'grafico'
               ? ResumoGrafico.render(resposta, escolhido, configResumo)
-              : legenda + grupo('Volumes', CONTAGEM) + grupo('Conversões', CONVERSAO))
+              : legenda +
+                grupo('Volumes', CONTAGEM) +
+                grupo('Conversões', CONVERSAO) +
+                ResumoMarketing.render(resposta && resposta.marketing, escolhido))
           );
         }
 
@@ -11259,6 +12234,206 @@
           numero: _num,
           valorTexto: _valor,
         };
+      })();
+
+      // ─── ResumoMarketing ─────────────────────────────────────────────────
+      // Bloco "📣 Marketing do mês" do Resumo › 📋 Dados (issue #818, épico #588). Só LÊ
+      // `GET /marketing/indicadores` e só desenha: a conta é do servidor (`marketing-custos.js`). Quem decide o
+      // que é dinheiro e quem o vê é o SERVIDOR (permissão de marketing): o bloco desenha só os campos que
+      // vieram. Sem resposta (rota fora, erro), o bloco não aparece e a aba segue.
+      const ResumoMarketing = (function () {
+        const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+        /** Na ordem do funil. `pct` = percentual; senão, centavos. */
+        const INDICADORES = [
+          {
+            id: 'ctr',
+            rotulo: 'CTR (cliques ÷ impressões)',
+            pct: true,
+            ajuda:
+              'Dos que viram o anúncio, quantos clicaram. Como ler: maior é melhor; cair de um mês para o outro indica anúncio cansado, hora de trocar arte ou texto.',
+          },
+          {
+            id: 'convConversaLead',
+            rotulo: 'Conversa → lead',
+            pct: true,
+            ajuda:
+              'Leads captados ÷ conversas iniciadas pelo anúncio. Como ler: perto de 100% = quase toda conversa vira lead. Pode passar de 100%, porque o lead vem de qualquer origem e a conversa só do anúncio.',
+          },
+          {
+            id: 'cpc',
+            rotulo: 'CPC (custo por clique)',
+            ajuda:
+              'Gasto na Meta ÷ cliques no anúncio. Como ler: menor é melhor; é quanto custa levar uma pessoa até a conversa.',
+          },
+          {
+            id: 'cpm',
+            rotulo: 'CPM (custo por mil impressões)',
+            ajuda:
+              'Quanto a Meta cobrou para o anúncio aparecer mil vezes. Como ler: menor é melhor; sobe com concorrência ou público pequeno.',
+          },
+          {
+            id: 'custoPorLead',
+            rotulo: 'CPL (custo por lead)',
+            ajuda:
+              'Gasto na Meta ÷ leads captados no mês (todos os leads, de qualquer origem). Como ler: menor é melhor; compare com o mês anterior.',
+          },
+          {
+            id: 'custoPorAgendada',
+            rotulo: 'Custo por PE agendada',
+            ajuda:
+              'Gasto na Meta ÷ Primeiras Experiências agendadas no mês. Como ler: menor é melhor.',
+          },
+          {
+            id: 'custoPorPePaga',
+            rotulo: 'Custo por PE paga',
+            ajuda: 'Gasto na Meta ÷ Primeiras Experiências pagas no mês. Como ler: menor é melhor.',
+          },
+          {
+            id: 'custoPorMatricula',
+            rotulo: 'CAC (custo por matrícula)',
+            ajuda:
+              'Gasto na Meta ÷ planos fechados no mês. Como ler: menor é melhor; compare com o valor de um plano para saber se o anúncio se paga.',
+          },
+          {
+            id: 'receitaCentavos',
+            rotulo: 'Receita das matrículas',
+            cobertura: true,
+            ajuda:
+              'Soma do valor TOTAL dos contratos fechados no mês, pelo plano escolhido no Fechou (o preço da tabela) ou pelo valor pago no aceite online. Nos meses antes disso, o valor vem do Tecnofit (contratos novos). Como ler: a linha de baixo diz de onde veio o valor e quantas matrículas entraram.',
+          },
+          {
+            id: 'ticketMedioCentavos',
+            rotulo: 'Ticket médio',
+            ajuda:
+              'Receita das matrículas ÷ matrículas pagantes do mês (cortesia de R$ 0 fica de fora, como na planilha). Como ler: sobe quando a família escolhe plano mais longo ou mais vezes por semana.',
+          },
+          {
+            id: 'roas',
+            rotulo: 'ROAS (receita ÷ gasto)',
+            razao: true,
+            ajuda:
+              'Receita das matrículas ÷ gasto na Meta. Como ler: 3× = cada R$ 1 de anúncio trouxe R$ 3 em contratos; abaixo de 1× o anúncio não se paga. A receita vem de TODOS os fechados, de qualquer origem.',
+          },
+        ];
+
+        async function ler(mes) {
+          try {
+            return await ApiClient.get('/marketing/indicadores', { mes });
+          } catch (e) {
+            return null;
+          }
+        }
+
+        function _valor(ind, v) {
+          if (typeof v !== 'number' || !Number.isFinite(v)) return '—';
+          if (ind.razao)
+            return (
+              v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) +
+              '×'
+            );
+          return ind.pct ? v.toLocaleString('pt-BR') + '%' : REAIS.format(v / 100);
+        }
+
+        function _num(coluna, rotulo, valor) {
+          return (
+            '<div class="resumo-num" data-col="' +
+            coluna +
+            '"><span class="resumo-rotulo">' +
+            esc(rotulo) +
+            '</span><span class="resumo-valor">' +
+            esc(valor) +
+            '</span></div>'
+          );
+        }
+
+        function _cartao(ind, atual, anterior, rotuloAtual) {
+          return (
+            '<article class="resumo-card" data-marketing-indicador="' +
+            esc(ind.id) +
+            '">' +
+            IndicadorInfo.titulo(ind.rotulo, ind.ajuda) +
+            '<div class="resumo-nums">' +
+            _num('atual', rotuloAtual, _valor(ind, atual[ind.id])) +
+            _num('anterior', 'Mês anterior', _valor(ind, anterior[ind.id])) +
+            '</div>' +
+            (ind.cobertura ? _cobertura(atual) : '') +
+            '</article>'
+          );
+        }
+
+        /** "N de M matrículas com plano registrado" no cartão da receita (#818), ou a receita do Tecnofit. */
+        function _cobertura(atual) {
+          if (atual.fonteReceita === 'tecnofit' && Number.isInteger(atual.contratosImportados)) {
+            const c = atual.contratosImportados;
+            return (
+              '<p class="resumo-legenda" data-marketing-cobertura="tecnofit">' +
+              esc(
+                'Valor importado do Tecnofit: ' +
+                  c +
+                  (c === 1 ? ' contrato novo' : ' contratos novos'),
+              ) +
+              '</p>'
+            );
+          }
+          const n = atual.matriculasComValor;
+          const m = atual.fechados;
+          if (!Number.isInteger(n) || !Number.isInteger(m)) return '';
+          return (
+            '<p class="resumo-legenda" data-marketing-cobertura>' +
+            esc(
+              n + ' de ' + m + (m === 1 ? ' matrícula' : ' matrículas') + ' com plano registrado',
+            ) +
+            '</p>'
+          );
+        }
+
+        function _origens(lista) {
+          if (!lista || !lista.length) {
+            return '<p class="resumo-legenda" data-marketing-origens="vazio">Nenhuma PE agendada no mês.</p>';
+          }
+          return (
+            '<table class="tabela" data-marketing-origens><thead><tr><th>Como chegou até nós</th><th>PEs agendadas</th></tr></thead><tbody>' +
+            lista
+              .map(
+                (o) =>
+                  '<tr><td data-rotulo="Como chegou">' +
+                  esc(o.origem) +
+                  '</td><td data-rotulo="PEs agendadas">' +
+                  esc(String(o.quantidade)) +
+                  '</td></tr>',
+              )
+              .join('') +
+            '</tbody></table>'
+          );
+        }
+
+        /** O bloco do mês `mes`; vazio sem resposta, ou com resposta de outro mês (troca em andamento). */
+        function render(ind, mes) {
+          if (!ind || !ind.atual || !ind.anterior || ind.mes !== mes) return '';
+          const rotuloAtual = mes === Relogio.mesAtual() ? 'Mês atual' : 'Mês escolhido';
+          const cartoes = INDICADORES.filter((i) => i.id in ind.atual)
+            .map((i) => _cartao(i, ind.atual, ind.anterior, rotuloAtual))
+            .join('');
+          return (
+            '<section data-resumo-marketing="' +
+            (ind.comValor ? 'com-valor' : 'sem-valor') +
+            '"><h2 class="secao-titulo">📣 Marketing do mês</h2>' +
+            (ind.lido
+              ? ''
+              : '<p class="resumo-legenda" data-marketing-sem-meta>Sem dados da Meta neste mês: os indicadores do anúncio aparecem como —.</p>') +
+            '<p class="resumo-legenda">' +
+            (ind.comValor
+              ? 'Os custos dividem o gasto pelos números de TODOS os leads do mês, de qualquer origem: o CRM ainda não sabe qual lead veio do anúncio. Gasto e campanhas: aba 📣 Marketing.'
+              : 'Custos e valores em dinheiro: só para quem tem a permissão de marketing.') +
+            '</p><div class="resumo-grade">' +
+            cartoes +
+            '</div><h3 class="secao-titulo">Origem das PEs agendadas</h3>' +
+            _origens(ind.origens) +
+            '</section>'
+          );
+        }
+
+        return { ler, render, INDICADORES };
       })();
 
       // ─── ResumoGrafico ───────────────────────────────────────────────────
@@ -11352,11 +12527,10 @@
           };
         }
 
-        /** Os meses do gráfico, em ordem, com o dado do servidor (ou `null` quando o mês não veio). */
-        function _janela(resposta, escolhido) {
-          const { de, ate } = intervalo(escolhido);
-          const meses = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
-          const porMes = new Map(meses.map((m) => [m && m.mes, m]));
+        /** Os meses de `{ de, ate }`, em ordem, com o dado do servidor (ou `null` quando o mês não veio). */
+        function meses(resposta, { de, ate }) {
+          const doServidor = (resposta && Array.isArray(resposta.meses) && resposta.meses) || [];
+          const porMes = new Map(doServidor.map((m) => [m && m.mes, m]));
           const lista = [];
           for (let id = de; id <= ate; id = Relogio.mesSoma(id, 1)) {
             lista.push({ id, dado: porMes.get(id) || null });
@@ -11499,6 +12673,108 @@
           );
         }
 
+        /**
+         * A linha de um indicador, com quebra no mês sem número: cada trecho contínuo vira um
+         * "M ... L ...". Os pontos (mês com número) saem junto. Usada pelo gráfico grande e pelo
+         * minigráfico do cartão (#731): uma conta só, sem `null` virar zero.
+         */
+        function _trecho(janela, ind, x, y) {
+          let d = '';
+          let emTrecho = false;
+          const pontos = [];
+          janela.forEach((m, i) => {
+            const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+            if (v === null) {
+              emTrecho = false;
+              return;
+            }
+            const px = _r(x(i));
+            const py = _r(y(v));
+            d += (emTrecho ? ' L' : ' M') + px + ' ' + py;
+            emTrecho = true;
+            pontos.push({ v, px, py, mes: m.id, parcial: !!(m.dado && m.dado.parcial === true) });
+          });
+          return { d: d.trim(), pontos };
+        }
+
+        /**
+         * Minigráfico do cartão (#731): os meses recebidos (os 8 dos cartões, o último é o mês
+         * escolhido), de zero ao topo do mesmo `_escala` do gráfico grande. Só posiciona os números do
+         * servidor; sem número nenhum, devolve vazio. Clicar abre a subaba Gráfico neste indicador.
+         */
+        function mini(ind, meses, escolhido, configResumo) {
+          const W = 160;
+          const H = 36;
+          const PAD_X = 6;
+          const PAD_Y = 6;
+          const meta = ResumoRenderer.meta(ind, configResumo);
+          let maximo = meta || 0;
+          let temNumero = false;
+          for (const m of meses) {
+            const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
+            if (v === null) continue;
+            temNumero = true;
+            if (v > maximo) maximo = v;
+          }
+          if (!temNumero) return '';
+          const conversao = ind.tipo === ResumoRenderer.CONVERSAO;
+          const escala = conversao ? _escala(maximo, 100) : _escala(maximo);
+          const x = (i) => PAD_X + ((W - 2 * PAD_X) * i) / Math.max(1, meses.length - 1);
+          const y = (v) =>
+            PAD_Y + (H - 2 * PAD_Y) * (1 - Math.max(0, Math.min(escala.topo, v)) / escala.topo);
+          const { d, pontos } = _trecho(meses, ind, x, y);
+          let svg = '';
+          if (meta !== null) {
+            svg +=
+              '<line class="resumo-mini-meta" x1="' +
+              PAD_X +
+              '" x2="' +
+              (W - PAD_X) +
+              '" y1="' +
+              _r(y(meta)) +
+              '" y2="' +
+              _r(y(meta)) +
+              '"></line>';
+          }
+          svg += '<path class="resumo-mini-linha" d="' + d + '"></path>';
+          for (const p of pontos) {
+            const ultimo = p.mes === escolhido;
+            const posicao = 'M' + p.px + ' ' + p.py + ' h0';
+            svg +=
+              '<path class="resumo-mini-ponto' +
+              (ultimo ? ' resumo-mini-ponto-ultimo' : '') +
+              (p.parcial ? ' resumo-mini-ponto-parcial' : '') +
+              '" data-mini-ponto="' +
+              esc(p.mes) +
+              '" d="' +
+              posicao +
+              '"></path>';
+            if (p.parcial) {
+              svg +=
+                '<path class="resumo-mini-miolo' +
+                (ultimo ? ' resumo-mini-miolo-ultimo' : '') +
+                '" d="' +
+                posicao +
+                '"></path>';
+            }
+          }
+          return (
+            '<button type="button" class="resumo-mini" data-resumo-mini="' +
+            esc(ind.id) +
+            '" aria-label="' +
+            esc('Ver ' + ind.rotulo + ' no gráfico') +
+            '" style="--cor:' +
+            (conversao ? cor(ind) : 'var(--purple)') +
+            '"><svg viewBox="0 0 ' +
+            W +
+            ' ' +
+            H +
+            '" preserveAspectRatio="none" aria-hidden="true" focusable="false">' +
+            svg +
+            '</svg></button>'
+          );
+        }
+
         function _graficoConversoes(janela, escolhido, configResumo) {
           const series = visiveis();
           const metaUnica =
@@ -11510,7 +12786,8 @@
               if (v !== null && v > maximo) maximo = v;
             }
           }
-          const escala = _escala(maximo, 100);
+          // O eixo para em 100%, a não ser que uma conversão de lead passe disso (#814): aí cresce.
+          const escala = _escala(maximo, maximo > 100 ? undefined : 100);
           const geo = _moldura(janela, escolhido, escala, '%');
           const yLim = (v) => geo.y(Math.max(0, Math.min(escala.topo, v)));
           let corpo = geo.svg;
@@ -11534,45 +12811,32 @@
           }
           const rotulosFinais = [];
           for (const ind of series) {
-            // Linha quebra no mês sem número: cada trecho contínuo vira um "M ... L ...".
-            let d = '';
-            let emTrecho = false;
+            const { d, pontos: lista } = _trecho(janela, ind, geo.x, yLim);
             let pontos = '';
-            let ultimo = null;
-            janela.forEach((m, i) => {
-              const v = ResumoRenderer.numero(m.dado && m.dado[ind.id]);
-              if (v === null) {
-                emTrecho = false;
-                return;
-              }
-              const px = _r(geo.x(i));
-              const py = _r(yLim(v));
-              d += (emTrecho ? ' L' : ' M') + px + ' ' + py;
-              emTrecho = true;
-              const parcial = m.dado && m.dado.parcial === true;
+            for (const p of lista) {
               pontos +=
                 '<circle class="graf-ponto' +
-                (parcial ? ' graf-ponto-parcial' : '') +
+                (p.parcial ? ' graf-ponto-parcial' : '') +
                 '" cx="' +
-                px +
+                p.px +
                 '" cy="' +
-                py +
+                p.py +
                 '" r="4" style="--cor:' +
                 cor(ind) +
                 '" data-graf-ponto="' +
                 esc(ind.id) +
                 '" data-graf-ponto-mes="' +
-                esc(m.id) +
+                esc(p.mes) +
                 '"></circle>';
-              ultimo = { v, px, py };
-            });
+            }
+            const ultimo = lista.length ? lista[lista.length - 1] : null;
             corpo +=
               '<g class="graf-serie" data-graf-serie-linha="' +
               esc(ind.id) +
               '" style="--cor:' +
               cor(ind) +
               '">' +
-              (d ? '<path class="graf-linha" d="' + d.trim() + '"></path>' : '') +
+              (d ? '<path class="graf-linha" d="' + d + '"></path>' : '') +
               pontos +
               '</g>';
             if (ultimo) rotulosFinais.push({ ind, ...ultimo });
@@ -11855,7 +13119,7 @@
               window.matchMedia('(min-width: 700px)').matches);
           LARGURA = largo ? 760 : 480;
           ALTURA = largo ? 260 : 220;
-          const janela = _janela(resposta, escolhido);
+          const janela = meses(resposta, intervalo(escolhido));
           _ultimo = { janela, configResumo };
           const rotulo = MesRenderer.rotuloMes;
           return (
@@ -12084,6 +13348,8 @@
           expandidoAgora,
           conversoes,
           intervaloDaAba,
+          meses,
+          mini,
           mudarPeriodo,
         };
       })();
@@ -12982,6 +14248,46 @@
         }
 
         /**
+         * 👪 Mover para outra família (issue #491): o bebê e TODOS os agendamentos dele. Só com a flag de escrita,
+         * a flag própria, a permissão do login e a identidade (`agendamentoId`) de um agendamento do bebê: sem
+         * o UUID da linha o espelho não acha onde escrever.
+         */
+        function _botaoMoverBebe(bebe, agendamentos) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_MOVER_BEBE)) return '';
+          if (!CrmState.permissoes.podeMoverBebe()) return '';
+          const alvo = agendamentos.find((a) => a.agendamentoId);
+          if (!alvo) return '';
+          return (
+            '<button type="button" class="btn-acao" data-mover-bebe="abrir" data-bebe="' +
+            esc(bebe.nome) +
+            '" data-agendamento="' +
+            esc(alvo.agendamentoId) +
+            '">👪 Mover para outra família</button>'
+          );
+        }
+
+        /**
+         * 🏷️ Selo "De outra família" do agendamento (issue #491): só com a flag de escrita, a flag própria, a
+         * permissão do login e o `agendamentoId`. Quem recusa de verdade é o servidor.
+         */
+        function _botaoSelo(a) {
+          if (!BGL_CONST.CRM.FLAG_ACOES_ESCRITA) return '';
+          if (!flagLiberada(BGL_CONST.CRM.FLAG_SELO_OUTRA_FAMILIA)) return '';
+          if (!CrmState.permissoes.podeOutraFamilia()) return '';
+          if (!a.agendamentoId) return '';
+          return (
+            '<div class="acoes"><button type="button" class="btn-acao" data-selo="' +
+            (a.outraFamilia ? 'desmarcar' : 'marcar') +
+            '" data-agendamento="' +
+            esc(a.agendamentoId) +
+            '">' +
+            (a.outraFamilia ? '🏷️ Tirar o selo de outra família' : '🏷️ De outra família') +
+            '</button></div>'
+          );
+        }
+
+        /**
          * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Minhas propostas
          * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
          */
@@ -13026,6 +14332,7 @@
             esc(href) +
             '" target="_blank" rel="noopener">📄 Gerar proposta</a>' +
             _botaoCorrigir(bebe, agendamentos) +
+            _botaoMoverBebe(bebe, agendamentos) +
             '</div>' +
             _notaCorrigir(agendamentos) +
             '</div>'
@@ -13084,7 +14391,7 @@
             '</span> · <span class="ag-hora">' +
             esc(ou(a.hora)) +
             '</span> · <span class="ag-turma">' +
-            esc(ou(a.turma ? rotuloTurma(a.turma) : a.turma)) +
+            esc(ou(a.turma ? rotuloTurma(a.turma, TurmasConfig.lista()) : a.turma)) +
             '</span></div>' +
             '<div class="ag-bebe">' +
             esc(ou(a.bebe)) +
@@ -13095,8 +14402,10 @@
             badgePagamentoPE(a.pagamentoPE && a.pagamentoPE.status) +
             (a.compareceu ? badge('Compareceu', 'ok') : '') +
             (a.fechou ? badge('Fechou', 'ok') : '') +
+            (a.outraFamilia ? badge('De outra família', 'warn') : '') +
             '</div>' +
             _acoesDaLinha(_itemDe(doc, a)) +
+            _botaoSelo(a) +
             '</article>'
           );
         }
@@ -13556,6 +14865,10 @@
           [EVENTO_AUD.FAMILIAS_UNIDAS]: 'Duas famílias unidas',
           [EVENTO_AUD.TELEFONE_INFORMADO]: 'Telefone informado',
           [EVENTO_AUD.TELEFONE_CORRIGIDO]: 'Telefone corrigido',
+          [EVENTO_AUD.OUTRA_FAMILIA_MARCADA]: 'Marcado como bebê de outra família',
+          [EVENTO_AUD.OUTRA_FAMILIA_DESMARCADA]: 'Selo de outra família retirado',
+          [EVENTO_AUD.BEBE_MOVIDO_SAIDA]: 'Bebê movido para outra família',
+          [EVENTO_AUD.BEBE_MOVIDO_ENTRADA]: 'Bebê recebido de outra família',
           [EVENTO_AUD.TRAVAR_RECUPERACAO]: 'Recuperação travada',
           [EVENTO_AUD.DESTRAVAR_RECUPERACAO]: 'Recuperação destravada',
         };
@@ -13588,6 +14901,7 @@
           [ORIGEM.MAKE_ALICE]: 'Make (Alice)',
           [ORIGEM.MAKE_CRM]: 'Make (acionado pelo CRM)',
           [ORIGEM.INTEGRACAO]: 'Integração (IA externa)',
+          [ORIGEM.MCP]: 'MCP (IA)',
           [ORIGEM.BACKFILL]: 'Carga de dados',
           [ORIGEM.API]: 'Sistema (automático)',
           [ORIGEM.PAGAMENTO_ONLINE]: 'Pagamento online (PIX do plano)',
@@ -13619,7 +14933,14 @@
           }
           if (r.para != null) return texto + ': ' + r.para;
           if (r.fichaUnida) return texto + ': ' + _fichaUnida(r.fichaUnida);
+          if (r.movimento) return texto + ': ' + _movimento(r.movimento);
           return texto;
+        }
+
+        /** O que andou no mover do bebê (#491): só contagens, nunca o telefone nem o chatID. */
+        function _movimento(m) {
+          const n = Number(m.agendamentos) || 0;
+          return n + ' ' + (n === 1 ? 'agendamento' : 'agendamentos');
         }
 
         /**
@@ -13990,6 +15311,229 @@
         return { render, mostrar, irPara, buscar, aoDesenhar };
       })();
 
+      // ─── MarketingRenderer (issue #746, épico #588) ──────────────────────
+      // Aba 📣 Marketing, subaba Custos: o gasto da Meta dividido pelo funil do mês. Só DESENHA a resposta de
+      // `GET /marketing/custos`: a conta (custos e números do funil) é do servidor (`marketing-custos.js`).
+      const MarketingRenderer = (function () {
+        const REAIS = new Intl.NumberFormat('pt-BR', { style: 'currency', currency: 'BRL' });
+
+        /** Os cartões, na ordem do funil. `div` = o número do funil que divide o gasto (mostrado embaixo). */
+        const CARTOES = [
+          {
+            id: 'gastoCentavos',
+            rotulo: 'Gasto na Meta',
+            dinheiro: true,
+            ajuda:
+              'Quanto a Meta cobrou pelos anúncios no mês, lido uma vez por dia. Como ler: compare com o mês anterior e com o resultado dos custos abaixo.',
+          },
+          {
+            id: 'custoPorConversa',
+            rotulo: 'Custo por conversa iniciada',
+            dinheiro: true,
+            ajuda: 'Gasto na Meta ÷ conversas iniciadas pelo anúncio. Como ler: menor é melhor.',
+            div: ['conversas', 'conversas'],
+          },
+          {
+            id: 'custoPorLead',
+            rotulo: 'Custo por lead (CPL)',
+            dinheiro: true,
+            ajuda:
+              'Gasto na Meta ÷ leads captados no mês (todos os leads, de qualquer origem). Como ler: menor é melhor; compare com o mês anterior.',
+            div: ['leadsCaptados', 'leads captados'],
+          },
+          {
+            id: 'custoPorAgendada',
+            rotulo: 'Custo por PE agendada',
+            dinheiro: true,
+            ajuda:
+              'Gasto na Meta ÷ Primeiras Experiências agendadas no mês. Como ler: menor é melhor.',
+            div: ['agendadas', 'PEs agendadas'],
+          },
+          {
+            id: 'custoPorPePaga',
+            rotulo: 'Custo por PE paga',
+            dinheiro: true,
+            ajuda: 'Gasto na Meta ÷ Primeiras Experiências pagas no mês. Como ler: menor é melhor.',
+            div: ['pesPagas', 'PEs pagas'],
+          },
+          {
+            id: 'custoPorMatricula',
+            rotulo: 'Custo por matrícula (CAC)',
+            dinheiro: true,
+            ajuda:
+              'Gasto na Meta ÷ planos fechados no mês. Como ler: menor é melhor; compare com o valor de um plano para saber se o anúncio se paga.',
+            div: ['fechados', 'planos fechados'],
+          },
+        ];
+
+        /** Mês escolhido no cabeçalho; sem escolha, o mês corrente (acompanha a virada do mês). */
+        function mesEscolhido() {
+          return CrmState.ui.getMarketingMes() || Relogio.mesAtual();
+        }
+
+        /**
+         * Subaba ativa: 'custos' (permissão de marketing) ou 'fila' (fila de posts da #550). A fila exige a
+         * permissão de marketing e a `FLAG_MARKETING`; sem elas, a aba é só Custos.
+         */
+        function vista() {
+          return CrmState.ui.getMarketingVista() === 'fila' && CrmState.permissoes.podeMarketing()
+            ? 'fila'
+            : 'custos';
+        }
+
+        /** Subabas Custos e Fila de posts, no estilo das do Resumo. Sem a permissão, não aparecem. */
+        function subabas() {
+          if (!CrmState.permissoes.podeMarketing()) return '';
+          const atual = vista();
+          const botao = (id, texto) =>
+            '<button type="button" class="resumo-subaba" data-marketing-vista="' +
+            id +
+            '" aria-pressed="' +
+            (atual === id) +
+            '">' +
+            texto +
+            '</button>';
+          return (
+            '<div class="resumo-subabas" role="group" aria-label="O que ver no marketing">' +
+            botao('custos', '💰 Custos') +
+            botao('fila', '📸 Fila de posts') +
+            '</div>'
+          );
+        }
+
+        function _reais(centavos) {
+          return typeof centavos === 'number' && Number.isFinite(centavos)
+            ? REAIS.format(centavos / 100)
+            : '—';
+        }
+
+        function _inteiro(v) {
+          return typeof v === 'number' && Number.isFinite(v) ? v.toLocaleString('pt-BR') : '—';
+        }
+
+        function _bloco(coluna, rotulo, valor, extra) {
+          return (
+            '<div class="resumo-num" data-col="' +
+            coluna +
+            '"><span class="resumo-rotulo">' +
+            esc(rotulo) +
+            '</span><span class="resumo-valor">' +
+            esc(valor) +
+            '</span>' +
+            (extra || '') +
+            '</div>'
+          );
+        }
+
+        function _divisor(c, mes) {
+          if (!c.div || !mes) return '';
+          return (
+            '<span class="resumo-abs">' + esc(_inteiro(mes[c.div[0]]) + ' ' + c.div[1]) + '</span>'
+          );
+        }
+
+        function _cartao(c, atual, anterior, rotuloAtual) {
+          return (
+            '<article class="resumo-card" data-marketing-card="' +
+            esc(c.id) +
+            '">' +
+            IndicadorInfo.titulo(c.rotulo, c.ajuda) +
+            '<div class="resumo-nums">' +
+            _bloco(
+              'atual',
+              rotuloAtual,
+              _reais(atual && atual[c.id]),
+              _divisor(c, atual) +
+                (atual && atual.parcial === true
+                  ? '<span class="resumo-parcial" title="Mês em andamento: ainda não fechou">parcial</span>'
+                  : ''),
+            ) +
+            _bloco(
+              'anterior',
+              'Mês anterior',
+              _reais(anterior && anterior[c.id]),
+              _divisor(c, anterior),
+            ) +
+            '</div></article>'
+          );
+        }
+
+        function _campanhas(lista) {
+          if (!lista.length) return '';
+          const linhas = lista
+            .map(
+              (c) =>
+                '<tr data-campanha="' +
+                esc(c.campanhaId) +
+                '"><td data-rotulo="Nome">' +
+                esc(c.campanhaNome || c.campanhaId) +
+                '</td><td data-rotulo="Gasto">' +
+                esc(_reais(c.gastoCentavos)) +
+                '</td><td data-rotulo="Conversas">' +
+                esc(_inteiro(c.conversas)) +
+                '</td><td data-rotulo="Custo/conversa">' +
+                esc(_reais(c.custoPorConversa)) +
+                '</td><td data-rotulo="Cliques">' +
+                esc(_inteiro(c.cliques)) +
+                '</td><td data-rotulo="Impressões">' +
+                esc(_inteiro(c.impressoes)) +
+                '</td></tr>',
+            )
+            .join('');
+          return (
+            '<h2 class="secao-titulo">Campanhas do mês</h2>' +
+            '<div class="tabela-wrap tabela-compacta tabela-estreita" id="marketing-campanhas"><table><thead><tr>' +
+            '<th>Campanha</th><th>Gasto</th><th>Conversas</th><th>Custo/conversa</th><th>Cliques</th><th>Impressões</th>' +
+            '</tr></thead><tbody>' +
+            linhas +
+            '</tbody></table></div>'
+          );
+        }
+
+        function _quando(iso) {
+          return new Intl.DateTimeFormat('pt-BR', {
+            timeZone: BGL_CONST.TZ,
+            day: '2-digit',
+            month: '2-digit',
+            hour: '2-digit',
+            minute: '2-digit',
+            hourCycle: 'h23',
+          }).format(new Date(iso));
+        }
+
+        function render(dados) {
+          const escolhido = mesEscolhido();
+          const ehCorrente = escolhido === Relogio.mesAtual();
+          const atual = dados && dados.atual;
+          const anterior = dados && dados.anterior;
+          const semMeta = !atual || atual.gastoCentavos === null;
+          const aviso = semMeta
+            ? '<div class="aviso aviso-info" id="marketing-sem-dados">Sem dados da Meta neste mês. A leitura diária dos anúncios ainda não gravou nada para ele.</div>'
+            : '';
+          const legenda =
+            '<p class="resumo-legenda" id="marketing-legenda">' +
+            (dados && dados.lidoEm
+              ? 'Dados da Meta lidos em ' + esc(_quando(dados.lidoEm)) + '. '
+              : '') +
+            'O gasto divide <strong>todos</strong> os leads, PEs e matrículas do mês, de qualquer origem: o CRM ainda não sabe qual lead veio do anúncio.</p>';
+          return (
+            subabas() +
+            MesRenderer.navegacao(escolhido, 'data-marketing-nav', ehCorrente) +
+            '<h2 class="secao-titulo">💰 Custos</h2>' +
+            aviso +
+            legenda +
+            '<div class="resumo-grade">' +
+            CARTOES.map((c) =>
+              _cartao(c, atual, anterior, ehCorrente ? 'Mês atual' : 'Mês escolhido'),
+            ).join('') +
+            '</div>' +
+            _campanhas((dados && Array.isArray(dados.campanhas) && dados.campanhas) || [])
+          );
+        }
+
+        return { render, mesEscolhido, vista, subabas };
+      })();
+
       // ─── UIRenderer ──────────────────────────────────────────────────────
       // Fachada: escolhe o sub-renderer da aba ativa e desenha a barra de
       // status. Mesmo padrão do `UIRenderer` do planos.html.
@@ -13999,13 +15543,13 @@
           { id: ABA.SEMANA, rotulo: '🗓️ Semana' },
           { id: ABA.MES, rotulo: '📅 Mês' },
           { id: ABA.RESUMO, rotulo: '📊 Resumo' },
+          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeCustos' },
           { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
           { id: ABA.FRIOS, rotulo: '❄️ Frios' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
           { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
           { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: 'podeConfigurar' },
-          { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeMarketing' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -14033,7 +15577,9 @@
         function _status() {
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
-          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.MARKETING].includes(CrmState.ui.getAba())) return '';
+          if ([ABA.PROPOSTA, ABA.CONFIG].includes(CrmState.ui.getAba())) return '';
+          if (CrmState.ui.getAba() === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
+            return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
           const em = CrmState.ui.getAtualizadoEm();
           if (!em) return '';
@@ -14065,10 +15611,11 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING;
+            (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila');
           PropostaAba.mostrar(aba === ABA.PROPOSTA);
           ConfigAba.mostrar(aba === ABA.CONFIG);
-          MarketingAba.mostrar(aba === ABA.MARKETING);
+          // A fila de posts (#550) é a subaba Fila da 📣 Marketing; a subaba Custos (#746) desenha no #conteudo.
+          MarketingAba.mostrar(aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila');
 
           const erro = CrmState.ui.getErro();
           const avisoAcao = CrmState.ui.getAvisoAcao();
@@ -14102,8 +15649,16 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
-          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) {
+          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
             // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
+          } else if (aba === ABA.MARKETING && (MarketingRenderer.vista() === 'fila' || !dados)) {
+            // Só as subabas: a fila é o `#marketing-aba`, montado pelo crm-marketing.js. Em Custos sem
+            // dado (carregando ou com erro), as subabas ficam para a equipe ir à fila.
+            html +=
+              MarketingRenderer.subabas() +
+              (MarketingRenderer.vista() === 'custos' && !erro
+                ? '<div class="vazio">Carregando…</div>'
+                : '');
           } else if (dados) {
             const sub =
               aba === ABA.PAINEL
@@ -14116,7 +15671,9 @@
                       ? QuadroRenderer
                       : aba === ABA.RESUMO
                         ? ResumoRenderer
-                        : FriosRenderer;
+                        : aba === ABA.MARKETING
+                          ? MarketingRenderer
+                          : FriosRenderer;
             html += sub.render(dados);
           } else if (!erro) {
             html = '<div class="vazio">Carregando…</div>';
@@ -14308,12 +15865,18 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING ||
             aba === ABA.FRIOS ||
             aba === ABA.MES
           )
             return false;
           const dados = CrmState.dados.get(aba);
+          // Marketing (#746): a resposta é de um mês só; virou o mês com a tela aberta no mês corrente.
+          if (aba === ABA.MARKETING)
+            return (
+              MarketingRenderer.vista() === 'custos' &&
+              !!dados &&
+              dados.mes !== MarketingRenderer.mesEscolhido()
+            );
           // Quadro: não tem janela, mas o servidor diz que "hoje" é ele; virou o dia com a tela aberta.
           if (aba === ABA.QUADRO) {
             return !!dados && typeof dados.hoje === 'string' && dados.hoje !== Relogio.hojeISO();
@@ -14334,13 +15897,23 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
-          // A proposta, a configuração e o marketing buscam sozinhos.
-          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG || aba === ABA.MARKETING) return;
+          // A proposta, a configuração e a fila de posts buscam sozinhas.
+          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return;
+          if (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila') return;
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
           CrmState.ui.setErro(null);
           UIRenderer.render();
           try {
+            // A aba 📣 Marketing (#746) lê a própria rota, não uma view de `/leads`.
+            if (aba === ABA.MARKETING) {
+              CrmState.dados.set(
+                aba,
+                await ApiClient.get('/marketing/custos', { mes: MarketingRenderer.mesEscolhido() }),
+              );
+              CrmState.ui.setAtualizadoEm(Date.now());
+              return;
+            }
             const params =
               aba === ABA.FRIOS
                 ? { view: VIEW.FRIOS }
@@ -14360,11 +15933,16 @@
                       };
             // A aba Resumo também lê as metas (`config/resumo`, #671). Falha das metas não derruba a aba:
             // os números aparecem sem meta.
-            const [dadosAba, configResumo] = await Promise.all([
+            // E os indicadores de marketing do mês (#818): falha não derruba a aba, o bloco só não aparece.
+            const [dadosAba, configResumo, marketing] = await Promise.all([
               ApiClient.get('/leads', params),
               aba === ABA.RESUMO ? QuadroDoDia.lerConfig() : null,
+              aba === ABA.RESUMO ? ResumoMarketing.ler(ResumoRenderer.mesEscolhido()) : null,
             ]);
-            CrmState.dados.set(aba, aba === ABA.RESUMO ? { ...dadosAba, configResumo } : dadosAba);
+            CrmState.dados.set(
+              aba,
+              aba === ABA.RESUMO ? { ...dadosAba, configResumo, marketing } : dadosAba,
+            );
             CrmState.ui.setAtualizadoEm(Date.now());
           } catch (e) {
             _tratarErro(e);
@@ -14395,14 +15973,20 @@
           if (!e.amigavel) console.error('[CRM]', e);
         }
 
+        // Rolagem de cada aba já visitada (issue #823). A página inteira rola, então sem isso a aba nova
+        // abria na altura da anterior. Aba nunca aberta começa no topo.
+        const _rolagemDaAba = new Map();
+
         function irPara(aba) {
           if (aba === CrmState.ui.getAba()) return;
+          _rolagemDaAba.set(CrmState.ui.getAba(), window.scrollY);
           // Só a ENTRADA na aba ancora (issue #257) — ver `_ancorarSemana`.
           if (aba === ABA.SEMANA) _ancorarSemana = true;
           CrmState.ui.setAba(aba);
           CrmState.ui.setErro(null);
           CrmState.ui.setAvisoAcao(null);
           UIRenderer.render();
+          window.scrollTo({ top: _rolagemDaAba.get(aba) || 0 });
           // RE-entrada com cache: `CrmState.dados` sobrevive à troca de aba,
           // então a lista já aparece desenhada — e no topo, ou seja, no dia
           // mais antigo. Esperar a resposta para ancorar deixaria um piscar do
@@ -14446,6 +16030,28 @@
           buscar();
         }
 
+        /** ◀/▶ da aba 📣 Marketing (#746): a mesma regra do `navegarResumo`, com estado próprio. */
+        function navegarMarketing(delta) {
+          const corrente = Relogio.mesAtual();
+          const alvo = Relogio.mesSoma(MarketingRenderer.mesEscolhido(), delta);
+          if (alvo > corrente) return;
+          CrmState.ui.setMarketingMes(alvo === corrente ? null : alvo);
+          CrmState.dados.set(ABA.MARKETING, null);
+          UIRenderer.render();
+          buscar();
+        }
+
+        /** Subaba da 📣 Marketing: a Fila monta sozinha; Custos sem dado ainda busca a rota dela. */
+        function mudarVistaMarketing(v) {
+          // Subaba nova começa no topo, não na altura da outra (issue #823).
+          if (v !== CrmState.ui.getMarketingVista()) window.scrollTo({ top: 0 });
+          CrmState.ui.setMarketingVista(v);
+          CrmState.ui.setErro(null);
+          UIRenderer.render();
+          if (MarketingRenderer.vista() === 'custos' && !CrmState.dados.get(ABA.MARKETING))
+            buscar();
+        }
+
         /** Período do gráfico (#800): a janela muda, então a aba pede os meses de novo. */
         function mudarPeriodoDoGrafico(id) {
           if (!ResumoGrafico.mudarPeriodo(id)) return;
@@ -14464,6 +16070,35 @@
           if (!ocultas.has(id) && ocultas.size >= total - 1) return;
           CrmState.ui.toggleResumoSerie(id);
           UIRenderer.render();
+        }
+
+        /**
+         * Clique no minigráfico do cartão (#731): abre a subaba Gráfico no indicador, sem chamada nova
+         * (os meses já estão no cache da aba). Conversão: liga só ela, e a meta aparece. Volume: escolhe
+         * aquele volume.
+         */
+        function abrirGraficoDoIndicador(id) {
+          const ind = ResumoRenderer.INDICADORES.find((i) => i.id === id);
+          if (!ind) return;
+          const conversao = ind.tipo === ResumoRenderer.CONVERSAO;
+          if (conversao) {
+            CrmState.ui.mostrarSoResumoSerie(
+              id,
+              ResumoGrafico.conversoes().map((i) => i.id),
+            );
+          } else {
+            CrmState.ui.setResumoVolume(id);
+          }
+          CrmState.ui.setResumoVista('grafico');
+          UIRenderer.render();
+          const card = document.querySelector(
+            '[data-graf-card="' + (conversao ? 'conv' : 'vol') + '"]',
+          );
+          if (!card) return;
+          // O redesenho tirou o botão clicado do DOM: o foco vai para o cartão do gráfico.
+          card.setAttribute('tabindex', '-1');
+          if (typeof card.scrollIntoView === 'function') card.scrollIntoView({ block: 'start' });
+          card.focus({ preventScroll: true });
         }
 
         /** Chip de filtro da aba Mês: liga/desliga, combinável (AND), client-side. */
@@ -14538,6 +16173,19 @@
           buscar();
         }
 
+        /** Depois do 👪 Mover para outra família (#491): o detalhe reabre na ficha de ORIGEM, sem o bebê. */
+        async function aoMoverBebe(resposta, origemId) {
+          await abrirLead(origemId);
+          const falhou = resposta && resposta.copias && resposta.copias.ok === false;
+          CrmState.lead.setAviso(
+            falhou
+              ? 'O bebê foi movido, mas parte do histórico (mensagens, propostas) não terminou de ser movida. Avise o responsável pelo CRM: repetir o pedido termina o serviço.'
+              : 'O bebê e os agendamentos dele foram movidos para a outra família. Esta ficha ficou só com o resto.',
+          );
+          UIRenderer.renderLead();
+          buscar();
+        }
+
         function atualizarAgora() {
           const aba = CrmState.ui.getAba();
           if (
@@ -14545,7 +16193,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
-            aba === ABA.MARKETING
+            (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
           )
             return;
           buscar();
@@ -14708,6 +16356,8 @@
             if (alvo) abrirLead(alvo.dataset.lead);
           });
           document.getElementById('conteudo').addEventListener('click', (e) => {
+            // O (i) dos indicadores (#818) abre e fecha; qualquer outro clique fecha o aberto.
+            if (IndicadorInfo.aoClicar(e)) return;
             // Botões de escrita (T6) primeiro: `[data-acao]` nunca carrega
             // `data-lead` junto, mas checar antes evita qualquer ambiguidade.
             const botaoAcao = e.target.closest('[data-acao]');
@@ -14735,6 +16385,16 @@
               navegarResumo(navResumo.dataset.resumoNav === 'anterior' ? -1 : 1);
               return;
             }
+            const vistaMarketing = e.target.closest('[data-marketing-vista]');
+            if (vistaMarketing) {
+              mudarVistaMarketing(vistaMarketing.dataset.marketingVista);
+              return;
+            }
+            const navMarketing = e.target.closest('[data-marketing-nav]');
+            if (navMarketing) {
+              navegarMarketing(navMarketing.dataset.marketingNav === 'anterior' ? -1 : 1);
+              return;
+            }
             const mesGraf = e.target.closest('[data-graf-mes], [data-graf-linha-mes]');
             if (mesGraf) {
               ResumoGrafico.mostrarDica(mesGraf);
@@ -14756,8 +16416,16 @@
               mudarPeriodoDoGrafico(periodoGraf.dataset.grafPeriodo);
               return;
             }
+            const miniResumo = e.target.closest('[data-resumo-mini]');
+            if (miniResumo) {
+              abrirGraficoDoIndicador(miniResumo.dataset.resumoMini);
+              return;
+            }
             const vistaResumo = e.target.closest('[data-resumo-vista]');
             if (vistaResumo) {
+              // Subaba nova começa no topo, não na altura da outra (issue #823).
+              if (vistaResumo.dataset.resumoVista !== CrmState.ui.getResumoVista())
+                window.scrollTo({ top: 0 });
               CrmState.ui.setResumoVista(vistaResumo.dataset.resumoVista);
               UIRenderer.render();
               return;
@@ -14872,6 +16540,7 @@
           CorrigirDadosDialog.iniciar();
           UnirDialog.iniciar({ aoUnir: aoUnirFamilias });
           CorrigirTelefoneDialog.iniciar({ aoCorrigir: aoCorrigirTelefone });
+          MoverBebeDialog.iniciar({ aoMover: aoMoverBebe });
           // Depois de criar, a agenda atrás do diálogo se atualiza sozinha.
           // Aberto pelo detalhe do lead (#629), o detalhe também mostra o agendamento novo.
           AgendarDialog.iniciar({
@@ -14912,13 +16581,20 @@
               if (doc) AgendarDialog.abrirFamilia(doc.id);
               return;
             }
+            const moverBebe = e.target.closest('[data-mover-bebe]');
+            if (moverBebe) {
+              const doc = CrmState.lead.getDoc();
+              if (doc)
+                MoverBebeDialog.abrir(doc, moverBebe.dataset.bebe, moverBebe.dataset.agendamento);
+              return;
+            }
             if (e.target.closest('[data-corrigir-telefone]')) {
               const doc = CrmState.lead.getDoc();
               if (doc) CorrigirTelefoneDialog.abrir(doc);
               return;
             }
             const botao = e.target.closest(
-              '[data-pospe], [data-corrigir], [data-unir], [data-acao]',
+              '[data-pospe], [data-corrigir], [data-unir], [data-selo], [data-acao]',
             );
             if (botao) AcoesController.aoClicarNoLead(botao);
           });
@@ -14956,9 +16632,17 @@
           const aba = CrmState.ui.getAba();
           if (
             (aba === ABA.CONFIG && !CrmState.permissoes.podeConfigurar()) ||
-            (aba === ABA.MARKETING && !CrmState.permissoes.podeMarketing())
+            (aba === ABA.MARKETING && !CrmState.permissoes.podeCustos())
           ) {
             irPara(ABA.PAINEL);
+            return;
+          }
+          // Sem a flag da fila, a subaba Fila volta a Custos.
+          if (
+            aba === ABA.MARKETING &&
+            CrmState.ui.getMarketingVista() !== MarketingRenderer.vista()
+          ) {
+            mudarVistaMarketing('custos');
             return;
           }
           UIRenderer.render();
@@ -14967,7 +16651,19 @@
         function iniciar() {
           // Sem a flag de escrita não há botão nenhum: a tela fica somente leitura, sem a chamada.
           // Roda a cada login (a permissão é da pessoa que entrou).
-          if (BGL_CONST.CRM.FLAG_ACOES_ESCRITA) carregarPermissoes();
+          if (BGL_CONST.CRM.FLAG_ACOES_ESCRITA) {
+            carregarPermissoes();
+            // O teto e o motivo da PE (issue #566): sem as regras, os diálogos não deixam gravar.
+            RegrasCrm.carregar();
+          }
+          // As turmas do `config/turmas` (#564): zera as do login anterior e carrega; os rótulos e o link da
+          // proposta das listas já desenhadas se refazem quando a lista chega.
+          TurmasConfig.limpar();
+          TurmasConfig.carregar().then((lista) => {
+            if (lista) UIRenderer.render();
+          });
+          // A rolagem guardada é de quem estava logado antes (issue #823).
+          _rolagemDaAba.clear();
           UIRenderer.renderTabs();
           if (!_ouvintesLigados) {
             _ouvintesLigados = true;

@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.100',
-  APP_DATE: '2026-12-21',
+  APP_VERSION: '3.108',
+  APP_DATE: '2026-12-24',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -84,15 +84,6 @@ const BGL_CONST = {
    */
   TZ: 'America/Sao_Paulo',
 
-  /**
-   * Turmas reconhecidas no `&turma=` do link de proposta. Mesma lista de
-   * `functions/crm-const.js:TURMAS` e do `IFS` da fórmula
-   * `sheets/proposta-autofill.gs`, que o botão "Gerar proposta" aposenta:
-   * turma fora daqui sai do link sem o parâmetro, e o formulário nativo fica com
-   * "Sem turma" — mesmo efeito do `REGEXMATCH` que também não casava.
-   */
-  TURMAS: ['pitocos', 'sapecas', 'exploradores', 'artistas', 'atletas'],
-
   /** Tela da equipe (`crm.html`, Fase 3 — `docs/CRM_FASE3_PLANO.md` §3.4). */
   CRM: {
     /** Abas da tela. `PAINEL` é a default — o Painel do Dia (decisão D8). */
@@ -102,11 +93,11 @@ const BGL_CONST = {
       MES: 'mes',
       QUADRO: 'quadro',
       RESUMO: 'resumo',
+      MARKETING: 'marketing',
       FRIOS: 'frios',
       BUSCA: 'busca',
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
-      MARKETING: 'marketing',
       AJUDA: 'ajuda',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
@@ -137,6 +128,10 @@ const BGL_CONST = {
       FAMILIAS_UNIDAS: 'familias_unidas',
       TELEFONE_INFORMADO: 'telefone_informado',
       TELEFONE_CORRIGIDO: 'telefone_corrigido',
+      OUTRA_FAMILIA_MARCADA: 'outra_familia_marcada',
+      OUTRA_FAMILIA_DESMARCADA: 'outra_familia_desmarcada',
+      BEBE_MOVIDO_SAIDA: 'bebe_movido_saida',
+      BEBE_MOVIDO_ENTRADA: 'bebe_movido_entrada',
       TRAVAR_RECUPERACAO: 'travar_recuperacao',
       DESTRAVAR_RECUPERACAO: 'destravar_recuperacao',
     },
@@ -147,6 +142,7 @@ const BGL_CONST = {
       MAKE_ALICE: 'make_alice',
       MAKE_CRM: 'make_crm',
       INTEGRACAO: 'integracao',
+      MCP: 'mcp',
       BACKFILL: 'backfill',
       API: 'api',
       PAGAMENTO_ONLINE: 'pagamento_online',
@@ -225,19 +221,6 @@ const BGL_CONST = {
       CHAVE_PIX: 'chave_pix',
     },
     /**
-     * Faixas de idade (em MESES, `de` inclusive e `ate` exclusivo) que SUGEREM a turma
-     * ao agendar (#271): Pitocos 2–6m, Sapecas 6–12m, Exploradores 12–18m, Artistas
-     * 18m–2a, Atletas 2–4a. Sugestão, nunca imposição: a turma real depende de horário
-     * disponível, e quem sabe isso é a equipe. Fora de qualquer faixa não sugere nada.
-     */
-    FAIXAS_TURMA: [
-      { turma: 'pitocos', de: 2, ate: 6 },
-      { turma: 'sapecas', de: 6, ate: 12 },
-      { turma: 'exploradores', de: 12, ate: 18 },
-      { turma: 'artistas', de: 18, ate: 24 },
-      { turma: 'atletas', de: 24, ate: 48 },
-    ],
-    /**
      * `motivo` de `?view=frios` — espelha `MOTIVOS_FRIOS` do
      * `functions/crm-const.js` (`docs/CRM_FASE2_API.md`).
      */
@@ -266,14 +249,10 @@ const BGL_CONST = {
       /** Desfazer Presença e Fechou marcados por engano (issue #398) — exigem `agendamentoId`. */
       COMPARECEU_DESFEITO: 'compareceu_desfeito',
       FECHOU_DESFEITO: 'fechou_desfeito',
+      /** Selo "bebê de outra família" no agendamento (issue #491) — exigem `agendamentoId`. */
+      OUTRA_FAMILIA: 'outra_familia',
+      OUTRA_FAMILIA_DESFEITO: 'outra_familia_desfeito',
     },
-    /**
-     * Observação obrigatória ao marcar a PE como paga (issue #397): o motivo de
-     * estar registrando à mão. O servidor é quem recusa texto vazio/curto — a
-     * tela só repete a regra para não deixar clicar. Mesmos números de
-     * `OBSERVACAO_PE` em `functions/crm-const.js`; um teste compara as duas.
-     */
-    OBSERVACAO_PE: { MIN: 10, MAX: 500 },
     /**
      * Anotações pós-PE (issue #308), na ordem da planilha — `campo` espelha
      * `CAMPOS_POS_PE` de `functions/crm-const.js` (colunas Y, Z e AA de
@@ -337,11 +316,26 @@ const BGL_CONST = {
      */
     FLAG_CORRIGIR_TELEFONE: true,
     /**
+     * 🏷️ Selo "De outra família" no agendamento (issue #491): marca à mão o bebê que a mãe agendou para uma amiga,
+     * para a comissão não o contar. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
+     * `FLAG_ACOES_ESCRITA`, `BGL_SELO_OUTRA_FAMILIA` no servidor e a permissão do login (`GET /permissoes` →
+     * `outraFamilia`, lista `outraFamilia.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
+     */
+    FLAG_SELO_OUTRA_FAMILIA: 'hml',
+    /**
+     * 👪 Mover para outra família (issue #491): o bebê e os agendamentos dele passam para outro cadastro, com a
+     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e reescreve a planilha mestre). Valores: `false` ·
+     * `'hml'` (nasce assim) · `true`. Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
+     * permissão do login (`GET /permissoes` → `moverBebe`).
+     */
+    FLAG_MOVER_BEBE: 'hml',
+    /**
      * Aba 📣 Marketing (issue #550, épico #544): a fila de posts do Instagram. Valores: `false` · `'hml'` (nasce
      * assim) · `true`. Também exige `BGL_MARKETING_API` no servidor e a permissão do login
      * (`GET /permissoes` → `marketing`, lista `marketing.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
+     * `true` desde 2026-12-21 (#748), com `BGL_MARKETING_API=1`.
      */
-    FLAG_MARKETING: 'hml',
+    FLAG_MARKETING: true,
     /**
      * Status de um post da fila — espelha `STATUS` de `functions/marketing-fila.js` (um teste compara). A tela só
      * PEDE a mudança: quem decide se ela vale é o servidor.

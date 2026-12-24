@@ -13,8 +13,8 @@ const BGL_CRM_CONFIG = {
   // `api` (coleção `leads`) e `apiHml` (`leads_hml`), e quem escolhe é a
   // página, via shared.js:apiBaseUrl() — docs/CRM_FASE3_PLANO.md, D6.
   // `hml` preenchida em 2026-08-25 (M-4), com a URL impressa pelo primeiro
-  // `firebase deploy --only functions` da `apiHml` (ver README, "Deploy e
-  // ambientes", e docs/COMANDOS.md).
+  // `firebase deploy --only functions` da `apiHml` (ver docs/COMANDOS.md e
+  // docs/CRM_FASE3_API.md, "Ambientes").
   apiUrl: {
     prod: 'https://api-mhw2usejhq-rj.a.run.app',
     hml: 'https://southamerica-east1-baby-gym-londrina-b1ad9.cloudfunctions.net/apiHml',

@@ -13,7 +13,7 @@
 //  - o envio ao cliente: a MESMA prévia (`PreviaDialog`) e a mesma rota `…/enviar`
 //    da proposta padrão. Nunca um segundo envio.
 //
-// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `parseValorPE`, `PropostaPrefill`,
+// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `parseValorBRL`, `PropostaPrefill`,
 // `PropostaForm` (shared.js e constants.js, carregados antes de `criar` rodar).
 //
 // Nunca commite sem rodar: npm run lint && npm test
@@ -21,13 +21,8 @@
 const CrmProposta = (function () {
   const PLANO = () => BGL_CONST.PLANO;
 
-  const ROTULO_TURMA = (t) => t.charAt(0).toUpperCase() + t.slice(1);
-
   /** Markup estático do formulário (nenhum dado de família entra aqui). */
   function _html() {
-    const turmas = BGL_CONST.TURMAS.map(
-      (t) => '<option value="' + t + '">' + ROTULO_TURMA(t) + '</option>',
-    ).join('');
     const pilula = (id, texto) =>
       '<label class="pf-pilula"><input type="checkbox" id="' + id + '" /> ' + texto + '</label>';
     return (
@@ -61,9 +56,9 @@ const CrmProposta = (function () {
       '</div>' +
       '<div class="pf-campo">' +
       '<label for="pf-turma">Turma</label>' +
-      '<select id="pf-turma" class="pe-input"><option value="">— Sem turma —</option>' +
-      turmas +
-      '</select>' +
+      // As opções vêm do `config/turmas` (`_montarTurmas`, #564): o select nasce só com "Sem turma".
+      '<select id="pf-turma" class="pe-input"><option value="">— Sem turma —</option></select>' +
+      '<div id="pf-turmas-aviso" class="pf-dica" hidden>Não consegui carregar as turmas agora. Sem elas não dá para gerar a proposta: feche e abra de novo.</div>' +
       '<div class="pf-erro" data-erro="turma" hidden></div>' +
       '</div>' +
       '</div>' +
@@ -251,6 +246,8 @@ const CrmProposta = (function () {
    * @param {{abrir: Function}} deps.previa  `PreviaDialog`
    * @param {Function} deps.linkWhatsApp   `(telefone, texto) → href do WhatsApp Web`
    * @param {Function} deps.expirar        sessão expirada → volta ao login
+   * @param {Function} deps.turmas         `() → [{id, label}] | null`: as turmas do `config/turmas` (`TurmasConfig`, #564)
+   * @param {Function} deps.carregarTurmas `() → Promise`: carrega a lista se ainda não veio
    * @param {Function} deps.hoje           `() → YYYY-MM-DD` na data de Londrina (`Relogio.hojeISO`)
    * @param {Function} deps.somaDias       `(YYYY-MM-DD, n) → YYYY-MM-DD` (`Relogio.somaDias`)
    */
@@ -309,6 +306,32 @@ const CrmProposta = (function () {
             }
           : null,
       };
+    }
+
+    // ── Turmas (`config/turmas`, #564) ──
+    const _turmas = () => (deps.turmas && deps.turmas()) || [];
+    // Turma do link que a lista ainda não conhecia (a lista chega depois): aplica quando ela vier.
+    let _turmaDoLink = '';
+    // Lead da última sugestão: reaplica a turma sugerida se a lista de turmas chegar depois dele.
+    let _leadCarregado = null;
+
+    function _montarTurmas(valor) {
+      const sel = $('pf-turma');
+      const atual = valor === undefined ? sel.value : valor;
+      const lista = _turmas();
+      sel.innerHTML =
+        '<option value="">— Sem turma —</option>' +
+        lista
+          .map((t) => '<option value="' + esc(t.id) + '">' + esc(t.label) + '</option>')
+          .join('');
+      sel.value = lista.some((t) => t.id === atual) ? atual : '';
+      $('pf-turmas-aviso').hidden = lista.length > 0;
+      _atualizarGerar();
+    }
+
+    /** O Gerar só vale com lead e com a lista de turmas (o servidor recusa proposta sem turma). */
+    function _atualizarGerar() {
+      $('pf-gerar').disabled = _enviando || !_ctx.leadId || !_turmas().length;
     }
 
     function _padroes() {
@@ -418,9 +441,9 @@ const CrmProposta = (function () {
       const o = $(id).selectedOptions[0];
       return o ? o.textContent : '';
     };
-    /** Valor digitado da PE no formato da tela; ilegível fica como veio (o servidor recusa). */
+    /** Valor digitado da PE no formato da tela; ilegível fica como veio (o servidor recusa, com o teto). */
     const _reais = (texto) => {
-      const n = parseValorPE(texto);
+      const n = parseValorBRL(texto);
       return n === null
         ? 'R$ ' + texto.trim()
         : 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -433,7 +456,7 @@ const CrmProposta = (function () {
       const linhas = [
         ['Família', (d.mae.trim() || '—') + ' · bebê ' + (d.filho.trim() || '—')],
         ['Tipo', _textoDaOpcao('pf-tipo')],
-        ['Turma', d.turma ? ROTULO_TURMA(d.turma) : 'Sem turma'],
+        ['Turma', d.turma ? rotuloTurma(d.turma, _turmas()) : 'Sem turma'],
         ['Destaque', _textoDaOpcao('pf-destaque')],
       ];
       let desconto = 'Nenhum';
@@ -501,11 +524,13 @@ const CrmProposta = (function () {
       };
       if (_planosConfig === undefined) return nota('Carregando os preços…');
       const agora = Date.now();
+      // Teto do valor da PE: vem do `config/regrasCrm` (#566); sem ele o valor digitado fica fora da prévia.
+      const tetoPE = typeof RegrasCrm !== 'undefined' ? RegrasCrm.valorPeMaximo() : null;
       const resumo =
         _planosConfig && typeof BGL_PRECO !== 'undefined'
           ? BGL_PRECO.resumoDosPlanos({
               planos: _planosConfig,
-              data: PropostaForm.previaDoLink(d, agora),
+              data: PropostaForm.previaDoLink(d, agora, tetoPE),
               agora,
             })
           : null;
@@ -631,7 +656,8 @@ const CrmProposta = (function () {
       const sexo = (p.get('sexo') || '').toLowerCase();
       if (sexo === 'm' || sexo === 'f') $('pf-sexo').value = sexo;
       const turma = (p.get('turma') || '').toLowerCase();
-      if (BGL_CONST.TURMAS.includes(turma)) $('pf-turma').value = turma;
+      if (_turmas().some((t) => t.id === turma)) $('pf-turma').value = turma;
+      else _turmaDoLink = turma;
       if ((p.get('tipo') || '').toLowerCase() === BGL_CONST.TIPO.RENOVACAO) {
         $('pf-tipo').value = BGL_CONST.TIPO.RENOVACAO;
       }
@@ -671,10 +697,11 @@ const CrmProposta = (function () {
         const r = await api.get('/leads/' + encodeURIComponent(_ctx.leadId));
         if (pedido !== _pedido) return;
         const lead = (r && r.lead) || null;
+        _leadCarregado = lead;
         if (lead && lead.telefone && !_ctx.telefone) _ctx.telefone = lead.telefone;
         // Sem `ag`, o lead só é CONFERIDO: nada do agendamento é sugerido.
         const sug = _ctx.agendamentoId
-          ? PropostaPrefill.sugestaoDe(lead, _ctx.agendamentoId)
+          ? PropostaPrefill.sugestaoDe(lead, _ctx.agendamentoId, _turmas())
           : null;
         if (sug) _aplicarSugestao(sug);
       } catch (e) {
@@ -703,7 +730,26 @@ const CrmProposta = (function () {
       _limparErros();
       $('pf-resultado').hidden = true;
       _padroes();
+      _turmaDoLink = '';
+      _leadCarregado = null;
+      _montarTurmas('');
       _aplicarParametros(p);
+      // Lista ainda não carregada (ou que falhou antes): tenta de novo e refaz o select sem perder o que foi digitado.
+      if (!_turmas().length && deps.carregarTurmas) {
+        Promise.resolve(deps.carregarTurmas()).then(() => {
+          if (pedido !== _pedido || !_turmas().length) return;
+          _montarTurmas();
+          if (_livre('pf-turma') && _turmaDoLink && !$('pf-turma').value) {
+            if (_turmas().some((t) => t.id === _turmaDoLink)) $('pf-turma').value = _turmaDoLink;
+          }
+          // A sugestão do lead sem turma (a lista ainda não existia): reaplica, só com o campo livre.
+          if (_leadCarregado && _ctx.agendamentoId && _livre('pf-turma') && !$('pf-turma').value) {
+            const sug = PropostaPrefill.sugestaoDe(_leadCarregado, _ctx.agendamentoId, _turmas());
+            if (sug && sug.turma) $('pf-turma').value = sug.turma;
+          }
+          _atualizarResumo();
+        });
+      }
       const agendamentoId = (p.get('ag') || '').trim() || null;
       _ctx = {
         leadId: PropostaPrefill.leadIdDoLink(p),
@@ -712,7 +758,7 @@ const CrmProposta = (function () {
       };
       raiz.dataset.href = href;
       $('pf-sem-lead').hidden = !!_ctx.leadId;
-      $('pf-gerar').disabled = !_ctx.leadId;
+      _atualizarGerar();
       if (_ctx.leadId) _carregarLead(pedido);
       // Os preços do cartão de valores (#751): lidos de novo a cada abertura do
       // formulário, para pegar preço salvo na ⚙️ e tentar de novo depois de falha.
@@ -753,7 +799,7 @@ const CrmProposta = (function () {
         return;
       } finally {
         _enviando = false;
-        $('pf-gerar').disabled = !_ctx.leadId;
+        _atualizarGerar();
       }
       if (pedido !== _pedido) return;
       // A chave só sobrevive a uma FALHA (retry): depois do sucesso, o próximo Gerar é outra proposta.
@@ -1058,6 +1104,7 @@ const CrmProposta = (function () {
       const b = e.target.closest('button[data-copiar]');
       if (b) _copiarDaLista(b);
     });
+    _montarTurmas('');
     _atualizarResumo();
 
     return { abrir, listarHistorico };

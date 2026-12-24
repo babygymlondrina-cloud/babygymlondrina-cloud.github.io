@@ -1800,7 +1800,7 @@
                   </button>
                   <button class="pag-btn" id="pag-pix" onclick="setPagamento('pix')">
                     <span>⚡</span>
-                    PIX — 5% off
+                    PIX
                   </button>
                 </div>
                 <div class="pag-note" id="pag-note" style="display: none"></div>
@@ -2077,9 +2077,8 @@
                 <div id="extras-cards"></div>
               </div>
               <!-- PIX note -->
-              <div class="pix-note animate delay-5" id="pix-note-text">
-                5% de desconto para pagamento à vista via PIX.
-              </div>
+              <!-- Texto do config/messages.pixNote, com o % de planos.pix.pct (#650) -->
+              <div class="pix-note animate delay-5" id="pix-note-text"></div>
               <!-- CTA -->
               <div class="cta-section animate delay-6">
                 <div class="cta-hint" id="cta-hint"></div>
@@ -2405,7 +2404,13 @@
         // Passo reutilizado por renderClient e setPagamento (elimina duplicação)
         function _updatePixNoteVisibility(ad) {
           const el = document.querySelector('.pix-note');
-          if (el) el.style.display = BGL_PRECO.DiscountStrategy.substituiPix(ad) ? 'none' : 'block';
+          if (el)
+            el.style.display = BGL_PRECO.DiscountStrategy.substituiPix(
+              ad,
+              BGL_PRECO.pctPixDe(BGL_PLANOS),
+            )
+              ? 'none'
+              : 'block';
         }
         function _renderHero(data, artigo, isRenovacao, turmaConf, apelido) {
           document.getElementById('hero-greeting').textContent = msg(BGL_MESSAGES.heroSaudacao, {
@@ -2603,10 +2608,15 @@
         }
         function _renderPixSection(ad) {
           const pixNoteTxt = document.getElementById('pix-note-text');
-          if (pixNoteTxt) pixNoteTxt.textContent = BGL_MESSAGES.pixNote;
+          // O % do PIX vem só do config/planos.pix.pct (#650); o texto leva o [pct].
+          const pct = { pct: BGL_PRECO.pctPixDe(BGL_PLANOS) };
+          if (pixNoteTxt) pixNoteTxt.textContent = msg(BGL_MESSAGES.pixNote, pct);
           const pixBtn = document.getElementById('pag-pix');
+          // Só o desconto que VENCE o PIX tira o "N% off" (o isHoje de 5% não vence um PIX de 7%).
           if (pixBtn)
-            pixBtn.textContent = ad ? BGL_MESSAGES.pagPixSemOff : BGL_MESSAGES.pagPixComOff;
+            pixBtn.textContent = BGL_PRECO.DiscountStrategy.substituiPix(ad, pct.pct)
+              ? BGL_MESSAGES.pagPixSemOff
+              : msg(BGL_MESSAGES.pagPixComOff, pct);
           _updatePixNoteVisibility(ad);
         }
         function _renderPeNote(pePaga) {
@@ -2684,6 +2694,8 @@
             const pix = BGL_PRECO.calcPixEfetivo(
               { plano: btn.dataset.plano, preco: btn.dataset.preco, pix: btn.dataset.pix },
               ad,
+              0,
+              BGL_PRECO.pctPixDe(BGL_PLANOS),
             );
             const icon = pix.especial ? '\uD83C\uDF81' : '\u26A1';
             priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${escaparHtml(pix.valor)} \u00e0 vista ${icon}</span>`;
@@ -2742,21 +2754,24 @@
             .getElementById('pag-pix')
             .classList.toggle('active', tipo === BGL_CONST.PAGAMENTO.PIX);
           const ad = AppState.getActiveDiscount();
+          const pctPix = BGL_PRECO.pctPixDe(BGL_PLANOS);
+          const descontoSuperaPix = BGL_PRECO.DiscountStrategy.substituiPix(ad, pctPix);
           const pixBtnEl = document.querySelector('#pag-pix');
           if (pixBtnEl)
-            pixBtnEl.textContent = ad ? BGL_MESSAGES.pagPixSemOff : BGL_MESSAGES.pagPixComOff;
+            pixBtnEl.textContent = descontoSuperaPix
+              ? BGL_MESSAGES.pagPixSemOff
+              : msg(BGL_MESSAGES.pagPixComOff, { pct: pctPix });
           const note = document.getElementById('pag-note');
           if (tipo === BGL_CONST.PAGAMENTO.PIX) {
-            if (ad) {
+            if (descontoSuperaPix) {
               note.style.display = 'none';
             } else {
               note.style.display = 'block';
-              note.textContent = BGL_MESSAGES.pagNote;
+              note.textContent = msg(BGL_MESSAGES.pagNote, { pct: pctPix });
             }
           } else {
             note.style.display = 'none';
           }
-          const descontoSuperaPix = BGL_PRECO.DiscountStrategy.substituiPix(ad);
           document.querySelectorAll('.freq-day1-note').forEach((n) => {
             n.style.display =
               descontoSuperaPix || tipo === BGL_CONST.PAGAMENTO.CARTAO ? 'block' : 'none';
@@ -2847,7 +2862,9 @@
               motivo: _ad.motivo,
             });
           } else if (AppState.getPagamento() === BGL_CONST.PAGAMENTO.PIX) {
-            diaLabel = msg(BGL_MESSAGES.wppDiaPix, { pct: _vf ? _vf.pctPix : 5 });
+            diaLabel = msg(BGL_MESSAGES.wppDiaPix, {
+              pct: _vf ? _vf.pctPix : BGL_PRECO.pctPixDe(BGL_PLANOS),
+            });
           } else if (_ad && BGL_PRECO.DiscountStrategy.appliesTo(_ad, plano)) {
             diaLabel =
               _ad.tipo === BGL_CONST.DESCONTO.HOJE
@@ -3073,7 +3090,7 @@
       // pedido NUNCA leva valor, e o valor que o modal mostra é a prévia que o servidor calcula. Textos
       // de negócio vêm do `config/messages` (sem padrão aqui); tudo que vem da API entra por textContent.
       const AceiteOnline = (function () {
-        // Os textos do `config/messages` e a razão social e o CNPJ do recebedor (#667) que o aceite exige
+        // Os textos do `config/messages` e o recebedor e o CNPJ (#667, #805) que o aceite exige
         // vêm do `ConfigNegocio.aceite` (shared.js, a regra que o diagnóstico também usa). Sem algum, o botão
         // não aparece (falha fechado, ANTES de criar qualquer cobrança).
         // Modo chave PIX (#593): textos próprios da fase "chave". NÃO escondem o botão: faltando qualquer
@@ -3129,10 +3146,12 @@
             _flagLiberada()
           );
         }
-        // Para quem vai o dinheiro (#667): razão social e CNPJ da unidade, no bloco do PIX e no da chave.
+        // Para quem vai o dinheiro (#667): o recebedor e o CNPJ da unidade, no bloco do PIX e no da chave.
+        // Desde a #805 o recebedor é a razão social: `[razaoSocial]`, dos textos salvos antes, recebe o mesmo nome.
         function _recebedor(id) {
           _el(id).textContent = _txt('aceitePixRecebedor', {
-            razaoSocial: BGL_CONFIG.razaoSocial,
+            recebedor: BGL_CONFIG.recebedor,
+            razaoSocial: BGL_CONFIG.recebedor,
             cnpj: BGL_CONFIG.cnpj,
           });
         }
@@ -4050,6 +4069,10 @@
           if (remote.planos.primeiraExp) {
             BGL_PLANOS.primeiraExp = BGL_PLANOS.primeiraExp || {};
             Object.assign(BGL_PLANOS.primeiraExp, remote.planos.primeiraExp);
+          }
+          // % do desconto do PIX (#650): sem ele, o ConfigNegocio fecha a página.
+          if (remote.planos.pix) {
+            BGL_PLANOS.pix = Object.assign(BGL_PLANOS.pix || {}, remote.planos.pix);
           }
           if (remote.planos.extras) {
             BGL_PLANOS.extras = BGL_PLANOS.extras || {};
