@@ -118,10 +118,15 @@ function telefoneParaExibir(tel) {
   return m ? '(' + m[1] + ') ' + m[2] + '-' + m[3] : texto;
 }
 
-/** Chave de turma → rótulo (`sapecas` → `Sapecas`). Só as chaves de `BGL_CONST.TURMAS`; o resto volta como veio. */
-function rotuloTurma(chave) {
+/**
+ * Chave de turma → rótulo (`sapecas` → `Sapecas`). O rótulo é o `label` do `config/turmas` (issue #564): a lista
+ * (`[{id, label, faixaMeses}]`, de `GET /turmas`) chega por parâmetro, sem estado global. Fora da lista, ou sem
+ * ela, o texto volta como veio.
+ */
+function rotuloTurma(chave, turmas) {
   const texto = chave === null || chave === undefined ? '' : String(chave);
-  return BGL_CONST.TURMAS.includes(texto) ? texto.charAt(0).toUpperCase() + texto.slice(1) : texto;
+  const turma = (turmas || []).find((t) => t && t.id === texto);
+  return turma && turma.label ? turma.label : texto;
 }
 
 /** `2026-01-10` → `10/01/2026`; qualquer outra coisa volta como veio. */
@@ -521,7 +526,7 @@ const PropostaPrefill = (function () {
       .toLowerCase();
 
   /** Sugestão do formulário para o agendamento `ag` do lead, ou `null` sem ele. */
-  function sugestaoDe(lead, agendamentoId) {
+  function sugestaoDe(lead, agendamentoId, turmas) {
     const id = String(agendamentoId || '').trim();
     if (!lead || !id) return null;
     const ag = (lead.agendamentos || []).find((a) => String(a.agendamentoId || '').trim() === id);
@@ -535,7 +540,8 @@ const PropostaPrefill = (function () {
       mae: _primeiroNome((lead.responsavel && lead.responsavel.nome) || lead.nomeWhatsApp),
       filho: _primeiroNome(ag.bebe),
       sexo: sexoCru.startsWith('m') ? 'm' : sexoCru.startsWith('f') ? 'f' : '',
-      turma: BGL_CONST.TURMAS.includes(turma) ? turma : '',
+      // Só turma que está no `config/turmas` (#564); sem a lista, nada é sugerido.
+      turma: (turmas || []).some((t) => t && t.id === turma) ? turma : '',
       pePaga,
       // Só SUGERE o valor: o teto do `config/regrasCrm` é conferido pelo servidor (422).
       valorPE: pePaga ? parseValorBRL(pg.valor) : null,

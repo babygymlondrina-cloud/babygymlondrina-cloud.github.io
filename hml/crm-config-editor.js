@@ -9,7 +9,7 @@
 // O renderizador não muda. PADRÃO DA ABA (issue #824; `tests/crm-config-editor.spec.js` reprova o que sair dele):
 //  - campo do 1º nível é sempre cartão: grupo, lista ou mapa. Grupo com `caminho: ''` junta campos da raiz do doc;
 //  - todo cartão tem `rotulo` e `ajuda`; rótulo até 45 caracteres e sem `[variável]` (a regra vai na `ajuda`);
-//  - mapa com `item` (campos por item) leva `rotuloItem` e, se a chave é um código, `rotuloDaChave(chave, valor)`;
+//  - mapa com `item` (campos por item) leva `rotuloItem` e, se a chave é um código, `rotuloDaChave(chave, valor, turmas)`;
 //  - variável de um texto vai em `variaveis: ['[x]', …]` (botões "Inserir:"), nunca no rótulo. Atenção: no mapa
 //    automático das Mensagens, `variaveis: true` é outra coisa (os botões saem das variáveis do texto SALVO);
 //  - opção ou tipo novo de descritor entra na lista do teste de propósito, com a regra aqui.
@@ -19,6 +19,7 @@
 //    AVISO; quem recusa é o servidor; `doc` é o documento inteiro em edição, issue #650);
 //  - `mapa`: `grupos` (cartões por prefixo da chave), `busca: true` e `previa: true` (texto do campo
 //    em foco pelo `msg()` do shared.js, com o exemplo `EXEMPLO_PREVIA`);
+//  - campo de texto: `fixoDepoisDeSalvo: true` trava a edição quando o valor do item já consta entre os itens do doc GRAVADO (#564).
 //  - campo de uma linha: `avisoAoMudar` (texto) aparece debaixo do campo quando o valor muda (issue #566:
 //    a janela dos frios mexe na comissão de lead travado). Só AVISO: quem recusa é o servidor.
 // O menu agrupa as seções por `GRUPOS_NAV`; seção fora dele cai em "Outros".
@@ -179,10 +180,19 @@ const CrmConfigEditor = (function () {
     '⚠️ Mudar a janela muda quais leads entram na aba Frios e podem ser travados. Lead travado que fecha dobra a comissão de quem o travou: combine a mudança com a equipe antes de salvar. Enquanto a planilha existir, ajuste ao mesmo tempo os dias do sheets/leads-frios.gs (aba LeadsFrios).';
 
   // Menu da aba: seções por assunto. Seção que não está aqui aparece em "Outros".
+  /** Nome da turma pelo `config/turmas` (#564); sem ele, `''` (o editor cai na chave com a 1ª letra maiúscula). */
+  function nomeDaTurma(chave, v, turmas) {
+    const nome = typeof rotuloTurma === 'function' ? rotuloTurma(chave, turmas) : '';
+    return nome === chave ? '' : nome;
+  }
+
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'regrasCrm', 'cadastro', 'rotina', 'familia'] },
+    {
+      rotulo: 'CRM',
+      secoes: ['resumo', 'avisos', 'regrasCrm', 'cadastro', 'rotina', 'familia', 'equipe'],
+    },
   ];
 
   const CAMPOS_PLANO = [
@@ -437,7 +447,7 @@ const CrmConfigEditor = (function () {
             'Os dias e horários de cada turma. O código de cada turma é o da seção Turmas (exemplo: sapecas).',
           tipo: 'mapa',
           rotuloItem: 'turma',
-          rotuloDaChave: (chave) => (typeof rotuloTurma === 'function' ? rotuloTurma(chave) : ''),
+          rotuloDaChave: nomeDaTurma,
           // Tirar uma turma da grade é raro, mas acontece (o Super Gym saiu assim).
           removivel: true,
           item: [
@@ -532,14 +542,22 @@ const CrmConfigEditor = (function () {
           ajuda:
             'As turmas por idade. A página dos planos, o ➕ Agendar e a proposta usam esta lista.',
           rotuloItem: 'Turma',
-          novo: () => ({ id: '', label: '', idade: '', apelidoM: '', apelidoF: '' }),
+          novo: () => ({
+            id: '',
+            label: '',
+            idade: '',
+            faixaMeses: { de: null, ate: null },
+            apelidoM: '',
+            apelidoF: '',
+          }),
           itens: [
             {
               caminho: 'id',
               rotulo: 'Código',
               ajuda:
-                'O código da turma (exemplo: sapecas). Não mude: links, agendamentos e a grade de horários usam este código.',
+                'O código da turma, em letras minúsculas e sem acento (exemplo: sapecas). Não muda depois de salvo: links, agendamentos e a grade de horários usam este código.',
               tipo: 'texto',
+              fixoDepoisDeSalvo: true,
             },
             {
               caminho: 'label',
@@ -549,9 +567,30 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'idade',
-              rotulo: 'Idade',
+              rotulo: 'Idade (texto que a família lê)',
               ajuda: 'A faixa de idade da turma, mostrada na página dos planos junto dos horários.',
               tipo: 'texto',
+            },
+            {
+              caminho: 'faixaMeses',
+              rotulo: 'Faixa de idade em meses',
+              ajuda:
+                'A idade do bebê em meses que sugere esta turma no ➕ Agendar, pela data de nascimento. As faixas não podem se sobrepor.',
+              tipo: 'grupo',
+              campos: [
+                {
+                  caminho: 'de',
+                  rotulo: 'De (meses, inclusive)',
+                  ajuda: 'A menor idade da turma, em meses. Esta idade entra na faixa.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'ate',
+                  rotulo: 'Até (meses, exclusive)',
+                  ajuda: 'O limite da faixa, em meses. Esta idade já não entra na turma.',
+                  tipo: 'numero',
+                },
+              ],
             },
             {
               caminho: 'apelidoM',
@@ -1154,39 +1193,261 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'frasesTurma',
-          ajuda: 'A frase da turma do bebê entra no lugar de [fraseTurma] na boas-vindas.',
+          ajuda:
+            'A frase da turma do bebê entra no lugar de [fraseTurma] na boas-vindas. Turma nova: adicione a frase com o código da seção Turmas.',
           rotulo: 'Frase de cada turma na boas-vindas',
+          tipo: 'mapa',
+          item: 'auto',
+          rotuloItem: 'frase de turma',
+          rotuloDaChave: nomeDaTurma,
+          adicionar: true,
+          removivel: true,
+          novo: () => '',
+        },
+      ],
+    },
+    {
+      // Mensagens internas à equipe (issue #796): o formato do resumo e da lista de amanhã e o texto de cada aviso. Os
+      // NÚMEROS ficam na seção Avisos à equipe. Sem o doc, o servidor manda o modelo.
+      id: 'equipe',
+      rotulo: 'Mensagens à equipe',
+      campos: [
+        {
+          caminho: 'agenda',
+          rotulo: 'Resumo de status e lista de amanhã',
+          ajuda:
+            'O formato das duas mensagens da agenda que vão aos números da lista Resumo da agenda (seção Avisos à equipe), nas horas da seção Mensagens programadas. Use *asteriscos* para negrito no WhatsApp. Sem esta seção salva, as duas não saem.',
           tipo: 'grupo',
           campos: [
             {
-              caminho: 'pitocos',
-              rotulo: 'Pitocos',
-              tipo: 'texto',
-              ajuda: 'Frase da boas-vindas para a turma Pitocos.',
+              caminho: 'resumoTitulo',
+              rotulo: 'Resumo: título',
+              variaveis: ['[atualizadoEm]'],
+              ajuda:
+                'A primeira linha do resumo de status. [atualizadoEm] vira a data e a hora do envio.',
+              tipo: 'textoLongo',
+              linhas: 2,
             },
             {
-              caminho: 'sapecas',
-              rotulo: 'Sapecas',
-              tipo: 'texto',
-              ajuda: 'Frase da boas-vindas para a turma Sapecas.',
+              caminho: 'resumoDia',
+              rotulo: 'Resumo: linha do dia',
+              variaveis: ['[dia]', '[data]'],
+              ajuda: 'Abre o bloco de cada dia do resumo, de hoje até cinco dias à frente.',
+              tipo: 'textoLongo',
+              linhas: 2,
             },
             {
-              caminho: 'exploradores',
-              rotulo: 'Exploradores',
-              tipo: 'texto',
-              ajuda: 'Frase da boas-vindas para a turma Exploradores.',
+              caminho: 'resumoLinha',
+              rotulo: 'Resumo: linha da turma',
+              variaveis: ['[total]', '[turma]', '[hora]', '[status]', '[emoji]'],
+              ajuda:
+                'Uma linha por turma, hora e status. [total] é o número de bebês. [emoji] é ✅ para confirmado, ⏳ para a confirmar e 🔄 para os demais.',
+              tipo: 'textoLongo',
+              linhas: 2,
             },
             {
-              caminho: 'artistas',
-              rotulo: 'Artistas',
-              tipo: 'texto',
-              ajuda: 'Frase da boas-vindas para a turma Artistas.',
+              caminho: 'amanhaTitulo',
+              rotulo: 'Lista de amanhã: título',
+              variaveis: ['[dia]', '[data]'],
+              ajuda: 'A primeira linha da lista. Sai só quando há agendamento amanhã.',
+              tipo: 'textoLongo',
+              linhas: 2,
             },
             {
-              caminho: 'atletas',
-              rotulo: 'Atletas',
-              tipo: 'texto',
-              ajuda: 'Frase da boas-vindas para a turma Atletas.',
+              caminho: 'amanhaItem',
+              rotulo: 'Lista de amanhã: cada agendamento',
+              variaveis: [
+                '[hora]',
+                '[turma]',
+                '[responsavel]',
+                '[bebe]',
+                '[sexo]',
+                '[alergia]',
+                '[idade]',
+                '[resumo]',
+                '[humor]',
+                '[confirmacao]',
+                '[pagamento]',
+                '[telefone]',
+                '[link]',
+              ],
+              ajuda:
+                'Este bloco se repete para cada bebê de amanhã. [telefone] é o número da família e [link] abre a proposta com os dados dela.',
+              tipo: 'textoLongo',
+              linhas: 14,
+            },
+            {
+              caminho: 'semDados',
+              rotulo: 'Lista de amanhã: dado que falta',
+              ajuda:
+                'O que aparece no lugar de um dado vazio no cadastro. Este texto não tem variáveis.',
+              tipo: 'textoLongo',
+              linhas: 2,
+            },
+          ],
+        },
+        {
+          caminho: 'avisos',
+          rotulo: 'Avisos de atendimento, aceite e plano',
+          ajuda:
+            'Os avisos que saem quando algo acontece com a família. Os números que recebem ficam na seção Avisos à equipe. Um dado que falta vira um travessão. Sem esta seção salva, o aviso sai só com os dados.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'atendimentoHumano',
+              rotulo: 'Atendimento passado para humano',
+              variaveis: ['[nome]', '[numero]'],
+              ajuda:
+                'Sai quando a Alice passa a conversa para uma pessoa. [nome] e [numero] são os do contato no WhatsApp.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'aceite',
+              rotulo: 'Aceite online da proposta',
+              variaveis: ['[responsavel]', '[bebe]', '[plano]', '[forma]', '[valor]', '[aceite]'],
+              ajuda:
+                'Sai quando a família aceita o plano na página da proposta. [aceite] é o número do aceite: 2 ou mais quer dizer que a família trocou a escolha.',
+              tipo: 'textoLongo',
+              linhas: 4,
+            },
+            {
+              caminho: 'aceiteChavePix',
+              rotulo: 'Aceite online com a chave PIX',
+              variaveis: ['[responsavel]', '[bebe]', '[plano]', '[forma]', '[valor]', '[aceite]'],
+              ajuda:
+                'Sai no lugar do anterior quando o plano é pago pela chave PIX da unidade. Ninguém confere o pagamento sozinho: o texto pede para a equipe conferir o comprovante.',
+              tipo: 'textoLongo',
+              linhas: 5,
+            },
+            {
+              caminho: 'planoPago',
+              rotulo: 'Plano pago online',
+              variaveis: ['[responsavel]', '[bebe]', '[plano]', '[valor]'],
+              ajuda: 'Sai quando o pagamento do plano é confirmado e o Fechou é marcado.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'planoPagoSemFechou',
+              rotulo: 'Plano pago, Fechou não marcado',
+              variaveis: ['[responsavel]', '[bebe]', '[plano]', '[valor]', '[proposta]'],
+              ajuda:
+                'Sai quando a família pagou, mas o CRM não conseguiu marcar o Fechou. [proposta] é o código da proposta.',
+              tipo: 'textoLongo',
+              linhas: 5,
+            },
+            {
+              caminho: 'planoSubstituido',
+              rotulo: 'Pagamento de um aceite antigo',
+              variaveis: ['[responsavel]', '[bebe]', '[pagamento]', '[proposta]'],
+              ajuda:
+                'Sai quando a família paga um PIX de uma escolha que ela já tinha trocado. [pagamento] é o número do pagamento no provedor.',
+              tipo: 'textoLongo',
+              linhas: 5,
+            },
+          ],
+        },
+        {
+          caminho: 'falhas',
+          rotulo: 'Avisos de falha',
+          ajuda:
+            'Os avisos que saem quando o sistema não consegue fazer algo sozinho. Os números que recebem ficam na seção Avisos à equipe. Um dado que falta vira um travessão. Sem esta seção salva, o aviso sai só com os dados.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'pixFalha',
+              rotulo: 'PIX da PE que não saiu',
+              variaveis: ['[telefone]', '[chatID]', '[motivo]'],
+              ajuda: 'Sai quando o PIX da Primeira Experiência não é gerado por problema nosso.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'agendamentoRecusado',
+              rotulo: 'Agendamento da Alice que não foi criado',
+              variaveis: ['[telefone]', '[chatID]', '[motivo]'],
+              ajuda: 'Sai quando a Alice pede um agendamento e o CRM não consegue criar.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'rotinaFalha',
+              rotulo: 'Rotina automática: aviso de problemas',
+              variaveis: ['[tarefa]', '[problemas]'],
+              ajuda:
+                'O aviso com os problemas de uma mensagem programada. [tarefa] é o nome dela. [problemas] junta os textos dos quatro campos seguintes.',
+              tipo: 'textoLongo',
+              linhas: 4,
+            },
+            {
+              caminho: 'rotinaNaoSaiu',
+              rotulo: 'Problema: a mensagem não saiu',
+              variaveis: ['[familia]', '[motivo]', '[texto]'],
+              ajuda:
+                'Um item de [problemas]. [texto] é a mensagem pronta, para a equipe mandar à mão.',
+              tipo: 'textoLongo',
+              linhas: 4,
+            },
+            {
+              caminho: 'rotinaSemPlanilha',
+              rotulo: 'Problema: planilha não marcada',
+              variaveis: ['[familia]', '[celulas]'],
+              ajuda:
+                'Um item de [problemas]. A família recebeu a mensagem. [celulas] diz o que digitar na planilha.',
+              tipo: 'textoLongo',
+              linhas: 4,
+            },
+            {
+              caminho: 'rotinaSemMarca',
+              rotulo: 'Problema: CRM não marcou o envio',
+              variaveis: ['[familia]'],
+              ajuda:
+                'Um item de [problemas]. A família recebeu a mensagem, mas o CRM não registrou.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'rotinaLimite',
+              rotulo: 'Problema: famílias acima do limite',
+              variaveis: ['[total]', '[limite]'],
+              ajuda:
+                'Um item de [problemas]. Sai quando há mais famílias do que a rotina manda de uma vez.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'rotinaSemLeitura',
+              rotulo: 'Rotina automática que não rodou',
+              variaveis: ['[hora]'],
+              ajuda: 'Sai quando o CRM não consegue ler os leads na hora da rotina.',
+              tipo: 'textoLongo',
+              linhas: 3,
+            },
+            {
+              caminho: 'rotinaSemConfig',
+              rotulo: 'Rotina parada por falta de configuração',
+              ajuda:
+                'Sai uma vez por dia enquanto a seção Mensagens programadas não estiver salva. Este texto não tem variáveis.',
+              tipo: 'textoLongo',
+              linhas: 5,
+            },
+            {
+              caminho: 'rotinaSemRegras',
+              rotulo: 'Tarefa parada por falta das regras do CRM',
+              variaveis: ['[hora]', '[tarefa]'],
+              ajuda:
+                'Sai na hora da lista de amanhã enquanto a seção Regras do CRM não estiver salva.',
+              tipo: 'textoLongo',
+              linhas: 4,
+            },
+            {
+              caminho: 'metaFalha',
+              rotulo: 'Leitura dos anúncios que falhou',
+              variaveis: ['[motivo]'],
+              ajuda: 'Sai quando o CRM não consegue ler os números dos anúncios da Meta.',
+              tipo: 'textoLongo',
+              linhas: 4,
             },
           ],
         },
@@ -1349,6 +1610,7 @@ const CrmConfigEditor = (function () {
     if (container._cfgEditor) return container._cfgEditor;
     const { api } = opcoes;
     const env = opcoes.env === 'hml' ? 'hml' : 'prod';
+    const turmas = typeof opcoes.turmas === 'function' ? opcoes.turmas : () => null;
 
     let secao = null; // entrada de SECOES aberta
     let salvo = null; // cópia do doc como está gravado
@@ -1692,6 +1954,22 @@ const CrmConfigEditor = (function () {
           spellcheck: 'false',
         });
         entrada.value = typeof valor === 'string' ? valor : '';
+        // `fixoDepoisDeSalvo` (#564): o código já gravado não muda; o servidor também recusa.
+        if (campo.fixoDepoisDeSalvo) {
+          // Trava pelo VALOR, não pela posição: o código do item atual precisa estar entre os gravados
+          // (remover uma turma salva e acrescentar outra no mesmo lugar deixa o código da nova livre).
+          const partes = abs.split('.');
+          const gravados = lerCaminho(salvo, partes.slice(0, -2).join('.'));
+          const jaGravado =
+            Array.isArray(gravados) &&
+            typeof valor === 'string' &&
+            valor !== '' &&
+            gravados.some((g) => g && g[campo.caminho] === valor);
+          if (jaGravado) {
+            entrada.readOnly = true;
+            entrada.title = 'O código da turma não muda depois de criado.';
+          }
+        }
         entrada.addEventListener('input', () => {
           editou(abs, campo.opcional && entrada.value === '' ? undefined : entrada.value);
         });
@@ -1947,14 +2225,16 @@ const CrmConfigEditor = (function () {
 
     /** Título legível do item de mapa (#824): `rotuloDaChave`, senão a chave com a 1ª letra maiúscula. */
     function rotuloDoItem(campo, chave, v) {
-      const r = typeof campo.rotuloDaChave === 'function' ? campo.rotuloDaChave(chave, v) : '';
+      const r =
+        typeof campo.rotuloDaChave === 'function' ? campo.rotuloDaChave(chave, v, turmas()) : '';
       return r || chave.charAt(0).toUpperCase() + chave.slice(1);
     }
 
     function renderMapa(campo, abs, valor) {
       const obj = ehObjeto(valor) ? valor : {};
       // Mapa com campos por item (#824): desenhado como a lista, num cartão com título e (i).
-      const itens = Array.isArray(campo.item);
+      // Mapa de textos com `rotuloDaChave` (as frases por turma, #564) usa o mesmo cartão.
+      const itens = Array.isArray(campo.item) || typeof campo.rotuloDaChave === 'function';
       const el = h(
         'div',
         {
@@ -1986,7 +2266,7 @@ const CrmConfigEditor = (function () {
       Object.keys(obj).forEach((chave) => {
         const absC = junta(abs, chave);
         const v = obj[chave];
-        const rotulo = chave;
+        const rotulo = campo.rotuloDaChave ? rotuloDoItem(campo, chave, v) : chave;
         let corpo = null;
         if (campo.item === 'auto') {
           if (typeof v === 'string') {
@@ -1996,6 +2276,17 @@ const CrmConfigEditor = (function () {
             // Nas Mensagens, as variáveis são as do texto SALVO (o servidor guarda a lista de cada chave).
             const vars = campo.variaveis ? variaveis(variaveisDoTexto(salvoDe(absC)), absC) : null;
             if (vars) corpo.appendChild(vars);
+            // Código errado ou turma que saiu do cadastro: sem remover, o servidor recusaria o Salvar para sempre.
+            if (campo.removivel) {
+              corpo.appendChild(
+                botao(
+                  '🗑 Remover',
+                  'remover-chave',
+                  { 'data-chave': absC, 'aria-label': 'Remover ' + rotulo },
+                  'cfg-perigo',
+                ),
+              );
+            }
           } else if (typeof v === 'number') corpo = folha({ tipo: 'numero', rotulo }, absC, v);
           else if (typeof v === 'boolean') corpo = folha({ tipo: 'simNao', rotulo }, absC, v);
           else if (ehObjeto(v)) {
@@ -2443,6 +2734,7 @@ const CrmConfigEditor = (function () {
       const meuPedido = pedido;
       try {
         const r = await api.post('/config/' + id, { dados: estado });
+        if (typeof opcoes.aoSalvar === 'function') opcoes.aoSalvar(id);
         if (meuPedido !== pedido) return;
         // O servidor devolve o doc como gravou (ex.: o 55 nos avisos, #694): a tela mostra o que vale.
         if (r && r.dados && typeof r.dados === 'object') estado = clonar(r.dados);

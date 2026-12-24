@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.107',
-  APP_DATE: '2026-12-23',
+  APP_VERSION: '3.108',
+  APP_DATE: '2026-12-24',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -83,15 +83,6 @@ const BGL_CONST = {
    * do relógio por ela, e a API decide "hoje" pela mesma.
    */
   TZ: 'America/Sao_Paulo',
-
-  /**
-   * Turmas reconhecidas no `&turma=` do link de proposta. Mesma lista de
-   * `functions/crm-const.js:TURMAS` e do `IFS` da fórmula
-   * `sheets/proposta-autofill.gs`, que o botão "Gerar proposta" aposenta:
-   * turma fora daqui sai do link sem o parâmetro, e o formulário nativo fica com
-   * "Sem turma" — mesmo efeito do `REGEXMATCH` que também não casava.
-   */
-  TURMAS: ['pitocos', 'sapecas', 'exploradores', 'artistas', 'atletas'],
 
   /** Tela da equipe (`crm.html`, Fase 3 — `docs/CRM_FASE3_PLANO.md` §3.4). */
   CRM: {
@@ -229,19 +220,6 @@ const BGL_CONST = {
       NAO_PAGA: 'nao_paga',
       CHAVE_PIX: 'chave_pix',
     },
-    /**
-     * Faixas de idade (em MESES, `de` inclusive e `ate` exclusivo) que SUGEREM a turma
-     * ao agendar (#271): Pitocos 2–6m, Sapecas 6–12m, Exploradores 12–18m, Artistas
-     * 18m–2a, Atletas 2–4a. Sugestão, nunca imposição: a turma real depende de horário
-     * disponível, e quem sabe isso é a equipe. Fora de qualquer faixa não sugere nada.
-     */
-    FAIXAS_TURMA: [
-      { turma: 'pitocos', de: 2, ate: 6 },
-      { turma: 'sapecas', de: 6, ate: 12 },
-      { turma: 'exploradores', de: 12, ate: 18 },
-      { turma: 'artistas', de: 18, ate: 24 },
-      { turma: 'atletas', de: 24, ate: 48 },
-    ],
     /**
      * `motivo` de `?view=frios` — espelha `MOTIVOS_FRIOS` do
      * `functions/crm-const.js` (`docs/CRM_FASE2_API.md`).

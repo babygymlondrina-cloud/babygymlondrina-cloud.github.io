@@ -479,6 +479,39 @@
     return out;
   }
 
+  /**
+   * Valor TOTAL do contrato de tabela (issue #818, ROAS): parcelas × preço da frequência na config, em
+   * centavos. É o preço cheio de tabela, sem desconto do link nem PIX: o valor real do contrato fora da
+   * tabela entra como "outro valor" no Fechou. `null` para plano ou frequência que a config não tem.
+   */
+  function valorDaMatriculaCentavos(planos, plano, freq) {
+    if (!planos || PLANOS_PARCELADOS.indexOf(plano) < 0) return null;
+    const cfg = planos[plano];
+    if (!cfg || !Array.isArray(cfg.frequencias)) return null;
+    const n = Number(cfg.parcelas);
+    if (!Number.isInteger(n) || n <= 0) return null;
+    const f = cfg.frequencias.find(function (x) {
+      return x && x.freq === freq;
+    });
+    const p = f ? Number(f.preco) : NaN;
+    if (!Number.isFinite(p) || p <= 0) return null;
+    return Math.round(p * 100) * n;
+  }
+
+  /** Os planos e frequências que a config vende, na ordem da página (issue #818: escolha do Fechou). */
+  function opcoesDeMatricula(planos) {
+    const out = [];
+    PLANOS_PARCELADOS.forEach(function (plano) {
+      const cfg = planos && planos[plano];
+      if (!cfg || !Array.isArray(cfg.frequencias)) return;
+      cfg.frequencias.forEach(function (f) {
+        if (f && valorDaMatriculaCentavos(planos, plano, f.freq) !== null)
+          out.push({ plano: plano, freq: f.freq });
+      });
+    });
+    return out;
+  }
+
   return {
     linkExpirado,
     pixEsperado,
@@ -498,5 +531,7 @@
     textosDoPlano,
     valorFinal,
     resumoDosPlanos,
+    valorDaMatriculaCentavos,
+    opcoesDeMatricula,
   };
 });
