@@ -6,7 +6,14 @@
 // servidor devolve (`erros: [{campo, mensagem}]`, `campo` = caminho com pontos dentro do doc).
 //
 // SEÇÃO NOVA (#564 a #567): acrescente UMA entrada em `SECOES` abaixo, com a lista de campos.
-// O renderizador não muda. Tipos de campo: texto, textoLongo, reais, numero, data, simNao,
+// O renderizador não muda. PADRÃO DA ABA (issue #824; `tests/crm-config-editor.spec.js` reprova o que sair dele):
+//  - campo do 1º nível é sempre cartão: grupo, lista ou mapa. Grupo com `caminho: ''` junta campos da raiz do doc;
+//  - todo cartão tem `rotulo` e `ajuda`; rótulo até 45 caracteres e sem `[variável]` (a regra vai na `ajuda`);
+//  - mapa com `item` (campos por item) leva `rotuloItem` e, se a chave é um código, `rotuloDaChave(chave, valor)`;
+//  - variável de um texto vai em `variaveis: ['[x]', …]` (botões "Inserir:"), nunca no rótulo. Atenção: no mapa
+//    automático das Mensagens, `variaveis: true` é outra coisa (os botões saem das variáveis do texto SALVO);
+//  - opção ou tipo novo de descritor entra na lista do teste de propósito, com a regra aqui.
+// Tipos de campo: texto, textoLongo, reais, numero, data, simNao,
 // escolha (`opcoes: [{valor, rotulo}]`, #750), grupo, lista e mapa. `numero` aceita `minimo` (padrão 0). Opções de apresentação (issue #638), todas opcionais:
 //  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai, doc)` → `{ok, texto}` (só
 //    AVISO; quem recusa é o servidor; `doc` é o documento inteiro em edição, issue #650);
@@ -32,7 +39,7 @@ const CrmConfigEditor = (function () {
     address: 'Endereço',
     instagram: 'Instagram',
     recebedor: 'Recebedor do PIX (razão social)',
-    chavePix: 'Chave PIX da unidade (modo chave PIX; vazia = desligado)',
+    chavePix: 'Chave PIX da unidade',
     cnpj: 'CNPJ que aparece no aceite online do plano',
     email: 'E-mail',
   };
@@ -53,6 +60,18 @@ const CrmConfigEditor = (function () {
       'A chave para onde a família manda o PIX quando a cobrança é pela chave, sem o Mercado Pago: na Primeira Experiência (opção "Chave PIX" do Agendar) e no plano, quando o PIX do plano está no modo chave. Pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória: não precisa ser igual ao CNPJ abaixo. Vazia, o modo chave PIX fica desligado. Com chave, o nome do recebedor e a cidade são obrigatórios.',
     cnpj: 'O CNPJ da empresa que recebe o pagamento do plano, ao lado do recebedor no aceite online. Não é a chave PIX: a chave pode ser outra. Opcional, mas sem ele o botão do aceite online não aparece.',
   };
+
+  // Campos de Dados da unidade que vão no cartão "Recebimento do PIX" (#824). Os outros vão em "Contato da unidade".
+  const CAMPOS_UNIDADE_PIX = ['recebedor', 'chavePix', 'cnpj'];
+  const camposDaUnidade = (filtro) =>
+    (typeof BGL_UNIDADE_CAMPOS !== 'undefined' ? BGL_UNIDADE_CAMPOS : [])
+      .filter(filtro)
+      .map((c) => ({
+        caminho: c,
+        rotulo: ROTULO_UNIDADE[c] || c,
+        ajuda: AJUDA_UNIDADE[c],
+        tipo: c === 'whatsapp' ? 'telefone' : 'texto',
+      }));
 
   /**
    * Conferência do PIX de uma frequência (issue #638): o total no PIX bate com
@@ -156,7 +175,7 @@ const CrmConfigEditor = (function () {
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro', 'rotina'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro', 'rotina', 'familia'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -220,6 +239,19 @@ const CrmConfigEditor = (function () {
     campos: CAMPOS_PLANO,
   });
 
+  // Variáveis dos textos da confirmação D-1 (#789): viram os botões "Inserir:" do campo (#824).
+  const VARIAVEIS_D1 = [
+    '[responsavel]',
+    '[bebe]',
+    '[dia]',
+    '[data]',
+    '[hora]',
+    '[turma]',
+    '[artigo]',
+    '[do]',
+    '[pequeno]',
+  ];
+
   // ── As seções. Uma entrada por doc de `config/` (nomes de `DOCS_EDITAVEIS` do servidor). ──
   const SECOES = [
     {
@@ -257,10 +289,9 @@ const CrmConfigEditor = (function () {
           campos: [
             {
               caminho: 'pct',
-              rotulo:
-                'Desconto à vista no PIX (%, inteiro até 99, nunca abaixo do desconto do primeiro dia)',
+              rotulo: 'Desconto à vista no PIX (%)',
               ajuda:
-                'Aparece no botão PIX, nas notas e na mensagem do WhatsApp da página dos planos (nos textos, [pct]). Também decide quando um desconto especial vence o PIX.',
+                'Número inteiro até 99, nunca abaixo do desconto do primeiro dia. Aparece no botão PIX, nas notas e na mensagem do WhatsApp da página dos planos (nos textos, [pct]). Também decide quando um desconto especial vence o PIX.',
               tipo: 'numero',
             },
           ],
@@ -353,7 +384,12 @@ const CrmConfigEditor = (function () {
         {
           caminho: 'extras',
           rotulo: 'Itens adicionais',
+          ajuda:
+            'Os itens que a proposta pode mostrar além do plano (avental, camiseta…). Cada item tem um código: não mude o código de um item já usado em link.',
           tipo: 'mapa',
+          rotuloItem: 'item',
+          rotuloDaChave: (chave, v) =>
+            (ehObjeto(v) && typeof v.label === 'string' && v.label.trim()) || '',
           adicionar: true,
           removivel: true,
           novo: () => ({ label: '', emoji: '', preco: 0 }),
@@ -389,8 +425,12 @@ const CrmConfigEditor = (function () {
       campos: [
         {
           caminho: '',
-          rotulo: 'Turmas',
+          rotulo: 'Grade por turma',
+          ajuda:
+            'Os dias e horários de cada turma. O código de cada turma é o da seção Turmas (exemplo: sapecas).',
           tipo: 'mapa',
+          rotuloItem: 'turma',
+          rotuloDaChave: (chave) => (typeof rotuloTurma === 'function' ? rotuloTurma(chave) : ''),
           // Tirar uma turma da grade é raro, mas acontece (o Super Gym saiu assim).
           removivel: true,
           item: [
@@ -455,12 +495,24 @@ const CrmConfigEditor = (function () {
     {
       id: 'dadosUnidade',
       rotulo: 'Dados da unidade',
-      campos: (typeof BGL_UNIDADE_CAMPOS !== 'undefined' ? BGL_UNIDADE_CAMPOS : []).map((c) => ({
-        caminho: c,
-        rotulo: ROTULO_UNIDADE[c] || c,
-        ajuda: AJUDA_UNIDADE[c],
-        tipo: c === 'whatsapp' ? 'telefone' : 'texto',
-      })),
+      // Dois cartões (#824): o que a família vê da unidade e quem recebe o PIX. O caminho segue na raiz do doc.
+      campos: [
+        {
+          caminho: '',
+          rotulo: 'Contato da unidade',
+          ajuda: 'Nome, cidade e contatos que a família vê na página dos planos e nas mensagens.',
+          tipo: 'grupo',
+          campos: camposDaUnidade((c) => !CAMPOS_UNIDADE_PIX.includes(c)),
+        },
+        {
+          caminho: '',
+          rotulo: 'Recebimento do PIX',
+          ajuda:
+            'Quem recebe o PIX da Primeira Experiência e do plano, e a chave do modo chave PIX.',
+          tipo: 'grupo',
+          campos: camposDaUnidade((c) => CAMPOS_UNIDADE_PIX.includes(c)),
+        },
+      ],
     },
     {
       id: 'turmas',
@@ -526,18 +578,27 @@ const CrmConfigEditor = (function () {
       rotulo: 'Termos do aceite',
       campos: [
         {
-          caminho: 'versao',
-          rotulo: 'Versão dos termos',
+          caminho: '',
+          rotulo: 'Texto e versão',
           ajuda:
-            'Mude a versão sempre que mudar o texto. O aceite grava a versão que a família leu, e a página recusa o aceite de uma versão que já mudou.',
-          tipo: 'texto',
-        },
-        {
-          caminho: 'texto',
-          rotulo: 'Texto dos termos',
-          ajuda:
-            'O texto que a família lê e aceita no aceite online do plano. Sem versão e texto, o botão do aceite não aparece.',
-          tipo: 'textoLongo',
+            'Os termos que a família aceita no aceite online do plano. Sem versão e texto, o botão do aceite não aparece.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'versao',
+              rotulo: 'Versão dos termos',
+              ajuda:
+                'Mude a versão sempre que mudar o texto. O aceite grava a versão que a família leu, e a página recusa o aceite de uma versão que já mudou.',
+              tipo: 'texto',
+            },
+            {
+              caminho: 'texto',
+              rotulo: 'Texto dos termos',
+              ajuda:
+                'O texto que a família lê e aceita no aceite online do plano. Sem versão e texto, o botão do aceite não aparece.',
+              tipo: 'textoLongo',
+            },
+          ],
         },
       ],
     },
@@ -588,13 +649,6 @@ const CrmConfigEditor = (function () {
           ],
         },
         {
-          caminho: 'margemPerto',
-          rotulo: 'Pontos abaixo da meta que ainda contam como "perto"',
-          ajuda:
-            'Até quantos pontos abaixo da meta o quadro do dia usa o texto "Perto da meta" em vez do texto de abaixo da meta.',
-          tipo: 'numero',
-        },
-        {
           // Limites de leitura da tendência do mês (#703). Sem eles, a tendência não aparece.
           caminho: 'tendencia',
           rotulo: 'Tendência do mês',
@@ -604,15 +658,14 @@ const CrmConfigEditor = (function () {
           campos: [
             {
               caminho: 'esperadoMinimo',
-              rotulo:
-                'Mínimo para comparar: abaixo dele (no volume da referência ou no esperado pelo funil), mostra "pouco volume"',
+              rotulo: 'Mínimo para comparar',
               ajuda:
-                'Abaixo deste número, a comparação com o mês de referência não é confiável, e a tela mostra "pouco volume" em vez da comparação.',
+                'Vale para o volume da referência e para o esperado pelo funil. Abaixo deste número, a comparação com o mês de referência não é confiável, e a tela mostra "pouco volume" em vez da comparação.',
               tipo: 'numero',
             },
             {
               caminho: 'diaMinimo',
-              rotulo: 'Dia do mês em que a previsão do mês começa a aparecer',
+              rotulo: 'Dia em que a previsão do mês aparece',
               ajuda:
                 'Antes deste dia do mês, a previsão do total do mês não aparece: com poucos dias, a projeção erra muito.',
               tipo: 'numero',
@@ -620,32 +673,40 @@ const CrmConfigEditor = (function () {
           ],
         },
         {
-          caminho: 'incentivo',
-          rotulo: 'Textos do quadro do dia',
+          // A margem de "perto" mora na raiz do doc, mas decide qual texto do quadro sai (#824): mesmo cartão.
+          caminho: '',
+          rotulo: 'Quadro do dia',
           ajuda:
-            'Os textos do quadro que abre no primeiro login do dia, conforme a conversão do mês está em relação à meta.',
+            'O quadro que abre no primeiro login do dia: a margem de "perto" e os textos, conforme a conversão do mês está em relação à meta.',
           tipo: 'grupo',
           campos: [
             {
-              caminho: 'titulo',
+              caminho: 'margemPerto',
+              rotulo: 'Margem de "perto" (pontos abaixo da meta)',
+              ajuda:
+                'Até quantos pontos abaixo da meta o quadro do dia usa o texto "Perto da meta" em vez do texto de abaixo da meta.',
+              tipo: 'numero',
+            },
+            {
+              caminho: 'incentivo.titulo',
               rotulo: 'Título do quadro',
               ajuda: 'O título no topo do quadro do dia.',
               tipo: 'texto',
             },
             {
-              caminho: 'acima',
+              caminho: 'incentivo.acima',
               rotulo: 'Na meta ou acima',
               ajuda: 'O texto quando a conversão está na meta ou acima dela.',
               tipo: 'textoLongo',
             },
             {
-              caminho: 'perto',
+              caminho: 'incentivo.perto',
               rotulo: 'Perto da meta',
               ajuda: 'O texto quando a conversão está abaixo da meta, até a margem de "perto".',
               tipo: 'textoLongo',
             },
             {
-              caminho: 'ritmo',
+              caminho: 'incentivo.ritmo',
               rotulo: 'Abaixo da meta, com o mês em andamento',
               ajuda: 'O texto quando a conversão está mais abaixo da meta que a margem de "perto".',
               tipo: 'textoLongo',
@@ -662,9 +723,9 @@ const CrmConfigEditor = (function () {
       campos: [
         {
           caminho: 'feriados',
-          rotulo: 'Feriados (ponto facultativo não entra: ele não fecha a unidade)',
+          rotulo: 'Feriados',
           ajuda:
-            'Os dias em que a Primeira Experiência não pode ser marcada: o ➕ Agendar recusa o dia, e a PE já marcada nele ganha o aviso Dia fechado.',
+            'Ponto facultativo não entra: ele não fecha a unidade. Os dias em que a Primeira Experiência não pode ser marcada: o ➕ Agendar recusa o dia, e a PE já marcada nele ganha o aviso Dia fechado.',
           tipo: 'lista',
           rotuloItem: 'Feriado',
           novo: () => ({ nome: '', abrangencia: '', repeticao: 'anual', diaMes: '' }),
@@ -700,17 +761,16 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'diaMes',
-              rotulo: 'Dia/mês, se repete todo ano na mesma data (exemplo: 07/09)',
-              ajuda: 'Para o feriado que cai todo ano na mesma data.',
+              rotulo: 'Dia/mês (exemplo: 07/09)',
+              ajuda: 'Para o feriado que se repete todo ano na mesma data.',
               tipo: 'texto',
               opcional: true,
             },
             {
               caminho: 'deslocamentoPascoa',
-              rotulo:
-                'Dias a partir da Páscoa, se calculado pela Páscoa (Sexta-feira Santa: -2; Corpus Christi: 60)',
+              rotulo: 'Dias a partir da Páscoa',
               ajuda:
-                'Para o feriado móvel: quantos dias antes (negativo) ou depois do domingo de Páscoa.',
+                'Para o feriado calculado pela Páscoa: quantos dias antes (negativo) ou depois do domingo de Páscoa. Sexta-feira Santa: -2; Corpus Christi: 60.',
               tipo: 'numero',
               minimo: -100,
               opcional: true,
@@ -803,7 +863,7 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'agendaEquipe',
-          rotulo: 'Resumo da agenda e lista de amanhã (horários em Mensagens programadas)',
+          rotulo: 'Resumo da agenda e lista de amanhã',
           ajuda:
             'Os números da equipe que recebem o resumo de status e a lista de amanhã, nas horas da seção Mensagens programadas.',
           tipo: 'lista',
@@ -837,8 +897,9 @@ const CrmConfigEditor = (function () {
           campos: [
             {
               caminho: 'opcoes',
-              rotulo: 'Opções em botões (a tela acrescenta "Outro")',
-              ajuda: 'Cada opção vira um botão no ➕ Agendar, nesta ordem.',
+              rotulo: 'Opções em botões',
+              ajuda:
+                'Cada opção vira um botão no ➕ Agendar, nesta ordem. A tela acrescenta "Outro".',
               tipo: 'lista',
               rotuloItem: 'Opção',
               itens: 'texto',
@@ -846,18 +907,18 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'padrao',
-              rotulo: 'Opção que já vem marcada (escreva igual a uma opção; vazio = nenhuma)',
+              rotulo: 'Opção que já vem marcada',
               ajuda:
-                'A opção que o ➕ Agendar já traz marcada, também para a família já cadastrada sem essa resposta.',
+                'Escreva igual a uma opção; vazio = nenhuma. A opção que o ➕ Agendar já traz marcada, também para a família já cadastrada sem essa resposta.',
               tipo: 'texto',
             },
           ],
         },
         {
           caminho: 'emailDominios',
-          rotulo: 'Domínios de e-mail sugeridos (sem o @, ex.: gmail.com)',
+          rotulo: 'Domínios de e-mail sugeridos',
           ajuda:
-            'Enquanto a equipe digita o e-mail no ➕ Agendar, a tela sugere estes domínios e aponta erro de digitação parecido.',
+            'Sem o @ (exemplo: gmail.com). Enquanto a equipe digita o e-mail no ➕ Agendar, a tela sugere estes domínios e aponta erro de digitação parecido.',
           tipo: 'lista',
           rotuloItem: 'Domínio',
           itens: 'texto',
@@ -873,10 +934,9 @@ const CrmConfigEditor = (function () {
       campos: [
         {
           caminho: 'horarios',
-          rotulo:
-            'Horários de envio (hora cheia de Londrina, 0 a 23; sem hora = a mensagem não sai)',
+          rotulo: 'Horários de envio',
           ajuda:
-            'Em que horas a rotina manda cada mensagem. A rotina roda de hora em hora e só manda nas horas desta lista.',
+            'Em que horas a rotina manda cada mensagem: hora cheia de Londrina, de 0 a 23. A rotina roda de hora em hora e só manda nas horas desta lista. Sem hora, a mensagem não sai.',
           tipo: 'grupo',
           campos: [
             {
@@ -921,15 +981,15 @@ const CrmConfigEditor = (function () {
         },
         {
           caminho: 'textos',
-          rotulo: 'Textos às famílias. O gênero sai do sexo do bebê no cadastro.',
+          rotulo: 'Textos às famílias',
           ajuda:
-            'Os textos que as famílias recebem. Cada variável entre colchetes vira o dado da família no envio.',
+            'Os textos que as famílias recebem. Cada variável entre colchetes vira o dado da família no envio. [artigo] vira a ou o, [do] vira da ou do e [pequeno] vira pequena ou pequeno, pelo sexo do bebê no cadastro.',
           tipo: 'grupo',
           campos: [
             {
               caminho: 'confirmacaoD1',
-              rotulo:
-                'Confirmação D-1 (PE paga ou dispensada). Variáveis: [responsavel], [bebe], [dia], [data], [hora], [turma], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              rotulo: 'Confirmação D-1 (PE paga ou dispensada)',
+              variaveis: VARIAVEIS_D1,
               ajuda:
                 'A confirmação da véspera para a família que já pagou a PE ou teve a PE dispensada.',
               tipo: 'textoLongo',
@@ -937,8 +997,8 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'confirmacaoD1Pagamento',
-              rotulo:
-                'Confirmação D-1 com o PIX da PE ainda não pago. Variáveis: [responsavel], [bebe], [dia], [data], [hora], [turma], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              rotulo: 'Confirmação D-1 (PIX da PE não pago)',
+              variaveis: VARIAVEIS_D1,
               ajuda:
                 'A confirmação da véspera para a família que ainda não pagou o PIX da PE: o texto pede o pagamento.',
               tipo: 'textoLongo',
@@ -946,12 +1006,112 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'pesquisa',
-              rotulo:
-                'Pesquisa pós-PE (o link do formulário vai no texto). Variáveis: [responsavel], [bebe], [artigo] (a/o), [do] (da/do), [pequeno] (pequena/pequeno)',
+              rotulo: 'Pesquisa pós-PE',
+              variaveis: ['[responsavel]', '[bebe]', '[artigo]', '[do]', '[pequeno]'],
               ajuda:
                 'A pesquisa enviada depois da Primeira Experiência. Ponha o link do formulário no texto.',
               tipo: 'textoLongo',
               linhas: 8,
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Mensagens que a família recebe por evento (issue #795): boas-vindas do Fechou, PIX da PE, PIX confirmado e
+      // imprevisto, e a frase de cada turma. Sem este doc a mensagem não sai e o PIX da PE não é cobrado. Sem o
+      // doc, o servidor manda o modelo.
+      id: 'familia',
+      rotulo: 'Mensagens às famílias',
+      campos: [
+        {
+          caminho: 'textos',
+          rotulo: 'Textos às famílias',
+          ajuda:
+            'Os textos que a família recebe pela Alice fora da rotina automática. Cada variável entre colchetes vira o dado da família no envio. Uma linha com um dado que falta (nome, turma, hora) não sai na mensagem. [artigo] vira a ou o, e [do] vira da ou do, pelo sexo do bebê no cadastro. Sem o sexo, [artigo] fica vazio e [do] vira de.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'boasVindas',
+              ajuda:
+                'Sai quando a equipe marca o Fechou. A equipe vê e pode editar antes de enviar.',
+              rotulo: 'Boas-vindas do Fechou',
+              variaveis: ['[responsavel]', '[bebe]', '[artigo]', '[do]', '[turma]', '[fraseTurma]'],
+              tipo: 'textoLongo',
+              linhas: 14,
+            },
+            {
+              caminho: 'pixPeLink',
+              ajuda:
+                'Primeira mensagem do PIX da Primeira Experiência, com o link de pagamento e a validade.',
+              rotulo: 'PIX da PE, 1ª mensagem (o link)',
+              variaveis: ['[responsavel]', '[bebe]', '[artigo]', '[do]', '[validade]', '[link]'],
+              tipo: 'textoLongo',
+              linhas: 6,
+            },
+            {
+              caminho: 'pixPeRecebedor',
+              ajuda:
+                'Segunda mensagem do PIX da Primeira Experiência. Diz para quem vai o pagamento.',
+              rotulo: 'PIX da PE, 2ª mensagem (quem recebe)',
+              variaveis: ['[responsavel]', '[bebe]', '[artigo]', '[do]', '[recebedor]'],
+              tipo: 'textoLongo',
+              linhas: 6,
+            },
+            {
+              caminho: 'pixConfirmado',
+              ajuda:
+                'Sai quando o pagamento da Primeira Experiência é confirmado. O endereço vem de Dados da unidade.',
+              rotulo: 'PIX da PE confirmado',
+              variaveis: ['[bebe]', '[artigo]', '[do]', '[dia]', '[data]', '[hora]', '[endereco]'],
+              tipo: 'textoLongo',
+              linhas: 10,
+            },
+            {
+              caminho: 'pixImprevisto',
+              ajuda:
+                'Sai à família quando o PIX não é gerado por problema nosso. Um atendente assume a conversa. Este texto não tem variáveis.',
+              rotulo: 'Imprevisto ao gerar o PIX',
+              tipo: 'textoLongo',
+              linhas: 5,
+            },
+          ],
+        },
+        {
+          caminho: 'frasesTurma',
+          ajuda: 'A frase da turma do bebê entra no lugar de [fraseTurma] na boas-vindas.',
+          rotulo: 'Frase de cada turma na boas-vindas',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'pitocos',
+              rotulo: 'Pitocos',
+              tipo: 'texto',
+              ajuda: 'Frase da boas-vindas para a turma Pitocos.',
+            },
+            {
+              caminho: 'sapecas',
+              rotulo: 'Sapecas',
+              tipo: 'texto',
+              ajuda: 'Frase da boas-vindas para a turma Sapecas.',
+            },
+            {
+              caminho: 'exploradores',
+              rotulo: 'Exploradores',
+              tipo: 'texto',
+              ajuda: 'Frase da boas-vindas para a turma Exploradores.',
+            },
+            {
+              caminho: 'artistas',
+              rotulo: 'Artistas',
+              tipo: 'texto',
+              ajuda: 'Frase da boas-vindas para a turma Artistas.',
+            },
+            {
+              caminho: 'atletas',
+              rotulo: 'Atletas',
+              tipo: 'texto',
+              ajuda: 'Frase da boas-vindas para a turma Atletas.',
             },
           ],
         },
@@ -1481,14 +1641,15 @@ const CrmConfigEditor = (function () {
         'div',
         { classe: 'cfg-campo cfg-' + campo.tipo },
         ordem,
+        // Variáveis declaradas no descritor (#824): os mesmos botões "Inserir:" das Mensagens, nunca no rótulo.
+        Array.isArray(campo.variaveis) ? variaveis(campo.variaveis, abs) : null,
         h('div', { classe: 'cfg-erro' }),
       );
       return el;
     }
 
-    /** Variáveis do texto SALVO, como botões que as põem no cursor do campo `alvo`. */
-    function variaveis(texto, alvo) {
-      const vars = variaveisDoTexto(texto);
+    /** As variáveis `vars` como botões que as põem no cursor do campo `alvo`. */
+    function variaveis(vars, alvo) {
       if (!vars.length) return null;
       return h(
         'div',
@@ -1536,6 +1697,14 @@ const CrmConfigEditor = (function () {
       return folha(campo, abs, valor);
     }
 
+    /** O texto único dos botões de adicionar (#824): "➕ Adicionar <item>". */
+    const textoAdicionar = (item) =>
+      '➕ Adicionar ' +
+      String(item || 'item')
+        .charAt(0)
+        .toLowerCase() +
+      String(item || 'item').slice(1);
+
     function botao(texto, acao, extras, classe) {
       return h('button', {
         type: 'button',
@@ -1554,9 +1723,19 @@ const CrmConfigEditor = (function () {
           botao('🗑 Remover', 'remover-grupo', { 'data-grupo': abs }, 'cfg-perigo'),
         );
       }
+      // Grupo com `caminho: ''` (#824) só junta campos da raiz num cartão: não tem caminho próprio.
       const el = h(
         'div',
-        { classe: 'cfg-grupo', 'data-caminho': abs },
+        {
+          classe: 'cfg-grupo',
+          'data-caminho': abs === '' ? null : abs,
+          'data-cartao': abs === '' ? campo.rotulo : null,
+          // O erro do servidor num objeto da raiz que este cartão junta (ex.: `incentivo`) cai aqui.
+          'data-erros':
+            abs === ''
+              ? [...new Set(campo.campos.map((c) => c.caminho.split('.')[0]))].join(' ')
+              : null,
+        },
         cabeca,
         h('div', { classe: 'cfg-erro' }),
       );
@@ -1564,7 +1743,7 @@ const CrmConfigEditor = (function () {
         el.appendChild(
           h('p', { classe: 'cfg-nota', texto: 'Não existe no documento (desativado).' }),
         );
-        el.appendChild(botao('➕ Adicionar', 'criar-grupo', { 'data-grupo': abs }));
+        el.appendChild(botao(textoAdicionar(campo.rotulo), 'criar-grupo', { 'data-grupo': abs }));
       } else {
         el.appendChild(
           h(
@@ -1575,6 +1754,19 @@ const CrmConfigEditor = (function () {
         );
       }
       return el;
+    }
+
+    /** Título do item de lista com vários campos: "Pergunta 1: texto do 1º campo". */
+    function tituloDoItemDaLista(campo, item, i) {
+      const primeiro = ehObjeto(item) ? item[campo.itens[0].caminho] : undefined;
+      const valor = typeof primeiro === 'string' ? primeiro.trim() : '';
+      const resumo = valor ? ': ' + valor : '';
+      return (
+        (campo.rotuloItem || 'Item') +
+        ' ' +
+        (i + 1) +
+        (resumo.length > 62 ? resumo.slice(0, 60) + '…' : resumo)
+      );
     }
 
     function renderLista(campo, abs, valor) {
@@ -1631,7 +1823,7 @@ const CrmConfigEditor = (function () {
         } else if (tabela) {
           const confere = campo.conferir ? h('div', { classe: 'cfg-confere', hidden: true }) : null;
           if (confere) conferencias.push({ el: confere, campo, abs: absI });
-          remover.textContent = '×';
+          remover.textContent = '🗑';
           el.appendChild(
             h(
               'div',
@@ -1647,34 +1839,44 @@ const CrmConfigEditor = (function () {
             h(
               'div',
               { classe: 'cfg-linha', 'data-caminho': absI },
+              // Como o item de mapa (#824): título do item e o Remover no cabeçalho.
+              h(
+                'div',
+                { classe: 'cfg-grupo-cabeca' },
+                h('strong', { texto: tituloDoItemDaLista(campo, item, i) }),
+                remover,
+              ),
               h('div', { classe: 'cfg-erro' }),
               h(
                 'div',
                 { classe: 'cfg-linha-campos' },
                 renderCampos(campo.itens, ehObjeto(item) ? item : {}, absI),
               ),
-              remover,
             ),
           );
         }
       });
-      el.appendChild(
-        botao(
-          tabela ? '+ Adicionar ' + (campo.rotuloItem || 'linha').toLowerCase() : '➕ Adicionar',
-          'adicionar',
-          {
-            'data-lista': abs,
-          },
-        ),
-      );
+      el.appendChild(botao(textoAdicionar(campo.rotuloItem), 'adicionar', { 'data-lista': abs }));
       return el;
+    }
+
+    /** Título legível do item de mapa (#824): `rotuloDaChave`, senão a chave com a 1ª letra maiúscula. */
+    function rotuloDoItem(campo, chave, v) {
+      const r = typeof campo.rotuloDaChave === 'function' ? campo.rotuloDaChave(chave, v) : '';
+      return r || chave.charAt(0).toUpperCase() + chave.slice(1);
     }
 
     function renderMapa(campo, abs, valor) {
       const obj = ehObjeto(valor) ? valor : {};
+      // Mapa com campos por item (#824): desenhado como a lista, num cartão com título e (i).
+      const itens = Array.isArray(campo.item);
       const el = h(
         'div',
-        { classe: 'cfg-mapa', 'data-caminho': abs === '' ? null : abs },
+        {
+          classe: 'cfg-mapa' + (itens ? ' cfg-mapa-itens' : ''),
+          'data-caminho': abs === '' ? null : abs,
+        },
+        itens ? h('div', { classe: 'cfg-grupo-cabeca' }, tituloDoCampo(campo)) : null,
         h('div', { classe: 'cfg-erro' }),
       );
       // Cartões por assunto (opção `grupos`): cada chave vai ao 1º grupo cujo prefixo ela tem.
@@ -1706,7 +1908,8 @@ const CrmConfigEditor = (function () {
             // Texto curto ocupa pouca altura; o longo cresce até 6 linhas (a caixa ainda estica).
             const linhas = Math.min(6, Math.max(2, Math.ceil(v.length / 70)));
             corpo = folha({ tipo: 'textoLongo', rotulo, linhas }, absC, v);
-            const vars = campo.variaveis ? variaveis(salvoDe(absC), absC) : null;
+            // Nas Mensagens, as variáveis são as do texto SALVO (o servidor guarda a lista de cada chave).
+            const vars = campo.variaveis ? variaveis(variaveisDoTexto(salvoDe(absC)), absC) : null;
             if (vars) corpo.appendChild(vars);
           } else if (typeof v === 'number') corpo = folha({ tipo: 'numero', rotulo }, absC, v);
           else if (typeof v === 'boolean') corpo = folha({ tipo: 'simNao', rotulo }, absC, v);
@@ -1720,7 +1923,11 @@ const CrmConfigEditor = (function () {
             );
           }
         } else {
-          const cabeca = h('div', { classe: 'cfg-grupo-cabeca' }, h('strong', { texto: rotulo }));
+          const cabeca = h(
+            'div',
+            { classe: 'cfg-grupo-cabeca' },
+            h('strong', { texto: rotuloDoItem(campo, chave, v) }),
+          );
           if (campo.removivel) {
             cabeca.appendChild(
               botao('🗑 Remover', 'remover-chave', { 'data-chave': absC }, 'cfg-perigo'),
@@ -1757,7 +1964,8 @@ const CrmConfigEditor = (function () {
           type: 'text',
           classe: 'cfg-chave-nova',
           'data-mapa-chave': abs,
-          placeholder: 'Código do novo item',
+          placeholder: 'Código (sem espaços)',
+          'aria-label': 'Código ' + (campo.rotuloItem ? 'do novo ' + campo.rotuloItem : 'novo'),
           spellcheck: 'false',
         });
         el.appendChild(
@@ -1765,7 +1973,7 @@ const CrmConfigEditor = (function () {
             'div',
             { classe: 'cfg-adicionar-chave' },
             campoChave,
-            botao('➕ Adicionar', 'adicionar-chave', { 'data-mapa': abs }),
+            botao(textoAdicionar(campo.rotuloItem), 'adicionar-chave', { 'data-mapa': abs }),
           ),
         );
       }
@@ -1889,43 +2097,31 @@ const CrmConfigEditor = (function () {
 
     // ── Cartões dobráveis (issue #791) ──
     // Só os cartões do 1º nível (grupo, lista e cartão de mensagens), e só com 2 ou mais na seção.
-    // O mapa na raiz ou no 1º nível (Horários, Itens adicionais) conta cada item como cartão.
+    // O mapa com campos por item (Itens adicionais) é um cartão; o mapa único (Horários) dobra cada item.
     // Seção com uma lista só (Perguntas frequentes, Turmas) dobra cada item de vários campos.
     function cartoesDobraveis() {
       const lista = Array.from(
         formulario.querySelectorAll(
-          ':scope > .cfg-grupo, :scope > .cfg-lista, :scope > .cfg-mapa > .cfg-grupo, .cfg-cartao',
+          ':scope > .cfg-grupo, :scope > .cfg-lista, :scope > .cfg-mapa-itens, .cfg-cartao',
         ),
       );
+      // Mapa único (Horários): cada item já tem cabeça e dobra, como a lista única.
+      if (lista.length === 1 && lista[0].matches('.cfg-mapa-itens')) {
+        const itens = Array.from(lista[0].querySelectorAll(':scope > .cfg-grupo'));
+        return itens.length >= 2 ? itens : [];
+      }
       if (lista.length === 1 && lista[0].matches('.cfg-lista')) {
         const itens = Array.from(
           lista[0].querySelectorAll(
             ':scope > .cfg-linha:not(.cfg-linha-simples):not(.cfg-linha-tabela)',
           ),
         );
-        return itens.length >= 2 ? itens.map((item, i) => comCabeca(item, lista[0], i)) : [];
+        return itens.length >= 2 ? itens : [];
       }
       return lista.length >= 2 ? lista : [];
     }
 
-    // Item de lista não tem título: ganha "Pergunta 1: texto do 1º campo".
-    function comCabeca(item, lista, i) {
-      const desc = descritorDe(lista.dataset.caminho);
-      const primeiro = item.querySelector('input, textarea');
-      const resumo = primeiro && primeiro.value.trim() ? ': ' + primeiro.value.trim() : '';
-      const texto =
-        ((desc && desc.rotuloItem) || 'Item') +
-        ' ' +
-        (i + 1) +
-        (resumo.length > 62 ? resumo.slice(0, 60) + '…' : resumo);
-      item.insertBefore(
-        h('div', { classe: 'cfg-grupo-cabeca' }, h('strong', { texto })),
-        item.firstChild,
-      );
-      return item;
-    }
-
-    const chaveDaDobra = (c) => c.dataset.grupoMsg || c.dataset.caminho || '';
+    const chaveDaDobra = (c) => c.dataset.grupoMsg || c.dataset.caminho || c.dataset.cartao || '';
     const cabecaDaDobra = (c) =>
       c.querySelector(':scope > .cfg-grupo-cabeca, :scope > .cfg-cartao-titulo');
 
@@ -2097,6 +2293,8 @@ const CrmConfigEditor = (function () {
         return;
       }
       abrir(id);
+      // A seção recarrega da API: começa no topo, não na altura da anterior (issue #823).
+      window.scrollTo({ top: 0 });
     }
 
     // ── Erros do servidor ──
@@ -2108,6 +2306,13 @@ const CrmConfigEditor = (function () {
           (e) => e.dataset.caminho === cam,
         );
         if (el) return el;
+        // Objeto da raiz sem elemento próprio (#824): o cartão `caminho: ''` que junta os campos dele.
+        if (segs.length === 1) {
+          const cartao = [...formulario.querySelectorAll('[data-erros]')].find((e) =>
+            e.dataset.erros.split(' ').includes(cam),
+          );
+          if (cartao) return cartao;
+        }
         segs.pop();
       }
       return null;

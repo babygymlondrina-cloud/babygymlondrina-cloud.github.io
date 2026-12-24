@@ -3015,7 +3015,7 @@
             color 0.15s;
         }
       }
-      #config-aba .cfg-mapa .cfg-rotulo {
+      #config-aba .cfg-mapa:not(.cfg-mapa-itens) .cfg-rotulo {
         font-family: ui-monospace, 'SFMono-Regular', Menlo, monospace;
         font-size: 0.78rem;
         font-weight: 500;
@@ -3097,9 +3097,10 @@
       #config-aba .cfg-erro:empty {
         display: none;
       }
-      /* Plano, grupo e lista: cartões brancos. Dentro de um cartão, o subgrupo é uma faixa lilás. */
+      /* Plano, grupo, lista e mapa: cartões brancos. Dentro de um cartão, o subgrupo é uma faixa lilás. */
       #config-aba .cfg-form > .cfg-grupo,
       #config-aba .cfg-form > .cfg-lista,
+      #config-aba .cfg-form > .cfg-mapa-itens,
       #config-aba .cfg-cartao {
         display: flex;
         flex-direction: column;
@@ -3129,7 +3130,8 @@
         gap: 0.5rem;
       }
       #config-aba .cfg-form > .cfg-grupo > .cfg-grupo-cabeca strong,
-      #config-aba .cfg-form > .cfg-lista > .cfg-grupo-cabeca strong {
+      #config-aba .cfg-form > .cfg-lista > .cfg-grupo-cabeca strong,
+      #config-aba .cfg-form > .cfg-mapa-itens > .cfg-grupo-cabeca strong {
         font-size: 1.25rem;
       }
       #config-aba .cfg-grupo-cabeca strong {
@@ -3160,6 +3162,16 @@
         display: flex;
         flex-direction: column;
         gap: 0.85rem;
+      }
+      /* Item de mapa (#824): a mesma caixa do item de lista. */
+      #config-aba .cfg-mapa-itens > .cfg-grupo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.55rem;
+        padding: 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--white);
       }
       #config-aba .cfg-linha {
         display: flex;
@@ -3437,6 +3449,10 @@
         display: flex;
         gap: 0.5rem;
         align-items: center;
+      }
+      #config-aba .cfg-adicionar-chave .cfg-btn {
+        flex: none;
+        white-space: nowrap;
       }
       #config-aba .cfg-historico {
         margin-top: 1.6rem;
@@ -6345,7 +6361,15 @@
               { bebe: item.bebe || '', agendamentoId: item.agendamentoId || '' },
             );
             // Sem transição (já estava fechado) nada sairia: só marca.
-            if (previa.vaiSair) {
+            if (previa.vaiSair && previa.semTexto) {
+              // O texto da boas-vindas não está configurado (`config/familia`, #795): nada sairia. A
+              // prévia não impede o Fechou; a equipe só confirma que marca sem mensagem.
+              const sim = window.confirm(
+                'A mensagem de boas-vindas não está configurada (aba ⚙️ Configuração, Mensagens às famílias).\n\nMarcar o Fechou sem mensagem?',
+              );
+              if (!sim) return;
+              dados = { semMensagem: true };
+            } else if (previa.vaiSair) {
               const ligado = previa.envioLigado;
               const hrefWeb = (texto) => _linkWhatsAppWeb(item.telefone, texto);
               // Fechou desfeito e marcado de novo (#398): a família já recebeu estas boas-vindas. O
@@ -10104,6 +10128,8 @@
           try {
             _carregar(href);
             CrmController.irPara(ABA.PROPOSTA);
+            // Formulário novo começa no topo, mesmo com a aba guardada mais abaixo (issue #823).
+            window.scrollTo({ top: 0 });
           } finally {
             _abrindo = false;
           }
@@ -10135,6 +10161,8 @@
           _el('proposta-hist').hidden = true;
           _el('proposta-form').hidden = false;
           _el('proposta-escolhida').hidden = false;
+          // O formulário volta no topo, não na altura da lista (issue #823).
+          window.scrollTo({ top: 0 });
         }
 
         function _carregar(href) {
@@ -15118,14 +15146,20 @@
           if (!e.amigavel) console.error('[CRM]', e);
         }
 
+        // Rolagem de cada aba já visitada (issue #823). A página inteira rola, então sem isso a aba nova
+        // abria na altura da anterior. Aba nunca aberta começa no topo.
+        const _rolagemDaAba = new Map();
+
         function irPara(aba) {
           if (aba === CrmState.ui.getAba()) return;
+          _rolagemDaAba.set(CrmState.ui.getAba(), window.scrollY);
           // Só a ENTRADA na aba ancora (issue #257) — ver `_ancorarSemana`.
           if (aba === ABA.SEMANA) _ancorarSemana = true;
           CrmState.ui.setAba(aba);
           CrmState.ui.setErro(null);
           CrmState.ui.setAvisoAcao(null);
           UIRenderer.render();
+          window.scrollTo({ top: _rolagemDaAba.get(aba) || 0 });
           // RE-entrada com cache: `CrmState.dados` sobrevive à troca de aba,
           // então a lista já aparece desenhada — e no topo, ou seja, no dia
           // mais antigo. Esperar a resposta para ancorar deixaria um piscar do
@@ -15182,6 +15216,8 @@
 
         /** Subaba da 📣 Marketing: a Fila monta sozinha; Custos sem dado ainda busca a rota dela. */
         function mudarVistaMarketing(v) {
+          // Subaba nova começa no topo, não na altura da outra (issue #823).
+          if (v !== CrmState.ui.getMarketingVista()) window.scrollTo({ top: 0 });
           CrmState.ui.setMarketingVista(v);
           CrmState.ui.setErro(null);
           UIRenderer.render();
@@ -15524,6 +15560,9 @@
             }
             const vistaResumo = e.target.closest('[data-resumo-vista]');
             if (vistaResumo) {
+              // Subaba nova começa no topo, não na altura da outra (issue #823).
+              if (vistaResumo.dataset.resumoVista !== CrmState.ui.getResumoVista())
+                window.scrollTo({ top: 0 });
               CrmState.ui.setResumoVista(vistaResumo.dataset.resumoVista);
               UIRenderer.render();
               return;
@@ -15750,6 +15789,8 @@
           // Sem a flag de escrita não há botão nenhum: a tela fica somente leitura, sem a chamada.
           // Roda a cada login (a permissão é da pessoa que entrou).
           if (BGL_CONST.CRM.FLAG_ACOES_ESCRITA) carregarPermissoes();
+          // A rolagem guardada é de quem estava logado antes (issue #823).
+          _rolagemDaAba.clear();
           UIRenderer.renderTabs();
           if (!_ouvintesLigados) {
             _ouvintesLigados = true;

@@ -317,28 +317,11 @@ const BGL_CRM_AJUDA = {
         <p><b>O Fechou também pode ser marcado sozinho.</b> Quando a família aceita o plano na página de planos e o PIX do plano é pago, o sistema marca o Fechou e manda a mensagem de boas-vindas padrão, sem esta janela. No histórico, a origem aparece como "Pagamento online (PIX do plano)".</p>
         <p>Se a janela não conseguir carregar o texto, o Fechou <b>não é marcado</b> e a tela avisa: tente de novo. Se o envio automático estiver desligado, a janela avisa e oferece <b>📲 Abrir no WhatsApp Web com este texto</b>; marcar então não manda mensagem.</p>
         <p>A mensagem só sai <b>uma vez</b>, no momento em que o agendamento passa de "não fechou" para "fechou": clicar de novo, ou a planilha reenviar a linha, não repete a mensagem (nem a editada).</p>
-        <p>Texto enviado (o que está entre colchetes muda por família):</p>
-        <blockquote>
-          <p>Oi, [primeiro nome da mãe] e [primeiro nome do bebê]! 💛</p>
-          <p>Boas-vindas à família Baby Gym Londrina! A partir de agora, [o/a] [bebê] faz parte da turma [Turma]. [Frase da turma] ✨</p>
-          <p>Para acompanhar o calendário de aulas, é só acessar nosso app:<br>📲 Baixe o Tecnofit Aluno: https://tecnofitacademia.page.link/App<br>📝 Toque em "Novo Cadastro" e use o mesmo e-mail que você passou pra gente.<br>📧 A senha chega no seu e-mail.</p>
-          <p>💡 Coloque uma fotinha [do/da] [bebê] no perfil. A gente ama ver cada carinha por aqui!</p>
-          <p>Qualquer dúvida, é só chamar. Esperamos vocês logo logo! 😊</p>
-          <p>Com carinho,<br>Equipe Baby Gym Londrina 🧸<br>Aqui o brincar transforma.</p>
-        </blockquote>
-        <div class="tabela-wrap"><table>
-          <thead><tr><th>Turma</th><th>Frase</th></tr></thead>
-          <tbody>
-            <tr><td>Pitocos</td><td>Nessa fase, cada toque, som e cor é uma descoberta nova.</td></tr>
-            <tr><td>Sapecas</td><td>É a fase de explorar o corpo, rolar, sentar e se aventurar pelo espaço.</td></tr>
-            <tr><td>Exploradores</td><td>É a fase de ganhar o mundo, com os primeiros passos e muita curiosidade.</td></tr>
-            <tr><td>Artistas</td><td>É a fase da imaginação, das primeiras palavras e da criatividade a mil.</td></tr>
-            <tr><td>Atletas</td><td>É a fase da energia, dos desafios e das primeiras amizades.</td></tr>
-          </tbody>
-        </table></div>
+        <p>O texto da mensagem e a frase de cada turma ficam na aba ⚙️ Configuração, em <b>CRM → Mensagens às famílias</b>. A janela mostra o texto já montado para a família.</p>
         <ul>
           <li>A mensagem usa só o <b>primeiro nome</b> da mãe e do bebê.</li>
-          <li>Se faltar um dado, a frase correspondente some em vez de sair quebrada: sem nome da mãe vira "Oi, família do bebê"; sem sexo do bebê as frases saem sem artigo; sem turma reconhecida a frase da turma não entra.</li>
+          <li>Se faltar um dado (nome da mãe, turma), a linha que usa esse dado sai inteira, em vez de sair quebrada. Sem sexo do bebê, as frases saem sem artigo.</li>
+          <li>Sem o texto salvo na ⚙️, a janela avisa que a mensagem não está configurada e oferece marcar o Fechou sem mensagem.</li>
           <li><b>Antes de clicar em Fechou, confira se a família já passou o e-mail do cadastro do app</b>: a mensagem diz "use o mesmo e-mail que você passou pra gente".</li>
           <li>O envio depende de uma chave de liberação no servidor. Se estiver desligada ou falhar, a tela avisa "A mensagem automática no WhatsApp não saiu." com o link <b>Enviar pelo WhatsApp</b> (o WhatsApp Web com o texto que você revisou), e o Fechou fica registrado do mesmo jeito.</li>
           <li>No ambiente de testes (homologação) a mensagem nunca vai para a família: vai para um número de teste, com o prefixo "[HML]".</li>
@@ -473,8 +456,8 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar e Mensagens programadas.</li>
-          <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, cada turma é um grupo. Em Perguntas frequentes e Turmas, cada item é um grupo. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar, Mensagens programadas e Mensagens às famílias.</li>
+          <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, Perguntas frequentes e Turmas, cada item é um grupo. Todo item de uma lista (uma pergunta, um feriado, um dia) mostra o nome dele e o 🗑 Remover no título. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
           <li>Na dúvida sobre um campo, ponha o mouse no ícone <b>(i)</b> ao lado do título, ou toque nele no celular. A explicação diz para que serve o campo e onde ele aparece. Toque de novo, ou fora, para fechar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
           <li>Confira a barra no rodapé: ela diz quantas alterações ainda não foram salvas. <b>Descartar</b> volta tudo ao que está gravado.</li>
@@ -496,9 +479,19 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li><b>Horários</b>: hora cheia de Londrina, de 0 a 23. Cada mensagem aceita mais de uma hora (o resumo de status sai às 10h e às 17h). Sem hora, a mensagem não sai. A mudança vale a partir da próxima hora cheia.</li>
           <li><b>Textos</b>: a confirmação D-1 tem dois textos. Um é para a PE paga ou dispensada. O outro é para o PIX da PE ainda não pago. O link do formulário da pesquisa vai escrito no próprio texto.</li>
-          <li><b>Variáveis</b>: [responsavel] e [bebe] (primeiros nomes), [dia] (dia da semana), [data] (dd/mm), [hora], [turma]. O gênero sai do sexo do bebê: [artigo] vira a/o, [do] vira da/do e [pequeno] vira pequena/pequeno. A pesquisa não tem dia, data, hora nem turma. Variável escrita errada, o Salvar recusa.</li>
+          <li><b>Variáveis</b>: [responsavel] e [bebe] (primeiros nomes), [dia] (dia da semana), [data] (dd/mm), [hora], [turma]. O gênero sai do sexo do bebê: [artigo] vira a/o, [do] vira da/do e [pequeno] vira pequena/pequeno. A pesquisa não tem dia, data, hora nem turma. Os botões <b>Inserir</b> debaixo de cada texto põem a variável no ponto do cursor. Variável escrita errada, o Salvar recusa.</li>
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
+        </ul>
+        <h4>Mensagens às famílias</h4>
+        <p>Em <b>CRM → Mensagens às famílias</b> ficam os textos que a família recebe pela Alice fora da rotina automática:</p>
+        <ul>
+          <li><b>Boas-vindas do Fechou</b> e a <b>frase de cada turma</b>, que entra no lugar de [fraseTurma].</li>
+          <li><b>PIX da Primeira Experiência</b>: a mensagem com o link e a do recebedor.</li>
+          <li><b>Pagamento confirmado</b>: o endereço vem de [endereco], que sai de Dados da unidade.</li>
+          <li><b>Imprevisto</b>: a mensagem à família quando o PIX não sai por problema nosso.</li>
+          <li><b>Variáveis</b>: cada texto mostra as suas no rótulo. [responsavel] é o primeiro nome da mãe. [artigo] vira a/o e [do] vira da/do, pelo sexo do bebê. A linha com um dado que falta sai inteira. Variável escrita errada, o Salvar recusa.</li>
+          <li>Sem o doc salvo, nada destas mensagens sai, e o PIX da PE não é gerado. Por isso o doc é criado antes de subir a versão.</li>
         </ul>
         <h4>Dados da unidade: CNPJ</h4>
         <p>O <b>recebedor do PIX</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem o CNPJ, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
@@ -946,6 +939,22 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.106',
+      data: '2026-12-23',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, CRM → Mensagens às famílias: os textos da boas-vindas do Fechou (e a frase de cada turma), do PIX da Primeira Experiência, do pagamento confirmado e do imprevisto (#795).',
+        ],
+        alterado: [
+          'Na boas-vindas do Fechou, a frase da turma vem numa linha própria. Linha com um dado que falta (nome da mãe, turma, hora) sai inteira (#795).',
+          'Aba ⚙️ Configuração com um padrão só: todo grupo é um cartão com título e (i), Horários e Itens adicionais mostram o nome do item (não o código), Dados da unidade, Termos e a margem do "perto" do Resumo ficam em cartões, os rótulos ficaram curtos (a regra está no (i)) e os textos das Mensagens programadas ganharam os botões "Inserir:" das variáveis (#824).',
+        ],
+        corrigido: [
+          'CRM: aba aberta pela primeira vez começa no topo, e a aba já visitada volta à rolagem em que estava. Seção da ⚙️ Configuração escolhida no menu também começa no topo (#823).',
+        ],
+      },
+    },
     {
       versao: '3.105',
       data: '2026-12-23',
