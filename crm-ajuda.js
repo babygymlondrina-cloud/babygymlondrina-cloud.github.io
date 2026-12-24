@@ -975,6 +975,15 @@ const BGL_CRM_AJUDA = {
   // `APP_VERSION` e o seguinte).
   novidades: [
     {
+      versao: '3.109',
+      data: '2026-12-24',
+      mudancas: {
+        alterado: [
+          'A subaba 💰 Custos da aba 📣 Marketing e os custos do bloco 📣 Marketing do Resumo passam a mostrar o gasto da Meta em produção, com o histórico de 2026 (#820).',
+        ],
+      },
+    },
+    {
       versao: '3.108',
       data: '2026-12-24',
       mudancas: {
