@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.106',
+  APP_VERSION: '3.107',
   APP_DATE: '2026-12-23',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -151,6 +151,7 @@ const BGL_CONST = {
       MAKE_ALICE: 'make_alice',
       MAKE_CRM: 'make_crm',
       INTEGRACAO: 'integracao',
+      MCP: 'mcp',
       BACKFILL: 'backfill',
       API: 'api',
       PAGAMENTO_ONLINE: 'pagamento_online',
@@ -274,13 +275,6 @@ const BGL_CONST = {
       OUTRA_FAMILIA: 'outra_familia',
       OUTRA_FAMILIA_DESFEITO: 'outra_familia_desfeito',
     },
-    /**
-     * Observação obrigatória ao marcar a PE como paga (issue #397): o motivo de
-     * estar registrando à mão. O servidor é quem recusa texto vazio/curto — a
-     * tela só repete a regra para não deixar clicar. Mesmos números de
-     * `OBSERVACAO_PE` em `functions/crm-const.js`; um teste compara as duas.
-     */
-    OBSERVACAO_PE: { MIN: 10, MAX: 500 },
     /**
      * Anotações pós-PE (issue #308), na ordem da planilha — `campo` espelha
      * `CAMPOS_POS_PE` de `functions/crm-const.js` (colunas Y, Z e AA de

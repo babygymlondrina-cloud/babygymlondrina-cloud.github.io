@@ -167,11 +167,14 @@ function parseValorBRL(v) {
 }
 
 // Teto do valor da PE (R$): o valor pago vem de célula digitada e vira abatimento
-// numa proposta enviada sem revisão — acima de 200 é tratado como ilegível.
-// Mesma regra do `functions/normalize.js:parseValorPE`.
-function parseValorPE(v) {
+// numa proposta enviada sem revisão — acima do teto é tratado como ilegível. O
+// teto (`maximo`) vem do `config/regrasCrm` (issue #566, `GET /regras`): sem ele,
+// `null` (a tela não aceita o valor; quem recusa de fato é o servidor). Mesma
+// regra do `functions/normalize.js:parseValorPE`.
+function parseValorPE(v, maximo) {
   const n = parseValorBRL(v);
-  return n !== null && n <= 200 ? n : null;
+  if (typeof maximo !== 'number' || !Number.isFinite(maximo) || maximo <= 0) return null;
+  return n !== null && n <= maximo ? n : null;
 }
 
 // ─── apiBaseUrl ───────────────────────────────────────────────────────────────
@@ -534,7 +537,8 @@ const PropostaPrefill = (function () {
       sexo: sexoCru.startsWith('m') ? 'm' : sexoCru.startsWith('f') ? 'f' : '',
       turma: BGL_CONST.TURMAS.includes(turma) ? turma : '',
       pePaga,
-      valorPE: pePaga ? parseValorPE(pg.valor) : null,
+      // Só SUGERE o valor: o teto do `config/regrasCrm` é conferido pelo servidor (422).
+      valorPE: pePaga ? parseValorBRL(pg.valor) : null,
     };
   }
 
@@ -590,7 +594,7 @@ const PropostaForm = (function () {
    * vai ver"; um teste compara com o do servidor. Campo inválido fica como veio: o módulo de preço
    * o ignora e o servidor o recusa ao gerar.
    */
-  function previaDoLink(v, agora) {
+  function previaDoLink(v, agora, maximoPE) {
     const c = corpo(v);
     const renovacao = c.tipo === BGL_CONST.TIPO.RENOVACAO;
     const dados = { created: agora, precos: {} };
@@ -598,7 +602,7 @@ const PropostaForm = (function () {
     if (c.avulsa) dados.avulsa = true;
     if (c.pe) {
       dados[BGL_CONST.PRIMEIRA_EXP] = true;
-      const valor = c.peValor === null ? null : parseValorPE(c.peValor);
+      const valor = c.peValor === null ? null : parseValorPE(c.peValor, maximoPE);
       if (valor !== null) dados.precos.primeiraExp = { valor };
     }
     if (c.desconto) {

@@ -13,7 +13,7 @@
 //  - o envio ao cliente: a MESMA prévia (`PreviaDialog`) e a mesma rota `…/enviar`
 //    da proposta padrão. Nunca um segundo envio.
 //
-// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `parseValorPE`, `PropostaPrefill`,
+// Depende dos globais `BGL_CONST`, `normalizeTelefone`, `parseValorBRL`, `PropostaPrefill`,
 // `PropostaForm` (shared.js e constants.js, carregados antes de `criar` rodar).
 //
 // Nunca commite sem rodar: npm run lint && npm test
@@ -418,9 +418,9 @@ const CrmProposta = (function () {
       const o = $(id).selectedOptions[0];
       return o ? o.textContent : '';
     };
-    /** Valor digitado da PE no formato da tela; ilegível fica como veio (o servidor recusa). */
+    /** Valor digitado da PE no formato da tela; ilegível fica como veio (o servidor recusa, com o teto). */
     const _reais = (texto) => {
-      const n = parseValorPE(texto);
+      const n = parseValorBRL(texto);
       return n === null
         ? 'R$ ' + texto.trim()
         : 'R$ ' + n.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -501,11 +501,13 @@ const CrmProposta = (function () {
       };
       if (_planosConfig === undefined) return nota('Carregando os preços…');
       const agora = Date.now();
+      // Teto do valor da PE: vem do `config/regrasCrm` (#566); sem ele o valor digitado fica fora da prévia.
+      const tetoPE = typeof RegrasCrm !== 'undefined' ? RegrasCrm.valorPeMaximo() : null;
       const resumo =
         _planosConfig && typeof BGL_PRECO !== 'undefined'
           ? BGL_PRECO.resumoDosPlanos({
               planos: _planosConfig,
-              data: PropostaForm.previaDoLink(d, agora),
+              data: PropostaForm.previaDoLink(d, agora, tetoPE),
               agora,
             })
           : null;

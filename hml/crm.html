@@ -6819,6 +6819,45 @@
         return { abrir, iniciar };
       })();
 
+      // ─── RegrasCrm ───────────────────────────────────────────────────────
+      // Issue #566: o teto da PE e o tamanho do motivo da PE paga ou dispensada vêm do
+      // `config/regrasCrm` pela API (`GET /regras`), nunca de uma cópia no código. Sem a
+      // resposta, a tela falha fechado: o motivo nunca fica completo e o valor nunca vale.
+      // Quem recusa de verdade é o servidor.
+      const RegrasCrm = (function () {
+        let _regras = null;
+        let _geracao = 0;
+        const _pe = () => (_regras && _regras.pe) || null;
+        /** Lê as regras do login atual. Falha = sem regras (fechado), em silêncio. */
+        function carregar() {
+          _regras = null;
+          const geracao = ++_geracao;
+          return ApiClient.get('/regras')
+            .then((r) => {
+              if (geracao === _geracao) _regras = (r && r.dados) || null;
+            })
+            .catch(() => {});
+        }
+        return {
+          carregar,
+          /** A dica de quando as regras não carregaram: a mesma em todo diálogo que as usa. */
+          AVISO_SEM_REGRAS:
+            'As regras do CRM não carregaram (aba ⚙️ Configuração → Regras do CRM). Recarregue a página.',
+          disponivel: () => !!_pe(),
+          /** Teto do valor da PE (R$), ou `null` sem as regras. */
+          valorPeMaximo: () => (_pe() ? _pe().valorMaximo : null),
+          /** Tamanho do motivo da PE paga ou dispensada. Sem as regras, nenhum texto basta. */
+          OBSERVACAO: {
+            get MIN() {
+              return _pe() ? _pe().observacaoMin : Number.POSITIVE_INFINITY;
+            },
+            get MAX() {
+              return _pe() ? _pe().observacaoMax : 0;
+            },
+          },
+        };
+      })();
+
       // ─── PePagaDialog ────────────────────────────────────────────────────
       // Issue #397: marcar a PE como paga à mão pede o VALOR recebido e a
       // OBSERVAÇÃO com o motivo de estar fazendo manual. Só DOM e validação de
@@ -6833,10 +6872,11 @@
         // mesmo evento e o mesmo servidor; muda o texto e o que vem preenchido.
         let _corrigindo = false;
         const _el = (id) => document.getElementById(id);
-        const { MIN, MAX } = BGL_CONST.CRM.OBSERVACAO_PE;
+        // Regras do `config/regrasCrm` (issue #566), lidas a cada uso: chegam depois do login.
+        const OBS = RegrasCrm.OBSERVACAO;
 
         function _valor() {
-          return parseValorPE(_el('pe-valor').value);
+          return parseValorPE(_el('pe-valor').value, RegrasCrm.valorPeMaximo());
         }
 
         function _observacao() {
@@ -6846,15 +6886,23 @@
         function _atualizar() {
           const digitado = _el('pe-valor').value.trim();
           const valor = _valor();
-          _el('pe-valor-dica').textContent =
-            digitado && valor === null ? 'Valor inválido: use só números, até R$ 200.' : '';
+          const { MIN, MAX } = OBS;
+          const semRegras = !RegrasCrm.disponivel();
+          _el('pe-valor-dica').textContent = semRegras
+            ? RegrasCrm.AVISO_SEM_REGRAS
+            : digitado && valor === null
+              ? 'Valor inválido: use só números, até R$ ' +
+                RegrasCrm.valorPeMaximo().toFixed(2).replace('.', ',') +
+                '.'
+              : '';
           const tamanho = _observacao().length;
-          _el('pe-obs-dica').textContent =
-            tamanho < MIN
+          _el('pe-obs-dica').textContent = semRegras
+            ? ''
+            : tamanho < MIN
               ? 'Faltam ' + (MIN - tamanho) + ' caracteres para o motivo ficar completo.'
               : tamanho + '/' + MAX;
           _el('pe-confirmar').disabled =
-            _enviando || valor === null || tamanho < MIN || tamanho > MAX;
+            _enviando || semRegras || valor === null || tamanho < MIN || tamanho > MAX;
           // O servidor só responde depois de gravar a planilha (alguns segundos, mais na 1ª chamada do
           // dia): sem isso o diálogo parece travado e a lista atrás dele já mudou (issue #455).
           _el('pe-confirmar').textContent = _enviando
@@ -6894,6 +6942,8 @@
             typeof item.valorPE === 'number' ? String(item.valorPE).replace('.', ',') : '';
           // Corrigindo, o motivo original vem preenchido: a correção o ajusta, não o apaga.
           _el('pe-observacao').value = _corrigindo ? String(item.observacaoPE || '') : '';
+          // O limite do motivo é o do `config/regrasCrm` (#566); o `maxlength` do HTML é só o de partida.
+          if (RegrasCrm.disponivel()) _el('pe-observacao').maxLength = OBS.MAX;
           _el('pe-aviso-pix').style.display =
             !_corrigindo && _pixAindaValido(item) ? 'block' : 'none';
           _mostrarErro('');
@@ -6912,7 +6962,7 @@
           const item = _item;
           const valor = _valor();
           const observacao = _observacao();
-          if (!item || _enviando || valor === null || observacao.length < MIN) return;
+          if (!item || _enviando || valor === null || observacao.length < OBS.MIN) return;
           _enviando = true;
           _mostrarErro('');
           _atualizar();
@@ -7832,7 +7882,7 @@
       // valida tudo de novo (`functions/agendar.js`): aqui é conforto, não garantia.
       const AgendarForm = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const ISO_RE = /^\d{4}-\d{2}-\d{2}$/;
 
         function _hojeISO() {
@@ -7972,7 +8022,8 @@
             falta.push('valor da PE');
           if (f.cobranca === COBRANCA.NAO_PAGA) {
             const n = f.justificativa.trim().length;
-            if (n < OBS.MIN) falta.push('justificativa (mínimo ' + OBS.MIN + ' caracteres)');
+            if (!RegrasCrm.disponivel()) falta.push(RegrasCrm.AVISO_SEM_REGRAS);
+            else if (n < OBS.MIN) falta.push('justificativa (mínimo ' + OBS.MIN + ' caracteres)');
           }
           return falta;
         }
@@ -8287,7 +8338,7 @@
       // cancela ao clicar e o Esc não fecha com texto digitado.
       const AgendarDialog = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const ENCERRADOS = BGL_CONST.CRM.AGENDAMENTO_ENCERRADO;
         const _el = (id) => document.getElementById(id);
 
@@ -8453,8 +8504,11 @@
                     ? 'O valor vigente hoje já vem marcado.'
                     : 'Nenhum valor de PE cadastrado: peça ao Michel (Config → Planos).';
           const nj = f.justificativa.trim().length;
-          _el('ag-justificativa-dica').textContent =
-            nj < OBS.MIN ? 'Faltam ' + (OBS.MIN - nj) + ' caracteres.' : nj + '/' + OBS.MAX;
+          _el('ag-justificativa-dica').textContent = !RegrasCrm.disponivel()
+            ? RegrasCrm.AVISO_SEM_REGRAS
+            : nj < OBS.MIN
+              ? 'Faltam ' + (OBS.MIN - nj) + ' caracteres.'
+              : nj + '/' + OBS.MAX;
 
           // Turma pela idade: SUGERE, e some da frente assim que a equipe escolhe.
           const sugerida = AgendarForm.turmaSugerida(f.nascimento);
@@ -9456,7 +9510,7 @@
       const ReagendarDialog = (function () {
         const COBRANCA = BGL_CONST.CRM.COBRANCA_PE;
         const PE = BGL_CONST.CRM.PAGAMENTO_PE;
-        const OBS = BGL_CONST.CRM.OBSERVACAO_PE;
+        const OBS = RegrasCrm.OBSERVACAO;
         const _el = (id) => document.getElementById(id);
 
         let _aoReagendar = null;
@@ -9520,7 +9574,10 @@
             if (!c) falta.push('a cobrança da PE');
             if (c === COBRANCA.NAO_PAGA) {
               const n = _el('rg-justificativa').value.trim().length;
-              if (n < OBS.MIN || n > OBS.MAX) falta.push('a justificativa (mín. ' + OBS.MIN + ')');
+              if (!RegrasCrm.disponivel()) falta.push(RegrasCrm.AVISO_SEM_REGRAS);
+              else if (n < OBS.MIN || n > OBS.MAX) {
+                falta.push('a justificativa (mín. ' + OBS.MIN + ')');
+              }
             }
             const email = _el('rg-email').value.trim();
             if (c === COBRANCA.GERAR_PIX && email && !emailValido(email))
@@ -14094,6 +14151,7 @@
           [ORIGEM.MAKE_ALICE]: 'Make (Alice)',
           [ORIGEM.MAKE_CRM]: 'Make (acionado pelo CRM)',
           [ORIGEM.INTEGRACAO]: 'Integração (IA externa)',
+          [ORIGEM.MCP]: 'MCP (IA)',
           [ORIGEM.BACKFILL]: 'Carga de dados',
           [ORIGEM.API]: 'Sistema (automático)',
           [ORIGEM.PAGAMENTO_ONLINE]: 'Pagamento online (PIX do plano)',
@@ -15788,7 +15846,11 @@
         function iniciar() {
           // Sem a flag de escrita não há botão nenhum: a tela fica somente leitura, sem a chamada.
           // Roda a cada login (a permissão é da pessoa que entrou).
-          if (BGL_CONST.CRM.FLAG_ACOES_ESCRITA) carregarPermissoes();
+          if (BGL_CONST.CRM.FLAG_ACOES_ESCRITA) {
+            carregarPermissoes();
+            // O teto e o motivo da PE (issue #566): sem as regras, os diálogos não deixam gravar.
+            RegrasCrm.carregar();
+          }
           // A rolagem guardada é de quem estava logado antes (issue #823).
           _rolagemDaAba.clear();
           UIRenderer.renderTabs();

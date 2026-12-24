@@ -18,7 +18,9 @@
 //  - `lista`: `tabela: true` (uma linha por item) e `conferir(item, pai, doc)` → `{ok, texto}` (só
 //    AVISO; quem recusa é o servidor; `doc` é o documento inteiro em edição, issue #650);
 //  - `mapa`: `grupos` (cartões por prefixo da chave), `busca: true` e `previa: true` (texto do campo
-//    em foco pelo `msg()` do shared.js, com o exemplo `EXEMPLO_PREVIA`).
+//    em foco pelo `msg()` do shared.js, com o exemplo `EXEMPLO_PREVIA`);
+//  - campo de uma linha: `avisoAoMudar` (texto) aparece debaixo do campo quando o valor muda (issue #566:
+//    a janela dos frios mexe na comissão de lead travado). Só AVISO: quem recusa é o servidor.
 // O menu agrupa as seções por `GRUPOS_NAV`; seção fora dele cai em "Outros".
 // `ajuda` (issue #805), em qualquer campo: o texto do ícone (i) ao lado do título. Diz para que serve o campo e
 // onde ele aparece. Passar o mouse (ou o foco do teclado) mostra; clicar abre e fecha (celular). Sem `ajuda`,
@@ -171,11 +173,16 @@ const CrmConfigEditor = (function () {
     validade: '24 horas',
   };
 
+  // A janela dos frios decide quem a equipe ainda pode travar, e lead travado que fecha dobra a comissão
+  // (issue #566). O aviso aparece debaixo do campo quando o valor muda.
+  const AVISO_JANELA_FRIOS =
+    '⚠️ Mudar a janela muda quais leads entram na aba Frios e podem ser travados. Lead travado que fecha dobra a comissão de quem o travou: combine a mudança com a equipe antes de salvar. Enquanto a planilha existir, ajuste ao mesmo tempo os dias do sheets/leads-frios.gs (aba LeadsFrios).';
+
   // Menu da aba: seções por assunto. Seção que não está aqui aparece em "Outros".
   const GRUPOS_NAV = [
     { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
-    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'cadastro', 'rotina', 'familia'] },
+    { rotulo: 'CRM', secoes: ['resumo', 'avisos', 'regrasCrm', 'cadastro', 'rotina', 'familia'] },
   ];
 
   const CAMPOS_PLANO = [
@@ -710,6 +717,74 @@ const CrmConfigEditor = (function () {
               rotulo: 'Abaixo da meta, com o mês em andamento',
               ajuda: 'O texto quando a conversão está mais abaixo da meta que a margem de "perto".',
               tipo: 'textoLongo',
+            },
+          ],
+        },
+      ],
+    },
+    {
+      // Regras do CRM (issue #566): sem o doc, quem usa a regra falha fechado (503). A validação, os limites
+      // e a coerência com o `config/planos` são do servidor (`config-validar.js:validarRegrasCrm`).
+      id: 'regrasCrm',
+      rotulo: 'Regras do CRM',
+      campos: [
+        {
+          caminho: 'frios',
+          ajuda:
+            'Define quem aparece na aba Frios, contando os dias antes de hoje. Também decide quais leads podem ser travados.',
+          rotulo: 'Janela dos leads frios (dias antes de hoje)',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'recenteDias',
+              ajuda:
+                'O lead com menos dias que este número ainda é quente e não aparece na aba Frios.',
+              rotulo: 'Mais novo que isso ainda é lead quente',
+              tipo: 'numero',
+              avisoAoMudar: AVISO_JANELA_FRIOS,
+            },
+            {
+              caminho: 'antigoDias',
+              ajuda: 'O lead com mais dias que este número sai da aba Frios.',
+              rotulo: 'Mais velho que isso sai da recuperação',
+              tipo: 'numero',
+              avisoAoMudar: AVISO_JANELA_FRIOS,
+            },
+          ],
+        },
+        {
+          caminho: 'pe',
+          ajuda: 'As regras do valor e do pagamento da Primeira Experiência.',
+          rotulo: 'Primeira Experiência',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'valorMaximo',
+              ajuda:
+                'O maior valor de PE que o CRM aceita. Um valor acima é ignorado como erro de digitação.',
+              rotulo: 'Valor máximo aceito da PE',
+              tipo: 'reais',
+            },
+            {
+              caminho: 'pagaDesde',
+              ajuda:
+                'A data em que a PE passou a ser paga. O diagnóstico de PE sem pagamento começa nesta data.',
+              rotulo: 'A PE passou a ser cobrada em',
+              tipo: 'data',
+            },
+            {
+              caminho: 'observacaoMin',
+              ajuda:
+                'O mínimo de letras do motivo que a equipe escreve no 💰 Marcar PE paga e na PE dispensada.',
+              rotulo: 'Motivo da PE paga à mão: mínimo de caracteres',
+              tipo: 'numero',
+            },
+            {
+              caminho: 'observacaoMax',
+              ajuda:
+                'O máximo de letras do motivo que a equipe escreve no 💰 Marcar PE paga e na PE dispensada.',
+              rotulo: 'Motivo da PE paga à mão: máximo de caracteres',
+              tipo: 'numero',
             },
           ],
         },
@@ -1414,6 +1489,8 @@ const CrmConfigEditor = (function () {
           const antes = lerCaminho(salvo, el.dataset.caminho);
           const mudou = !iguais(antes, lerCaminho(estado, el.dataset.caminho));
           caixa.classList.toggle('cfg-mudou', mudou);
+          const avisoMudar = caixa.querySelector(':scope > .cfg-aviso-mudar');
+          if (avisoMudar) avisoMudar.hidden = !mudou;
           let nota = caixa.querySelector(':scope > .cfg-antes');
           if (!mudou || el.tagName === 'TEXTAREA') {
             if (nota) nota.remove();
@@ -1645,6 +1722,14 @@ const CrmConfigEditor = (function () {
         Array.isArray(campo.variaveis) ? variaveis(campo.variaveis, abs) : null,
         h('div', { classe: 'cfg-erro' }),
       );
+      if (campo.avisoAoMudar) {
+        const aviso = h('div', {
+          classe: 'cfg-confere aviso cfg-aviso-mudar',
+          texto: campo.avisoAoMudar,
+        });
+        aviso.hidden = true;
+        el.insertBefore(aviso, el.querySelector(':scope > .cfg-erro'));
+      }
       return el;
     }
 

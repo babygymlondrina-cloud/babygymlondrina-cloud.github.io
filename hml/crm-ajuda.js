@@ -184,8 +184,8 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Quando a família pagou a Primeira Experiência <b>por fora do PIX do sistema</b> (PIX direto na conta da BGL, por exemplo), registre no CRM em vez de digitar na planilha. O botão <b>💰 Marcar PE paga</b> aparece na linha do bebê enquanto a PE não consta como paga.</p>
         <ol>
-          <li><b>Valor recebido (R$)</b>: o que realmente entrou, como <b>47,00</b> ou <b>23,50</b>. É esse número que a proposta abate do plano. Se já havia um valor do PIX do sistema, ele vem preenchido: corrija se o recebido for outro. Acima de R$200 a tela recusa (provável erro de digitação).</li>
-          <li><b>Por que está marcando à mão?</b>: campo <b>obrigatório</b>, com no mínimo 10 caracteres. Escreva o motivo de verdade, por exemplo "PIX direto na conta da BGL, conferi o comprovante no extrato". Ele fica gravado junto da PE.</li>
+          <li><b>Valor recebido (R$)</b>: o que realmente entrou, como <b>47,00</b> ou <b>23,50</b>. É esse número que a proposta abate do plano. Se já havia um valor do PIX do sistema, ele vem preenchido: corrija se o recebido for outro. Acima do valor máximo da PE a tela recusa (provável erro de digitação). O valor máximo fica na aba ⚙️ Configuração, seção <b>Regras do CRM</b>.</li>
+          <li><b>Por que está marcando à mão?</b>: campo <b>obrigatório</b>, com o mínimo de caracteres da seção <b>Regras do CRM</b>. Escreva o motivo de verdade, por exemplo "PIX direto na conta da BGL, conferi o comprovante no extrato". Ele fica gravado junto da PE.</li>
           <li><b>💰 Marcar como paga</b>: só libera com o valor e o motivo preenchidos.</li>
         </ol>
         <ul>
@@ -456,7 +456,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Cadastro no Agendar, Mensagens programadas e Mensagens às famílias.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas e Mensagens às famílias.</li>
           <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, Perguntas frequentes e Turmas, cada item é um grupo. Todo item de uma lista (uma pergunta, um feriado, um dia) mostra o nome dele e o 🗑 Remover no título. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
           <li>Na dúvida sobre um campo, ponha o mouse no ícone <b>(i)</b> ao lado do título, ou toque nele no celular. A explicação diz para que serve o campo e onde ele aparece. Toque de novo, ou fora, para fechar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
@@ -482,6 +482,12 @@ const BGL_CRM_AJUDA = {
           <li><b>Variáveis</b>: [responsavel] e [bebe] (primeiros nomes), [dia] (dia da semana), [data] (dd/mm), [hora], [turma]. O gênero sai do sexo do bebê: [artigo] vira a/o, [do] vira da/do e [pequeno] vira pequena/pequeno. A pesquisa não tem dia, data, hora nem turma. Os botões <b>Inserir</b> debaixo de cada texto põem a variável no ponto do cursor. Variável escrita errada, o Salvar recusa.</li>
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
+        </ul>
+        <h4>Regras do CRM</h4>
+        <p>Guarda as regras que antes ficavam no código: a <b>janela dos leads frios</b> (de quantos dias até quantos dias atrás um lead entra na aba Frios), o <b>valor máximo da PE</b>, a <b>data em que a PE passou a ser cobrada</b> e o <b>tamanho do motivo</b> da PE paga à mão. Sem esta seção preenchida, a aba Frios, a agenda e a PE paga à mão mostram erro em vez de usar um valor inventado.</p>
+        <ul>
+          <li><b>Janela dos frios:</b> ao mudar um dos dois números, aparece um aviso. A janela decide quais leads podem ser travados, e lead travado que fecha dobra a comissão. Combine com a equipe antes de salvar.</li>
+          <li><b>Valor máximo da PE:</b> precisa ser maior ou igual ao valor padrão e às ofertas da PE em <b>Planos e preços</b>. Se for menor, o Salvar recusa e mostra o motivo.</li>
         </ul>
         <h4>Mensagens às famílias</h4>
         <p>Em <b>CRM → Mensagens às famílias</b> ficam os textos que a família recebe pela Alice fora da rotina automática:</p>
@@ -939,6 +945,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.107',
+      data: '2026-12-23',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração: seção Regras do CRM, com a janela dos leads frios, o valor máximo da PE, a data em que a PE passou a ser cobrada, o tamanho do motivo da PE paga à mão e o link da pesquisa de satisfação. Mudar a janela dos frios mostra um aviso sobre a comissão de lead travado (#566).',
+        ],
+        alterado: [
+          'Essas regras saíram do código: sem a seção preenchida, a aba Frios, a agenda e a PE paga à mão mostram erro em vez de usar um valor fixo (#566).',
+        ],
+      },
+    },
     {
       versao: '3.106',
       data: '2026-12-23',
