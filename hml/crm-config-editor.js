@@ -187,7 +187,7 @@ const CrmConfigEditor = (function () {
   }
 
   const GRUPOS_NAV = [
-    { rotulo: 'Página dos planos', secoes: ['planos', 'messages', 'faq', 'termos'] },
+    { rotulo: 'Página dos planos', secoes: ['planos', 'campanhas', 'messages', 'faq', 'termos'] },
     { rotulo: 'Unidade', secoes: ['dadosUnidade', 'turmas', 'horarios', 'calendario'] },
     {
       rotulo: 'CRM',
@@ -1037,6 +1037,81 @@ const CrmConfigEditor = (function () {
           rotuloItem: 'Domínio',
           itens: 'texto',
           novo: () => '',
+        },
+      ],
+    },
+    {
+      // Campanhas de desconto (issue #565): cada uma vigente vira um atalho no formulário da proposta.
+      // A regra é do servidor (`functions/campanhas.js`); a tela só mostra o erro debaixo do campo.
+      id: 'campanhas',
+      rotulo: 'Campanhas de desconto',
+      campos: [
+        {
+          caminho: 'items',
+          rotulo: 'Campanhas',
+          ajuda:
+            'As campanhas de desconto. Cada campanha vigente vira um atalho no formulário da proposta, que preenche o desconto especial.',
+          tipo: 'lista',
+          rotuloItem: 'Campanha',
+          novo: () => ({
+            id: '',
+            nome: '',
+            pct: null,
+            modo: BGL_CONST.MODO_DESCONTO.TODAS,
+            planos: [],
+            inicio: '',
+          }),
+          itens: [
+            {
+              caminho: 'id',
+              rotulo: 'Código',
+              ajuda: 'Código interno da campanha, sem repetir outro da lista.',
+              tipo: 'texto',
+            },
+            {
+              caminho: 'nome',
+              rotulo: 'Nome (vai no link como motivo do desconto)',
+              ajuda:
+                'O nome do atalho no formulário da proposta. A família o lê na proposta, como motivo do desconto.',
+              tipo: 'texto',
+            },
+            {
+              caminho: 'pct',
+              rotulo: '% de desconto',
+              ajuda: 'O percentual do desconto, um número inteiro de 1 a 100.',
+              tipo: 'numero',
+            },
+            {
+              caminho: 'modo',
+              rotulo: 'Aplicar em',
+              ajuda:
+                'Onde o desconto vale: escreva todas (todas as parcelas) ou primeira_parcela (só na 1ª).',
+              tipo: 'texto',
+            },
+            {
+              caminho: 'planos',
+              rotulo: 'Planos (anual, semestral, trimestral)',
+              ajuda:
+                'Os planos que recebem o desconto, um por linha: anual, semestral ou trimestral.',
+              tipo: 'lista',
+              rotuloItem: 'Plano',
+              itens: 'texto',
+              novo: () => '',
+            },
+            {
+              caminho: 'inicio',
+              rotulo: 'Início',
+              ajuda: 'O primeiro dia em que o atalho aparece no formulário da proposta.',
+              tipo: 'data',
+            },
+            {
+              caminho: 'fim',
+              rotulo: 'Fim (vazio = a partir de)',
+              ajuda: 'O último dia em que o atalho aparece, inclusive. Vazio = sem fim.',
+              tipo: 'data',
+              opcional: true,
+            },
+          ],
         },
       ],
     },

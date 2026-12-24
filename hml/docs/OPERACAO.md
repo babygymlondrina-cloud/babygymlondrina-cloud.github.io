@@ -4,22 +4,24 @@ Este documento é para a **equipe da Baby Gym Londrina**: como usar a tela do CR
 
 ---
 
-## As três telas
+## As duas telas
 
 | Tela | Quem usa | Onde |
 |---|---|---|
-| **CRM** | Equipe Baby Gym | `crm.html` (URL não divulgada) — a agenda do dia e os leads |
-| **Form mode** | Equipe Baby Gym | `proposta.html` (URL não divulgada) — gera o link de planos |
-| **Client mode** | Pai/mãe | `planos.html#data=<hash>` — o link gerado |
+| **CRM** | Equipe Baby Gym | `crm.html` (URL não divulgada): a agenda do dia, os leads, as propostas e a configuração |
+| **Página dos planos** | Pai/mãe | `planos.html`: abre pelo link da proposta |
 
-As duas telas da equipe pedem **login com a conta Google autorizada**, e dividem a
-mesma sessão: entrou numa, já está dentro da outra (a sessão vale 24 horas).
+O CRM pede **login com a conta Google autorizada**, e a sessão vale 24 horas.
+
+> O antigo `proposta.html` só redireciona para o CRM. A proposta agora se faz na aba **📋 Minhas propostas**.
+
+> O passo a passo completo e sempre atualizado está na aba **📖 Ajuda** do CRM. Este documento traz o resumo.
 
 ---
 
 ## O CRM (crm.html) — a tela do dia a dia
 
-Substitui abrir a planilha "Dados de atendimento IA" para ver quem chega hoje **e para marcar as quatro ações do dia a dia** — Compareceu, Fechou, Cancelar e Travar recuperação.
+Substitui abrir a planilha "Dados de atendimento IA" para ver quem chega hoje **e para trabalhar o lead do agendamento ao fechamento**.
 
 ### Painel do Dia — a tela que abre primeiro
 
@@ -52,41 +54,46 @@ vazia na planilha.
 
 ### O que cada linha traz
 
+Cada botão fica sempre no mesmo lugar. O que não vale para aquela linha fica
+**apagado**: passe o mouse sobre ele para ver o motivo.
+
 Em **todas as três faixas**, cada linha tem:
 
 - **Marcar presença** — o mesmo que marcar o checkbox `Compareceu` (coluna V) na
-  planilha. Só aparece enquanto a presença ainda não foi marcada: depois de um
-  clique, vira "✓ Presença". Se marcou errado, quem tem a permissão (o Michel define) usa o
+  planilha. Depois de um clique, vira "✓ Presença". Se marcou errado, quem tem a permissão (o Michel define) usa o
   **↩️ Desfazer presença**; quem não tem, avisa o Michel (issue #398). Fica nas três faixas de propósito: a presença é marcada quando
   a mãe **chega** — ou seja, dentro do horário corrente, não só depois que ele
   passa —, e você precisa enxergar como está cada agendamento antes mesmo de a
   hora chegar.
 - **Marcar fechou** — o mesmo que marcar o checkbox `Fechou` (coluna X). Mesma
-  regra do "Marcar presença": só aparece enquanto ainda não foi marcado; se marcou errado,
-  quem tem a permissão usa o **↩️ Desfazer fechou**.
+  regra do "Marcar presença": se marcou errado,
+  quem tem a permissão usa o **↩️ Desfazer fechou**. O clique abre a mensagem de boas-vindas
+  para você revisar: mensagem enviada à família não tem como desfazer.
 - **Cancelar** — o mesmo que escrever `cancelado` na coluna de status
   (`statusConfirmacao`, coluna T) da planilha. **Pede confirmação** antes de
-  agir, porque é a única das quatro ações difícil de desfazer: o agendamento sai
+  agir, porque é a ação mais difícil de desfazer: o agendamento sai
   da agenda de hoje e da Semana assim que você confirma.
 - **💰 Marcar PE paga** (issue #397) — registra à mão que a Primeira Experiência foi paga
   (PIX direto, por exemplo) em vez de digitar `pago` na planilha. Pede o **valor recebido** e o
-  **motivo de estar marcando à mão** (obrigatório, no mínimo 10 caracteres) e grava o seu e-mail
+  **motivo de estar marcando à mão** (obrigatório) e grava o seu e-mail
   como quem conferiu. Só marque **depois de receber**. Se já existe um PIX do sistema pendente, o
-  diálogo avisa: se a família ainda puder pagá-lo, o dinheiro entra duas vezes. Some quando a PE
-  já consta como paga; não dá para marcar uma PE que o Mercado Pago já confirmou. Agendamento
-  antigo, sem identificação da linha, não tem o botão: marque direto na planilha. Se aparecer o
-  aviso "não atualizou a planilha", digite `pago`, o valor, seu e-mail e o motivo na linha, senão a
-  PE volta a "não paga" na próxima sincronização.
-- **➕ Agendar** (issue #271, **ainda não liberado**) — fica no topo, ao lado de ↻ Atualizar. Procura a
-  família por telefone ou nome e, só se ela não existir, cadastra; sugere a turma pela idade do bebê;
-  exige escolher a cobrança da PE (gerar o PIX, PIX já enviado ou não vai pagar) e cria a linha na
-  planilha sozinho, no lugar do "colar a linha". Passo a passo na aba 📖 Ajuda.
+  diálogo avisa: se a família ainda puder pagá-lo, o dinheiro entra duas vezes. Quando a PE
+  já consta como paga, o mesmo lugar mostra o **✏️ Corrigir**; não dá para marcar uma PE que o Mercado Pago já confirmou. Agendamento
+  antigo, sem identificação da linha, fica com o botão apagado: avise o Michel. O pagamento vale pelo que está no
+  CRM, e a planilha é só uma cópia. Se aparecer o aviso "não atualizou a planilha", digite `pago`, o
+  valor, seu e-mail e o motivo na linha, para a cópia ficar igual.
+- **📅 Reagendar** — muda a data, o horário e a turma da Primeira Experiência. A PE já paga não é
+  cobrada de novo.
 - **💬 Conversa** — abre a conversa no WhatsApp com aquele telefone.
 
 Só na faixa **"já passou"** aparece também:
 
 - **📄 Proposta** — abre o detalhe do lead, de onde sai o link de proposta pronto.
   Fica só ali porque proposta é conversa de depois da Primeira Experiência.
+
+No topo da tela, ao lado de ↻ Atualizar, fica o **➕ Agendar**. Ele procura a
+família por telefone ou nome e, só se ela não existir, cadastra. Sugere a turma pela
+idade do bebê, pede a cobrança da PE e cria a linha na planilha sozinho.
 
 Cada clique aparece na tela **na hora** — antes mesmo de a planilha confirmar.
 Se a API recusar a ação (sem internet, sessão expirada, etc.), a tela desfaz
@@ -118,15 +125,18 @@ de fato trabalhando.
 |---|---|
 | **🗓️ Semana** | Os agendamentos de hoje até daqui a 5 dias, dia a dia, com telefone e link de conversa — o que você mandava na mensagem das 18h |
 | **❄️ Frios** | Os leads a recuperar (mesma regra da aba `LeadsFrios` da planilha), com o botão de travar/destravar |
-| **🔎 Buscar** | Busca pelo telefone do responsável — o Ctrl+F que você faz na planilha |
+| **🔎 Buscar** | Busca a família pelo telefone ou pelo nome |
+| **📋 Minhas propostas** | As propostas que você gerou e o formulário da proposta |
+
+O menu tem outras abas (Mês, Resumo, Quadro, Marketing e Configuração), explicadas na 📖 Ajuda. Algumas só aparecem para quem tem a permissão.
 
 ### Detalhe do lead
 
-A busca por telefone (e o botão 📄 de qualquer lista) abre uma janela com tudo o
+A busca (e o botão 📄 de qualquer lista) abre uma janela com tudo o
 que o CRM sabe daquele responsável: contato, bebês, agendamentos e histórico de
 confirmação e pagamento.
 
-Cada bebê tem seu próprio botão **📄 Gerar proposta**, que abre o `proposta.html`
+Cada bebê tem seu próprio botão **📄 Gerar proposta**, que abre o formulário da proposta
 já preenchido com mãe, bebê, sexo, turma, telefone e se a PE está paga. É o que
 substitui a coluna de link que existia na planilha — e, diferente dela, acerta
 quando a família tem dois filhos com turmas diferentes.
@@ -158,19 +168,17 @@ A tela nunca fica em branco: ela diz o que houve, em cima da lista.
 
 ---
 
-## Como gerar um link (proposta.html)
+## Como gerar uma proposta
 
-1. Selecione o tipo: **🎀 Primeira Experiência** ou **🔄 Renovação**
-2. Preencha nome da mãe, nome do bebê, sexo, turma e validade do link
-3. Escolha opcionalmente qual plano destacar com um badge
-4. Marque **Avulsa** se quiser exibir a opção de aula avulsa
-5. Configure um desconto especial (%, motivo, validade, quais planos) — opcional
-6. Clique em **Gerar link** → o link encurtado aparece com botão **Abrir no WhatsApp**
-   - Ao clicar em **Abrir no WhatsApp**, o formulário é limpo automaticamente
-   - O botão **Limpar formulário** também reseta tudo manualmente
-8. As propostas geradas ficam listadas em **Minhas propostas** com filtro por data
+1. Ache a família na aba **🔎 Buscar** e clique em **📄 Gerar proposta** no detalhe do lead. Na agenda, use **Editar a proposta** ao marcar a presença.
+2. Confira os cartões **Família**, **O link**, **Desconto especial** e **Itens extras**. O formulário já abre preenchido com os dados do lead.
+3. Confira o resumo **A família vai ver**, com os valores de cada plano.
+4. Clique em **✨ Gerar link**. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado.
+5. Revise o texto da mensagem e clique em **📤 Enviar pela Alice**. Se a Alice não mandar, use **📲 Abrir no WhatsApp Web**.
 
-> **Importante:** o link gerado aponta sempre para `planos.html` — nunca compartilhe a URL do `proposta.html`.
+As propostas que você gerou ficam em **📋 Minhas propostas**, com busca por nome e filtro por período.
+
+> **Importante:** família sem cadastro não gera proposta. Cadastre-a primeiro em ➕ Agendar.
 
 ---
 
@@ -192,21 +200,9 @@ A tela nunca fica em branco: ela diz o que houve, em cima da lista.
 
 ## Planos e preços
 
-> Para alterar qualquer valor, veja [INFRA.md](INFRA.md#como-alterar-preços).
+Os preços e o desconto do PIX valem pelo que está na aba **⚙️ Configuração → Planos e preços** do CRM. Para alterar, veja [INFRA.md](INFRA.md#como-alterar-preços).
 
-| Plano | Freq | Parcelas | Valor/parcela | PIX total |
-|---|---|---|---|---|
-| Anual | 2× | 12 | R$ 367 | R$ 4.183,80 |
-| Anual | 3× | 12 | R$ 417 | R$ 4.753,80 |
-| Semestral | 1× | 6 | R$ 347 | R$ 1.977,90 |
-| Semestral | 2× | 6 | R$ 397 | R$ 2.262,90 |
-| Semestral | 3× | 6 | R$ 447 | R$ 2.547,90 |
-| Trimestral | 1× | 3 | R$ 377 | R$ 1.074,45 |
-| Trimestral | 2× | 3 | R$ 427 | R$ 1.216,95 |
-| Trimestral | 3× | 3 | R$ 477 | R$ 1.359,45 |
-| Avulsa | — | — | R$ 127 | — |
-
-PIX = total à vista com 5% de desconto.
+Para conferir o que uma família vai ver, use o resumo **A família vai ver** no formulário da proposta.
 
 ---
 
@@ -216,7 +212,7 @@ PIX = total à vista com 5% de desconto.
 - **isHoje (5%):** aplica automaticamente em links de Primeira Experiência criados há menos de 24h, apenas nos planos Anual e Semestral. Nunca ativa em links de Renovação
 - **Desconto especial:** aplica apenas nos planos configurados no campo "Planos com desconto"; tem validade própria (nunca maior que a validade do link)
 - **Prioridade de desconto:** especial > isHoje > nenhum
-- **PIX:** 5% de desconto no total à vista — não cumulativo com o desconto no cartão; o cliente escolhe o mais vantajoso
+- **PIX:** desconto no total à vista, com o % da aba ⚙️ Configuração — não cumulativo com o desconto no cartão; o cliente escolhe o mais vantajoso
 - Links sem campo `tipo` são tratados como Primeira Experiência (retrocompatibilidade com links antigos)
 - Ao fechar com turma definida, o cliente escolhe N horários (N = 1, 2 ou 3 conforme a frequência); não é permitido dois horários no mesmo dia; para avulsa ou links sem turma, o WhatsApp abre diretamente
 
@@ -224,7 +220,10 @@ PIX = total à vista com 5% de desconto.
 
 ## Planilha "Dados de atendimento IA" — ao reagendar, não copie a linha
 
-Para remarcar uma Primeira Experiência, **crie uma linha nova** — não duplique a
+Para remarcar uma Primeira Experiência, use o **📅 Reagendar** do CRM. Ele encerra o
+agendamento antigo, cancela o PIX pendente e cria a linha nova sozinho.
+
+Se um dia precisar criar a linha à mão, **comece uma linha vazia** — não duplique a
 que existe.
 
 Cada linha tem um identificador próprio, numa das últimas colunas. Copiando a
@@ -274,22 +273,21 @@ apagar.
 
 ## Como editar textos e mensagens
 
-Em produção, use o **⚙️ Config** no `proposta.html`. Os textos ficam no Firestore e são carregados em tempo real — sem precisar fazer deploy.
+Use a aba **⚙️ Configuração** do CRM. Ela só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. A mudança vale sem deploy.
 
-> **PROD × HML:** o cabeçalho do modal mostra um selo **PROD** ou **HML** conforme o ambiente em que você está (raiz do site = PROD, `/hml/` = HML). Cada seção tem um registro independente por ambiente — editar em HML nunca afeta os preços/textos que os clientes reais veem, e serve para testar uma mudança antes de aplicá-la em produção.
+> **PROD × HML:** o topo da aba mostra um selo **PROD** ou **HML** conforme o ambiente em que você está. Cada seção tem um registro independente por ambiente: editar em HML nunca afeta o que as famílias veem, e serve para testar uma mudança antes de aplicá-la em produção.
 
-As seções editáveis são:
+As seções são:
 
-| Seção | O que controla |
+| Grupo | Seções |
 |---|---|
-| **messages** | Saudações, CTA, mensagens WhatsApp, banners de desconto, textos de UI |
-| **planos** | Preços por plano e frequência. Remover a seção de um plano (ex.: `anual`) o desativa: o card some da tela do cliente sem quebrar os demais planos — use isso para parar de vender um plano temporariamente |
-| **horarios** | Grade de horários por turma |
-| **faq** | Perguntas frequentes exibidas na aba FAQ |
-| **dadosUnidade** | Número WhatsApp, endereço e Instagram do rodapé |
-| **turmas** | Lista de turmas com nome, faixa etária e apelidos |
+| **Página dos planos** | Planos e preços, Mensagens, Perguntas frequentes, Termos do aceite |
+| **Unidade** | Dados da unidade, Turmas, Horários, Feriados e recesso |
+| **CRM** | Resumo e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas, Mensagens às famílias, Mensagens à equipe |
 
-Os textos aceitam parâmetros dinâmicos entre `[colchetes]`:
+O ícone **(i)** ao lado de cada campo diz para que ele serve e onde aparece.
+
+Na seção **Mensagens**, os botões **Inserir** mostram as variáveis de cada texto. As mais comuns:
 
 | Parâmetro | Valor |
 |---|---|
@@ -304,31 +302,22 @@ Os textos aceitam parâmetros dinâmicos entre `[colchetes]`:
 | `[valor]` | Valor formatado (ex: `R$4.183,80`) |
 | `[planos]` | Lista de planos com desconto (ex: `Anual e Semestral`) |
 | `[data]` | Data de validade formatada (ex: `31/12/2026`) |
-| `[url]` | Link encurtado para compartilhamento |
+| `[url]` | Link da proposta |
 | `[apelido]` | Apelido da turma no gênero correto (ex: `pitoca`, `explorador`) |
 | `[turma]` | Label da turma (ex: `Pitocos`) |
 
 ### Histórico de edições
 
-Cada **Salvar** grava no histórico o conteúdo que estava salvo **até aquele momento** (com e-mail e horário de quem fez a alteração seguinte) — ou seja, cada entrada é um ponto de rollback real para a versão que acabou de ser substituída. Para restaurar uma versão anterior, clique nela — o conteúdo carrega no editor — e salve novamente (isso cria mais uma entrada de histórico com o estado anterior a essa restauração). Nenhuma versão é apagada.
+Cada **Salvar** grava no histórico o conteúdo que estava salvo **até aquele momento** (com e-mail e horário de quem fez a alteração seguinte) — ou seja, cada entrada é um ponto de rollback real para a versão que acabou de ser substituída. Para restaurar uma versão anterior, clique nela — o conteúdo carrega no formulário — e salve novamente (isso cria mais uma entrada de histórico com o estado anterior a essa restauração). Nenhuma versão é apagada.
 
 ---
 
 ## Como editar turmas
 
-As turmas são configuradas na seção **turmas** do Config Editor. Cada entrada define:
-
-| Campo | Descrição |
-|---|---|
-| `id` | Identificador salvo no hash do link |
-| `label` | Nome exibido na mensagem WhatsApp (`Turma: Pitocos`) |
-| `idade` | Faixa etária exibida no select do formulário |
-| `apelidoM` | Apelido no masculino usado no hero (ex: `pitoco`) |
-| `apelidoF` | Apelido no feminino usado no hero (ex: `pitoca`) |
-| `freqs` | _(opcional)_ Array de frequências permitidas (ex: `["1x", "2x"]`). Se ausente, todas ficam visíveis |
+As turmas são configuradas na seção **Turmas** da aba ⚙️ Configuração. Cada turma tem código, nome, idade, faixa de idade em meses, apelido no masculino e no feminino e, se precisar, as frequências permitidas. O **código não muda** depois de salvo.
 
 Quando uma turma está definida no link, o hero exibe _"Foi uma alegria receber [artigo] [apelido] [filho] hoje!"_ e a mensagem WhatsApp inclui a linha `🎒 Turma: [label]`.
 
 **Turma é campo obrigatório** no formulário. Links gerados sem turma (legados) continuam funcionando, mas a aba Horários fica oculta.
 
-Os horários de cada turma são editados na seção **horarios** do Config Editor.
+Os horários de cada turma são editados na seção **Horários** da mesma aba.

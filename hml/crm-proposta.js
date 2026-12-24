@@ -21,6 +21,9 @@
 const CrmProposta = (function () {
   const PLANO = () => BGL_CONST.PLANO;
 
+  /** Nome do plano para a tela (resumo e atalhos de campanha). */
+  const NOME_PLANO = (p) => p.charAt(0).toUpperCase() + p.slice(1);
+
   /** Markup estático do formulário (nenhum dado de família entra aqui). */
   function _html() {
     const pilula = (id, texto) =>
@@ -109,6 +112,9 @@ const CrmProposta = (function () {
       '<h3 id="pf-t-desc" class="pf-cartao-titulo">Desconto especial</h3>' +
       '<label class="pf-interruptor"><input type="checkbox" id="pf-desc-ligar" /> Dar desconto especial</label>' +
       '</div>' +
+      // Atalhos das campanhas vigentes (#565): preenchidos por `GET /campanhas`, nunca fixos no código.
+      '<div id="pf-campanhas" class="pf-pilulas pf-campanhas" role="group" ' +
+      'aria-label="Campanhas vigentes" hidden></div>' +
       '<p id="pf-desc-padrao" class="pf-dica">Sem desconto especial, vale o de quem fecha em 24 h: ' +
       '5% no Anual e no Semestral.</p>' +
       '<div id="pf-desc-campos" class="pf-desc" hidden>' +
@@ -276,6 +282,8 @@ const CrmProposta = (function () {
     let _enviando = false;
     // Última proposta gerada: base do "Enviar pela Alice" e do WhatsApp Web.
     let _ultima = null;
+    // Campanhas vigentes que o servidor devolveu para o formulário aberto (#565).
+    let _campanhas = [];
     // Config de planos do cartão de valores (#751): `undefined` = carregando; `null` = não veio.
     let _planosConfig;
     let _carregandoPlanos = false;
@@ -348,15 +356,91 @@ const CrmProposta = (function () {
       });
       $('pf-pe-paga').checked = false;
       $('pf-pe-valor').value = '';
+      $('pf-desc-dias').value = '7';
+      _descontoInicial();
+      _visibilidade();
+    }
+
+    /** Bloco do desconto especial no estado inicial (os dias ficam como estão). */
+    function _descontoInicial() {
       $('pf-desc-ligar').checked = false;
       $('pf-desc-pct').value = '';
       $('pf-desc-motivo').value = '';
       $('pf-desc-modo').value = BGL_CONST.MODO_DESCONTO.TODAS;
-      $('pf-desc-dias').value = '7';
       $('pf-desc-' + PLANO().ANUAL).checked = true;
       $('pf-desc-' + PLANO().SEMESTRAL).checked = true;
       $('pf-desc-' + PLANO().TRIMESTRAL).checked = false;
+      _desmarcarCampanhas();
+    }
+
+    function _desmarcarCampanhas() {
+      raiz.querySelectorAll('[data-campanha]').forEach((c) => {
+        c.checked = false;
+      });
+    }
+
+    // ── Campanhas (#565): um atalho por campanha vigente, que só PREENCHE o desconto especial ──
+    function _rotuloCampanha(c) {
+      return (
+        '🛍️ ' +
+        c.nome +
+        ' — ' +
+        c.pct +
+        '% ' +
+        (c.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA
+          ? 'na 1ª parcela'
+          : 'em todas as parcelas') +
+        ' · ' +
+        c.planos.map(NOME_PLANO).join(', ')
+      );
+    }
+
+    /** Desenha os atalhos. Tudo que vem do servidor entra por `textContent`. */
+    function _desenharCampanhas(lista) {
+      _campanhas = Array.isArray(lista) ? lista : [];
+      const caixa = $('pf-campanhas');
+      caixa.textContent = '';
+      _campanhas.forEach((c) => {
+        const rotulo = document.createElement('label');
+        rotulo.className = 'pf-pilula';
+        const marca = document.createElement('input');
+        marca.type = 'checkbox';
+        marca.dataset.campanha = c.id;
+        rotulo.append(marca, ' ' + _rotuloCampanha(c));
+        caixa.appendChild(rotulo);
+      });
+      caixa.hidden = !_campanhas.length;
+    }
+
+    /** Marcar preenche o desconto com a campanha; desmarcar devolve o bloco ao inicial. */
+    function _escolherCampanha(marca) {
+      const c = _campanhas.find((x) => x.id === marca.dataset.campanha);
+      const ligar = marca.checked && !!c;
+      _descontoInicial();
+      if (ligar) {
+        marca.checked = true;
+        $('pf-desc-ligar').checked = true;
+        $('pf-desc-pct').value = String(c.pct);
+        $('pf-desc-motivo').value = c.nome;
+        $('pf-desc-modo').value = c.modo;
+        [PLANO().ANUAL, PLANO().SEMESTRAL, PLANO().TRIMESTRAL].forEach((p) => {
+          $('pf-desc-' + p).checked = c.planos.includes(p);
+        });
+      }
       _visibilidade();
+    }
+
+    /** Sem resposta da rota, nenhum atalho: a campanha nunca vem de um padrão do código. */
+    async function _carregarCampanhas(pedido) {
+      try {
+        const r = await api.get('/campanhas');
+        if (pedido !== _pedido) return;
+        _desenharCampanhas(r && r.campanhas);
+      } catch (e) {
+        if (pedido !== _pedido) return;
+        _desenharCampanhas([]);
+        if (!e.sessaoExpirada) console.warn('[CRM proposta] campanhas indisponíveis:', e);
+      }
     }
 
     /** Regras de visibilidade do formulário (as do `proposta.html`). */
@@ -452,7 +536,6 @@ const CrmProposta = (function () {
       _sincronizarSegmentos();
       const d = _ler();
       const primeira = d.tipo !== BGL_CONST.TIPO.RENOVACAO;
-      const nomePlano = (p) => p.charAt(0).toUpperCase() + p.slice(1);
       const linhas = [
         ['Família', (d.mae.trim() || '—') + ' · bebê ' + (d.filho.trim() || '—')],
         ['Tipo', _textoDaOpcao('pf-tipo')],
@@ -469,7 +552,7 @@ const CrmProposta = (function () {
             : 'em todas as parcelas') +
           ' · ' +
           (d.desconto.planos.length
-            ? d.desconto.planos.map(nomePlano).join(', ')
+            ? d.desconto.planos.map(NOME_PLANO).join(', ')
             : 'nenhum plano') +
           ' · por ' +
           _textoDaOpcao('pf-desc-dias');
@@ -729,6 +812,7 @@ const CrmProposta = (function () {
       _ultima = null;
       _limparErros();
       $('pf-resultado').hidden = true;
+      _desenharCampanhas([]);
       _padroes();
       _turmaDoLink = '';
       _leadCarregado = null;
@@ -760,6 +844,7 @@ const CrmProposta = (function () {
       $('pf-sem-lead').hidden = !!_ctx.leadId;
       _atualizarGerar();
       if (_ctx.leadId) _carregarLead(pedido);
+      _carregarCampanhas(pedido);
       // Os preços do cartão de valores (#751): lidos de novo a cada abertura do
       // formulário, para pegar preço salvo na ⚙️ e tentar de novo depois de falha.
       if (!_carregandoPlanos) {
@@ -1079,7 +1164,24 @@ const CrmProposta = (function () {
     });
     $('pf-tipo').addEventListener('change', _visibilidade);
     $('pf-validade').addEventListener('change', _sincronizarDescDias);
-    $('pf-desc-ligar').addEventListener('change', _visibilidade);
+    $('pf-desc-ligar').addEventListener('change', () => {
+      // Desligar o desconto desmarca o atalho; os campos digitados ficam (como antes da #565).
+      if (!$('pf-desc-ligar').checked) {
+        _desmarcarCampanhas();
+      }
+      _visibilidade();
+    });
+    $('pf-campanhas').addEventListener('change', (e) => {
+      if (e.target.matches('[data-campanha]')) _escolherCampanha(e.target);
+    });
+    // A equipe mudou à mão o %, o modo ou os planos: o desconto já não é o da campanha, e o atalho
+    // é desmarcado (o motivo digitado fica). O preenchimento pelo atalho não dispara estes eventos.
+    ['pf-desc-pct', 'pf-desc-modo']
+      .concat([PLANO().ANUAL, PLANO().SEMESTRAL, PLANO().TRIMESTRAL].map((p) => 'pf-desc-' + p))
+      .forEach((id) => {
+        $(id).addEventListener('input', _desmarcarCampanhas);
+        $(id).addEventListener('change', _desmarcarCampanhas);
+      });
     $('pf-form').addEventListener('submit', (e) => {
       e.preventDefault();
       gerar();

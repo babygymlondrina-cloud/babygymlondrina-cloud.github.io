@@ -55,7 +55,7 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>❄️ Frios</b></td><td>Leads a recuperar.</td></tr>
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Minhas propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta a Minhas propostas. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
-            <tr><td><b>⚙️ Configuração</b></td><td>Preços, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Resumo e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>⚙️ Configuração</b></td><td>Preços, campanhas de desconto, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Resumo e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Minhas propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
@@ -440,6 +440,8 @@ const BGL_CRM_AJUDA = {
           <li>Clique em <b>✨ Gerar link</b>. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado. Corrija e gere de novo.</li>
           <li>Abre a janela com o texto da mensagem. Edite o texto, se quiser, e clique em <b>📤 Enviar pela Alice</b>. Nada sai sozinho. Se a Alice não mandar, use <b>📲 Abrir no WhatsApp Web</b>.</li>
         </ol>
+        <h4>Campanhas de desconto</h4>
+        <p>No cartão <b>Desconto especial</b>, cada campanha em vigor hoje aparece como um botão 🛍️ com o nome, o % e os planos. Marque o botão para preencher o desconto da campanha. Desmarque para limpar o desconto. Se você mudar o %, onde o % vale ou os planos, o botão se desmarca, porque o desconto já não é o da campanha. O motivo continua o que está no campo. Só a campanha em vigor aparece: as campanhas moram na aba ⚙️ Configuração, seção <b>Campanhas de desconto</b>. O desconto fica gravado no link: mudar a campanha depois não muda o link já enviado.</p>
         <p>Gerar duas vezes seguidas no mesmo clique não cria duas propostas. Sem lead cadastrado a tela avisa e não gera: cadastre a família em ➕ Agendar e abra a proposta a partir dela.</p>
         <h4>Minhas propostas</h4>
         <p><b>📋 Minhas propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outro operador não aparece aqui. No formulário, o botão <b>← Minhas propostas</b> leva a esta lista.</p>
@@ -458,7 +460,7 @@ const BGL_CRM_AJUDA = {
       html: `
         <p>Só aparece para quem tem a permissão. Para liberar outra pessoa, fale com o Michel. O selo <b>PROD</b> ou <b>HML</b> no topo mostra qual ambiente você está editando.</p>
         <ol>
-          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Na seção <b>Turmas</b>, cada turma tem código, nome, idade e a <b>faixa de idade em meses</b> (de, inclusive; até, exclusive; sem sobrepor outra turma). O <b>código</b> da turma não muda depois de salvo. A lista de turmas vale para o ➕ Agendar, o 📅 Reagendar, a proposta, os Horários e o link da planilha. A turma salva vale na hora para você; quem já estava com o CRM aberto em outro computador precisa recarregar a página. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas, Mensagens às famílias e Mensagens à equipe.</li>
+          <li>Escolha a seção no menu. Em <b>Página dos planos</b>: Planos e preços, Campanhas de desconto, Mensagens, Perguntas frequentes e Termos do aceite. Em <b>Unidade</b>: Dados da unidade, Turmas, Horários e Feriados e recesso. Na seção <b>Turmas</b>, cada turma tem código, nome, idade e a <b>faixa de idade em meses</b> (de, inclusive; até, exclusive; sem sobrepor outra turma). O <b>código</b> da turma não muda depois de salvo. A lista de turmas vale para o ➕ Agendar, o 📅 Reagendar, a proposta, os Horários e o link da planilha. A turma salva vale na hora para você; quem já estava com o CRM aberto em outro computador precisa recarregar a página. Em <b>CRM</b>: Resumo e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas, Mensagens às famílias e Mensagens à equipe.</li>
           <li>Clique no título de um grupo (ou na seta ▸) para abrir. Os grupos da seção abrem fechados, só com o título. Em Horários, Perguntas frequentes e Turmas, cada item é um grupo. Todo item de uma lista (uma pergunta, um feriado, um dia) mostra o nome dele e o 🗑 Remover no título. Clique de novo para fechar. Um grupo com alteração não salva, de um Restaurar por exemplo, abre sozinho.</li>
           <li>Na dúvida sobre um campo, ponha o mouse no ícone <b>(i)</b> ao lado do título, ou toque nele no celular. A explicação diz para que serve o campo e onde ele aparece. Toque de novo, ou fora, para fechar.</li>
           <li>Edite os campos. O campo alterado fica destacado e mostra o valor de antes.</li>
@@ -485,6 +487,8 @@ const BGL_CRM_AJUDA = {
           <li>Na primeira vez, a seção abre com os textos e horários atuais, ainda <b>não salvos</b>. Confira e clique em <b>💾 Salvar</b>. Sem salvar, a rotina automática não manda nada e avisa a lista de falhas uma vez por dia.</li>
           <li>Hoje a rotina automática roda só em HML. Em produção as mensagens ainda saem pelo Make, até a troca (issue #707). Até lá, não mude os textos de produção: a mudança não chega às famílias e faz a conferência diária com a planilha acusar diferença.</li>
         </ul>
+        <h4>Campanhas de desconto</h4>
+        <p>Cada campanha tem código, nome, % de desconto, onde o % vale (<b>todas</b> = todas as parcelas; <b>primeira_parcela</b> = só na 1ª), planos (anual, semestral, trimestral), início e fim. Fim vazio = vale a partir do início. No dia entre o início e o fim (os dois contam), a campanha aparece como atalho no formulário da proposta. O nome vai no link como motivo do desconto. Sem campanha cadastrada, nenhum atalho aparece.</p>
         <h4>Regras do CRM</h4>
         <p>Guarda as regras que antes ficavam no código: a <b>janela dos leads frios</b> (de quantos dias até quantos dias atrás um lead entra na aba Frios), o <b>valor máximo da PE</b>, a <b>data em que a PE passou a ser cobrada</b> e o <b>tamanho do motivo</b> da PE paga à mão. Sem esta seção preenchida, a aba Frios, a agenda e a PE paga à mão mostram erro em vez de usar um valor inventado.</p>
         <ul>
@@ -974,6 +978,15 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.110',
+      data: '2026-12-24',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração: seção Campanhas de desconto, com %, modo, planos, início e fim. Cada campanha em vigor aparece como atalho no Desconto especial do formulário da proposta. A campanha não mora mais no código (#565).',
+        ],
+      },
+    },
     {
       versao: '3.109',
       data: '2026-12-24',
