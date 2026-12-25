@@ -247,7 +247,7 @@ function apiBaseUrl() {
 // PÚBLICO, sem `Authorization` — usado pelo planos.html nas rotas `/publico/*`
 // (issue #534); aí não existe sessão para expirar.
 const ApiHttp = (function () {
-  function criar({ getToken, tag = '[API]', aoSemPermissao = null }) {
+  function criar({ getToken, tag = '[API]', aoSemPermissao = null, aoRecusado = null }) {
     function _erro(mensagem, extras) {
       return Object.assign(new Error(mensagem), { amigavel: true }, extras || {});
     }
@@ -318,6 +318,15 @@ const ApiHttp = (function () {
           // O perfil pode ter mudado com a tela aberta: quem usa o cliente relê as permissões.
           if (recusa.motivo === 'sem_permissao' && aoSemPermissao) aoSemPermissao();
           throw _erro(recusa.erro, { semAcesso: true, motivo: recusa.motivo });
+        }
+        // Sem `motivo`, a recusa é da PESSOA: bloqueada, sem perfil ou fora da equipe (issue #876). Encerra a
+        // sessão em qualquer chamada, e `sessaoExpirada` faz cada tela fechar o que tinha aberto.
+        // A resposta atrasada de quem já saiu não derruba quem entrou depois: só vale para o login do pedido.
+        if (recusa && !recusa.motivo && aoRecusado) {
+          const atual = await getToken();
+          if (!atual || atual === token) {
+            throw _erro(aoRecusado(), { sessaoExpirada: true, semAcesso: true });
+          }
         }
         throw _erro('Seu e-mail não tem acesso à API do CRM. Peça para o Michel liberar.', {
           semAcesso: true,

@@ -446,7 +446,7 @@ const BGL_CRM_AJUDA = {
         <p>No cartão <b>Desconto especial</b>, cada campanha em vigor hoje aparece como um botão 🛍️ com o nome, o % e os planos. Marque o botão para preencher o desconto da campanha. Desmarque para limpar o desconto. Se você mudar o %, onde o % vale ou os planos, o botão se desmarca, porque o desconto já não é o da campanha. O motivo continua o que está no campo. Só a campanha em vigor aparece: as campanhas moram na aba ⚙️ Configuração, seção <b>Campanhas de desconto</b>. O desconto fica gravado no link: mudar a campanha depois não muda o link já enviado.</p>
         <p>Gerar duas vezes seguidas no mesmo clique não cria duas propostas. Sem lead cadastrado a tela avisa e não gera: cadastre a família em ➕ Agendar e abra a proposta a partir dela.</p>
         <h4>Lista de propostas</h4>
-        <p><b>📋 Propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outro operador não aparece aqui. No formulário, o botão <b>← Propostas</b> leva a esta lista.</p>
+        <p><b>📋 Propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outra pessoa só aparece para quem pode ver as de toda a equipe (Dono e Gestor, quando os perfis de acesso forem ligados): essa pessoa vê os botões <b>As minhas</b> e <b>De toda a equipe</b>, e a lista diz quem gerou cada uma. No formulário, o botão <b>← Propostas</b> leva a esta lista.</p>
         <ul>
           <li>Escolha o período: <b>Todas</b>, <b>Hoje</b>, <b>7 dias</b>, <b>30 dias</b> ou <b>Escolher período</b> (datas de e até).</li>
           <li>Use <b>Buscar por nome</b> para achar a mãe ou o bebê na lista. A busca ignora acento e maiúscula.</li>
@@ -608,6 +608,7 @@ const BGL_CRM_AJUDA = {
           <li><b>▲ verde</b> = acima da referência. <b>=</b> = igual. <b>▼ vermelha</b> = abaixo: é a etapa que precisa de atenção.</li>
           <li><b>Pouco volume</b>: a referência é menor que o mínimo configurado na aba ⚙️, e a comparação ainda não diz nada.</li>
           <li>Os dois limites (o mínimo do "pouco volume" e o dia em que a previsão começa) moram na aba ⚙️ Configuração, seção <b>Dashboard e metas</b>, grupo <b>Tendência do mês</b>. Sem eles, a tendência não aparece.</li>
+          <li>O mínimo do "pouco volume" pode ser diferente em cada indicador (campos <b>Mínimo por indicador</b>): 7 é pouco para leads captados, mas é a média de planos fechados. Campo vazio usa o mínimo geral.</li>
           <li>As Primeiras Experiências agendadas não têm previsão, porque já contam as PEs marcadas para os próximos dias.</li>
           <li>Antes de 16/04/2026 a Primeira Experiência era gratuita. Por isso a referência desse período não aparece em Agendamento → PE paga.</li>
           <li>O quadro do dia mostra a mesma linha "Pelo funil" em cada conversão.</li>
@@ -692,7 +693,7 @@ const BGL_CRM_AJUDA = {
           <li>A <b>tendência</b> aparece só no mês em andamento. Ela compara o número até o último dia lido da Meta com o mês anterior e com o mesmo mês do ano passado, até o mesmo dia.</li>
           <li>Em custo, subir é ruim: a cor segue isso. Verde é bom e vermelho é ruim, tanto no custo quanto no ROAS.</li>
           <li>Receita, ticket médio e ROAS de um mês em que falta o valor de alguma matrícula ficam fora da média, da comparação e do gráfico (<b>—</b>). O cartão do mês escolhido mostra o que já tem valor e diz quantas matrículas entraram.</li>
-          <li><b>Pouco volume</b> quer dizer que há poucos casos para confiar na comparação.</li>
+          <li><b>Pouco volume</b> quer dizer que há poucos casos para confiar na comparação. O limite é o mínimo de leads, de agendadas ou de planos fechados da aba ⚙️ (ex.: custo por matrícula usa o de planos fechados); sem ele, o mínimo geral. O mês atual e a referência precisam chegar a esse limite.</li>
           <li>Na subaba <b>📈 Gráfico</b>, o cartão <b>📣 Marketing mês a mês</b> mostra um indicador por vez, com a meta tracejada e a tabela. Clicar no minigráfico do cartão abre o gráfico já nele.</li>
         </ul>
         <h4>O (i) de cada indicador</h4>
@@ -946,7 +947,7 @@ const BGL_CRM_AJUDA = {
           <thead><tr><th>Mensagem</th><th>O que fazer</th></tr></thead>
           <tbody>
             <tr><td>"Sua sessão expirou"</td><td>Entrar de novo com o Google.</td></tr>
-            <tr><td>"Seu e-mail não tem acesso à API do CRM"</td><td>Falar com o Michel.</td></tr>
+            <tr><td>"Este e-mail não tem permissão de acesso"</td><td>Falar com o Michel.</td></tr>
             <tr><td>"Sem conexão com a API do CRM"</td><td>Conferir a internet e clicar em ↻ Atualizar.</td></tr>
             <tr><td>"A API do CRM está fora do ar"</td><td>Esperar alguns minutos. Se insistir, avisar o Michel.</td></tr>
             <tr><td>"A URL da API do CRM não está configurada"</td><td>Avisar o Michel. É configuração.</td></tr>
@@ -993,6 +994,17 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.113',
+      data: '2026-12-25',
+      mudancas: {
+        adicionado: [
+          'Aba ⚙️ Configuração, Dashboard e metas: mínimo do "pouco volume" por indicador na tendência do mês. Campo vazio usa o mínimo geral (#829).',
+          'Bloco 📣 Marketing do mês: a tendência usa o mínimo de leads, de agendadas e de planos fechados (#829).',
+          'Aba 📋 Propostas: quem pode ver as propostas de toda a equipe escolhe entre **As minhas** e **De toda a equipe**, e vê quem gerou cada uma. Vale para o Dono e o Gestor quando os perfis de acesso forem ligados (#876).',
+        ],
+      },
+    },
     {
       versao: '3.112',
       data: '2026-12-25',

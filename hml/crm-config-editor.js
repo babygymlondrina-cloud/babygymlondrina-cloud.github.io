@@ -805,10 +805,90 @@ const CrmConfigEditor = (function () {
           campos: [
             {
               caminho: 'esperadoMinimo',
-              rotulo: 'Mínimo para comparar',
+              rotulo: 'Mínimo geral para comparar',
               ajuda:
                 'Vale para o volume da referência e para o esperado pelo funil. Abaixo deste número, a comparação com o mês de referência não é confiável, e a tela mostra "pouco volume" em vez da comparação.',
               tipo: 'numero',
+            },
+            {
+              // Mínimo por indicador (#829): vazio usa o mínimo geral acima.
+              caminho: 'minimos',
+              rotulo: 'Mínimo por indicador',
+              ajuda:
+                'Campo vazio usa o mínimo geral. Um número absoluto não serve para todos: 7 é pouco para leads captados e é a média de planos fechados. Nos volumes, compara com o número da referência até o mesmo dia; nas conversões, com o esperado pelo funil. O mínimo de leads, de agendadas e de planos fechados vale também no bloco Marketing do mês (ex.: custo por matrícula usa o de planos fechados); lá, o mês atual e a referência precisam chegar a ele.',
+              tipo: 'grupo',
+              campos: [
+                {
+                  caminho: 'leadsCaptados',
+                  rotulo: 'Leads captados',
+                  ajuda:
+                    'Compara só quando o número da referência até o mesmo dia chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'agendadas',
+                  rotulo: 'Primeiras Experiências agendadas',
+                  ajuda:
+                    'Compara só quando o número da referência até o mesmo dia chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'confirmados',
+                  rotulo: 'Agendamentos confirmados (D-1)',
+                  ajuda:
+                    'Compara só quando o número da referência até o mesmo dia chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'comparecimentos',
+                  rotulo: 'Comparecimentos',
+                  ajuda:
+                    'Compara só quando o número da referência até o mesmo dia chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'fechados',
+                  rotulo: 'Planos fechados',
+                  ajuda:
+                    'Compara só quando o número da referência até o mesmo dia chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'convLeadAgendamento',
+                  rotulo: 'Leads → Agendamentos',
+                  ajuda:
+                    'Compara só quando o esperado pelo funil nesta conversão, em número de famílias (não em %), chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'convAgendamentoComparecimento',
+                  rotulo: 'Agendamentos → Comparecimento',
+                  ajuda:
+                    'Compara só quando o esperado pelo funil nesta conversão, em número de famílias (não em %), chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'convComparecimentoFechamento',
+                  rotulo: 'Comparecimento → Fechamento',
+                  ajuda:
+                    'Compara só quando o esperado pelo funil nesta conversão, em número de famílias (não em %), chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'convLeadFechamento',
+                  rotulo: 'Lead → Fechamento',
+                  ajuda:
+                    'Compara só quando o esperado pelo funil nesta conversão, em número de famílias (não em %), chega a este mínimo.',
+                  tipo: 'numero',
+                },
+                {
+                  caminho: 'convAgendamentoPePaga',
+                  rotulo: 'Agendamento → PE paga',
+                  ajuda:
+                    'Compara só quando o esperado pelo funil nesta conversão, em número de famílias (não em %), chega a este mínimo.',
+                  tipo: 'numero',
+                },
+              ],
             },
             {
               caminho: 'diaMinimo',

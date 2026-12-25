@@ -199,21 +199,29 @@ const CrmProposta = (function () {
 
   /** Markup estático de "Propostas". */
   function _htmlHistorico() {
-    const chip = (periodo, texto, pressionado) =>
-      '<button type="button" class="pf-chip-periodo" data-periodo="' +
-      periodo +
+    const botao = (atributo) => (valor, texto, pressionado) =>
+      '<button type="button" class="pf-chip-periodo" data-' +
+      atributo +
+      '="' +
+      valor +
       '" aria-pressed="' +
       (pressionado ? 'true' : 'false') +
       '">' +
       texto +
       '</button>';
+    const chip = botao('periodo');
+    const chipQuem = botao('quem');
     return (
       '<div class="pf-hist-cabeca">' +
       '<h2 class="pf-titulo">Propostas</h2>' +
-      '<p class="pf-sub">As propostas que você gerou. Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
+      '<p class="pf-sub"><span id="pf-hist-de-quem">As propostas que você gerou.</span> Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
       '📄 Gerar proposta.</p>' +
       '</div>' +
       '<div class="pf-hist-barra">' +
+      '<div class="pf-chips-periodo pf-hist-quem" id="pf-hist-quem" role="group" aria-label="De quem" hidden>' +
+      chipQuem('', 'As minhas', true) +
+      chipQuem('todos', 'De toda a equipe') +
+      '</div>' +
       '<div class="pf-chips-periodo" role="group" aria-label="Período">' +
       chip('todas', 'Todas', true) +
       chip('hoje', 'Hoje') +
@@ -251,6 +259,7 @@ const CrmProposta = (function () {
    * @param {Function} deps.dataHoraBr     `YYYY-MM-DD` + `HH:mm` → `dd/mm/aaaa HH:mm`
    * @param {{abrir: Function}} deps.previa  `PreviaDialog`
    * @param {Function} deps.linkWhatsApp   `(telefone, texto) → href do WhatsApp Web`
+   * @param {Function} [deps.podeListarTodas] `() → boolean`: a ação `propostas.ver_todas` (#876)
    * @param {Function} deps.expirar        sessão expirada → volta ao login
    * @param {Function} deps.turmas         `() → [{id, label}] | null`: as turmas do `config/turmas` (`TurmasConfig`, #564)
    * @param {Function} deps.carregarTurmas `() → Promise`: carrega a lista se ainda não veio
@@ -1009,6 +1018,10 @@ const CrmProposta = (function () {
     // A lista do último GET: a busca por nome filtra esta lista, sem pedir de novo à API.
     let _propostas = [];
     let _periodo = 'todas';
+    // '' = as do login; 'todos' = as de toda a equipe (ação `propostas.ver_todas`, #876).
+    let _quem = '';
+    // Só a resposta do último pedido entra na lista (clique rápido, troca de filtro ou de login).
+    let _consulta = 0;
 
     const _semAcento = (t) =>
       String(t || '')
@@ -1063,7 +1076,9 @@ const CrmProposta = (function () {
         esc(ou(p.mae)) +
         '</div><div class="pf-fraco">bebê ' +
         esc(ou(p.filho)) +
-        '</div></td><td>' +
+        '</div>' +
+        (_quem ? '<div class="pf-fraco">por ' + esc(ou(p.operatorEmail)) + '</div>' : '') +
+        '</td><td>' +
         abriu +
         '</td><td>' +
         vale +
@@ -1111,7 +1126,7 @@ const CrmProposta = (function () {
     /** Chips de período: Todas (sem filtro), Hoje, 7 e 30 dias contam a partir de hoje em Londrina. */
     function _escolherPeriodo(periodo) {
       _periodo = periodo;
-      raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+      raizHistorico.querySelectorAll('[data-periodo]').forEach((b) => {
         b.setAttribute('aria-pressed', b.dataset.periodo === periodo ? 'true' : 'false');
       });
       $('pf-hist-form').hidden = periodo !== 'escolher';
@@ -1130,12 +1145,49 @@ const CrmProposta = (function () {
       listarHistorico();
     }
 
+    /** A escolha "De quem" só aparece para quem pode ver as de todos. Sem a ação, vale "As minhas". */
+    function _sincronizarQuem() {
+      const podeTodas = !!deps.podeListarTodas && deps.podeListarTodas();
+      if (!podeTodas) _quem = '';
+      $('pf-hist-quem').hidden = !podeTodas;
+      raizHistorico.querySelectorAll('[data-quem]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.quem === _quem ? 'true' : 'false');
+      });
+      $('pf-hist-de-quem').textContent = _quem
+        ? 'As propostas de toda a equipe.'
+        : 'As propostas que você gerou.';
+    }
+
+    /** Tira a lista da página: as linhas não podem ficar debaixo de um filtro que não é o delas. */
+    function _esvaziarHistorico() {
+      _propostas = [];
+      $('pf-hist-linhas').innerHTML = '';
+      ['pf-hist-tabela', 'pf-hist-vazio'].forEach((id) => ($(id).hidden = true));
+      $('pf-hist-contagem').textContent = '';
+    }
+
+    /** Novo login: volta a "As minhas" e esquece as linhas de quem saiu. */
+    function esquecerHistorico() {
+      _quem = '';
+      _consulta++;
+      $('pf-hist-filtrar').disabled = false;
+      _esvaziarHistorico();
+    }
+
+    /** As ações do login mudaram com a lista aberta: quem perdeu a de ver todas volta a "As minhas". */
+    function aoMudarAcoes() {
+      const antes = _quem;
+      _sincronizarQuem();
+      if (antes === _quem) return;
+      _esvaziarHistorico();
+      listarHistorico();
+    }
+
     async function listarHistorico() {
+      _sincronizarQuem();
       // Quem só cria proposta não lê a lista (issue #841): pedir daria a recusa da API como erro.
       if (deps.podeListar && !deps.podeListar()) {
-        _propostas = [];
-        ['pf-hist-tabela', 'pf-hist-vazio'].forEach((id) => ($(id).hidden = true));
-        $('pf-hist-contagem').textContent = '';
+        _esvaziarHistorico();
         const aviso = $('pf-hist-erro');
         aviso.textContent =
           'Seu usuário não tem permissão para ver a lista de propostas. Para criar uma, abra a família e use 📄 Gerar proposta.';
@@ -1147,22 +1199,26 @@ const CrmProposta = (function () {
       const ate = $('pf-hist-ate').value;
       if (de) params.de = de;
       if (ate) params.ate = ate;
+      if (_quem) params.quem = _quem;
+      const consulta = ++_consulta;
       const erro = $('pf-hist-erro');
       erro.hidden = true;
       $('pf-hist-filtrar').disabled = true;
       try {
         const r = await api.get('/propostas', Object.keys(params).length ? params : undefined);
+        if (consulta !== _consulta) return;
         _propostas = (r && r.propostas) || [];
         _desenharHistorico();
       } catch (e) {
         if (e.sessaoExpirada) deps.expirar(e.message);
-        else {
+        else if (consulta === _consulta) {
+          _esvaziarHistorico();
           erro.textContent = e.amigavel ? e.message : 'Não consegui listar as propostas.';
           erro.hidden = false;
           if (!e.amigavel) console.error('[CRM]', e);
         }
       } finally {
-        $('pf-hist-filtrar').disabled = false;
+        if (consulta === _consulta) $('pf-hist-filtrar').disabled = false;
       }
     }
 
@@ -1224,8 +1280,15 @@ const CrmProposta = (function () {
       e.preventDefault();
       listarHistorico();
     });
-    raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+    raizHistorico.querySelectorAll('[data-periodo]').forEach((b) => {
       b.addEventListener('click', () => _escolherPeriodo(b.dataset.periodo));
+    });
+    raizHistorico.querySelectorAll('[data-quem]').forEach((b) => {
+      b.addEventListener('click', () => {
+        _quem = b.dataset.quem;
+        _esvaziarHistorico();
+        listarHistorico();
+      });
     });
     $('pf-hist-busca').addEventListener('input', _desenharHistorico);
     $('pf-hist-linhas').addEventListener('click', (e) => {
@@ -1235,7 +1298,7 @@ const CrmProposta = (function () {
     _montarTurmas('');
     _atualizarResumo();
 
-    return { abrir, listarHistorico };
+    return { abrir, listarHistorico, esquecerHistorico, aoMudarAcoes };
   }
 
   return { criar };

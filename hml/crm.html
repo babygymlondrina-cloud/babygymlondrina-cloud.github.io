@@ -4138,6 +4138,9 @@
         gap: 0.4rem;
         flex: 1 1 auto;
       }
+      #proposta-hist .pf-hist-quem {
+        flex: 1 1 100%;
+      }
       #proposta-hist .pf-chip-periodo {
         min-height: 2.4rem;
         padding: 0 0.95rem;
@@ -6023,6 +6026,7 @@
         getToken: () => AuthController.getIdToken(),
         tag: '[CRM]',
         aoSemPermissao: () => CrmController.relerPermissoes(),
+        aoRecusado: () => AuthController.recusar(),
       });
 
       // ─── TurmasConfig ────────────────────────────────────────────────────
@@ -10645,6 +10649,9 @@
         let _retornarAoForm = false;
         // Já existe um formulário aberto (escondido ou não) que a equipe pode retomar.
         let _emEdicao = false;
+        // De quem é o formulário em edição: outra pessoa que entre na mesma página não o recebe (#876).
+        let _donoDoForm = '';
+        const _emailDaSessao = () => (AuthSession.get() || {}).email || '';
 
         /** Clique comum: Ctrl/⌘/Shift/botão do meio seguem o `href` para outra aba do navegador. */
         function ehCliqueSimples(e) {
@@ -10674,11 +10681,21 @@
             if (!_el('proposta-form').hidden)
               _retornarAoForm = _retornarAoForm || (ativa && _ativa);
             _ativa = false;
+            // Quem entra agora pode ser outra pessoa: a lista da anterior não fica na página (#876).
+            _tela.esquecerHistorico();
+            const email = _emailDaSessao();
+            if (_emEdicao && email && email !== _donoDoForm) {
+              _emEdicao = false;
+              _retornarAoForm = false;
+              _el('proposta-form').hidden = true;
+              _el('proposta-escolhida').hidden = true;
+            }
             return;
           }
           const retorna = _retornarAoForm && pode(ACAO.CRIAR_PROPOSTA);
           _retornarAoForm = false;
           if (ativa && !_ativa && !_abrindo && !retorna) _historico();
+          else if (ativa) _tela.aoMudarAcoes();
           _ativa = ativa;
         }
 
@@ -10720,6 +10737,7 @@
           _el('proposta-form').hidden = false;
           _tela.abrir(href);
           _emEdicao = true;
+          _donoDoForm = _emailDaSessao();
           _el('proposta-escolhida').hidden = false;
         }
 
@@ -10731,6 +10749,7 @@
             api: ApiClient,
             podeEnviar: () => pode(ACAO.ENVIAR_PROPOSTA),
             podeListar: () => pode(ACAO.VER_PROPOSTAS),
+            podeListarTodas: () => pode(ACAO.VER_TODAS_PROPOSTAS),
             esc,
             ou,
             linkSeguro,
@@ -17499,11 +17518,16 @@
           _mostrarErro(mensagem);
         }
 
-        /** A API não conhece este e-mail (403): encerra a sessão e volta ao login (issue #841). */
+        /**
+         * A API recusou a pessoa (403 sem motivo, #841 e #876): encerra a sessão e volta ao login.
+         * @returns {string} o aviso mostrado
+         */
         function recusar() {
+          const mensagem = 'Este e-mail não tem permissão de acesso. Contate o responsável.';
           const fb = window._fb;
           if (fb) fb.signOut(fb.auth).catch(() => {});
-          expirar('Este e-mail não tem permissão de acesso. Contate o responsável.');
+          expirar(mensagem);
+          return mensagem;
         }
 
         /** ID token para o `Authorization: Bearer` — ver o comentário do módulo. */

@@ -161,7 +161,7 @@ A tela nunca fica em branco: ela diz o que houve, em cima da lista.
 | Mensagem | O que fazer |
 |---|---|
 | "Sua sessão expirou" | Entrar de novo com o Google |
-| "Seu e-mail não tem acesso à API do CRM" | Falar com o Michel — o e-mail precisa ser liberado no servidor, não só no login |
+| "Este e-mail não tem permissão de acesso" | Falar com o Michel — o e-mail precisa ser liberado no servidor, não só no login |
 | "Sem conexão com a API do CRM" | Conferir a internet e clicar em ↻ Atualizar |
 | "A API do CRM está fora do ar" | Esperar alguns minutos e tentar de novo; se insistir, avisar o Michel |
 | "A URL da API do CRM não está configurada" | Avisar o Michel — falta um passo de configuração, não é problema seu |
