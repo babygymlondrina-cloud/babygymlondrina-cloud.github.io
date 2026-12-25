@@ -1,8 +1,8 @@
 // ─── Baby Gym Londrina — Formulário nativo da proposta no CRM ────────────────
-// Issues #535 e #536 (épico #533). Carregado SÓ pelo crm.html, na aba 📋 Minhas propostas,
+// Issues #535 e #536 (épico #533). Carregado SÓ pelo crm.html, na aba 📋 Propostas,
 // no lugar do `iframe` que embutia o proposta.html.
 //
-// O que mora aqui: DOM do formulário, "Minhas propostas" e o fluxo gerar → prévia →
+// O que mora aqui: DOM do formulário, "Propostas" e o fluxo gerar → prévia →
 // enviar. O que NÃO mora aqui:
 //  - preço, desconto e texto da proposta: são do servidor (`POST /leads/{id}/propostas`
 //    com `edicao`); a tela não valida nada além do tipo do `input`. Os valores do cartão
@@ -197,7 +197,7 @@ const CrmProposta = (function () {
     );
   }
 
-  /** Markup estático de "Minhas propostas". */
+  /** Markup estático de "Propostas". */
   function _htmlHistorico() {
     const chip = (periodo, texto, pressionado) =>
       '<button type="button" class="pf-chip-periodo" data-periodo="' +
@@ -209,8 +209,8 @@ const CrmProposta = (function () {
       '</button>';
     return (
       '<div class="pf-hist-cabeca">' +
-      '<h2 class="pf-titulo">Minhas propostas</h2>' +
-      '<p class="pf-sub">Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
+      '<h2 class="pf-titulo">Propostas</h2>' +
+      '<p class="pf-sub">As propostas que você gerou. Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
       '📄 Gerar proposta.</p>' +
       '</div>' +
       '<div class="pf-hist-barra">' +
@@ -242,7 +242,7 @@ const CrmProposta = (function () {
   /**
    * @param {object} deps
    * @param {HTMLElement} deps.raiz        contêiner do formulário (`#proposta-form`)
-   * @param {HTMLElement} deps.raizHistorico contêiner de "Minhas propostas"
+   * @param {HTMLElement} deps.raizHistorico contêiner de "Propostas"
    * @param {{get: Function, post: Function}} deps.api  `ApiClient` do crm.html
    * @param {Function} deps.esc            escapa texto para HTML
    * @param {Function} deps.ou             valor ou travessão
@@ -990,7 +990,7 @@ const CrmProposta = (function () {
       }
     }
 
-    // ── Minhas propostas ──
+    // ── Propostas ──
     // A lista do último GET: a busca por nome filtra esta lista, sem pedir de novo à API.
     let _propostas = [];
     let _periodo = 'todas';

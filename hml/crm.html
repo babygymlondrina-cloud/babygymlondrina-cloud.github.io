@@ -2917,7 +2917,7 @@
       #config-aba[hidden] {
         display: none;
       }
-      /* Configuração e Minhas propostas usam mais largura que as listas (#638). */
+      /* Configuração e Propostas usam mais largura que as listas (#638). */
       main:has(#config-aba:not([hidden])),
       main:has(#proposta-aba:not([hidden])) {
         max-width: 1200px;
@@ -4480,9 +4480,7 @@
              #conteudo a cada polling e apagaria o formulário em edição. -->
         <div id="proposta-aba" class="proposta-aba" hidden>
           <div id="proposta-escolhida" class="proposta-escolhida" hidden>
-            <button type="button" class="proposta-voltar" id="proposta-voltar">
-              ← Minhas propostas
-            </button>
+            <button type="button" class="proposta-voltar" id="proposta-voltar">← Propostas</button>
             <h2 id="proposta-escolhida-nome" class="proposta-escolhida-nome"></h2>
           </div>
           <!-- Sair da aba só esconde o formulário: este botão o traz de volta, com o que foi digitado. -->
@@ -4998,7 +4996,7 @@
         <div class="modal-body">
           <div id="quadro-dia-corpo"></div>
           <button type="button" class="btn-presenca" data-quadro-dia="resumo">
-            📊 Ver o Resumo completo
+            📊 Ver o Dashboard completo
           </button>
           <button type="button" class="btn-presenca-cancelar" data-quadro-dia="fechar">
             Fechar
@@ -7016,7 +7014,7 @@
           fechar();
           if (!item || opcao === 'cancelar') return;
           // Presença já marcada: nada de PATCH, só a proposta ("editar" já abriu a
-          // aba 📋 Minhas propostas no clique, ou outra aba do navegador com Ctrl/⌘).
+          // aba 📋 Propostas no clique, ou outra aba do navegador com Ctrl/⌘).
           if (item.compareceu) {
             if (opcao === 'padrao') {
               await AcoesController.enviarPropostaPadrao(item, null, { reaberta: true });
@@ -7033,7 +7031,7 @@
             if (e.target.id === 'presenca-modal') return escolher('cancelar');
             const botao = e.target.closest('[data-presenca]');
             if (!botao) return;
-            // "Editar": clique comum abre na aba 📋 Minhas propostas (issue #532); com
+            // "Editar": clique comum abre na aba 📋 Propostas (issue #532); com
             // Ctrl/⌘ o link segue para outra aba do navegador, sem `preventDefault`.
             if (botao.dataset.presenca === 'editar' && PropostaAba.ehCliqueSimples(e)) {
               e.preventDefault();
@@ -10498,7 +10496,7 @@
       })();
 
       // ─── PropostaAba ─────────────────────────────────────────────────────
-      // Issue #532: a aba 📋 Minhas propostas. Desde as issues #535 e #536 o formulário é NATIVO
+      // Issue #532: a aba 📋 Propostas. Desde as issues #535 e #536 o formulário é NATIVO
       // (`crm-proposta.js`, sem iframe) e grava pela API (`POST /leads/{id}/propostas` com
       // `edicao`): o CRM continua sem falar com o Firestore. Só DOM aqui: a
       // troca entre formulário e "Minhas propostas". O formulário vive
@@ -12215,7 +12213,7 @@
             texto +
             '</button>';
           return (
-            '<div class="resumo-subabas" role="group" aria-label="Como ver o resumo">' +
+            '<div class="resumo-subabas" role="group" aria-label="Como ver o dashboard">' +
             botao('dados', '📋 Dados') +
             botao('grafico', '📈 Gráfico') +
             '</div>'
@@ -14288,7 +14286,7 @@
         }
 
         /**
-         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Minhas propostas
+         * Link do 📄 Gerar proposta de UM bebê. Público porque a aba 📋 Propostas
          * (issue #545) abre o mesmo link: uma regra só para o que vai no formulário.
          */
         function hrefProposta(lead, bebe, telefoneFallback) {
@@ -15539,15 +15537,15 @@
       // status. Mesmo padrão do `UIRenderer` do planos.html.
       const UIRenderer = (function () {
         const ABAS = [
-          { id: ABA.PAINEL, rotulo: '📌 Painel do Dia' },
+          { id: ABA.PAINEL, rotulo: '📌 Hoje' },
           { id: ABA.SEMANA, rotulo: '🗓️ Semana' },
           { id: ABA.MES, rotulo: '📅 Mês' },
-          { id: ABA.RESUMO, rotulo: '📊 Resumo' },
+          { id: ABA.RESUMO, rotulo: '📊 Dashboard' },
           { id: ABA.MARKETING, rotulo: '📣 Marketing', soComPermissao: 'podeCustos' },
-          { id: ABA.QUADRO, rotulo: '🗂️ Quadro' },
-          { id: ABA.FRIOS, rotulo: '❄️ Frios' },
+          { id: ABA.QUADRO, rotulo: '🗂️ Funil' },
+          { id: ABA.FRIOS, rotulo: '❄️ Recuperar' },
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
-          { id: ABA.PROPOSTA, rotulo: '📋 Minhas propostas' },
+          { id: ABA.PROPOSTA, rotulo: '📋 Propostas' },
           // Só com a permissão (issue #547): ver `renderTabs`.
           { id: ABA.CONFIG, rotulo: '⚙️ Configuração', soComPermissao: 'podeConfigurar' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
@@ -16568,7 +16566,7 @@
           // escrita da agenda, dentro do modal.
           const corpoLead = document.getElementById('lead-modal-body');
           corpoLead.addEventListener('click', (e) => {
-            // 📄 Gerar proposta abre na aba 📋 Minhas propostas (issue #532).
+            // 📄 Gerar proposta abre na aba 📋 Propostas (issue #532).
             const linkProposta = e.target.closest('a[data-proposta]');
             if (linkProposta && PropostaAba.ehCliqueSimples(e)) {
               e.preventDefault();
@@ -16677,7 +16675,7 @@
           Atualizador.iniciar();
         }
 
-        /** Abre a aba 📋 Minhas propostas com a query do link; sem query, a aba abre em Minhas propostas. */
+        /** Abre a aba 📋 Propostas com a query do link; sem query, a aba abre na lista. */
         function _abrirPropostaDoLink(query) {
           // Tira o parâmetro da URL: recarregar a página não reabre o formulário por cima do trabalho.
           window.history.replaceState(null, '', window.location.pathname);

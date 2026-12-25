@@ -13,7 +13,7 @@ Este documento é para a **equipe da Baby Gym Londrina**: como usar a tela do CR
 
 O CRM pede **login com a conta Google autorizada**, e a sessão vale 24 horas.
 
-> O antigo `proposta.html` só redireciona para o CRM. A proposta agora se faz na aba **📋 Minhas propostas**.
+> O antigo `proposta.html` só redireciona para o CRM. A proposta agora se faz na aba **📋 Propostas**.
 
 > O passo a passo completo e sempre atualizado está na aba **📖 Ajuda** do CRM. Este documento traz o resumo.
 
@@ -23,7 +23,7 @@ O CRM pede **login com a conta Google autorizada**, e a sessão vale 24 horas.
 
 Substitui abrir a planilha "Dados de atendimento IA" para ver quem chega hoje **e para trabalhar o lead do agendamento ao fechamento**.
 
-### Painel do Dia — a tela que abre primeiro
+### Hoje — a tela que abre primeiro
 
 O Painel acompanha o relógio. Ele se divide em três faixas, e elas mudam sozinhas
 conforme a hora passa — **sem precisar recarregar a página**:
@@ -110,7 +110,7 @@ atualize à mão** (o mesmo checkbox/coluna que a ação mexeria). Se isso
 acontecer com frequência, avise o Michel — pode ser sinal de que a permissão
 de escrita na planilha caiu.
 
-### Travar recuperação (aba ❄️ Frios)
+### Travar recuperação (aba ❄️ Recuperar)
 
 Na lista de leads a recuperar, cada linha tem um botão que alterna entre
 **Travar recuperação** e **Destravar recuperação**, conforme o estado atual —
@@ -124,11 +124,11 @@ de fato trabalhando.
 | Aba | O que mostra |
 |---|---|
 | **🗓️ Semana** | Os agendamentos de hoje até daqui a 5 dias, dia a dia, com telefone e link de conversa — o que você mandava na mensagem das 18h |
-| **❄️ Frios** | Os leads a recuperar (mesma regra da aba `LeadsFrios` da planilha), com o botão de travar/destravar |
+| **❄️ Recuperar** | Os leads a recuperar (mesma regra da aba `LeadsFrios` da planilha), com o botão de travar/destravar |
 | **🔎 Buscar** | Busca a família pelo telefone ou pelo nome |
-| **📋 Minhas propostas** | As propostas que você gerou e o formulário da proposta |
+| **📋 Propostas** | As propostas que você gerou e o formulário da proposta |
 
-O menu tem outras abas (Mês, Resumo, Quadro, Marketing e Configuração), explicadas na 📖 Ajuda. Algumas só aparecem para quem tem a permissão.
+O menu tem outras abas (Mês, Dashboard, Funil, Marketing e Configuração), explicadas na 📖 Ajuda. Algumas só aparecem para quem tem a permissão.
 
 ### Detalhe do lead
 
@@ -176,7 +176,7 @@ A tela nunca fica em branco: ela diz o que houve, em cima da lista.
 4. Clique em **✨ Gerar link**. Se um campo estiver errado, o erro aparece debaixo dele e nada é gravado.
 5. Revise o texto da mensagem e clique em **📤 Enviar pela Alice**. Se a Alice não mandar, use **📲 Abrir no WhatsApp Web**.
 
-As propostas que você gerou ficam em **📋 Minhas propostas**, com busca por nome e filtro por período.
+As propostas que você gerou ficam em **📋 Propostas**, com busca por nome e filtro por período.
 
 > **Importante:** família sem cadastro não gera proposta. Cadastre-a primeiro em ➕ Agendar.
 
@@ -283,7 +283,7 @@ As seções são:
 |---|---|
 | **Página dos planos** | Planos e preços, Mensagens, Perguntas frequentes, Termos do aceite |
 | **Unidade** | Dados da unidade, Turmas, Horários, Feriados e recesso |
-| **CRM** | Resumo e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas, Mensagens às famílias, Mensagens à equipe |
+| **CRM** | Dashboard e metas, Avisos à equipe, Regras do CRM, Cadastro no Agendar, Mensagens programadas, Mensagens às famílias, Mensagens à equipe |
 
 O ícone **(i)** ao lado de cada campo diz para que ele serve e onde aparece.
 

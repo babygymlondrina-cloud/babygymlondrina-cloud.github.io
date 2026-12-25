@@ -177,7 +177,7 @@ const CrmConfigEditor = (function () {
   // A janela dos frios decide quem a equipe ainda pode travar, e lead travado que fecha dobra a comissão
   // (issue #566). O aviso aparece debaixo do campo quando o valor muda.
   const AVISO_JANELA_FRIOS =
-    '⚠️ Mudar a janela muda quais leads entram na aba Frios e podem ser travados. Lead travado que fecha dobra a comissão de quem o travou: combine a mudança com a equipe antes de salvar. Enquanto a planilha existir, ajuste ao mesmo tempo os dias do sheets/leads-frios.gs (aba LeadsFrios).';
+    '⚠️ Mudar a janela muda quais leads entram na aba Recuperar e podem ser travados. Lead travado que fecha dobra a comissão de quem o travou: combine a mudança com a equipe antes de salvar. Enquanto a planilha existir, ajuste ao mesmo tempo os dias do sheets/leads-frios.gs (aba LeadsFrios).';
 
   // Menu da aba: seções por assunto. Seção que não está aqui aparece em "Outros".
   /** Nome da turma pelo `config/turmas` (#564); sem ele, `''` (o editor cai na chave com a 1ª letra maiúscula). */
@@ -649,15 +649,15 @@ const CrmConfigEditor = (function () {
       ],
     },
     {
-      // Aba 📊 Resumo e quadro do primeiro login do dia (issue #671). Meta vazia = conversão sem meta.
+      // Aba 📊 Dashboard e quadro do primeiro login do dia (issue #671). Meta vazia = conversão sem meta.
       id: 'resumo',
-      rotulo: 'Resumo e metas',
+      rotulo: 'Dashboard e metas',
       campos: [
         {
           caminho: 'metas',
           rotulo: 'Metas das conversões (%)',
           ajuda:
-            'A meta de cada conversão, em %. Aparece nos cartões da aba 📊 Resumo e no quadro do primeiro login do dia. Vazio = conversão sem meta.',
+            'A meta de cada conversão, em %. Aparece nos cartões da aba 📊 Dashboard e no quadro do primeiro login do dia. Vazio = conversão sem meta.',
           tipo: 'grupo',
           campos: [
             {
@@ -699,7 +699,7 @@ const CrmConfigEditor = (function () {
           caminho: 'tendencia',
           rotulo: 'Tendência do mês',
           ajuda:
-            'Os limites da linha de tendência do mês em andamento, na aba 📊 Resumo. Sem eles, a tendência não aparece.',
+            'Os limites da linha de tendência do mês em andamento, na aba 📊 Dashboard. Sem eles, a tendência não aparece.',
           tipo: 'grupo',
           campos: [
             {
@@ -770,21 +770,21 @@ const CrmConfigEditor = (function () {
         {
           caminho: 'frios',
           ajuda:
-            'Define quem aparece na aba Frios, contando os dias antes de hoje. Também decide quais leads podem ser travados.',
+            'Define quem aparece na aba Recuperar, contando os dias antes de hoje. Também decide quais leads podem ser travados.',
           rotulo: 'Janela dos leads frios (dias antes de hoje)',
           tipo: 'grupo',
           campos: [
             {
               caminho: 'recenteDias',
               ajuda:
-                'O lead com menos dias que este número ainda é quente e não aparece na aba Frios.',
+                'O lead com menos dias que este número ainda é quente e não aparece na aba Recuperar.',
               rotulo: 'Mais novo que isso ainda é lead quente',
               tipo: 'numero',
               avisoAoMudar: AVISO_JANELA_FRIOS,
             },
             {
               caminho: 'antigoDias',
-              ajuda: 'O lead com mais dias que este número sai da aba Frios.',
+              ajuda: 'O lead com mais dias que este número sai da aba Recuperar.',
               rotulo: 'Mais velho que isso sai da recuperação',
               tipo: 'numero',
               avisoAoMudar: AVISO_JANELA_FRIOS,

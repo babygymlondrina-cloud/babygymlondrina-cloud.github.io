@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.110',
+  APP_VERSION: '3.111',
   APP_DATE: '2026-12-24',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -59,8 +59,8 @@ const BGL_CONST = {
     PRIMEIRA_PARCELA: 'primeira_parcela',
   },
   /**
-   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
-   * 📋 Minhas propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
+   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o histórico da aba
+   * 📋 Propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
    * aba ⚙️ Configuração, nativa.
    */
   PROPOSTA_MODO: {
@@ -86,7 +86,11 @@ const BGL_CONST = {
 
   /** Tela da equipe (`crm.html`, Fase 3 — `docs/CRM_FASE3_PLANO.md` §3.4). */
   CRM: {
-    /** Abas da tela. `PAINEL` é a default — o Painel do Dia (decisão D8). */
+    /**
+     * Abas da tela. `PAINEL` é a default (decisão D8). Os ids não seguem os nomes do menu (#858):
+     * `PAINEL` = 📌 Hoje, `RESUMO` = 📊 Dashboard, `QUADRO` = 🗂️ Funil, `FRIOS` = ❄️ Recuperar e
+     * `PROPOSTA` = 📋 Propostas.
+     */
     ABA: {
       PAINEL: 'painel',
       SEMANA: 'semana',
