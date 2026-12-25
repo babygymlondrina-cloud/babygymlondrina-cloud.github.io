@@ -166,6 +166,7 @@ const BGL_CRM_AJUDA = {
           <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o formulário na aba <b>📋 Propostas</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>📤 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
           <li><b>✅ Só marcar presença, sem proposta.</b></li>
         </ol>
+        <p><b>A Alice para de responder.</b> Marcar a presença (ou o Fechou) passa a conversa da família no WhatsApp para <b>atendimento humano</b>: daí em diante quem responde é a equipe, pelo GPT Maker, também fora do horário. A pesquisa enviada depois da Primeira Experiência não devolve a conversa à Alice. A confirmação da véspera de outro agendamento da família devolve, porque é a Alice que lê a resposta. Se a passagem falhar, a presença fica marcada e a tela pede para você assumir o atendimento no GPT Maker. Vale quando o Michel liga a função.</p>
         <p><b>Depois de marcar a presença</b>, o botão <b>📤 Enviar proposta</b> aparece na linha do bebê (até o Fechou) e reabre o diálogo só com as opções de proposta: <b>revisar e enviar a proposta padrão</b> ou <b>editar a proposta</b>. Ele não marca a presença de novo. Use quando você escolheu "Editar a proposta" e saiu sem enviar, escolheu "Só marcar presença" e mudou de ideia, ou quando a proposta padrão não foi gerada.</p>
         <p><b>Cuidado com proposta duplicada:</b> se uma proposta (por exemplo a editada) já foi enviada para aquele agendamento, a janela de revisão da proposta padrão mostra um aviso em destaque ("Já saiu uma proposta… a família recebe DUAS") com data e quem enviou. O sistema só avisa: confira na lista Propostas e nas Comunicações do detalhe do lead antes de enviar outra.</p>
         <p>Avisos possíveis depois da proposta padrão:</p>
@@ -341,6 +342,7 @@ const BGL_CRM_AJUDA = {
           <li>O botão só funciona em agendamento com identificação (os criados pelo CRM ou pela Alice). Nos antigos, sem identificação, a correção é na planilha.</li>
           <li>Para desfazer a presença de quem já fechou, <b>desfaça o Fechou primeiro</b>: não existe fechou sem presença.</li>
           <li>Desfazer o Fechou <b>não</b> desfaz a presença que o Fechou marcou junto. Se a família não veio, clique no ↩️ Desfazer de novo.</li>
+          <li>Desfazer a presença devolve a conversa do WhatsApp para a Alice, a menos que outro agendamento da família já tenha presença. Desfazer o Fechou não muda quem atende.</li>
           <li>A tela pede confirmação e diz o que <b>não</b> volta. Ao confirmar, a marca some do CRM e a célula da planilha (V ou X) é desmarcada. Fica registrado quem desfez e quando, no histórico de alterações do lead.</li>
         </ul>
         <div class="aviso aviso-info"><b>O que o desfazer NÃO faz:</b><ul>
@@ -472,7 +474,7 @@ const BGL_CRM_AJUDA = {
         <h4>Planos e preços: conferência do PIX</h4>
         <p>Cada frequência mostra se o <b>Total no PIX</b> bate com parcelas × parcela − o % do Desconto do PIX. Se não bate, a linha mostra o valor esperado. É só um aviso: o Salvar grava o valor que você digitou, e a família vê esse valor. Ao mudar o %, confira o Total no PIX de cada frequência.</p>
         <h4>Dados da unidade: recebedor, chave PIX e CNPJ</h4>
-        <p>O <b>recebedor do PIX</b> é a razão social da empresa que recebe. A família o lê nas mensagens do PIX ("O pagamento será para …") e no aceite online do plano, ao lado do CNPJ. A <b>chave PIX</b> é para onde a família paga no modo chave PIX, e pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória. O <b>CNPJ</b> aparece no aceite online do plano. A chave e o CNPJ podem ter o mesmo valor, mas são campos separados, porque a chave pode ser outra. O (i) de cada campo explica os detalhes.</p>
+        <p>O <b>recebedor do PIX</b> é a razão social da empresa que recebe. A família o lê nas mensagens do PIX ("O pagamento será para …") e no aceite online do plano, ao lado do CNPJ. A <b>chave PIX</b> é para onde a família paga no modo chave PIX, e pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória. O <b>CNPJ</b> aparece no aceite online do plano, no site e na política de privacidade. A chave e o CNPJ podem ter o mesmo valor, mas são campos separados, porque a chave pode ser outra. O (i) de cada campo explica os detalhes.</p>
         <h4>Mensagens: grupos, busca e prévia</h4>
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
@@ -514,8 +516,10 @@ const BGL_CRM_AJUDA = {
           <li><b>Variáveis</b>: cada texto mostra as suas. Nos avisos, um dado que falta vira um travessão (—). Na lista de amanhã, vira o texto do campo de dado que falta. O Salvar recusa variável escrita errada e aviso sem a variável que diz com quem é o problema.</li>
           <li>Sem a seção salva, o resumo e a lista de amanhã não saem. Os avisos saem só com os dados, sem texto.</li>
         </ul>
+        <h4>Dados da unidade: site, anúncio e política de privacidade</h4>
+        <p>O site (o link da bio), a página do anúncio e a política de privacidade mostram os dados desta seção: nome, cidade, endereço, WhatsApp, Instagram, CNPJ, recebedor e e-mail. O <b>Link do mapa</b> é o botão "Como nos encontrar". Os dois <b>Textos do botão do WhatsApp</b> são a mensagem que a família manda ao tocar no botão: um para o site, outro para o anúncio. Deixe os dois diferentes, para a equipe saber de onde a família veio. Todos são obrigatórios. A mudança vale sem deploy, na próxima vez que a página abrir.</p>
         <h4>Dados da unidade: CNPJ</h4>
-        <p>O <b>recebedor do PIX</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen. Sem o CNPJ, o botão de aceite some da página dos planos (o WhatsApp continua).</p>
+        <p>O <b>recebedor do PIX</b> e o <b>CNPJ</b> aparecem para a família junto do PIX do plano, para ela saber para quem vai o pagamento. O Salvar recusa o CNPJ com número errado e grava o CNPJ com pontos, barra e hífen.</p>
         <h4>Tirar uma turma da grade</h4>
         <p>Em <b>Horários</b>, use <b>🗑 Remover</b> na turma e clique em <b>💾 Salvar</b>. A turma fora da grade deixa de receber agendamento, pela tela e pela Alice. A grade precisa de ao menos uma turma.</p>
         <h4>Histórico e Restaurar</h4>
@@ -586,7 +590,7 @@ const BGL_CRM_AJUDA = {
         <h4>Dados e Gráfico</h4>
         <p><small>(desde a versão 3.69)</small> Abaixo do cabeçalho do mês ficam duas subabas. <b>📋 Dados</b> mostra os cartões, descritos abaixo. <b>📈 Gráfico</b> mostra a evolução dos meses em volta do mês escolhido, com o mês escolhido em destaque. Trocar de subaba não recarrega os números.</p>
         <p>Cada cartão da subaba <b>📋 Dados</b> tem um minigráfico de linha com os 8 meses até o mês escolhido. O último ponto é o número grande do cartão. O ponto vazado é o mês em andamento. A linha quebra no mês sem número. Nas conversões com meta, uma linha tracejada mostra a meta. Clique no minigráfico para abrir o gráfico grande daquele indicador: numa conversão, só ela fica ligada e a meta aparece; num volume, o gráfico mostra aquele volume. O minigráfico sempre mostra esses 8 meses, qualquer que seja o período escolhido no gráfico grande.</p>
-        <p>Escolha o período do gráfico nos botões <b>6 meses</b>, <b>12 meses</b> e <b>No ano</b> (de janeiro até o mês escolhido). O padrão é 12 meses. O período termina no mês escolhido no <b>◀ Mês ▶</b>: voltar um mês desloca o gráfico inteiro um mês para trás. Os dois gráficos ficam um embaixo do outro.</p>
+        <p>Escolha o período do gráfico nos botões <b>6 meses</b>, <b>12 meses</b> e <b>No ano</b> (de janeiro até o mês escolhido). O padrão é 12 meses. O período termina no mês escolhido no <b>◀ Mês ▶</b>: voltar um mês desloca o gráfico inteiro um mês para trás. Os gráficos ficam um embaixo do outro.</p>
         <ul>
           <li><b>Conversões mês a mês</b>: uma linha por conversão, cada uma com a sua cor. Toque no nome da conversão para ligar ou desligar a linha. Com uma só ligada, a meta dela aparece como linha tracejada.</li>
           <li><b>Volumes mês a mês</b>: escolha o volume nos botões acima do gráfico. Cada mês é uma coluna, e o número aparece em cima da coluna do mês escolhido.</li>
@@ -654,10 +658,12 @@ const BGL_CRM_AJUDA = {
         <h4>Custos</h4>
         <ul>
           <li>Use <b>◀</b> e <b>▶</b> para trocar o mês. O ▶ para no mês atual.</li>
-          <li>Cada cartão mostra o mês escolhido e o mês anterior: <b>Gasto na Meta</b>, <b>Custo por conversa iniciada</b>, <b>Custo por lead</b>, <b>Custo por PE agendada</b>, <b>Custo por PE paga</b> e <b>Custo por matrícula</b>.</li>
+          <li>Cada cartão mostra o mês escolhido, o mês anterior e a <b>média dos 6 meses</b> fechados antes dele (só os que têm gasto lido da Meta): <b>Gasto na Meta</b>, <b>Custo por conversa iniciada</b>, <b>Custo por lead</b>, <b>Custo por PE agendada</b>, <b>Custo por PE paga</b> e <b>Custo por matrícula</b>.</li>
           <li>Embaixo do valor aparece o número que divide o gasto (por exemplo, "4 leads captados"). Os números do funil são os mesmos da aba 📊 Dashboard.</li>
           <li><b>—</b> quer dizer que não há como calcular: o mês não tem gasto lido da Meta ou o número que divide é zero.</li>
-          <li>A tabela <b>Campanhas do mês</b> mostra cada campanha com o gasto, as conversas iniciadas, o custo por conversa, os cliques e as impressões, da que mais gastou para a que menos gastou.</li>
+          <li>O <b>Custo por conversa iniciada</b> divide o gasto de todas as campanhas, inclusive a de site, que não abre conversa. O custo de cada campanha está na tabela.</li>
+          <li>O gráfico <b>Campanhas do mês</b> compara as campanhas em barras. Escolha a medida nos botões: gasto, conversas, custo por conversa, cliques ou impressões.</li>
+          <li>A tabela embaixo do gráfico mostra cada campanha com o gasto, as conversas iniciadas, o custo por conversa, os cliques e as impressões, da que mais gastou para a que menos gastou.</li>
         </ul>
         <h4>Cuidado ao ler</h4>
         <ul>
@@ -672,13 +678,22 @@ const BGL_CRM_AJUDA = {
       titulo: 'Dashboard: marketing do mês',
       desde: '3.108',
       html: `
-        <p>Na subaba <b>📋 Dados</b> da aba 📊 Dashboard, abaixo do funil, o bloco <b>📣 Marketing do mês</b> mostra os indicadores dos anúncios da Meta no mês escolhido, com o mês anterior ao lado.</p>
+        <p>Na subaba <b>📋 Dados</b> da aba 📊 Dashboard, abaixo do funil, o bloco <b>📣 Marketing do mês</b> mostra os indicadores dos anúncios da Meta no mês escolhido, no mesmo formato dos indicadores do funil: mês anterior, média de 6 meses, meta, tendência e minigráfico.</p>
         <ul>
           <li>Para toda a equipe: <b>CTR</b> (dos que viram o anúncio, quantos clicaram) e <b>Conversa → lead</b> (leads captados ÷ conversas iniciadas pelo anúncio).</li>
           <li>Só para quem tem a permissão de marketing, porque são valores em reais: <b>CPC</b>, <b>CPM</b>, <b>CPL</b> (custo por lead), <b>Custo por PE agendada</b>, <b>Custo por PE paga</b> e <b>CAC</b> (custo por matrícula). Para quem não tem a permissão, esses cartões não aparecem.</li>
           <li>A tabela <b>Origem das PEs agendadas</b> conta as Primeiras Experiências do mês pelo "como chegou até nós" do cadastro. Ela aparece para toda a equipe.</li>
           <li>Os custos dividem o gasto por <b>todos</b> os leads do mês, de qualquer origem, como na aba 📣 Marketing.</li>
           <li>Também só com a permissão de marketing: <b>Receita das matrículas</b> (o valor total dos contratos fechados no mês, pelo plano escolhido no Fechou), <b>Ticket médio</b> (sem as cortesias de R$ 0) e <b>ROAS</b> (receita ÷ gasto na Meta). O cartão da receita diz quantas matrículas do mês têm o plano registrado: as que não têm ficam fora da conta. Nos meses antes de o Fechou pedir o plano, a receita vem do Tecnofit (os contratos novos), e o cartão diz isso.</li>
+        </ul>
+        <h4>Meta, tendência e gráfico</h4>
+        <ul>
+          <li>A <b>meta</b> se cadastra na aba ⚙️ Configuração, seção <b>Dashboard e metas</b>. Sem meta cadastrada, o cartão não a mostra. Em custo, a meta é um teto: "até R$ 10,00".</li>
+          <li>A <b>tendência</b> aparece só no mês em andamento. Ela compara o número até o último dia lido da Meta com o mês anterior e com o mesmo mês do ano passado, até o mesmo dia.</li>
+          <li>Em custo, subir é ruim: a cor segue isso. Verde é bom e vermelho é ruim, tanto no custo quanto no ROAS.</li>
+          <li>Receita, ticket médio e ROAS de um mês em que falta o valor de alguma matrícula ficam fora da média, da comparação e do gráfico (<b>—</b>). O cartão do mês escolhido mostra o que já tem valor e diz quantas matrículas entraram.</li>
+          <li><b>Pouco volume</b> quer dizer que há poucos casos para confiar na comparação.</li>
+          <li>Na subaba <b>📈 Gráfico</b>, o cartão <b>📣 Marketing mês a mês</b> mostra um indicador por vez, com a meta tracejada e a tabela. Clicar no minigráfico do cartão abre o gráfico já nele.</li>
         </ul>
         <h4>O (i) de cada indicador</h4>
         <p>Todo cartão do Dashboard e da aba 📣 Marketing tem um <b>(i)</b> ao lado do nome. Passe o mouse ou toque nele para ler o que o número é e como ler. Toque de novo, ou em outro lugar, para fechar.</p>
@@ -978,6 +993,29 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.112',
+      data: '2026-12-25',
+      mudancas: {
+        adicionado: [
+          'Dados da unidade: link do mapa e os textos do botão do WhatsApp do site e do anúncio (#797).',
+          'Marcar presença (ou o Fechou) passa a conversa da família no WhatsApp para atendimento humano: a Alice para de responder e a equipe segue. Desfazer a presença devolve a conversa à Alice. Vale quando o Michel liga a função (#850).',
+          'Aba 📊 Dashboard, 📋 Dados: os indicadores de marketing ganharam média de 6 meses, meta, tendência e minigráfico, como os do funil. Em custo, a meta é um teto e a queda é boa (#856).',
+          'Aba 📊 Dashboard, 📈 Gráfico: cartão 📣 Marketing mês a mês, um indicador por vez, com a meta e a tabela (#856).',
+          'Aba ⚙️ Configuração, Dashboard e metas: metas dos indicadores de marketing, todas opcionais (#856).',
+          'Aba 📣 Marketing, 💰 Custos: média dos 6 meses em cada cartão e gráfico de barras das campanhas do mês, com a tabela embaixo (#856).',
+        ],
+        alterado: [
+          'O site, a página do anúncio e a política de privacidade mostram os Dados da unidade da aba ⚙️ Configuração: nome, endereço, WhatsApp, Instagram, CNPJ, recebedor e e-mail (#797).',
+          'Dados da unidade: cidade, CNPJ e e-mail agora são obrigatórios (#797).',
+          'A pesquisa enviada depois da Primeira Experiência não devolve mais a conversa à Alice (#850).',
+        ],
+        corrigido: [
+          'Aba ⚙️ Configuração: a data que não existe no calendário (ex.: 30/02) é recusada nas ofertas da PE, nas campanhas e no início da taxa da PE (#741).',
+          '➕ Agendar e 📅 Reagendar: o tamanho máximo do motivo da PE dispensada segue as regras do CRM da ⚙️ Configuração (#740).',
+        ],
+      },
+    },
     {
       versao: '3.111',
       data: '2026-12-24',

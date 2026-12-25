@@ -86,7 +86,8 @@ const CrmMarketing = (function () {
       container._marketing.carregar();
       return container._marketing;
     }
-    const { api } = opcoes;
+    // `podeEditar`/`podeImportar`: as ações do login (issue #841). Só UX: quem recusa é o servidor.
+    const { api, podeEditar = () => true, podeImportar = () => true } = opcoes;
     let posts = [];
     let carregando = false;
     let pendente = null; // id do post com PATCH no ar
@@ -125,6 +126,7 @@ const CrmMarketing = (function () {
     function render() {
       corpo.replaceChildren();
       btnImportar.disabled = carregando;
+      btnImportar.hidden = !podeImportar();
       if (carregando && !posts.length) {
         corpo.appendChild(h('div', { classe: 'vazio', texto: 'Carregando…' }));
         return;
@@ -237,7 +239,7 @@ const CrmMarketing = (function () {
     }
 
     function acoes(p) {
-      const lista = ACOES[p.status] || [];
+      const lista = podeEditar() ? ACOES[p.status] || [] : [];
       if (!lista.length) return null;
       const ocupado = pendente === p.id;
       const caixa = h('div', { classe: 'mkt-acoes' });

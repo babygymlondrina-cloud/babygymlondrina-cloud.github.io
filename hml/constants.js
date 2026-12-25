@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.111',
-  APP_DATE: '2026-12-24',
+  APP_VERSION: '3.112',
+  APP_DATE: '2026-12-25',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -103,6 +103,62 @@ const BGL_CONST = {
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
       AJUDA: 'ajuda',
+    },
+    /**
+     * As ações que cada aba, subaba e botão da tela exige (issue #841, épico #832). Basta UMA da lista; lista
+     * vazia = todo login. O catálogo é `functions/acoes.js` (um teste compara). Aba, subaba ou botão de escrita
+     * novo entra aqui no mesmo commit: sem isso ele não aparece ou nasce desabilitado.
+     */
+    ACOES_DA_ABA: {
+      painel: ['painel.ver'],
+      semana: ['semana.ver'],
+      mes: ['mes.ver'],
+      resumo: ['resumo.ver', 'resumo_grafico.ver'],
+      marketing: ['marketing_custos.ver', 'marketing_fila.ver'],
+      quadro: ['quadro.ver'],
+      frios: ['frios.ver'],
+      busca: ['busca.ver'],
+      // O formulário da proposta também abre nesta aba.
+      proposta: ['propostas.ver', 'proposta.criar'],
+      configuracao: ['configuracao.ver'],
+      ajuda: [],
+    },
+    ACAO_DA_SUBABA: {
+      resumo: { dados: 'resumo.ver', grafico: 'resumo_grafico.ver' },
+      marketing: { custos: 'marketing_custos.ver', fila: 'marketing_fila.ver' },
+    },
+    /** Botões da linha (`data-acao` do `botaoAcao`) → ação. */
+    ACAO_DO_BOTAO: {
+      compareceu: 'agendamento.marcar_presenca',
+      compareceu_desfeito: 'agendamento.desfazer_presenca',
+      fechou: 'agendamento.marcar_fechou',
+      fechou_desfeito: 'agendamento.desfazer_fechou',
+      proposta: 'proposta.criar',
+      pe_paga: 'pe.marcar_paga',
+      pe_corrigir: 'pe.corrigir_pagamento',
+      reagendar: 'agendamento.reagendar',
+      cancelado: 'agendamento.cancelar',
+      travar: 'lead.travar',
+      destravar: 'lead.destravar',
+    },
+    /** As demais ações que a tela confere, fora das abas e da linha. */
+    ACAO: {
+      AGENDAR: 'agendamento.criar',
+      ANOTAR: 'agendamento.anotar',
+      VER_LEAD: 'lead.ver',
+      CORRIGIR_DADOS: 'lead.corrigir_dados',
+      INFORMAR_TELEFONE: 'lead.informar_telefone',
+      CORRIGIR_TELEFONE: 'lead.corrigir_telefone',
+      UNIR: 'lead.unir',
+      MOVER_BEBE: 'bebe.mover',
+      OUTRA_FAMILIA: 'bebe.marcar_outra_familia',
+      VER_COMUNICACOES: 'lead.ver_comunicacoes',
+      VER_AUDITORIA: 'lead.ver_auditoria',
+      VER_PROPOSTAS: 'propostas.ver',
+      CRIAR_PROPOSTA: 'proposta.criar',
+      ENVIAR_PROPOSTA: 'proposta.enviar',
+      EDITAR_POST: 'post.editar',
+      IMPORTAR_POSTS: 'post.importar',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
     AJUDA_VISAO: {

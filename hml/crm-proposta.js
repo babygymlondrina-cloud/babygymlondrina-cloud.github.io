@@ -901,11 +901,20 @@ const CrmProposta = (function () {
         _status('Esta proposta já tinha sido enviada — não mandei de novo.');
         return;
       }
+      // Quem só cria (issue #841) fica com o link pronto: a prévia é o passo de enviar.
+      if (!_podeEnviar()) {
+        _status('Proposta gerada. Seu usuário não tem permissão para enviar pela Alice.');
+        return;
+      }
       await _previa(r.outraEnviada);
     }
 
     function _status(texto) {
       $('pf-status').textContent = texto;
+    }
+
+    function _podeEnviar() {
+      return !deps.podeEnviar || deps.podeEnviar();
     }
 
     function _mostrarResultado() {
@@ -921,6 +930,7 @@ const CrmProposta = (function () {
         $('pf-link-texto').textContent = ou(url, 'sem link');
       }
       _atualizarWhatsApp();
+      $('pf-reenviar').hidden = !_podeEnviar();
       $('pf-resultado').hidden = false;
     }
 
@@ -975,7 +985,12 @@ const CrmProposta = (function () {
           deps.expirar(e.message);
           return;
         }
-        _status('Proposta gerada, mas não consegui enviar pela Alice. Use o WhatsApp Web.');
+        // Perdeu a ação com o cartão aberto (issue #841): o motivo da API, e não uma falha genérica.
+        _status(
+          e.semAcesso
+            ? 'Proposta gerada, mas não enviada. ' + e.message
+            : 'Proposta gerada, mas não consegui enviar pela Alice. Use o WhatsApp Web.',
+        );
         if (!e.amigavel) console.error('[CRM]', e);
       }
     }
@@ -1116,6 +1131,17 @@ const CrmProposta = (function () {
     }
 
     async function listarHistorico() {
+      // Quem só cria proposta não lê a lista (issue #841): pedir daria a recusa da API como erro.
+      if (deps.podeListar && !deps.podeListar()) {
+        _propostas = [];
+        ['pf-hist-tabela', 'pf-hist-vazio'].forEach((id) => ($(id).hidden = true));
+        $('pf-hist-contagem').textContent = '';
+        const aviso = $('pf-hist-erro');
+        aviso.textContent =
+          'Seu usuário não tem permissão para ver a lista de propostas. Para criar uma, abra a família e use 📄 Gerar proposta.';
+        aviso.hidden = false;
+        return;
+      }
       const params = {};
       const de = $('pf-hist-de').value;
       const ate = $('pf-hist-ate').value;

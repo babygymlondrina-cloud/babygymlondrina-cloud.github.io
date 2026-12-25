@@ -3,8 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Política de Privacidade — Baby Gym Londrina</title>
-<meta name="description" content="Como a Baby Gym Londrina coleta, usa e protege os dados de famílias e crianças, conforme a LGPD.">
+<title>Política de Privacidade — Baby Gym</title>
+<meta name="description" content="Como a Baby Gym coleta, usa e protege os dados de famílias e crianças, conforme a LGPD.">
 <!-- Favicon oficial (assets/favicon/) — caminho relativo: HML (/hml/) e prod têm cada um a sua cópia -->
 <link rel="icon" href="assets/favicon/favicon.ico" sizes="any">
 <link rel="icon" type="image/png" sizes="32x32" href="assets/favicon/favicon-32.png">
@@ -122,12 +122,13 @@
   }
   .footer span { color: var(--pink-hot); }
   .footer a { color: #b0b0b0; }
+  [hidden] { display: none !important; }
 </style>
 </head>
 <body>
   <main>
     <h1>Política de Privacidade</h1>
-    <p class="vigencia">Baby Gym Londrina · vigente desde 06/07/2026</p>
+    <p class="vigencia"><bdi data-unidade-bloco hidden><bdi data-unidade="nome"></bdi> · </bdi>vigente desde 06/07/2026</p>
 
     <div class="resumo" id="resumo">
       <strong>Resumo em linguagem simples:</strong> usamos seus dados de contato e as
@@ -139,9 +140,12 @@
 
     <section id="quem-somos">
       <h2>1. Quem somos</h2>
-      <p>
-        A <strong>Baby Gym Londrina</strong> (MIRANDA E YAMADA LTDA), unidade franqueada
-        localizada na Rua Shangai, 42 – Jardim Cláudia, Londrina/PR, é a controladora dos
+      <p data-unidade-aviso hidden role="alert">
+        Não conseguimos carregar os dados da unidade. Atualize a página para tentar de novo.
+      </p>
+      <p data-unidade-bloco hidden>
+        A <strong data-unidade="nome"></strong> (<bdi data-unidade="recebedor"></bdi>), unidade franqueada
+        localizada na <bdi data-unidade="address"></bdi>, <bdi data-unidade="cidade"></bdi>, é a controladora dos
         dados pessoais tratados neste site e no nosso atendimento por WhatsApp.
       </p>
     </section>
@@ -243,17 +247,30 @@
 
     <section id="contato" class="contato">
       <h2>8. Fale com a gente</h2>
-      <p>
+      <p data-unidade-aviso hidden>
+        Não conseguimos carregar o contato da unidade. Atualize a página para tentar de novo.
+      </p>
+      <p data-unidade-bloco hidden>
         Dúvidas sobre esta política ou sobre seus dados:<br>
-        📱 WhatsApp: <a href="https://wa.me/554396517182">(43) 9651-7182</a><br>
-        ✉️ E-mail: <a href="mailto:babygymlondrina@gmail.com">babygymlondrina@gmail.com</a>
+        📱 WhatsApp: <a data-unidade-link="whatsapp" data-unidade="whatsapp"></a><br>
+        ✉️ E-mail: <a data-unidade-link="email" data-unidade="email"></a>
       </p>
     </section>
   </main>
   <div class="footer">
-    Baby Gym Londrina · Feito com <span>♥</span> para cada fase do seu filho<br>
+    <bdi data-unidade-bloco hidden><bdi data-unidade="nome"></bdi> · </bdi>Feito com <span>♥</span> para cada fase do seu filho<br>
     Esta política pode ser atualizada — a versão vigente estará sempre nesta página.<br>
-    MIRANDA E YAMADA LTDA · CNPJ 59.056.027/0001-49 · <a href="index.html">Voltar ao site</a>
+    <bdi data-unidade-bloco hidden><bdi data-unidade="recebedor"></bdi> · CNPJ <bdi data-unidade="cnpj"></bdi> · </bdi><a href="index.html">Voltar ao site</a>
   </div>
+  <script src="crm-config.js"></script>
+  <script src="shared.js"></script>
+  <script src="pagina-publica.js"></script>
+  <script>
+    // Dados da unidade: config/dadosUnidade (issue #797)
+    PaginaPublica.iniciar({
+      consumidor: 'privacidade',
+      titulo: function (nome) { return 'Política de Privacidade — ' + nome; }
+    });
+  </script>
 </body>
 </html>

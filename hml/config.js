@@ -11,8 +11,8 @@
 const BGL_CONFIG = {
   // Ambiente: 'prod' em produção, 'hml' injetado pelo CI no deploy de homologação
   env: 'hml',
-  deployVersion: '097830d', // substituído pelo CI: hash curto do commit
-  deployAt: '2026-12-25T00:48:30Z', // substituído pelo CI: ISO timestamp do deploy
+  deployVersion: '43a8c4e', // substituído pelo CI: hash curto do commit
+  deployAt: '2026-12-25T05:00:11Z', // substituído pelo CI: ISO timestamp do deploy
 
   // Google Analytics 4
   gaId: 'G-QPB21Y8RKP',
@@ -25,9 +25,8 @@ const BGL_CONFIG = {
   linkVersion: 3, // versão embutida em cada link novo
   linkMinVersion: 3, // incrementar aqui invalida links mais antigos
 
-  // Google Sign-In (proposta.html)
+  // Google Sign-In (crm.html). Quem pode entrar é a API que diz (`GET /permissoes`, issue #841).
   googleClientId: '349452027389-0n5v6sr986h5rjm36pu4v8kmhqdak2fj.apps.googleusercontent.com',
-  allowedEmails: ['michelmenega@gmail.com', 'babygymlondrina@gmail.com', 'recepcaobglondrina@gmail.com'],
 
   // RemoteConfig — comportamento quando Firestore não responde
   // 'required': trava na tela de erro (produção — evita exibir preços/horários desatualizados)

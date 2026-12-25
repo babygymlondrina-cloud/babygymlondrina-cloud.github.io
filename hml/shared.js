@@ -1,6 +1,7 @@
 // ─── Baby Gym Londrina — Utilitários compartilhados ──────────────────────────
-// Módulos usados por planos.html, proposta.html e crm.html.
-// Carregado via <script src="shared.js"> após constants.js nos três arquivos.
+// Módulos usados por planos.html, proposta.html, crm.html e pelas páginas públicas
+// (index.html, ads.html e privacidade.html, issue #797).
+// As páginas públicas o carregam SEM o constants.js: nunca use BGL_CONST no topo deste arquivo.
 //
 // Nunca commite sem rodar: npm run lint && npm test
 
@@ -41,6 +42,7 @@ function configDocId(id) {
 // razão social do aceite (#667): o campo `razaoSocial` saiu, porque repetia o mesmo nome. `cnpj` (#667) diz à
 // família para quem vai o PIX do plano: opcional (sem ele, o botão de aceite não aparece; a página abre). A
 // validação (CNPJ com dígitos verificadores) é do servidor.
+// `email`, `linkMapa`, `wppTextoSite` e `wppTextoAnuncio` (#797) são das páginas públicas: index, ads e privacidade.
 const BGL_UNIDADE_CAMPOS = [
   'nome',
   'cidade',
@@ -50,9 +52,20 @@ const BGL_UNIDADE_CAMPOS = [
   'recebedor',
   'chavePix',
   'cnpj',
+  'email',
+  'linkMapa',
+  'wppTextoSite',
+  'wppTextoAnuncio',
 ];
 // Campos de `BGL_UNIDADE_CAMPOS` que só um recurso opcional usa: nunca exigidos por quem não os declara.
-const BGL_UNIDADE_OPCIONAIS = ['chavePix', 'cnpj'];
+const BGL_UNIDADE_OPCIONAIS = [
+  'chavePix',
+  'cnpj',
+  'email',
+  'linkMapa',
+  'wppTextoSite',
+  'wppTextoAnuncio',
+];
 
 // Aplica `dados` (o doc config/dadosUnidade) sobre `config` (BGL_CONFIG). Campo ausente,
 // vazio ou que não é texto NÃO é aplicado — e, sem padrão no código (#563), fica faltando, o que
@@ -234,7 +247,7 @@ function apiBaseUrl() {
 // PÚBLICO, sem `Authorization` — usado pelo planos.html nas rotas `/publico/*`
 // (issue #534); aí não existe sessão para expirar.
 const ApiHttp = (function () {
-  function criar({ getToken, tag = '[API]' }) {
+  function criar({ getToken, tag = '[API]', aoSemPermissao = null }) {
     function _erro(mensagem, extras) {
       return Object.assign(new Error(mensagem), { amigavel: true }, extras || {});
     }
@@ -296,7 +309,14 @@ const ApiHttp = (function () {
         } catch {
           // corpo ilegível: vale a frase padrão abaixo.
         }
-        if (recusa && recusa.motivo === 'sem_permissao' && recusa.erro) {
+        // `sem_acao` (rota não declarada) e `so_segredo` (só os automáticos) também vêm explicados (#841).
+        if (
+          recusa &&
+          ['sem_permissao', 'sem_acao', 'so_segredo'].includes(recusa.motivo) &&
+          recusa.erro
+        ) {
+          // O perfil pode ter mudado com a tela aberta: quem usa o cliente relê as permissões.
+          if (recusa.motivo === 'sem_permissao' && aoSemPermissao) aoSemPermissao();
           throw _erro(recusa.erro, { semAcesso: true, motivo: recusa.motivo });
         }
         throw _erro('Seu e-mail não tem acesso à API do CRM. Peça para o Michel liberar.', {
@@ -357,7 +377,7 @@ const ApiHttp = (function () {
 // ─── AuthSession ─────────────────────────────────────────────────────────────
 // Sessão do login Google da equipe, guardada em `localStorage` (a MESMA chave
 // em qualquer página da equipe). Extraída na T4 da Fase 3 — as duas telas precisavam do mesmo
-// par guardar/ler sessão + allowlist, e duplicar é a regra 2 do `CLAUDE.md`
+// par guardar/ler sessão, e duplicar é a regra 2 do `CLAUDE.md`
 // (`docs/CRM_FASE3_PLANO.md` §3.4: "se um trecho for copiado dos dois, vai
 // para o shared.js").
 //
@@ -399,14 +419,7 @@ const AuthSession = (function () {
     localStorage.removeItem(SESSION_KEY);
   }
 
-  /** O e-mail está na allowlist do front (`BGL_CONFIG.allowedEmails`)? */
-  function isAllowed(email) {
-    return (BGL_CONFIG.allowedEmails || [])
-      .map((e) => e.toLowerCase())
-      .includes(String(email || '').toLowerCase());
-  }
-
-  return { get, save, clear, isAllowed, SESSION_KEY, SESSION_TTL };
+  return { get, save, clear, SESSION_KEY, SESSION_TTL };
 })();
 
 // ─── BrowserEnv ──────────────────────────────────────────────────────────────
@@ -660,6 +673,40 @@ const ConfigNegocio = (function () {
       planos: true,
     },
     pix: { unidade: ['recebedor'], mensagens: [], planos: false },
+    // Páginas públicas (#797): index.html (site), ads.html (anuncio) e privacidade.html.
+    site: {
+      unidade: [
+        'nome',
+        'cidade',
+        'whatsapp',
+        'address',
+        'instagram',
+        'cnpj',
+        'linkMapa',
+        'wppTextoSite',
+      ],
+      mensagens: [],
+      planos: false,
+    },
+    anuncio: {
+      unidade: [
+        'nome',
+        'cidade',
+        'whatsapp',
+        'address',
+        'instagram',
+        'cnpj',
+        'linkMapa',
+        'wppTextoAnuncio',
+      ],
+      mensagens: [],
+      planos: false,
+    },
+    privacidade: {
+      unidade: ['nome', 'cidade', 'whatsapp', 'address', 'recebedor', 'cnpj', 'email'],
+      mensagens: [],
+      planos: false,
+    },
     // Modo chave PIX (#593): o que a PE precisa para MANDAR a chave. OPCIONAL (não está em CONSUMIDORES):
     // enquanto a unidade não escolhe o modo, faltar isto é aviso do diagnóstico, nunca erro.
     chavePix: {
@@ -705,7 +752,7 @@ const ConfigNegocio = (function () {
   }
 
   /**
-   * O que falta para `consumidor` ('planos', 'proposta' ou 'pix'), como lista de nomes
+   * O que falta para `consumidor` (uma chave de `REQUISITOS`), como lista de nomes
    * (`dadosUnidade.recebedor`, `messages.x`, `planos`). Lista vazia = pode seguir. `estado`:
    * `{ messages, planos, unidade }`, com `unidade` = o BGL_CONFIG depois de aplicado o
    * config/dadosUnidade. Consumidor desconhecido exige tudo (falha fechada).
@@ -747,8 +794,8 @@ const ConfigNegocio = (function () {
     return falta;
   }
 
-  /** Os consumidores que o diagnóstico confere como OBRIGATÓRIOS (as duas páginas e o PIX do servidor). */
-  const CONSUMIDORES = ['planos', 'proposta', 'pix'];
+  /** Os consumidores que o diagnóstico confere como OBRIGATÓRIOS (as páginas e o PIX do servidor). */
+  const CONSUMIDORES = ['planos', 'proposta', 'pix', 'site', 'anuncio', 'privacidade'];
   /** Os opcionais: o que falta é AVISO (o modo chave PIX e o aceite online só existem com isto preenchido). */
   const OPCIONAIS = ['chavePix', 'aceite', 'propostaAceita'];
 

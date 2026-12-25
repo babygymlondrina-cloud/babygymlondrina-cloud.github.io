@@ -43,25 +43,38 @@ const CrmConfigEditor = (function () {
     instagram: 'Instagram',
     recebedor: 'Recebedor do PIX (razão social)',
     chavePix: 'Chave PIX da unidade',
-    cnpj: 'CNPJ que aparece no aceite online do plano',
+    cnpj: 'CNPJ da unidade',
     email: 'E-mail',
+    linkMapa: 'Link do mapa',
+    wppTextoSite: 'Texto do botão do WhatsApp (site)',
+    wppTextoAnuncio: 'Texto do botão do WhatsApp (anúncio)',
   };
 
   // O (i) de cada campo de Dados da unidade (issue #805). O recebedor é também a razão social do aceite; a
   // chave PIX e o CNPJ podem ter o mesmo valor numa unidade, mas cada um aparece num lugar: o texto diz qual.
   const AJUDA_UNIDADE = {
-    nome: 'O nome da unidade que a família lê na página dos planos e nas mensagens. Obrigatório.',
+    nome: 'O nome da unidade que a família lê na página dos planos, no site, na página do anúncio, na política de privacidade e nas mensagens. Obrigatório.',
     cidade:
       'A cidade da unidade. Aparece para a família e vai dentro do código copia-e-cola do modo chave PIX. Obrigatória.',
     whatsapp:
-      'O WhatsApp da unidade. É para onde vai o botão de falar com a equipe na página dos planos. Obrigatório.',
-    address: 'O endereço da unidade que a família vê na página dos planos. Obrigatório.',
-    instagram: 'O Instagram da unidade que a família vê na página dos planos. Obrigatório.',
+      'O WhatsApp da unidade. É para onde vai o botão de falar com a equipe na página dos planos, no site e na página do anúncio. Aparece também na política de privacidade. Obrigatório.',
+    address:
+      'O endereço da unidade que a família vê na página dos planos, no site, na página do anúncio e na política de privacidade. Obrigatório.',
+    instagram:
+      'O perfil do Instagram da unidade, por exemplo @seuperfil (não cole o link). A família o vê na página dos planos, no site e na página do anúncio. Obrigatório.',
     recebedor:
-      'O nome da empresa que recebe o PIX, de preferência a razão social. A família o lê na mensagem do PIX da Primeira Experiência ("O pagamento será para …"), na mensagem da chave PIX e no aceite online do plano, ao lado do CNPJ. Vai também dentro do código copia-e-cola da chave (até 25 letras, sem acento). Obrigatório.',
+      'O nome da empresa que recebe o PIX, de preferência a razão social. A família o lê na mensagem do PIX da Primeira Experiência ("O pagamento será para …"), na mensagem da chave PIX e no aceite online do plano e na política de privacidade, ao lado do CNPJ. Vai também dentro do código copia-e-cola da chave (até 25 letras, sem acento). Obrigatório.',
     chavePix:
       'A chave para onde a família manda o PIX quando a cobrança é pela chave, sem o Mercado Pago: na Primeira Experiência (opção "Chave PIX" do Agendar) e no plano, quando o PIX do plano está no modo chave. Pode ser CNPJ, CPF, e-mail, telefone ou chave aleatória: não precisa ser igual ao CNPJ abaixo. Vazia, o modo chave PIX fica desligado. Com chave, o nome do recebedor e a cidade são obrigatórios.',
-    cnpj: 'O CNPJ da empresa que recebe o pagamento do plano, ao lado do recebedor no aceite online. Não é a chave PIX: a chave pode ser outra. Opcional, mas sem ele o botão do aceite online não aparece.',
+    cnpj: 'O CNPJ da empresa. A família o lê no aceite online do plano, ao lado do recebedor, no rodapé do site e na política de privacidade. Não é a chave PIX: a chave pode ser outra. Obrigatório.',
+    email:
+      'O e-mail que a política de privacidade mostra para a família tirar dúvidas sobre os dados dela. Obrigatório.',
+    linkMapa:
+      'O link do Google Maps da unidade, começando com https://. É o botão "Como nos encontrar" do site e da página do anúncio. Obrigatório.',
+    wppTextoSite:
+      'O texto que já vai escrito quando a família clica no botão do WhatsApp do site (o link da bio do Instagram). Sem emoji. Obrigatório, até 300 caracteres.',
+    wppTextoAnuncio:
+      'O texto que já vai escrito quando a família clica no botão do WhatsApp da página do anúncio. Use um texto diferente do site: é por ele que a equipe sabe que a família veio do anúncio. Sem emoji. Obrigatório, até 300 caracteres.',
   };
 
   // Campos de Dados da unidade que vão no cartão "Recebimento do PIX" (#824). Os outros vão em "Contato da unidade".
@@ -691,6 +704,94 @@ const CrmConfigEditor = (function () {
               rotulo: 'Agendamento → PE paga',
               ajuda: 'Dos agendamentos do mês (sem a PE dispensada), quantos pagaram a PE.',
               tipo: 'numero',
+            },
+          ],
+        },
+        {
+          // Metas dos indicadores de marketing (#856): unidade e faixa em `functions/marketing-metas.js`.
+          caminho: 'metasMarketing',
+          rotulo: 'Metas de marketing',
+          ajuda:
+            'A meta de cada indicador do bloco 📣 Marketing do mês, na aba 📊 Dashboard. As metas em dinheiro só aparecem para quem tem a permissão de marketing. Vazio = indicador sem meta.',
+          tipo: 'grupo',
+          campos: [
+            {
+              caminho: 'ctr',
+              rotulo: 'CTR (%)',
+              ajuda: 'A meta de cliques ÷ impressões, em %. Maior é melhor.',
+              tipo: 'decimal',
+              opcional: true,
+            },
+            {
+              caminho: 'convConversaLead',
+              rotulo: 'Conversa → lead (%)',
+              ajuda: 'A meta de leads captados ÷ conversas do anúncio, em %. Maior é melhor.',
+              tipo: 'decimal',
+              opcional: true,
+            },
+            {
+              caminho: 'cpc',
+              rotulo: 'CPC (custo por clique)',
+              ajuda: 'O máximo que você quer pagar por clique.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'cpm',
+              rotulo: 'CPM (custo por mil impressões)',
+              ajuda: 'O máximo que você quer pagar por mil impressões.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'custoPorLead',
+              rotulo: 'CPL (custo por lead)',
+              ajuda: 'O máximo que você quer pagar por lead.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'custoPorAgendada',
+              rotulo: 'Custo por PE agendada',
+              ajuda: 'O máximo que você quer pagar por Primeira Experiência agendada.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'custoPorPePaga',
+              rotulo: 'Custo por PE paga',
+              ajuda: 'O máximo que você quer pagar por Primeira Experiência paga.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'custoPorMatricula',
+              rotulo: 'CAC (custo por matrícula)',
+              ajuda: 'O máximo que você quer pagar por plano fechado.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'receita',
+              rotulo: 'Receita das matrículas no mês',
+              ajuda: 'Quanto você quer fechar em contratos por mês. Maior é melhor.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'ticketMedio',
+              rotulo: 'Ticket médio',
+              ajuda: 'O valor médio de contrato que você quer por matrícula. Maior é melhor.',
+              tipo: 'reais',
+              opcional: true,
+            },
+            {
+              caminho: 'roas',
+              rotulo: 'ROAS (vezes o gasto)',
+              ajuda:
+                'Quantas vezes a receita deve cobrir o gasto na Meta. Ex.: 5 = R$ 5 em contratos por R$ 1 de anúncio.',
+              tipo: 'decimal',
+              opcional: true,
             },
           ],
         },
@@ -1686,6 +1787,8 @@ const CrmConfigEditor = (function () {
     const { api } = opcoes;
     const env = opcoes.env === 'hml' ? 'hml' : 'prod';
     const turmas = typeof opcoes.turmas === 'function' ? opcoes.turmas : () => null;
+    // A ação do login para salvar a seção (issue #841). Só UX: quem recusa é o servidor.
+    const podeEditar = opcoes.podeEditar || (() => true);
 
     let secao = null; // entrada de SECOES aberta
     let salvo = null; // cópia do doc como está gravado
@@ -1801,6 +1904,7 @@ const CrmConfigEditor = (function () {
     // Sem escolha, o cartão abre na busca e, com o doc já salvo, quando tem alteração não salva.
     let dobras = new Map();
     let docExiste = false;
+    let editavel = true; // a ação de editar a seção aberta, conferida ao abrir
 
     function atualizarSujo() {
       const n = estado === null ? 0 : contarMudancas(salvo, estado);
@@ -1846,7 +1950,7 @@ const CrmConfigEditor = (function () {
             'antes: ' +
             (opcao
               ? opcao.textContent
-              : textoDoValor(antes, el.type === 'number', el.step === '0.01'));
+              : textoDoValor(antes, el.type === 'number', !!el.closest('.cfg-reais')));
         });
     }
 
@@ -1963,11 +2067,11 @@ const CrmConfigEditor = (function () {
           const slot = slotDe(entrada);
           if (slot) slot.textContent = '';
         });
-      } else if (campo.tipo === 'reais' || campo.tipo === 'numero') {
+      } else if (campo.tipo === 'reais' || campo.tipo === 'numero' || campo.tipo === 'decimal') {
         entrada = h('input', {
           ...comum,
           type: 'number',
-          step: campo.tipo === 'reais' ? '0.01' : '1',
+          step: campo.tipo === 'numero' ? '1' : '0.01',
           min: campo.minimo !== undefined ? String(campo.minimo) : '0',
           inputmode: campo.minimo !== undefined && campo.minimo < 0 ? 'text' : 'decimal',
         });
@@ -1980,7 +2084,7 @@ const CrmConfigEditor = (function () {
               ? campo.opcional
                 ? undefined
                 : null
-              : campo.tipo === 'reais'
+              : campo.tipo !== 'numero'
                 ? Math.round(n * 100) / 100
                 : n,
           );
@@ -2544,6 +2648,18 @@ const CrmConfigEditor = (function () {
       prepararDobras();
       filtrarMensagens();
       desenharPrevia();
+      if (!editavel) travarEdicao();
+    }
+
+    /** Seção sem a ação de editar (issue #841): só a busca e as dobras funcionam. */
+    function travarEdicao() {
+      formulario
+        .querySelectorAll(
+          'input:not(.cfg-busca), select, textarea, button[data-acao]:not(.cfg-dobra)',
+        )
+        .forEach((el) => {
+          el.disabled = true;
+        });
     }
 
     // ── Cartões dobráveis (issue #791) ──
@@ -2658,10 +2774,12 @@ const CrmConfigEditor = (function () {
             { classe: 'cfg-hist-item' },
             h('span', { classe: 'cfg-hist-quem', texto: e.savedBy || '?' }),
             h('span', { classe: 'cfg-hist-quando', texto: formatarData(e.savedAt) }),
-            botao('↩️ Restaurar', 'restaurar', {
-              'data-hid': e.id,
-              title: 'Carregar esta versão no formulário',
-            }),
+            editavel
+              ? botao('↩️ Restaurar', 'restaurar', {
+                  'data-hid': e.id,
+                  title: 'Carregar esta versão no formulário',
+                })
+              : null,
           ),
         );
       });
@@ -2698,6 +2816,10 @@ const CrmConfigEditor = (function () {
         b.setAttribute('aria-current', b.dataset.secao === id ? 'true' : 'false');
       });
       titulo.textContent = alvo.rotulo;
+      editavel = podeEditar(id);
+      btnSalvar.hidden = !editavel;
+      btnDescartar.hidden = !editavel;
+      if (!editavel) titulo.textContent += ' (só leitura)';
       formulario.textContent = '';
       historico = [];
       listaHist.textContent = '';
@@ -2715,7 +2837,7 @@ const CrmConfigEditor = (function () {
         docExiste = !!(r && ehObjeto(r.dados));
         // Doc que ainda não existe e tem modelo no servidor (#750: os feriados nacionais): o formulário
         // abre preenchido e "não salvo". Só o Salvar o grava.
-        const modelo = r && !ehObjeto(r.dados) && ehObjeto(r.modelo) ? r.modelo : null;
+        const modelo = editavel && r && !ehObjeto(r.dados) && ehObjeto(r.modelo) ? r.modelo : null;
         salvo = clonar(dados);
         estado = clonar(modelo || dados);
         mostrarAviso(
