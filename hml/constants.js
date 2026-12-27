@@ -329,7 +329,7 @@ const BGL_CONST = {
      * de escrita na hora, sem precisar de deploy da API — a tela volta a ser
      * byte a byte a somente-leitura da T4. Nasceu DESLIGADA (T6, PR #229) até
      * o write-back na planilha (T5) ser validado ao vivo pela `apiHml`
-     * (`docs/COMANDOS.md`, passos 1–4 da "Primeira ativação"); **ligada desde
+     * (`docs/COMANDOS.md`, "Write-back na planilha"); **ligada desde
      * 2026-09-16** para a semana paralela em HML (`docs/CRM_FASE3_ADOCAO.md`).
      * A API tem a própria flag (`BGL_SHEETS_WRITEBACK`, no servidor) — as duas
      * precisam estar ligadas para o clique chegar até a planilha; só esta aqui
