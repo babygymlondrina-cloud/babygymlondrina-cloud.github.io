@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.109',
-  APP_DATE: '2026-12-24',
+  APP_VERSION: '3.114',
+  APP_DATE: '2026-12-28',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -59,8 +59,8 @@ const BGL_CONST = {
     PRIMEIRA_PARCELA: 'primeira_parcela',
   },
   /**
-   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o "📋 Minhas propostas" da aba
-   * 📋 Minhas propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
+   * Modos da aba de propostas do CRM (`?modo=`). `HISTORICO` é o histórico da aba
+   * 📋 Propostas: só o histórico. Sem `modo`, o formulário. O Config Editor saiu daqui (#568): é a
    * aba ⚙️ Configuração, nativa.
    */
   PROPOSTA_MODO: {
@@ -86,7 +86,11 @@ const BGL_CONST = {
 
   /** Tela da equipe (`crm.html`, Fase 3 — `docs/CRM_FASE3_PLANO.md` §3.4). */
   CRM: {
-    /** Abas da tela. `PAINEL` é a default — o Painel do Dia (decisão D8). */
+    /**
+     * Abas da tela. `PAINEL` é a default (decisão D8). Os ids não seguem os nomes do menu (#858):
+     * `PAINEL` = 📌 Hoje, `RESUMO` = 📊 Dashboard, `QUADRO` = 🗂️ Funil, `FRIOS` = ❄️ Recuperar e
+     * `PROPOSTA` = 📋 Propostas.
+     */
     ABA: {
       PAINEL: 'painel',
       SEMANA: 'semana',
@@ -99,6 +103,63 @@ const BGL_CONST = {
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
       AJUDA: 'ajuda',
+    },
+    /**
+     * As ações que cada aba, subaba e botão da tela exige (issue #841, épico #832). Basta UMA da lista; lista
+     * vazia = todo login. O catálogo é `functions/acoes.js` (um teste compara). Aba, subaba ou botão de escrita
+     * novo entra aqui no mesmo commit: sem isso ele não aparece ou nasce desabilitado.
+     */
+    ACOES_DA_ABA: {
+      painel: ['painel.ver'],
+      semana: ['semana.ver'],
+      mes: ['mes.ver'],
+      resumo: ['resumo.ver', 'resumo_grafico.ver'],
+      marketing: ['marketing_custos.ver', 'marketing_fila.ver'],
+      quadro: ['quadro.ver'],
+      frios: ['frios.ver'],
+      busca: ['busca.ver'],
+      // O formulário da proposta também abre nesta aba.
+      proposta: ['propostas.ver', 'proposta.criar'],
+      configuracao: ['configuracao.ver'],
+      ajuda: [],
+    },
+    ACAO_DA_SUBABA: {
+      resumo: { dados: 'resumo.ver', grafico: 'resumo_grafico.ver' },
+      marketing: { custos: 'marketing_custos.ver', fila: 'marketing_fila.ver' },
+    },
+    /** Botões da linha (`data-acao` do `botaoAcao`) → ação. */
+    ACAO_DO_BOTAO: {
+      compareceu: 'agendamento.marcar_presenca',
+      compareceu_desfeito: 'agendamento.desfazer_presenca',
+      fechou: 'agendamento.marcar_fechou',
+      fechou_desfeito: 'agendamento.desfazer_fechou',
+      proposta: 'proposta.criar',
+      pe_paga: 'pe.marcar_paga',
+      pe_corrigir: 'pe.corrigir_pagamento',
+      reagendar: 'agendamento.reagendar',
+      cancelado: 'agendamento.cancelar',
+      travar: 'lead.travar',
+      destravar: 'lead.destravar',
+    },
+    /** As demais ações que a tela confere, fora das abas e da linha. */
+    ACAO: {
+      AGENDAR: 'agendamento.criar',
+      ANOTAR: 'agendamento.anotar',
+      VER_LEAD: 'lead.ver',
+      CORRIGIR_DADOS: 'lead.corrigir_dados',
+      INFORMAR_TELEFONE: 'lead.informar_telefone',
+      CORRIGIR_TELEFONE: 'lead.corrigir_telefone',
+      UNIR: 'lead.unir',
+      MOVER_BEBE: 'bebe.mover',
+      OUTRA_FAMILIA: 'bebe.marcar_outra_familia',
+      VER_COMUNICACOES: 'lead.ver_comunicacoes',
+      VER_AUDITORIA: 'lead.ver_auditoria',
+      VER_PROPOSTAS: 'propostas.ver',
+      VER_TODAS_PROPOSTAS: 'propostas.ver_todas',
+      CRIAR_PROPOSTA: 'proposta.criar',
+      ENVIAR_PROPOSTA: 'proposta.enviar',
+      EDITAR_POST: 'post.editar',
+      IMPORTAR_POSTS: 'post.importar',
     },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
     AJUDA_VISAO: {
@@ -268,7 +329,7 @@ const BGL_CONST = {
      * de escrita na hora, sem precisar de deploy da API — a tela volta a ser
      * byte a byte a somente-leitura da T4. Nasceu DESLIGADA (T6, PR #229) até
      * o write-back na planilha (T5) ser validado ao vivo pela `apiHml`
-     * (`docs/COMANDOS.md`, passos 1–4 da "Primeira ativação"); **ligada desde
+     * (`docs/COMANDOS.md`, "Write-back na planilha"); **ligada desde
      * 2026-09-16** para a semana paralela em HML (`docs/CRM_FASE3_ADOCAO.md`).
      * A API tem a própria flag (`BGL_SHEETS_WRITEBACK`, no servidor) — as duas
      * precisam estar ligadas para o clique chegar até a planilha; só esta aqui
@@ -317,18 +378,18 @@ const BGL_CONST = {
     FLAG_CORRIGIR_TELEFONE: true,
     /**
      * 🏷️ Selo "De outra família" no agendamento (issue #491): marca à mão o bebê que a mãe agendou para uma amiga,
-     * para a comissão não o contar. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
+     * para a comissão não o contar. Valores: `false` · `'hml'` (nasceu assim) · `true` (desde 2026-12-27, #881). Também exige
      * `FLAG_ACOES_ESCRITA`, `BGL_SELO_OUTRA_FAMILIA` no servidor e a permissão do login (`GET /permissoes` →
      * `outraFamilia`, lista `outraFamilia.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
      */
-    FLAG_SELO_OUTRA_FAMILIA: 'hml',
+    FLAG_SELO_OUTRA_FAMILIA: true,
     /**
      * 👪 Mover para outra família (issue #491): o bebê e os agendamentos dele passam para outro cadastro, com a
-     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e reescreve a planilha mestre). Valores: `false` ·
-     * `'hml'` (nasce assim) · `true`. Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
+     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e, sem a planilha congelada, reescreve a planilha mestre). Valores: `false` ·
+     * `'hml'` (nasceu assim) · `true` (desde 2026-12-27, #881). Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
      * permissão do login (`GET /permissoes` → `moverBebe`).
      */
-    FLAG_MOVER_BEBE: 'hml',
+    FLAG_MOVER_BEBE: true,
     /**
      * Aba 📣 Marketing (issue #550, épico #544): a fila de posts do Instagram. Valores: `false` · `'hml'` (nasce
      * assim) · `true`. Também exige `BGL_MARKETING_API` no servidor e a permissão do login

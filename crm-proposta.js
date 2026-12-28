@@ -1,8 +1,8 @@
 // ─── Baby Gym Londrina — Formulário nativo da proposta no CRM ────────────────
-// Issues #535 e #536 (épico #533). Carregado SÓ pelo crm.html, na aba 📋 Minhas propostas,
+// Issues #535 e #536 (épico #533). Carregado SÓ pelo crm.html, na aba 📋 Propostas,
 // no lugar do `iframe` que embutia o proposta.html.
 //
-// O que mora aqui: DOM do formulário, "Minhas propostas" e o fluxo gerar → prévia →
+// O que mora aqui: DOM do formulário, "Propostas" e o fluxo gerar → prévia →
 // enviar. O que NÃO mora aqui:
 //  - preço, desconto e texto da proposta: são do servidor (`POST /leads/{id}/propostas`
 //    com `edicao`); a tela não valida nada além do tipo do `input`. Os valores do cartão
@@ -20,6 +20,9 @@
 
 const CrmProposta = (function () {
   const PLANO = () => BGL_CONST.PLANO;
+
+  /** Nome do plano para a tela (resumo e atalhos de campanha). */
+  const NOME_PLANO = (p) => p.charAt(0).toUpperCase() + p.slice(1);
 
   /** Markup estático do formulário (nenhum dado de família entra aqui). */
   function _html() {
@@ -109,6 +112,9 @@ const CrmProposta = (function () {
       '<h3 id="pf-t-desc" class="pf-cartao-titulo">Desconto especial</h3>' +
       '<label class="pf-interruptor"><input type="checkbox" id="pf-desc-ligar" /> Dar desconto especial</label>' +
       '</div>' +
+      // Atalhos das campanhas vigentes (#565): preenchidos por `GET /campanhas`, nunca fixos no código.
+      '<div id="pf-campanhas" class="pf-pilulas pf-campanhas" role="group" ' +
+      'aria-label="Campanhas vigentes" hidden></div>' +
       '<p id="pf-desc-padrao" class="pf-dica">Sem desconto especial, vale o de quem fecha em 24 h: ' +
       '5% no Anual e no Semestral.</p>' +
       '<div id="pf-desc-campos" class="pf-desc" hidden>' +
@@ -191,23 +197,31 @@ const CrmProposta = (function () {
     );
   }
 
-  /** Markup estático de "Minhas propostas". */
+  /** Markup estático de "Propostas". */
   function _htmlHistorico() {
-    const chip = (periodo, texto, pressionado) =>
-      '<button type="button" class="pf-chip-periodo" data-periodo="' +
-      periodo +
+    const botao = (atributo) => (valor, texto, pressionado) =>
+      '<button type="button" class="pf-chip-periodo" data-' +
+      atributo +
+      '="' +
+      valor +
       '" aria-pressed="' +
       (pressionado ? 'true' : 'false') +
       '">' +
       texto +
       '</button>';
+    const chip = botao('periodo');
+    const chipQuem = botao('quem');
     return (
       '<div class="pf-hist-cabeca">' +
-      '<h2 class="pf-titulo">Minhas propostas</h2>' +
-      '<p class="pf-sub">Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
+      '<h2 class="pf-titulo">Propostas</h2>' +
+      '<p class="pf-sub"><span id="pf-hist-de-quem">As propostas que você gerou.</span> Para gerar uma nova, abra a família em 🔎 Buscar ou na agenda e toque em ' +
       '📄 Gerar proposta.</p>' +
       '</div>' +
       '<div class="pf-hist-barra">' +
+      '<div class="pf-chips-periodo pf-hist-quem" id="pf-hist-quem" role="group" aria-label="De quem" hidden>' +
+      chipQuem('', 'As minhas', true) +
+      chipQuem('todos', 'De toda a equipe') +
+      '</div>' +
       '<div class="pf-chips-periodo" role="group" aria-label="Período">' +
       chip('todas', 'Todas', true) +
       chip('hoje', 'Hoje') +
@@ -236,7 +250,7 @@ const CrmProposta = (function () {
   /**
    * @param {object} deps
    * @param {HTMLElement} deps.raiz        contêiner do formulário (`#proposta-form`)
-   * @param {HTMLElement} deps.raizHistorico contêiner de "Minhas propostas"
+   * @param {HTMLElement} deps.raizHistorico contêiner de "Propostas"
    * @param {{get: Function, post: Function}} deps.api  `ApiClient` do crm.html
    * @param {Function} deps.esc            escapa texto para HTML
    * @param {Function} deps.ou             valor ou travessão
@@ -245,6 +259,7 @@ const CrmProposta = (function () {
    * @param {Function} deps.dataHoraBr     `YYYY-MM-DD` + `HH:mm` → `dd/mm/aaaa HH:mm`
    * @param {{abrir: Function}} deps.previa  `PreviaDialog`
    * @param {Function} deps.linkWhatsApp   `(telefone, texto) → href do WhatsApp Web`
+   * @param {Function} [deps.podeListarTodas] `() → boolean`: a ação `propostas.ver_todas` (#876)
    * @param {Function} deps.expirar        sessão expirada → volta ao login
    * @param {Function} deps.turmas         `() → [{id, label}] | null`: as turmas do `config/turmas` (`TurmasConfig`, #564)
    * @param {Function} deps.carregarTurmas `() → Promise`: carrega a lista se ainda não veio
@@ -276,6 +291,8 @@ const CrmProposta = (function () {
     let _enviando = false;
     // Última proposta gerada: base do "Enviar pela Alice" e do WhatsApp Web.
     let _ultima = null;
+    // Campanhas vigentes que o servidor devolveu para o formulário aberto (#565).
+    let _campanhas = [];
     // Config de planos do cartão de valores (#751): `undefined` = carregando; `null` = não veio.
     let _planosConfig;
     let _carregandoPlanos = false;
@@ -348,15 +365,91 @@ const CrmProposta = (function () {
       });
       $('pf-pe-paga').checked = false;
       $('pf-pe-valor').value = '';
+      $('pf-desc-dias').value = '7';
+      _descontoInicial();
+      _visibilidade();
+    }
+
+    /** Bloco do desconto especial no estado inicial (os dias ficam como estão). */
+    function _descontoInicial() {
       $('pf-desc-ligar').checked = false;
       $('pf-desc-pct').value = '';
       $('pf-desc-motivo').value = '';
       $('pf-desc-modo').value = BGL_CONST.MODO_DESCONTO.TODAS;
-      $('pf-desc-dias').value = '7';
       $('pf-desc-' + PLANO().ANUAL).checked = true;
       $('pf-desc-' + PLANO().SEMESTRAL).checked = true;
       $('pf-desc-' + PLANO().TRIMESTRAL).checked = false;
+      _desmarcarCampanhas();
+    }
+
+    function _desmarcarCampanhas() {
+      raiz.querySelectorAll('[data-campanha]').forEach((c) => {
+        c.checked = false;
+      });
+    }
+
+    // ── Campanhas (#565): um atalho por campanha vigente, que só PREENCHE o desconto especial ──
+    function _rotuloCampanha(c) {
+      return (
+        '🛍️ ' +
+        c.nome +
+        ' — ' +
+        c.pct +
+        '% ' +
+        (c.modo === BGL_CONST.MODO_DESCONTO.PRIMEIRA_PARCELA
+          ? 'na 1ª parcela'
+          : 'em todas as parcelas') +
+        ' · ' +
+        c.planos.map(NOME_PLANO).join(', ')
+      );
+    }
+
+    /** Desenha os atalhos. Tudo que vem do servidor entra por `textContent`. */
+    function _desenharCampanhas(lista) {
+      _campanhas = Array.isArray(lista) ? lista : [];
+      const caixa = $('pf-campanhas');
+      caixa.textContent = '';
+      _campanhas.forEach((c) => {
+        const rotulo = document.createElement('label');
+        rotulo.className = 'pf-pilula';
+        const marca = document.createElement('input');
+        marca.type = 'checkbox';
+        marca.dataset.campanha = c.id;
+        rotulo.append(marca, ' ' + _rotuloCampanha(c));
+        caixa.appendChild(rotulo);
+      });
+      caixa.hidden = !_campanhas.length;
+    }
+
+    /** Marcar preenche o desconto com a campanha; desmarcar devolve o bloco ao inicial. */
+    function _escolherCampanha(marca) {
+      const c = _campanhas.find((x) => x.id === marca.dataset.campanha);
+      const ligar = marca.checked && !!c;
+      _descontoInicial();
+      if (ligar) {
+        marca.checked = true;
+        $('pf-desc-ligar').checked = true;
+        $('pf-desc-pct').value = String(c.pct);
+        $('pf-desc-motivo').value = c.nome;
+        $('pf-desc-modo').value = c.modo;
+        [PLANO().ANUAL, PLANO().SEMESTRAL, PLANO().TRIMESTRAL].forEach((p) => {
+          $('pf-desc-' + p).checked = c.planos.includes(p);
+        });
+      }
       _visibilidade();
+    }
+
+    /** Sem resposta da rota, nenhum atalho: a campanha nunca vem de um padrão do código. */
+    async function _carregarCampanhas(pedido) {
+      try {
+        const r = await api.get('/campanhas');
+        if (pedido !== _pedido) return;
+        _desenharCampanhas(r && r.campanhas);
+      } catch (e) {
+        if (pedido !== _pedido) return;
+        _desenharCampanhas([]);
+        if (!e.sessaoExpirada) console.warn('[CRM proposta] campanhas indisponíveis:', e);
+      }
     }
 
     /** Regras de visibilidade do formulário (as do `proposta.html`). */
@@ -452,7 +545,6 @@ const CrmProposta = (function () {
       _sincronizarSegmentos();
       const d = _ler();
       const primeira = d.tipo !== BGL_CONST.TIPO.RENOVACAO;
-      const nomePlano = (p) => p.charAt(0).toUpperCase() + p.slice(1);
       const linhas = [
         ['Família', (d.mae.trim() || '—') + ' · bebê ' + (d.filho.trim() || '—')],
         ['Tipo', _textoDaOpcao('pf-tipo')],
@@ -469,7 +561,7 @@ const CrmProposta = (function () {
             : 'em todas as parcelas') +
           ' · ' +
           (d.desconto.planos.length
-            ? d.desconto.planos.map(nomePlano).join(', ')
+            ? d.desconto.planos.map(NOME_PLANO).join(', ')
             : 'nenhum plano') +
           ' · por ' +
           _textoDaOpcao('pf-desc-dias');
@@ -729,6 +821,7 @@ const CrmProposta = (function () {
       _ultima = null;
       _limparErros();
       $('pf-resultado').hidden = true;
+      _desenharCampanhas([]);
       _padroes();
       _turmaDoLink = '';
       _leadCarregado = null;
@@ -760,6 +853,7 @@ const CrmProposta = (function () {
       $('pf-sem-lead').hidden = !!_ctx.leadId;
       _atualizarGerar();
       if (_ctx.leadId) _carregarLead(pedido);
+      _carregarCampanhas(pedido);
       // Os preços do cartão de valores (#751): lidos de novo a cada abertura do
       // formulário, para pegar preço salvo na ⚙️ e tentar de novo depois de falha.
       if (!_carregandoPlanos) {
@@ -816,11 +910,20 @@ const CrmProposta = (function () {
         _status('Esta proposta já tinha sido enviada — não mandei de novo.');
         return;
       }
+      // Quem só cria (issue #841) fica com o link pronto: a prévia é o passo de enviar.
+      if (!_podeEnviar()) {
+        _status('Proposta gerada. Seu usuário não tem permissão para enviar pela Alice.');
+        return;
+      }
       await _previa(r.outraEnviada);
     }
 
     function _status(texto) {
       $('pf-status').textContent = texto;
+    }
+
+    function _podeEnviar() {
+      return !deps.podeEnviar || deps.podeEnviar();
     }
 
     function _mostrarResultado() {
@@ -836,6 +939,7 @@ const CrmProposta = (function () {
         $('pf-link-texto').textContent = ou(url, 'sem link');
       }
       _atualizarWhatsApp();
+      $('pf-reenviar').hidden = !_podeEnviar();
       $('pf-resultado').hidden = false;
     }
 
@@ -890,7 +994,12 @@ const CrmProposta = (function () {
           deps.expirar(e.message);
           return;
         }
-        _status('Proposta gerada, mas não consegui enviar pela Alice. Use o WhatsApp Web.');
+        // Perdeu a ação com o cartão aberto (issue #841): o motivo da API, e não uma falha genérica.
+        _status(
+          e.semAcesso
+            ? 'Proposta gerada, mas não enviada. ' + e.message
+            : 'Proposta gerada, mas não consegui enviar pela Alice. Use o WhatsApp Web.',
+        );
         if (!e.amigavel) console.error('[CRM]', e);
       }
     }
@@ -905,10 +1014,14 @@ const CrmProposta = (function () {
       }
     }
 
-    // ── Minhas propostas ──
+    // ── Propostas ──
     // A lista do último GET: a busca por nome filtra esta lista, sem pedir de novo à API.
     let _propostas = [];
     let _periodo = 'todas';
+    // '' = as do login; 'todos' = as de toda a equipe (ação `propostas.ver_todas`, #876).
+    let _quem = '';
+    // Só a resposta do último pedido entra na lista (clique rápido, troca de filtro ou de login).
+    let _consulta = 0;
 
     const _semAcento = (t) =>
       String(t || '')
@@ -963,7 +1076,9 @@ const CrmProposta = (function () {
         esc(ou(p.mae)) +
         '</div><div class="pf-fraco">bebê ' +
         esc(ou(p.filho)) +
-        '</div></td><td>' +
+        '</div>' +
+        (_quem ? '<div class="pf-fraco">por ' + esc(ou(p.operatorEmail)) + '</div>' : '') +
+        '</td><td>' +
         abriu +
         '</td><td>' +
         vale +
@@ -1011,7 +1126,7 @@ const CrmProposta = (function () {
     /** Chips de período: Todas (sem filtro), Hoje, 7 e 30 dias contam a partir de hoje em Londrina. */
     function _escolherPeriodo(periodo) {
       _periodo = periodo;
-      raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+      raizHistorico.querySelectorAll('[data-periodo]').forEach((b) => {
         b.setAttribute('aria-pressed', b.dataset.periodo === periodo ? 'true' : 'false');
       });
       $('pf-hist-form').hidden = periodo !== 'escolher';
@@ -1030,28 +1145,80 @@ const CrmProposta = (function () {
       listarHistorico();
     }
 
+    /** A escolha "De quem" só aparece para quem pode ver as de todos. Sem a ação, vale "As minhas". */
+    function _sincronizarQuem() {
+      const podeTodas = !!deps.podeListarTodas && deps.podeListarTodas();
+      if (!podeTodas) _quem = '';
+      $('pf-hist-quem').hidden = !podeTodas;
+      raizHistorico.querySelectorAll('[data-quem]').forEach((b) => {
+        b.setAttribute('aria-pressed', b.dataset.quem === _quem ? 'true' : 'false');
+      });
+      $('pf-hist-de-quem').textContent = _quem
+        ? 'As propostas de toda a equipe.'
+        : 'As propostas que você gerou.';
+    }
+
+    /** Tira a lista da página: as linhas não podem ficar debaixo de um filtro que não é o delas. */
+    function _esvaziarHistorico() {
+      _propostas = [];
+      $('pf-hist-linhas').innerHTML = '';
+      ['pf-hist-tabela', 'pf-hist-vazio'].forEach((id) => ($(id).hidden = true));
+      $('pf-hist-contagem').textContent = '';
+    }
+
+    /** Novo login: volta a "As minhas" e esquece as linhas de quem saiu. */
+    function esquecerHistorico() {
+      _quem = '';
+      _consulta++;
+      $('pf-hist-filtrar').disabled = false;
+      _esvaziarHistorico();
+    }
+
+    /** As ações do login mudaram com a lista aberta: quem perdeu a de ver todas volta a "As minhas". */
+    function aoMudarAcoes() {
+      const antes = _quem;
+      _sincronizarQuem();
+      if (antes === _quem) return;
+      _esvaziarHistorico();
+      listarHistorico();
+    }
+
     async function listarHistorico() {
+      _sincronizarQuem();
+      // Quem só cria proposta não lê a lista (issue #841): pedir daria a recusa da API como erro.
+      if (deps.podeListar && !deps.podeListar()) {
+        _esvaziarHistorico();
+        const aviso = $('pf-hist-erro');
+        aviso.textContent =
+          'Seu usuário não tem permissão para ver a lista de propostas. Para criar uma, abra a família e use 📄 Gerar proposta.';
+        aviso.hidden = false;
+        return;
+      }
       const params = {};
       const de = $('pf-hist-de').value;
       const ate = $('pf-hist-ate').value;
       if (de) params.de = de;
       if (ate) params.ate = ate;
+      if (_quem) params.quem = _quem;
+      const consulta = ++_consulta;
       const erro = $('pf-hist-erro');
       erro.hidden = true;
       $('pf-hist-filtrar').disabled = true;
       try {
         const r = await api.get('/propostas', Object.keys(params).length ? params : undefined);
+        if (consulta !== _consulta) return;
         _propostas = (r && r.propostas) || [];
         _desenharHistorico();
       } catch (e) {
         if (e.sessaoExpirada) deps.expirar(e.message);
-        else {
+        else if (consulta === _consulta) {
+          _esvaziarHistorico();
           erro.textContent = e.amigavel ? e.message : 'Não consegui listar as propostas.';
           erro.hidden = false;
           if (!e.amigavel) console.error('[CRM]', e);
         }
       } finally {
-        $('pf-hist-filtrar').disabled = false;
+        if (consulta === _consulta) $('pf-hist-filtrar').disabled = false;
       }
     }
 
@@ -1079,7 +1246,24 @@ const CrmProposta = (function () {
     });
     $('pf-tipo').addEventListener('change', _visibilidade);
     $('pf-validade').addEventListener('change', _sincronizarDescDias);
-    $('pf-desc-ligar').addEventListener('change', _visibilidade);
+    $('pf-desc-ligar').addEventListener('change', () => {
+      // Desligar o desconto desmarca o atalho; os campos digitados ficam (como antes da #565).
+      if (!$('pf-desc-ligar').checked) {
+        _desmarcarCampanhas();
+      }
+      _visibilidade();
+    });
+    $('pf-campanhas').addEventListener('change', (e) => {
+      if (e.target.matches('[data-campanha]')) _escolherCampanha(e.target);
+    });
+    // A equipe mudou à mão o %, o modo ou os planos: o desconto já não é o da campanha, e o atalho
+    // é desmarcado (o motivo digitado fica). O preenchimento pelo atalho não dispara estes eventos.
+    ['pf-desc-pct', 'pf-desc-modo']
+      .concat([PLANO().ANUAL, PLANO().SEMESTRAL, PLANO().TRIMESTRAL].map((p) => 'pf-desc-' + p))
+      .forEach((id) => {
+        $(id).addEventListener('input', _desmarcarCampanhas);
+        $(id).addEventListener('change', _desmarcarCampanhas);
+      });
     $('pf-form').addEventListener('submit', (e) => {
       e.preventDefault();
       gerar();
@@ -1096,8 +1280,15 @@ const CrmProposta = (function () {
       e.preventDefault();
       listarHistorico();
     });
-    raizHistorico.querySelectorAll('.pf-chip-periodo').forEach((b) => {
+    raizHistorico.querySelectorAll('[data-periodo]').forEach((b) => {
       b.addEventListener('click', () => _escolherPeriodo(b.dataset.periodo));
+    });
+    raizHistorico.querySelectorAll('[data-quem]').forEach((b) => {
+      b.addEventListener('click', () => {
+        _quem = b.dataset.quem;
+        _esvaziarHistorico();
+        listarHistorico();
+      });
     });
     $('pf-hist-busca').addEventListener('input', _desenharHistorico);
     $('pf-hist-linhas').addEventListener('click', (e) => {
@@ -1107,7 +1298,7 @@ const CrmProposta = (function () {
     _montarTurmas('');
     _atualizarResumo();
 
-    return { abrir, listarHistorico };
+    return { abrir, listarHistorico, esquecerHistorico, aoMudarAcoes };
   }
 
   return { criar };
