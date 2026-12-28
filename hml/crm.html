@@ -2969,6 +2969,264 @@
         color: var(--purple-dark);
       }
 
+      /* ─── ABA USUÁRIOS (issue #834) ─── */
+      #usuarios-aba[hidden] {
+        display: none;
+      }
+      main:has(#usuarios-aba:not([hidden])) {
+        max-width: 1200px;
+      }
+      #usuarios-aba .usr {
+        font-family: 'Outfit', sans-serif;
+        color: var(--text);
+      }
+      #usuarios-aba .resumo-subabas[hidden] {
+        display: none;
+      }
+      #usuarios-aba h3 {
+        font-family: 'Baloo 2', cursive;
+        color: var(--purple-deep);
+        margin: 0 0 0.4rem;
+      }
+      #usuarios-aba .usr-nota,
+      #usuarios-aba small {
+        color: var(--text-light);
+        font-size: 0.82rem;
+      }
+      #usuarios-aba .usr-aviso {
+        padding: 0.6rem 0.9rem;
+        border-radius: var(--radius-sm);
+        margin-bottom: 0.7rem;
+      }
+      #usuarios-aba .usr-aviso.ok {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #usuarios-aba .usr-aviso.erro {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      #usuarios-aba .usr-barra {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.5rem;
+        margin-bottom: 0.7rem;
+      }
+      #usuarios-aba .usr-barra .usr-btn-principal {
+        margin-left: auto;
+      }
+      #usuarios-aba .usr-barra .usr-nota {
+        flex: 1 1 16rem;
+      }
+      #usuarios-aba input:not([type='checkbox']),
+      #usuarios-aba select,
+      #usuarios-aba textarea {
+        padding: 0.5rem 0.7rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--white);
+        color: var(--text);
+        font: inherit;
+        max-width: 100%;
+      }
+      #usuarios-aba #usr-busca {
+        flex: 1 1 14rem;
+      }
+      #usuarios-aba textarea {
+        display: block;
+        width: 100%;
+        margin-bottom: 0.6rem;
+      }
+      #usuarios-aba .usr-btn {
+        padding: 0.35rem 0.8rem;
+        border: 1px solid var(--purple);
+        border-radius: 999px;
+        background: var(--white);
+        color: var(--purple-dark);
+        font: inherit;
+        font-size: 0.8rem;
+        font-weight: 700;
+        cursor: pointer;
+      }
+      #usuarios-aba .usr-btn:disabled {
+        opacity: 0.5;
+        cursor: default;
+      }
+      #usuarios-aba .usr-btn-principal {
+        background: var(--purple-dark);
+        color: var(--white);
+      }
+      #usuarios-aba .usr-btn-perigo {
+        border-color: var(--danger);
+        color: var(--danger);
+      }
+      #usuarios-aba .usr-acoes {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.35rem;
+      }
+      #usuarios-aba .usr-painel {
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+        box-shadow: var(--shadow-sm);
+        scroll-margin-top: calc(var(--crm-topo-h, 7rem) + 1rem);
+      }
+      #usuarios-aba .usr-campo input:disabled {
+        background: var(--surface-muted);
+        color: var(--text-light);
+      }
+      #usuarios-aba .usr-painel p {
+        margin: 0 0 0.6rem;
+      }
+      #usuarios-aba .usr-campo {
+        display: flex;
+        flex-direction: column;
+        gap: 0.2rem;
+        max-width: 28rem;
+        margin-bottom: 0.6rem;
+        font-weight: 600;
+      }
+      #usuarios-aba fieldset {
+        min-width: 0;
+        margin: 0 0 0.7rem;
+        padding: 0.5rem 0.8rem;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+      }
+      #usuarios-aba legend {
+        padding: 0 0.3rem;
+        font-weight: 700;
+        color: var(--purple-dark);
+      }
+      #usuarios-aba .usr-grupos {
+        columns: 20rem;
+        column-gap: 0.8rem;
+      }
+      #usuarios-aba .usr-grupos fieldset {
+        break-inside: avoid;
+      }
+      #usuarios-aba .usr-caixa {
+        display: flex;
+        align-items: flex-start;
+        gap: 0.5rem;
+        padding: 0.25rem 0;
+        cursor: pointer;
+      }
+      #usuarios-aba .usr-caixa input {
+        margin-top: 0.25rem;
+        flex: none;
+      }
+      #usuarios-aba .usr-caixa small {
+        display: block;
+      }
+      #usuarios-aba .usr-soma {
+        margin-bottom: 0.7rem;
+      }
+      #usuarios-aba .usr-soma summary {
+        cursor: pointer;
+        font-weight: 600;
+        color: var(--purple-dark);
+      }
+      #usuarios-aba .usr-grupo {
+        margin: 0.4rem 0;
+        font-size: 0.88rem;
+      }
+      #usuarios-aba .usr-tabela {
+        overflow-x: auto;
+        border: 1px solid var(--line);
+        border-radius: var(--radius-sm);
+        background: var(--surface);
+      }
+      #usuarios-aba table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 0.85rem;
+      }
+      #usuarios-aba th,
+      #usuarios-aba td {
+        padding: 0.5rem 0.7rem;
+        border-bottom: 1px solid var(--line);
+        text-align: left;
+        vertical-align: top;
+      }
+      #usuarios-aba tbody tr:last-child td {
+        border-bottom: none;
+      }
+      #usuarios-aba .usr-situacao {
+        padding: 0.1rem 0.6rem;
+        border-radius: 999px;
+        font-size: 0.75rem;
+        font-weight: 700;
+        white-space: nowrap;
+        background: var(--neutral-bg);
+        color: var(--neutral);
+      }
+      #usuarios-aba .usr-ativo {
+        background: var(--ok-bg);
+        color: var(--ok);
+      }
+      #usuarios-aba .usr-convidado,
+      #usuarios-aba .usr-vencido {
+        background: var(--warn-bg);
+        color: var(--warn);
+      }
+      #usuarios-aba .usr-bloqueado {
+        background: var(--danger-bg);
+        color: var(--danger);
+      }
+      /* Celular: cada linha vira um cartão, com o rótulo do `data-rotulo` (issue #642). */
+      @media (max-width: 600px) {
+        #usuarios-aba .usr-tabela {
+          overflow: visible;
+          border: none;
+          background: none;
+        }
+        #usuarios-aba table,
+        #usuarios-aba tbody {
+          display: block;
+        }
+        #usuarios-aba thead {
+          display: none;
+        }
+        #usuarios-aba tbody tr {
+          display: block;
+          margin-bottom: 0.6rem;
+          padding: 0.6rem 0.75rem;
+          border: 1px solid var(--line);
+          border-radius: var(--radius-sm);
+          background: var(--surface);
+        }
+        #usuarios-aba td {
+          display: block;
+          padding: 0.15rem 0;
+          border: none;
+          overflow-wrap: anywhere;
+        }
+        #usuarios-aba td:empty {
+          display: none;
+        }
+        #usuarios-aba td::before {
+          content: attr(data-rotulo) ': ';
+          color: var(--text-light);
+          font-size: 0.75rem;
+          font-weight: 700;
+        }
+        #usuarios-aba td[data-rotulo='Nome'] {
+          font-family: 'Baloo 2', cursive;
+          font-size: 1.05rem;
+          font-weight: 800;
+          color: var(--purple-dark);
+        }
+        #usuarios-aba td[data-rotulo='Nome']::before,
+        #usuarios-aba td[data-rotulo='Ações']::before {
+          display: none;
+        }
+      }
+
       /* ─── ABA CONFIGURAÇÃO (issues #568 e #638) ─── */
       /* Escopo: tudo sob #config-aba, para não mudar o resto do CRM. Design system (#630):
          Baloo 2 nos títulos, Outfit no texto, fundo creme, cartões brancos, tokens do :root. */
@@ -4438,6 +4696,7 @@
     <script src="functions/preco-plano.js"></script>
     <script src="crm-config-editor.js"></script>
     <script src="crm-marketing.js"></script>
+    <script src="crm-usuarios.js"></script>
     <script>
       // Detecta HML pelo URL — mesmo critério do planos.html/proposta.html, e é
       // dele que `configDocId()` e `apiBaseUrl()` (shared.js) tiram o ambiente.
@@ -4559,6 +4818,8 @@
         <!-- Aba ⚙️ Configuração (issue #547): só existe para quem tem a permissão. -->
         <div id="config-aba" class="config-aba" hidden></div>
         <div id="marketing-aba" class="marketing-aba" hidden></div>
+        <!-- Aba 👥 Usuários (issue #834): o crm-usuarios.js a monta. -->
+        <div id="usuarios-aba" class="usuarios-aba" hidden></div>
       </main>
     </div>
 
@@ -10821,6 +11082,32 @@
         return { mostrar };
       })();
 
+      // ─── UsuariosAba ─────────────────────────────────────────────────────
+      // Issue #834: a aba 👥 Usuários (`crm-usuarios.js`). Só DOM aqui. Lê e grava pela API (`/usuarios` e
+      // `/perfis`, pelo `ApiClient`), e as regras são do servidor (`functions/usuarios.js`).
+      const UsuariosAba = (function () {
+        let _tela = null;
+        /** Chamado pelo `UIRenderer.render()`. Monta do zero cada vez que a aba passa a ser a ativa. */
+        function mostrar(ativa) {
+          const aba = document.getElementById('usuarios-aba');
+          aba.hidden = !ativa;
+          if (ativa && !_tela) {
+            _tela = CrmUsuarios.montar(aba, {
+              api: ApiClient,
+              pode,
+              podeVista: (id) => podeSubaba(ABA.USUARIOS, id),
+              aoExpirar: (mensagem) => AuthController.expirar(mensagem),
+            });
+          } else if (ativa) _tela.conferirAcesso();
+          else if (_tela) {
+            _tela = null;
+            aba.replaceChildren();
+          }
+        }
+
+        return { mostrar };
+      })();
+
       // ─── Rótulos de estado ───────────────────────────────────────────────
       // `status`, `confirmacao` e `pagamentoPE` chegam CRUS da API, sem
       // interpretação (docs/CRM_FASE3_API.md). A tela só traduz o que conhece;
@@ -16102,6 +16389,7 @@
           { id: ABA.BUSCA, rotulo: '🔎 Buscar' },
           { id: ABA.PROPOSTA, rotulo: '📋 Propostas' },
           { id: ABA.CONFIG, rotulo: '⚙️ Configuração' },
+          { id: ABA.USUARIOS, rotulo: '👥 Usuários' },
           { id: ABA.AJUDA, rotulo: '📖 Ajuda' },
         ];
         // Hora cheia usada no último desenho do painel — o tique só redesenha
@@ -16138,7 +16426,7 @@
           if (!CrmState.permissoes.prontas()) return '';
           if (CrmState.ui.getAba() === ABA.AJUDA)
             return 'Manual da versão ' + BGL_CONST.APP_VERSION;
-          if ([ABA.PROPOSTA, ABA.CONFIG].includes(CrmState.ui.getAba())) return '';
+          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.USUARIOS].includes(CrmState.ui.getAba())) return '';
           if (CrmState.ui.getAba() === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
             return '';
           if (CrmState.ui.isCarregando()) return 'Buscando na API…';
@@ -16167,18 +16455,20 @@
             }
           });
           document.getElementById('status-linha').textContent = _status();
-          // Ajuda, Proposta e Configuração são estáticas: Atualizar não teria o que recarregar.
+          // Ajuda, Proposta, Configuração e Usuários são estáticas: Atualizar não teria o que recarregar.
           // Sem as ações do login, ele tenta ler de novo.
           document.getElementById('btn-atualizar').disabled =
             CrmState.permissoes.prontas() &&
             (aba === ABA.AJUDA ||
               aba === ABA.PROPOSTA ||
               aba === ABA.CONFIG ||
+              aba === ABA.USUARIOS ||
               (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila'));
           // Sem as ações do login (issue #841), nenhuma aba é desenhada: só o aviso ou o erro.
           const prontas = CrmState.permissoes.prontas();
           PropostaAba.mostrar(aba === ABA.PROPOSTA, !prontas);
           ConfigAba.mostrar(prontas && aba === ABA.CONFIG);
+          UsuariosAba.mostrar(prontas && aba === ABA.USUARIOS);
           // A fila de posts (#550) é a subaba Fila da 📣 Marketing; a subaba Custos (#746) desenha no #conteudo.
           MarketingAba.mostrar(
             prontas && aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila',
@@ -16218,7 +16508,7 @@
             html = BuscaRenderer.render();
           } else if (aba === ABA.AJUDA) {
             html = AjudaRenderer.render();
-          } else if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) {
+          } else if ([ABA.PROPOSTA, ABA.CONFIG, ABA.USUARIOS].includes(aba)) {
             // Só os avisos (ex.: a planilha que falhou no "Editar a proposta"): o formulário é o iframe.
           } else if (aba === ABA.MARKETING && (MarketingRenderer.vista() === 'fila' || !dados)) {
             // Só as subabas: a fila é o `#marketing-aba`, montado pelo crm-marketing.js. Em Custos sem
@@ -16438,6 +16728,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
+            aba === ABA.USUARIOS ||
             aba === ABA.FRIOS ||
             aba === ABA.MES
           )
@@ -16472,8 +16763,8 @@
           const aba = CrmState.ui.getAba();
           if (aba === ABA.BUSCA) return; // a aba de busca só responde a submit
           if (aba === ABA.AJUDA) return; // o manual é estático: nenhuma chamada à API
-          // A proposta, a configuração e a fila de posts buscam sozinhas.
-          if (aba === ABA.PROPOSTA || aba === ABA.CONFIG) return;
+          // A proposta, a configuração, os usuários e a fila de posts buscam sozinhos.
+          if ([ABA.PROPOSTA, ABA.CONFIG, ABA.USUARIOS].includes(aba)) return;
           if (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila') return;
           Atualizador.marcarBusca();
           CrmState.ui.setCarregando(true);
@@ -16783,6 +17074,7 @@
             aba === ABA.AJUDA ||
             aba === ABA.PROPOSTA ||
             aba === ABA.CONFIG ||
+            aba === ABA.USUARIOS ||
             (aba === ABA.MARKETING && MarketingRenderer.vista() === 'fila')
           )
             return;

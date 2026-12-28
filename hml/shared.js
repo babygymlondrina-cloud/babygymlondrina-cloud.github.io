@@ -15,6 +15,15 @@ function msg(template, params) {
   });
 }
 
+// ─── semAcento ───────────────────────────────────────────────────────────────
+/** Texto em minúsculas e sem acento, para a busca. */
+function semAcento(valor) {
+  return String(valor || '')
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase();
+}
+
 // ─── escaparHtml ─────────────────────────────────────────────────────────────
 // Escapa texto que vai para `innerHTML` (issue #689). Todo dado que não é do código
 // (link, API, config) passa por aqui antes de virar HTML. Mesma regra do `esc()` do crm.html.

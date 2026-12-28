@@ -38,7 +38,7 @@ const BGL_CRM_AJUDA = {
           <li>Abra o link do CRM e clique em <b>Entrar com Google</b>, com a sua conta autorizada.</li>
           <li>A sessão dura 24 horas.</li>
           <li>Se o Google abrir dentro de outro aplicativo (Instagram, WhatsApp), a tela avisa para abrir no navegador.</li>
-          <li>Se o seu e-mail não tiver acesso, fale com o Michel: o e-mail precisa ser liberado no servidor, não só no login.</li>
+          <li>Se o seu e-mail não tiver acesso, peça um convite a quem cuida da aba <b>👥 Usuários</b>. O convite vale 7 dias.</li>
         </ol>
         <h4>O topo da tela</h4>
         <p>Mostra o seu e-mail, o ambiente (produção ou homologação), a versão da tela, o botão <b>↻ Atualizar</b> e o botão <b>Sair</b>. O topo e as abas acompanham a rolagem. No celular as abas ficam mais compactas e a barra rola de lado: a aba aberta vem para o meio da barra, e o degradê na borda direita avisa que há mais abas.</p>
@@ -56,9 +56,37 @@ const BGL_CRM_AJUDA = {
             <tr><td><b>🔎 Buscar</b></td><td>Procura qualquer família por nome ou telefone.</td></tr>
             <tr><td><b>📋 Propostas</b></td><td>Abre direto na lista das propostas que você gerou, com data, responsável e o link de cada uma. O formulário da proposta só abre a partir de um lead: use <b>📄 Gerar proposta</b> no detalhe do lead ou <b>Editar a proposta</b> na agenda. Ele abre como painel dentro desta aba, já preenchido, e um botão leva de volta à lista. Para achar a família, use a aba <b>🔎 Buscar</b>. Confira o resumo <b>A família vai ver</b> e clique em <b>✨ Gerar link</b>: abre a janela de revisão do texto, e o <b>📤 Enviar pela Alice</b> só manda quando você confirma (ou use <b>📲 Abrir no WhatsApp Web</b>). Saiu da aba no meio da proposta? Ao voltar, clique em <b>↩️ Voltar à proposta em edição</b>: o que você digitou continua lá. Abrir a proposta de outro lead troca o formulário. Os links de proposta da planilha e os links antigos também abrem o formulário aqui, já preenchido. O servidor grava a proposta. Sem lead cadastrado a proposta não é gerada.</td></tr>
             <tr><td><b>⚙️ Configuração</b></td><td>Preços, campanhas de desconto, textos das mensagens, horários, FAQ, turmas, dados da unidade, Termos do aceite online, as metas do Dashboard e as opções prontas do ➕ Agendar (o Config Editor). Cada seção é um formulário com campos, sem código. Só aparece para quem tem a permissão; para liberar outra pessoa, fale com o Michel. Tudo que é de negócio mora aqui, sem cópia no sistema: se faltar algum item (por exemplo o recebedor do PIX), a aba 📋 Propostas mostra um aviso dizendo o que falta e não gera link até alguém preencher.</td></tr>
+            <tr><td><b>👥 Usuários</b></td><td>Quem entra no CRM e o que cada pessoa pode fazer. Só aparece para quem tem a permissão. Veja a seção "Usuários e perfis".</td></tr>
             <tr><td><b>📖 Ajuda</b></td><td>Este manual e as novidades de cada versão. No manual, o campo <b>Buscar no manual</b> esconde as seções que não têm o que você digitou.</td></tr>
           </tbody>
         </table></div>
+      `,
+    },
+    {
+      id: 'usuarios',
+      titulo: 'Usuários e perfis',
+      desde: '3.116',
+      html: `
+        <p>A aba <b>👥 Usuários</b> diz quem entra no CRM e o que cada pessoa pode fazer. Cada <b>perfil</b> é um conjunto de permissões, e cada pessoa tem um ou mais perfis. Quem tem mais de um perfil soma as permissões.</p>
+        <h4>Convidar uma pessoa</h4>
+        <ol>
+          <li>Em <b>👥 Usuários</b>, clique em <b>➕ Convidar</b>.</li>
+          <li>Escreva o nome e o e-mail da conta Google da pessoa, e marque os perfis.</li>
+          <li>Abra <b>O que esta pessoa pode fazer</b> para conferir a soma das permissões.</li>
+          <li>Clique em <b>Convidar</b> e depois em <b>📋 Copiar</b>. Mande o texto para a pessoa: o CRM não manda.</li>
+        </ol>
+        <p>O convite vale 7 dias. Se vencer, clique em <b>🔁 Renovar o convite</b>. Errou o e-mail? Clique em <b>✖️ Cancelar o convite</b> e convide de novo.</p>
+        <h4>Mudar o acesso</h4>
+        <ul>
+          <li><b>✏️ Editar:</b> muda o nome e os perfis. Vale no próximo clique da pessoa. Ninguém muda os próprios perfis.</li>
+          <li><b>⛔ Bloquear:</b> tira o acesso agora. O cadastro continua, e <b>✅ Reativar</b> devolve os mesmos perfis.</li>
+          <li><b>🚪 Encerrar as sessões:</b> a pessoa sai do CRM em todos os aparelhos e entra de novo. Use quando alguém perde o celular. Vale na produção e na homologação.</li>
+        </ul>
+        <h4>Perfis</h4>
+        <p>Em <b>🔑 Perfis</b> você cria, edita, duplica e apaga perfis. Uma mudança no perfil vale para todos que o usam. O perfil <b>Dono</b> tem tudo e não muda. Só dá para apagar um perfil que ninguém usa. Ninguém dá uma permissão que não tem.</p>
+        <h4>Histórico</h4>
+        <p>A subaba <b>🕓 Histórico</b> mostra as últimas 200 mudanças: quando, em quem, quem fez e o que mudou.</p>
+        <div class="aviso aviso-info">A produção e a homologação têm cadastros separados: convidar ou bloquear em uma não muda a outra.</div>
       `,
     },
     {
@@ -948,7 +976,7 @@ const BGL_CRM_AJUDA = {
           <thead><tr><th>Mensagem</th><th>O que fazer</th></tr></thead>
           <tbody>
             <tr><td>"Sua sessão expirou"</td><td>Entrar de novo com o Google.</td></tr>
-            <tr><td>"Este e-mail não tem permissão de acesso"</td><td>Falar com o Michel.</td></tr>
+            <tr><td>"Este e-mail não tem permissão de acesso"</td><td>Conferir se entrou com o e-mail do convite. Se o convite venceu (7 dias) ou não existe, falar com o Michel.</td></tr>
             <tr><td>"Sem conexão com a API do CRM"</td><td>Conferir a internet e clicar em ↻ Atualizar.</td></tr>
             <tr><td>"A API do CRM está fora do ar"</td><td>Esperar alguns minutos. Se insistir, avisar o Michel.</td></tr>
             <tr><td>"A URL da API do CRM não está configurada"</td><td>Avisar o Michel. É configuração.</td></tr>
@@ -995,6 +1023,17 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.116',
+      data: '2026-12-28',
+      mudancas: {
+        adicionado: [
+          'Aba 👥 Usuários: convidar pessoas, escolher os perfis de cada uma, bloquear, reativar e encerrar as sessões. Só aparece para o perfil Dono (#834).',
+          'Subaba 🔑 Perfis: criar, editar, duplicar e apagar perfis, marcando o que cada um pode fazer (#834).',
+          'Subaba 🕓 Histórico: quem mudou o quê nos usuários e perfis (#834).',
+        ],
+      },
+    },
     {
       versao: '3.115',
       data: '2026-12-28',

@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.115',
+  APP_VERSION: '3.116',
   APP_DATE: '2026-12-28',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -102,6 +102,7 @@ const BGL_CONST = {
       BUSCA: 'busca',
       PROPOSTA: 'proposta',
       CONFIG: 'configuracao',
+      USUARIOS: 'usuarios',
       AJUDA: 'ajuda',
     },
     /**
@@ -121,11 +122,17 @@ const BGL_CONST = {
       // O formulário da proposta também abre nesta aba.
       proposta: ['propostas.ver', 'proposta.criar'],
       configuracao: ['configuracao.ver'],
+      usuarios: ['usuarios.ver', 'perfis.ver', 'usuarios_historico.ver'],
       ajuda: [],
     },
     ACAO_DA_SUBABA: {
       resumo: { dados: 'resumo.ver', grafico: 'resumo_grafico.ver' },
       marketing: { custos: 'marketing_custos.ver', fila: 'marketing_fila.ver' },
+      usuarios: {
+        usuarios: 'usuarios.ver',
+        perfis: 'perfis.ver',
+        historico: 'usuarios_historico.ver',
+      },
     },
     /** Botões da linha (`data-acao` do `botaoAcao`) → ação. */
     ACAO_DO_BOTAO: {
@@ -160,7 +167,13 @@ const BGL_CONST = {
       ENVIAR_PROPOSTA: 'proposta.enviar',
       EDITAR_POST: 'post.editar',
       IMPORTAR_POSTS: 'post.importar',
+      CONVIDAR_USUARIO: 'usuario.convidar',
+      EDITAR_USUARIO: 'usuario.editar',
+      BLOQUEAR_USUARIO: 'usuario.bloquear',
+      EDITAR_PERFIL: 'perfil.editar',
     },
+    /** Situação de um usuário (issue #834) — espelha `SITUACAO` de `functions/perfis.js` (um teste compara). */
+    USUARIO_SITUACAO: { CONVIDADO: 'convidado', ATIVO: 'ativo', BLOQUEADO: 'bloqueado' },
     /** Visões da aba Ajuda (`crm-ajuda.js`): o manual e o histórico de versões. */
     AJUDA_VISAO: {
       MANUAL: 'manual',
