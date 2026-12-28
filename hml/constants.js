@@ -6,7 +6,7 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.114',
+  APP_VERSION: '3.115',
   APP_DATE: '2026-12-28',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
@@ -267,6 +267,8 @@ const BGL_CONST = {
       NAO_PAGO: 'nao_pago',
       // O dinheiro mudou de agendamento (reagendou): fica no antigo como histórico — espelha `STATUS_PE_PAGO_REAGENDADO`.
       PAGO_REAGENDADO: 'pago_reagendado',
+      // A cobrança encerrada com o agendamento cancelado (#781) — espelha `STATUS_PE_COBRANCA_CANCELADA`.
+      COBRANCA_CANCELADA: 'cancelado',
     },
     /** Status de agendamento que não conta como "ativo" (a linha foi encerrada). */
     AGENDAMENTO_ENCERRADO: ['cancelado', 'reagendado'],

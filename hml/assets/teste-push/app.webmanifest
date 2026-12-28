@@ -1,0 +1,13 @@
+{
+  "name": "Teste de aviso — Baby Gym",
+  "short_name": "Teste de aviso",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fdf8f0",
+  "theme_color": "#433d99",
+  "icons": [
+    { "src": "../favicon/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "../favicon/icon-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}

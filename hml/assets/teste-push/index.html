@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>Teste de aviso — Baby Gym</title>
+    <link rel="icon" href="../favicon/favicon.ico" sizes="any" />
+    <link rel="manifest" href="app.webmanifest" />
+    <style>
+      :root {
+        --roxo: #433d99;
+        --creme: #fdf8f0;
+        --texto: #2b2a3a;
+        --branco: #ffffff;
+      }
+      body {
+        margin: 0 auto;
+        max-width: 32rem;
+        padding: 1.25rem;
+        background: var(--creme);
+        color: var(--texto);
+        font:
+          1.0625rem/1.5 Outfit,
+          system-ui,
+          sans-serif;
+      }
+      h1 {
+        color: var(--roxo);
+        font-size: 1.5rem;
+      }
+      button {
+        width: 100%;
+        margin: 0.5rem 0;
+        padding: 0.875rem;
+        border: 0;
+        border-radius: 0.75rem;
+        background: var(--roxo);
+        color: var(--branco);
+        font: inherit;
+        font-weight: 600;
+      }
+      button:disabled {
+        opacity: 0.5;
+      }
+      textarea {
+        box-sizing: border-box;
+        width: 100%;
+        height: 7rem;
+        font: 0.8125rem monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>Teste de aviso no celular da sala</h1>
+    <p>Esta página só testa se o aviso chega. Ela não mostra dados de alunos.</p>
+    <button id="ligar" type="button">Ligar os avisos</button>
+    <p id="estado" role="status"></p>
+
+    <section id="inscrito" hidden>
+      <h2>Código do aparelho</h2>
+      <p>Mande este código para o Claude.</p>
+      <textarea id="codigo" readonly aria-label="Código do aparelho"></textarea>
+      <button id="enviar" type="button">Compartilhar ou copiar o código</button>
+    </section>
+
+    <h2>Avisos recebidos</h2>
+    <ul id="recebidos"></ul>
+    <p id="nenhum">Nenhum aviso chegou ainda.</p>
+
+    <script src="registro.js"></script>
+    <script src="pagina.js"></script>
+  </body>
+</html>

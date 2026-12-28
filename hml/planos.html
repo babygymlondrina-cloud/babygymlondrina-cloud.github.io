@@ -29,8 +29,10 @@
         --pink-hot: #fc007c;
         --teal: #66d8d4;
         --teal-dark: #00bfb8;
+        --teal-deep: #00706c;
         --cream: #fff7ee;
         --orange: #ffa233;
+        --orange-deep: #a35200;
         --orange-light: #ffcc8f;
         --white: #ffffff;
         --text: #19151f;
@@ -40,6 +42,7 @@
         --shadow-lg: 0 12px 48px rgba(98, 95, 183, 0.18);
         --radius: 20px;
         --radius-sm: 14px;
+        --sobe-no-hero: 40px;
       }
       * {
         box-sizing: border-box;
@@ -169,7 +172,7 @@
         max-width: 520px;
         margin: 0 auto;
         padding: 0 1rem 3rem;
-        transform: translateY(-40px);
+        transform: translateY(calc(-1 * var(--sobe-no-hero)));
       }
       /* Urgency banner */
       .urgency-banner {
@@ -303,6 +306,7 @@
         display: flex;
         align-items: center;
         gap: 0.5rem;
+        scroll-margin-top: 4rem; /* folga para a .tab-bar, presa no topo */
       }
       /* Plan cards */
       .plan-card {
@@ -453,10 +457,10 @@
         gap: 0.3rem;
       }
       .plan-benefits li.yes {
-        color: var(--teal-dark);
+        color: var(--teal-deep);
       }
       .plan-benefits li.no {
-        color: #b0b0b0;
+        color: var(--text-light);
         text-decoration: line-through;
       }
       .plan-benefits li span {
@@ -723,8 +727,10 @@
       }
       .freq-btn {
         display: flex;
+        flex-wrap: wrap;
         justify-content: space-between;
         align-items: center;
+        gap: 4px 8px;
         padding: 10px 12px;
         border: none;
         border-bottom: 1px solid #eceaf8;
@@ -814,8 +820,11 @@
         font-size: 0.82rem;
         font-weight: 700;
         color: var(--text-light);
+        white-space: nowrap;
       }
-      .freq-btn.active .freq-label {
+      .freq-btn.active .freq-label,
+      .freq-btn.active .freq-per,
+      .freq-btn.active .freq-cheio {
         color: var(--text);
       }
       .freq-price {
@@ -824,17 +833,56 @@
         color: var(--text);
       }
       .freq-right {
+        margin-left: auto;
         text-align: right;
       }
+      /* Uma linha por parte do preço: o ícone nunca fica sozinho (#653) */
+      .freq-cheio,
+      .freq-final,
+      .freq-demais {
+        display: block;
+        white-space: nowrap;
+      }
+      .freq-cheio {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--text-light);
+        text-decoration: line-through;
+      }
+      .freq-final,
+      .freq-demais {
+        color: var(--purple-dark);
+      }
+      .freq-demais {
+        font-size: 0.82rem;
+      }
+      .freq-final.pix {
+        font-size: 0.82rem;
+        color: var(--teal-deep);
+      }
+      /* Largura 0 + mínimo 100%: a observação quebra sem alargar a coluna do preço */
       .freq-per {
         display: block;
-        font-size: 0.67rem;
+        width: 0;
+        min-width: 100%;
+        font-size: 0.75rem;
         font-weight: 600;
-        color: #bbb;
+        color: var(--text-light);
+      }
+      .freq-obs {
+        display: inline-block;
+        white-space: nowrap;
+      }
+      .freq-day1-note {
+        font-size: 0.75rem;
+        font-weight: 600;
+        color: var(--orange-deep);
+        margin-top: 6px;
+        padding: 0 2px;
       }
       /* Warn item (not crossed out) */
       .plan-benefits li.warn {
-        color: var(--orange);
+        color: var(--orange-deep);
         text-decoration: none;
       }
       .cta-pe-inline {
@@ -847,14 +895,31 @@
         display: none;
       }
       .cta-hint {
+        display: block;
+        width: 100%;
+        border: none;
+        font-family: inherit;
+        cursor: pointer;
         font-size: 0.82rem;
         color: var(--text-light);
         font-weight: 600;
-        margin-bottom: 1rem;
+        margin: 1rem 0;
         padding: 0.7rem 1rem;
         background: #f5f4ff;
         border-radius: 12px;
         text-align: center;
+      }
+      /* No celular a dica acompanha a base da tela até a família escolher a frequência (#654) */
+      @media (max-width: 600px) {
+        .cta-hint {
+          position: sticky;
+          /* o transform da .content sobe a dica depois do cálculo do sticky */
+          bottom: calc(0.75rem + env(safe-area-inset-bottom, 0px) - var(--sobe-no-hero));
+          z-index: 50;
+          border: 1.5px solid var(--purple);
+          color: var(--purple-dark);
+          box-shadow: var(--shadow-lg);
+        }
       }
       /* Colors per plan */
       .plan-anual .plan-name {
@@ -1085,6 +1150,7 @@
       /* ─── PANEL SLIDER ─── */
       .panels-overflow {
         overflow: hidden;
+        overflow: clip; /* hidden cria área de rolagem e anula o sticky da .cta-hint (#654) */
       }
       .panels-track {
         display: flex;
@@ -2080,8 +2146,13 @@
               <!-- Texto do config/messages.pixNote, com o % de planos.pix.pct (#650) -->
               <div class="pix-note animate delay-5" id="pix-note-text"></div>
               <!-- CTA -->
+              <button
+                class="cta-hint"
+                id="cta-hint"
+                type="button"
+                onclick="irParaPlanos()"
+              ></button>
               <div class="cta-section animate delay-6">
-                <div class="cta-hint" id="cta-hint"></div>
                 <div class="cta-title cta-selected" id="cta-title">Ótima escolha! 🎉</div>
                 <div class="cta-sub cta-selected" id="cta-sub" style="margin-bottom: 1rem"></div>
                 <button
@@ -2598,8 +2669,6 @@
               ) {
                 const note = document.createElement('div');
                 note.className = 'freq-day1-note';
-                note.style.cssText =
-                  'font-size:0.7rem;color:var(--orange);font-weight:700;margin-top:6px;padding:0 2px;';
                 note.textContent = noteText;
                 el.after(note);
               }
@@ -2633,7 +2702,8 @@
         }
         function _renderFreqBtns(turmaConf) {
           document.querySelectorAll('.freq-btn').forEach((btn) => updateBtnDisplay(btn));
-          if (turmaConf && turmaConf.freqs) {
+          // Lista vazia = todas, como a turma sem a lista (#806).
+          if (turmaConf && turmaConf.freqs && turmaConf.freqs.length) {
             document.querySelectorAll('.freq-btn').forEach((btn) => {
               btn.style.display = turmaConf.freqs.includes(btn.dataset.freq) ? '' : 'none';
             });
@@ -2684,6 +2754,13 @@
           });
           TabsController.init(data);
         }
+        /** "R$43,59/aula (-5%)": se não couber, a observação desce inteira para a linha de baixo. */
+        function _porAulaComObs(perEl, porAula, obs) {
+          const obsEl = document.createElement('span');
+          obsEl.className = 'freq-obs';
+          obsEl.textContent = obs;
+          perEl.replaceChildren(porAula + ' ', obsEl);
+        }
         function updateBtnDisplay(btn) {
           const priceEl = btn.querySelector('.freq-price');
           const perEl = btn.querySelector('.freq-per');
@@ -2698,7 +2775,7 @@
               BGL_PRECO.pctPixDe(BGL_PLANOS),
             );
             const icon = pix.especial ? '\uD83C\uDF81' : '\u26A1';
-            priceEl.innerHTML = `<span style="font-size:0.82rem;color:var(--teal-dark);font-weight:800;">${escaparHtml(pix.valor)} \u00e0 vista ${icon}</span>`;
+            priceEl.innerHTML = `<span class="freq-final pix">${escaparHtml(pix.valor)} \u00e0 vista ${icon}</span>`;
             perEl.textContent = pix.primeiraParcela
               ? '1\u00AA parcela com ' + pix.pct + '% off'
               : pix.pct + '% off no total';
@@ -2712,12 +2789,14 @@
             // "5x de R$347" e a 1\u00AA parcela com desconto.
             const pp = BGL_PRECO.calcPrimeiraParcela(btn.dataset.preco, ad.pct, 0);
             if (pp) {
-              priceEl.innerHTML = `<span style="color:var(--purple-dark)">${escaparHtml(pp.preco)} \uD83C\uDF81</span>`;
-              perEl.textContent =
-                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, pp.pctTotal) +
-                ' (1\u00AA parcela -' +
-                ad.pct +
-                '%)';
+              priceEl.innerHTML =
+                `<span class="freq-final">${escaparHtml(pp.textoPrimeira)} \uD83C\uDF81</span> ` +
+                `<span class="freq-demais">${escaparHtml(pp.textoDemais)}</span>`;
+              _porAulaComObs(
+                perEl,
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, pp.pctTotal),
+                '(1\u00AA parcela -' + ad.pct + '%)',
+              );
             } else {
               priceEl.textContent = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
@@ -2732,10 +2811,13 @@
             if (calc) {
               const icon = ad.tipo === BGL_CONST.DESCONTO.HOJE ? '\u2746' : '\uD83C\uDF81';
               priceEl.innerHTML =
-                `<span style="font-size:0.72rem;color:#bbb;text-decoration:line-through;font-weight:600;">${escaparHtml(btn.dataset.preco)}</span>` +
-                ` <span style="color:var(--purple-dark)">${escaparHtml(calc.preco)} ${icon}</span>`;
-              perEl.textContent =
-                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, ad.pct) + ' (' + calc.label + ')';
+                `<span class="freq-cheio">${escaparHtml(btn.dataset.preco)}</span>` +
+                ` <span class="freq-final">${escaparHtml(calc.preco)} ${icon}</span>`;
+              _porAulaComObs(
+                perEl,
+                BGL_PRECO.calcDescontoAula(btn.dataset.porAula, ad.pct),
+                '(' + calc.label + ')',
+              );
             } else {
               priceEl.textContent = btn.dataset.preco;
               perEl.textContent = btn.dataset.porAula;
@@ -3046,6 +3128,11 @@
           });
           requestAnimationFrame(() => CTABuilder.update());
         }
+        function irParaPlanos() {
+          document
+            .querySelector('.section-title')
+            .scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
         function swap() {
           AppState.setSelectedPlan(null);
           AppState.clearExtras();
@@ -3054,11 +3141,9 @@
           document.getElementById('cta-hint').style.display = 'block';
           document.querySelectorAll('.cta-selected').forEach((el) => (el.style.display = 'none'));
           AceiteOnline.atualizar();
-          document
-            .querySelector('.section-title')
-            .scrollIntoView({ behavior: 'smooth', block: 'start' });
+          irParaPlanos();
         }
-        return { clearSelection, select, selectAvulsa, swap };
+        return { clearSelection, select, selectAvulsa, swap, irParaPlanos };
       })();
 
       // ─── PropostaAceita ───────────────────────────────────────────────────────
@@ -4030,6 +4115,7 @@
       window.selecionarFreqBtn = (e, btn) => PlanSelector.select(e, btn);
       window.selecionarAvulsa = () => PlanSelector.selectAvulsa();
       window.trocarPlano = () => PlanSelector.swap();
+      window.irParaPlanos = () => PlanSelector.irParaPlanos();
       window.toggleExtra = function (id) {
         AppState.toggleExtra(id);
         const card = document.getElementById('extra-card-' + id);

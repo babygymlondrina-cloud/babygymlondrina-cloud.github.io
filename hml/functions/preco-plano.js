@@ -140,14 +140,19 @@
     const primeira = primeiraC / 100;
     const total = (primeiraC + (parsed.n - 1) * baseC) / 100;
     // formatPE: inteiro sem centavos, fracionário com 2 casas (mesma regra)
-    const preco =
-      '1ª de R$' +
-      PriceFormatter.formatPE(primeira) +
-      ' + ' +
-      (parsed.n - 1) +
-      'x de R$' +
-      PriceFormatter.formatPE(base);
-    return { n: parsed.n, base, primeira, total, preco, pctTotal: pct / parsed.n };
+    const valorPrimeira = 'R$' + PriceFormatter.formatPE(primeira);
+    const demais = parsed.n - 1 + 'x de R$' + PriceFormatter.formatPE(base);
+    return {
+      n: parsed.n,
+      base,
+      primeira,
+      total,
+      preco: '1ª de ' + valorPrimeira + ' + ' + demais,
+      // As duas linhas do botão de frequência (#653)
+      textoPrimeira: '1ª parcela ' + valorPrimeira,
+      textoDemais: 'depois ' + demais,
+      pctTotal: pct / parsed.n,
+    };
   }
   /** `pctPix`: o % do PIX da config (`pctPixDe`, issue #650), nunca um número do código. */
   function calcPixEfetivo(btn, ad, peValor, pctPix) {

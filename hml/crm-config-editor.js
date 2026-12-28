@@ -620,9 +620,9 @@ const CrmConfigEditor = (function () {
             },
             {
               caminho: 'freqs',
-              rotulo: 'Frequências oferecidas (1x, 2x, 3x)',
+              rotulo: 'Frequências (1x, 2x, 3x; vazio = todas)',
               ajuda:
-                'As frequências que a página dos planos mostra para esta turma. As outras somem dos cards. Não deixe a lista vazia: hoje a página esconde todas as frequências (issue #806).',
+                'As frequências que a página dos planos mostra para esta turma. As outras somem dos cards. Lista vazia mostra todas.',
               tipo: 'lista',
               rotuloItem: 'Frequência',
               itens: 'texto',

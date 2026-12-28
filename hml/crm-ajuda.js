@@ -125,6 +125,7 @@ const BGL_CRM_AJUDA = {
             <tr><td>PE paga (verde)</td><td>A Primeira Experiência foi paga.</td></tr>
             <tr><td>PE paga (passou para o novo horário)</td><td>A família reagendou: o pagamento já está na PE do agendamento novo. Este (antigo) fica só como histórico.</td></tr>
             <tr><td>PIX gerado (laranja)</td><td>O PIX foi gerado, mas ainda não foi pago.</td></tr>
+            <tr><td>Cobrança cancelada (laranja)</td><td>O agendamento foi cancelado e a cobrança foi encerrada junto. O PIX gerado pelo sistema não pode mais ser pago; a chave PIX da unidade continua válida, então confira se algo entrar depois.</td></tr>
             <tr><td>PE não paga (cinza)</td><td>Sem PIX nem pagamento.</td></tr>
             <tr><td>✓ Presença, ✓ Fechou</td><td>A ação já foi marcada.</td></tr>
           </tbody>
@@ -479,7 +480,7 @@ const BGL_CRM_AJUDA = {
         <p>Os textos ficam em grupos (Topo da página, Mensagem do WhatsApp, Aceite online e outros). Use <b>Buscar um texto</b> para achar pelo nome ou pelo conteúdo. Os botões <b>Inserir</b> põem a variável no ponto do cursor. Ao lado, a <b>Prévia</b> mostra o texto em que você está, com o exemplo da mãe Ana e do bebê Pedro.</p>
         <h4>Avisos à equipe: quem recebe cada aviso</h4>
         <p>Cada aviso tem a sua lista de números: PIX da Primeira Experiência que falhou, atendimento passado para humano, aceite online e pagamento do plano. O país é fixo (Brasil, +55): digite o DDD numa caixa e o número na outra. A caixa do número põe o hífen sozinha (0000-0000 ou 00000-0000). Número sem DDD ou com menos de 8 dígitos, o Salvar recusa. As listas do resumo da agenda e das falhas da rotina usam a mesma caixa. Um número pode estar em várias listas. Lista vazia = aquele aviso não sai para ninguém <small>(desde a versão 3.61)</small>.</p>
-        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status e a lista dos agendamentos de amanhã, nos horários de <b>Mensagens programadas</b>. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
+        <p>Duas listas são da rotina automática que substitui o Make: <b>Resumo da agenda e lista de amanhã</b> recebe o resumo de status e a lista dos agendamentos de amanhã, nos horários de <b>Mensagens programadas</b>. Sem agendamento, a mensagem não sai. <b>Confirmação D-1 ou pesquisa que não saiu</b> recebe o nome da família e a mensagem pronta, para a equipe mandar à mão <small>(desde a versão 3.68)</small>.</p>
         <h4>Mensagens programadas: textos e horários da rotina automática</h4>
         <p>Em <b>CRM → Mensagens programadas</b> ficam os textos da confirmação D-1 e da pesquisa pós-PE e o horário de cada mensagem da rotina automática.</p>
         <ul>
@@ -994,6 +995,23 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.115',
+      data: '2026-12-28',
+      mudancas: {
+        alterado: [
+          'Página dos planos: os textos pequenos (valor por aula, benefícios, aviso de desconto e preço no PIX) ficaram mais escuros e fáceis de ler (#652).',
+          'Página dos planos: no celular, a dica de escolher a frequência acompanha a base da tela até a família escolher, e o toque nela leva aos planos (#654).',
+        ],
+        corrigido: [
+          'Página dos planos: no celular, o preço com desconto não quebra mais no meio, e o ícone fica junto do valor (#653).',
+          'Ao unir duas famílias, as conversas antigas que uma delas já tinha absorvido continuam ligadas ao cadastro que fica. Antes, a Alice podia criar a família de novo (#682).',
+          'Cancelar um agendamento com PIX em aberto agora também encerra a cobrança no CRM. O detalhe da família mostra "Cobrança cancelada" em vez de "PIX gerado" (#781).',
+          'Turma com a lista de frequências vazia volta a mostrar todas as frequências na página dos planos (#806).',
+          'Rotina automática: sem agendamento, a lista de amanhã e o resumo de status não são enviados à equipe e deixam de aparecer como falha (#892).',
+        ],
+      },
+    },
     {
       versao: '3.114',
       data: '2026-12-28',
