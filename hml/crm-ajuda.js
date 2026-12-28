@@ -166,7 +166,7 @@ const BGL_CRM_AJUDA = {
           <li><b>✏️ Editar a proposta antes de enviar</b>: marca a presença e abre o formulário na aba <b>📋 Propostas</b> do CRM, já preenchido (mãe, bebê, sexo, turma, telefone, PE paga). Ajuste desconto, destaque ou validade, gere o link e use <b>📤 Enviar pela Alice</b>: ele mostra o texto numa caixa editável e só envia quando você confirma (ou use Abrir no WhatsApp).</li>
           <li><b>✅ Só marcar presença, sem proposta.</b></li>
         </ol>
-        <p><b>A Alice para de responder.</b> Marcar a presença (ou o Fechou) passa a conversa da família no WhatsApp para <b>atendimento humano</b>: daí em diante quem responde é a equipe, pelo GPT Maker, também fora do horário. A pesquisa enviada depois da Primeira Experiência não devolve a conversa à Alice. A confirmação da véspera de outro agendamento da família devolve, porque é a Alice que lê a resposta. Se a passagem falhar, a presença fica marcada e a tela pede para você assumir o atendimento no GPT Maker. Vale quando o Michel liga a função.</p>
+        <p><b>A Alice para de responder.</b> Marcar a presença (ou o Fechou) passa a conversa da família no WhatsApp para <b>atendimento humano</b>: daí em diante quem responde é a equipe, pelo GPT Maker, também fora do horário. A pesquisa enviada depois da Primeira Experiência não devolve a conversa à Alice. A confirmação da véspera de outro agendamento da família devolve, porque é a Alice que lê a resposta. Se a passagem falhar, a presença fica marcada e a tela pede para você assumir o atendimento no GPT Maker.</p>
         <p><b>Depois de marcar a presença</b>, o botão <b>📤 Enviar proposta</b> aparece na linha do bebê (até o Fechou) e reabre o diálogo só com as opções de proposta: <b>revisar e enviar a proposta padrão</b> ou <b>editar a proposta</b>. Ele não marca a presença de novo. Use quando você escolheu "Editar a proposta" e saiu sem enviar, escolheu "Só marcar presença" e mudou de ideia, ou quando a proposta padrão não foi gerada.</p>
         <p><b>Cuidado com proposta duplicada:</b> se uma proposta (por exemplo a editada) já foi enviada para aquele agendamento, a janela de revisão da proposta padrão mostra um aviso em destaque ("Já saiu uma proposta… a família recebe DUAS") com data e quem enviou. O sistema só avisa: confira na lista Propostas e nas Comunicações do detalhe do lead antes de enviar outra.</p>
         <p>Avisos possíveis depois da proposta padrão:</p>
@@ -391,7 +391,7 @@ const BGL_CRM_AJUDA = {
       titulo: 'Bebê de outra família: selo e mover',
       desde: '3.101',
       html: `
-        <p>A mãe agenda a Primeira Experiência de uma criança que não é dela, por exemplo a de uma amiga. Se essa criança fecha, a comissão não pode contar como fechamento do lead da mãe. Há duas ferramentas no detalhe do lead. Só aparecem para quem a configuração autoriza (hoje, o Michel e a conta do estúdio).</p>
+        <p>A mãe agenda a Primeira Experiência de uma criança que não é dela, por exemplo a de uma amiga. Se essa criança fecha, a comissão não pode contar como fechamento do lead da mãe. Há duas ferramentas no detalhe do lead. Só aparecem para quem o perfil de acesso autoriza (hoje, o Michel e a conta do estúdio).</p>
         <ul>
           <li><b>🏷️ De outra família</b> (no agendamento): marca à mão que aquele agendamento é de outra família. O agendamento ganha a etiqueta <b>De outra família</b> e o Fechou dele não conta na comissão de lead travado. <b>🏷️ Tirar o selo</b> desfaz. O selo vale só para aquele agendamento e acompanha o reagendamento.</li>
           <li><b>👪 Mover para outra família</b> (no bebê): leva o bebê e TODOS os agendamentos dele para a ficha da outra família. Digite o telefone dela. Se ele já é de uma família, a tela mostra o responsável e os bebês e pergunta <b>É esta família?</b>. <b>Sim</b> move. <b>Não</b> volta para você digitar outro número. Se o número é novo, a tela pede nome, e-mail e "como chegou" da nova família.</li>
@@ -412,7 +412,7 @@ const BGL_CRM_AJUDA = {
       titulo: 'Unir duas fichas da mesma família',
       desde: '3.43',
       html: `
-        <p>A mesma mãe aparece em <b>duas fichas</b>? Acontece quando o número foi escrito com e sem o 9º dígito: a Alice cadastra uma ficha e a equipe, outra. No detalhe de uma delas, clique em <b>🔗 Unir a outra família</b>. O botão só aparece para quem a configuração autoriza (hoje, o Michel e a conta do estúdio).</p>
+        <p>A mesma mãe aparece em <b>duas fichas</b>? Acontece quando o número foi escrito com e sem o 9º dígito: a Alice cadastra uma ficha e a equipe, outra. No detalhe de uma delas, clique em <b>🔗 Unir a outra família</b>. O botão só aparece para quem o perfil de acesso autoriza (hoje, o Michel e a conta do estúdio).</p>
         <ol>
           <li>A tela procura sozinha pelo telefone da ficha aberta. Clique na <b>outra</b> ficha da lista (se ela não apareceu, mude o texto e clique em <b>Procurar</b>).</li>
           <li>A tela mostra <b>✅ Fica</b> e <b>🗑️ Desaparece</b>. Por padrão fica a ficha da Alice (a que tem conversa do WhatsApp). O botão <b>⇄ Inverter</b> troca os papéis. A conversa do WhatsApp da ficha que desaparece não se perde: a ficha que fica a recebe ou, se já tem outra, guarda a dela como conversa anterior, e a Alice continua achando a família. A tela avisa quando isso acontece.</li>
@@ -446,7 +446,7 @@ const BGL_CRM_AJUDA = {
         <p>No cartão <b>Desconto especial</b>, cada campanha em vigor hoje aparece como um botão 🛍️ com o nome, o % e os planos. Marque o botão para preencher o desconto da campanha. Desmarque para limpar o desconto. Se você mudar o %, onde o % vale ou os planos, o botão se desmarca, porque o desconto já não é o da campanha. O motivo continua o que está no campo. Só a campanha em vigor aparece: as campanhas moram na aba ⚙️ Configuração, seção <b>Campanhas de desconto</b>. O desconto fica gravado no link: mudar a campanha depois não muda o link já enviado.</p>
         <p>Gerar duas vezes seguidas no mesmo clique não cria duas propostas. Sem lead cadastrado a tela avisa e não gera: cadastre a família em ➕ Agendar e abra a proposta a partir dela.</p>
         <h4>Lista de propostas</h4>
-        <p><b>📋 Propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outra pessoa só aparece para quem pode ver as de toda a equipe (Dono e Gestor, quando os perfis de acesso forem ligados): essa pessoa vê os botões <b>As minhas</b> e <b>De toda a equipe</b>, e a lista diz quem gerou cada uma. No formulário, o botão <b>← Propostas</b> leva a esta lista.</p>
+        <p><b>📋 Propostas</b> lista as propostas que você gerou, da mais nova para a mais antiga. A proposta gerada por outra pessoa só aparece para quem pode ver as de toda a equipe (Dono e Gestor): essa pessoa vê os botões <b>As minhas</b> e <b>De toda a equipe</b>, e a lista diz quem gerou cada uma. No formulário, o botão <b>← Propostas</b> leva a esta lista.</p>
         <ul>
           <li>Escolha o período: <b>Todas</b>, <b>Hoje</b>, <b>7 dias</b>, <b>30 dias</b> ou <b>Escolher período</b> (datas de e até).</li>
           <li>Use <b>Buscar por nome</b> para achar a mãe ou o bebê na lista. A busca ignora acento e maiúscula.</li>
@@ -994,6 +994,19 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.114',
+      data: '2026-12-28',
+      mudancas: {
+        adicionado: [
+          'Em produção, 🏷️ De outra família no agendamento e 👪 Mover para outra família no bebê, para quem o perfil de acesso autoriza (#881).',
+        ],
+        alterado: [
+          'A planilha deixa de ser atualizada: tudo (PE paga, anotações, Travar, cancelar e reagendar) se faz só pelo CRM (#720).',
+          'Marcar a presença ou o Fechou passa a conversa da família para atendimento humano no GPT Maker: a Alice para de responder, e desfazer a presença a devolve (#853).',
+        ],
+      },
+    },
     {
       versao: '3.113',
       data: '2026-12-25',

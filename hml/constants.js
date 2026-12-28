@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.113',
-  APP_DATE: '2026-12-25',
+  APP_VERSION: '3.114',
+  APP_DATE: '2026-12-28',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -378,18 +378,18 @@ const BGL_CONST = {
     FLAG_CORRIGIR_TELEFONE: true,
     /**
      * 🏷️ Selo "De outra família" no agendamento (issue #491): marca à mão o bebê que a mãe agendou para uma amiga,
-     * para a comissão não o contar. Valores: `false` · `'hml'` (nasce assim) · `true`. Também exige
+     * para a comissão não o contar. Valores: `false` · `'hml'` (nasceu assim) · `true` (desde 2026-12-27, #881). Também exige
      * `FLAG_ACOES_ESCRITA`, `BGL_SELO_OUTRA_FAMILIA` no servidor e a permissão do login (`GET /permissoes` →
      * `outraFamilia`, lista `outraFamilia.emails` do `config_servidor/crm`, `docs/COMANDOS.md`).
      */
-    FLAG_SELO_OUTRA_FAMILIA: 'hml',
+    FLAG_SELO_OUTRA_FAMILIA: true,
     /**
      * 👪 Mover para outra família (issue #491): o bebê e os agendamentos dele passam para outro cadastro, com a
-     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e reescreve a planilha mestre). Valores: `false` ·
-     * `'hml'` (nasce assim) · `true`. Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
+     * maquinaria do Unir. Flag PRÓPRIA (muda o dono do bebê e, sem a planilha congelada, reescreve a planilha mestre). Valores: `false` ·
+     * `'hml'` (nasceu assim) · `true` (desde 2026-12-27, #881). Também exige `FLAG_ACOES_ESCRITA`, `BGL_MOVER_BEBE` no servidor e a
      * permissão do login (`GET /permissoes` → `moverBebe`).
      */
-    FLAG_MOVER_BEBE: 'hml',
+    FLAG_MOVER_BEBE: true,
     /**
      * Aba 📣 Marketing (issue #550, épico #544): a fila de posts do Instagram. Valores: `false` · `'hml'` (nasce
      * assim) · `true`. Também exige `BGL_MARKETING_API` no servidor e a permissão do login
