@@ -486,8 +486,8 @@
 
   /**
    * Valor TOTAL do contrato de tabela (issue #818, ROAS): parcelas × preço da frequência na config, em
-   * centavos. É o preço cheio de tabela, sem desconto do link nem PIX: o valor real do contrato fora da
-   * tabela entra como "outro valor" no Fechou. `null` para plano ou frequência que a config não tem.
+   * centavos. É o preço cheio de tabela, sem desconto do link nem PIX: na janela do Fechou, é a sugestão
+   * quando a família não tem proposta (issue #921). `null` para plano ou frequência que a config não tem.
    */
   function valorDaMatriculaCentavos(planos, plano, freq) {
     if (!planos || PLANOS_PARCELADOS.indexOf(plano) < 0) return null;

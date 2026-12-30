@@ -6,8 +6,8 @@
 // Nunca commite sem rodar: npm run lint && npm test
 
 const BGL_CONST = {
-  APP_VERSION: '3.116',
-  APP_DATE: '2026-12-28',
+  APP_VERSION: '3.117',
+  APP_DATE: '2026-12-30',
   /**
    * Botão "aceitar e pagar" da `planos.html` (issues #541 e #542, épico #539). Flag de UI, separada da
    * flag do servidor (`BGL_ACEITE_ONLINE`): rollback de 1 minuto. Valores: `false` = ninguém vê ·
@@ -295,6 +295,12 @@ const BGL_CONST = {
       PIX_ENVIADO: 'pix_enviado',
       NAO_PAGA: 'nao_paga',
       CHAVE_PIX: 'chave_pix',
+    },
+    // De onde veio o valor sugerido na janela do Fechou (issue #921). Espelha `functions/matricula.js:ORIGEM`.
+    ORIGEM_VALOR_FECHOU: {
+      ACEITE: 'aceite',
+      PROPOSTA: 'proposta',
+      TABELA: 'tabela',
     },
     /**
      * `motivo` de `?view=frios` — espelha `MOTIVOS_FRIOS` do

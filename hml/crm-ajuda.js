@@ -345,7 +345,13 @@ const BGL_CRM_AJUDA = {
           <li><b>☑️ Só marcar, sem mensagem</b>: marca o Fechou e não manda nada.</li>
           <li><b>Cancelar</b>: não marca nada.</li>
         </ul>
-        <p><b>Plano fechado.</b> A janela pede o plano que a família fechou: o plano e a frequência da tabela, <b>Outro plano ou valor</b> (digite o valor total do contrato) ou <b>Cortesia (R$ 0)</b>. Os dois botões de marcar só funcionam depois da escolha. O valor vem da tabela de preços da aba ⚙️ (no pagamento online, o valor pago no aceite) e alimenta a receita e o ROAS do Dashboard. Ninguém vê o valor sem a permissão de marketing.</p>
+        <p><b>Plano e valor fechados.</b> A janela sempre pede três coisas, e os botões de marcar só funcionam depois delas:</p>
+        <ol>
+          <li><b>Plano fechado</b>: o plano e a frequência da tabela, <b>Outro plano ou valor</b> ou <b>Cortesia (R$ 0)</b>.</li>
+          <li><b>Valor total do contrato</b>: já vem preenchido com o total no cartão da última proposta, com o desconto dela. A linha abaixo do campo mostra também o total no PIX. Se a família aceitou o plano online, vem o valor do aceite. Sem proposta, vem o valor da tabela. Corrija se a família fechou outro valor. Em "Outro plano ou valor", digite o total. Cortesia não tem valor.</li>
+          <li><b>Confirmo</b>: marque a caixa depois de conferir o plano e o valor. Se você mudar um dos dois, confirme de novo.</li>
+        </ol>
+        <p>O valor <b>não é enviado para a família</b>. Ele é importante para ficar tudo certo no CRM e nos controles: alimenta a receita e o ROAS do Dashboard, que só aparecem com a permissão de marketing.</p>
         <p><b>O Fechou também pode ser marcado sozinho.</b> Quando a família aceita o plano na página de planos e o PIX do plano é pago, o sistema marca o Fechou e manda a mensagem de boas-vindas padrão, sem esta janela. O plano e o valor são os do aceite. No histórico, a origem aparece como "Pagamento online (PIX do plano)".</p>
         <p>Se a janela não conseguir carregar o texto, o Fechou <b>não é marcado</b> e a tela avisa: tente de novo. Se o envio automático estiver desligado, a janela avisa e oferece <b>📲 Abrir no WhatsApp Web com este texto</b>; marcar então não manda mensagem.</p>
         <p>A mensagem só sai <b>uma vez</b>, no momento em que o agendamento passa de "não fechou" para "fechou": clicar de novo, ou a planilha reenviar a linha, não repete a mensagem (nem a editada).</p>
@@ -353,7 +359,7 @@ const BGL_CRM_AJUDA = {
         <ul>
           <li>A mensagem usa só o <b>primeiro nome</b> da mãe e do bebê.</li>
           <li>Se faltar um dado (nome da mãe, turma), a linha que usa esse dado sai inteira, em vez de sair quebrada. Sem sexo do bebê, as frases saem sem artigo.</li>
-          <li>Sem o texto salvo na ⚙️, a janela avisa que a mensagem não está configurada e oferece marcar o Fechou sem mensagem. O plano fechado continua obrigatório.</li>
+          <li>Sem o texto salvo na ⚙️, a janela avisa que a mensagem não está configurada e oferece marcar o Fechou sem mensagem. O plano, o valor e a confirmação continuam obrigatórios.</li>
           <li><b>Antes de clicar em Fechou, confira se a família já passou o e-mail do cadastro do app</b>: a mensagem diz "use o mesmo e-mail que você passou pra gente".</li>
           <li>O envio depende de uma chave de liberação no servidor. Se estiver desligada ou falhar, a tela avisa "A mensagem automática no WhatsApp não saiu." com o link <b>Enviar pelo WhatsApp</b> (o WhatsApp Web com o texto que você revisou), e o Fechou fica registrado do mesmo jeito.</li>
           <li>No ambiente de testes (homologação) a mensagem nunca vai para a família: vai para um número de teste, com o prefixo "[HML]".</li>
@@ -580,6 +586,8 @@ const BGL_CRM_AJUDA = {
         </ol>
         <h4>A planilha continua valendo</h4>
         <p>O Make ainda publica a partir da planilha. Por isso a aprovação no CRM também grava a coluna Status da planilha. Post novo na planilha entra no CRM pelo botão <b>🔄 Atualizar da planilha</b>. Até o Make sair, a planilha manda: o botão deixa cada post igual à planilha, inclusive o status e o que o Make publicou. Se a planilha não responder, clique em <b>🔄 Atualizar da planilha</b> e confira o post antes de tentar de novo.</p>
+        <h4>O ensaio da publicação</h4>
+        <p>O bloco <b>🧪 Ensaio da publicação</b>, no fim da página, mostra o que o CRM publicaria em cada janela (9h, 12h e 15h) e compara com o que o Make fez. O CRM não publica nada: quem publica ainda é o Make. O bloco só aparece no ambiente em que o ensaio está ligado.</p>
       `,
     },
     {
@@ -1023,6 +1031,18 @@ const BGL_CRM_AJUDA = {
   // reconstruídas do histórico do git (o que entrou entre um bump de
   // `APP_VERSION` e o seguinte).
   novidades: [
+    {
+      versao: '3.117',
+      data: '2026-12-30',
+      mudancas: {
+        adicionado: [
+          'Aba 📣 Marketing, subaba 📸 Fila de posts: o bloco 🧪 Ensaio da publicação compara o que o CRM publicaria com o que o Make publicou no Instagram. O CRM ainda não publica nada (#551).',
+        ],
+        alterado: [
+          'Marcar fechou: depois de escolher o plano, a janela mostra o valor total do contrato, já preenchido com o valor da proposta, e pede para confirmar o plano e o valor. Sem a confirmação, nada é marcado. O valor não é enviado para a família (#921).',
+        ],
+      },
+    },
     {
       versao: '3.116',
       data: '2026-12-28',

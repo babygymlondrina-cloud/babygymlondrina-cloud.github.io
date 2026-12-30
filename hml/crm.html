@@ -2524,6 +2524,18 @@
         background: var(--surface);
         color: var(--text);
       }
+      .previa-matricula .previa-confirma {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+      }
+      .previa-matricula .previa-confirma input {
+        flex: none;
+        width: 1.2rem;
+        height: 1.2rem;
+        accent-color: var(--purple-dark);
+      }
       .previa-matricula-motivo {
         font-size: 0.78rem;
         color: var(--text-light);
@@ -5391,21 +5403,32 @@
         </div>
         <div class="modal-body previa-corpo">
           <p class="presenca-pergunta" id="previa-nota"></p>
-          <!-- Plano fechado (issue #818): só no Fechou. Sem opção marcada; sem a escolha, nada se marca. -->
+          <!-- Plano fechado (issue #818) e valor total confirmado (#921): só no Fechou. Sem opção marcada; sem
+               a escolha, o valor e a confirmação, nada se marca. -->
           <div class="previa-matricula" id="previa-matricula" style="display: none">
             <label for="previa-plano">Plano fechado</label>
             <select id="previa-plano"></select>
-            <label for="previa-outro-valor" id="previa-outro-rotulo" style="display: none">
+            <label for="previa-valor" id="previa-valor-rotulo" style="display: none">
               Valor total do contrato (R$)
             </label>
             <input
-              id="previa-outro-valor"
+              id="previa-valor"
               type="text"
               inputmode="decimal"
               autocomplete="off"
               placeholder="Ex.: 2.400,00"
+              aria-describedby="previa-valor-dica previa-valor-interno"
               style="display: none"
             />
+            <p class="previa-matricula-motivo" id="previa-valor-dica"></p>
+            <p class="previa-matricula-motivo" id="previa-valor-interno" style="display: none">
+              🔒 O valor não será enviado para a família, mas é importante para ficar tudo certo no
+              CRM e nos controles.
+            </p>
+            <label class="previa-confirma" id="previa-confirma-rotulo" style="display: none">
+              <input id="previa-confirma" type="checkbox" />
+              <span id="previa-confirma-texto"></span>
+            </label>
             <p class="previa-matricula-motivo" id="previa-matricula-motivo"></p>
           </div>
           <textarea
@@ -6979,7 +7002,7 @@
                 rotuloEnviar: ligado ? '✅ Marcar e enviar' : '✅ Marcar fechou',
                 rotuloSecundario: ligado ? '☑️ Só marcar, sem mensagem' : null,
                 hrefWeb: ligado ? null : hrefWeb,
-                // Plano fechado (issue #818): o servidor manda as opções; o valor ele calcula no PATCH.
+                // Plano fechado (issue #818): o servidor manda as opções e o valor sugerido; a equipe confirma (#921).
                 matricula: previa.matricula || null,
               });
               if (r.acao === 'cancelar') return;
@@ -10665,6 +10688,8 @@
         let _hrefWeb = null;
         // Escolha do plano fechado (issue #818): `null` quando o diálogo não pede plano.
         let _pedeMatricula = false;
+        // O que a prévia sugere (issue #921): `{opcoes: [{plano, freq, valorCentavos, pixCentavos, origem}], proposta}`.
+        let _sugestao = {};
         // `false` quando não há mensagem a revisar (texto não configurado, #795): some a caixa de texto.
         let _comTexto = true;
 
@@ -10688,33 +10713,109 @@
           return c > 0 ? c : null;
         }
 
-        /** A escolha atual: `{plano, freq}`, `{outroValorCentavos}`, `{cortesia: true}` ou `null`. */
+        /** O servidor recusa o valor acima do teto: a janela avisa antes, para não perder o texto editado. */
+        const _acimaDoMaximo = (c) => !!_sugestao.maximoCentavos && c > _sugestao.maximoCentavos;
+
+        const _numero = (centavos) =>
+          (centavos / 100).toLocaleString('pt-BR', {
+            minimumFractionDigits: 2,
+            maximumFractionDigits: 2,
+          });
+
+        /** A opção da tabela que está escolhida, ou `null` (nada, outro valor, cortesia). */
+        function _opcaoEscolhida() {
+          const v = _el('previa-plano').value;
+          return (_sugestao.opcoes || []).find((o) => o.plano + '|' + o.freq === v) || null;
+        }
+
+        /** De onde veio o valor preenchido: a equipe precisa saber o que está confirmando. */
+        function _dicaDoValor(o) {
+          if (!o || !o.valorCentavos) return '';
+          const { ACEITE, PROPOSTA } = BGL_CONST.CRM.ORIGEM_VALOR_FECHOU;
+          if (o.origem === ACEITE)
+            return (
+              'Valor do aceite online da família' +
+              (o.forma === BGL_CONST.PAGAMENTO.PIX ? ', no PIX' : '') +
+              '.'
+            );
+          if (_sugestao.propostasIndisponiveis)
+            return 'Valor da tabela: não consegui ler as propostas da família. Confira o valor.';
+          if (o.origem !== PROPOSTA)
+            return 'Valor da tabela: não achei este plano em uma proposta da família.';
+          const p = _sugestao.proposta || {};
+          const quando = p.criadoEm
+            ? ' de ' + dataBR(p.criadoEm) + (p.criadoEmHora ? ', ' + p.criadoEmHora : '')
+            : '';
+          return (
+            'Proposta' +
+            quando +
+            ': R$ ' +
+            _numero(o.valorCentavos) +
+            ' no cartão' +
+            (o.pixCentavos ? ' ou R$ ' + _numero(o.pixCentavos) + ' no PIX' : '') +
+            '. Corrija se a família fechou outro valor.'
+          );
+        }
+
+        /** Trocou o plano: o valor volta à sugestão dele, e a confirmação anterior não vale mais. */
+        function _aoTrocarPlano() {
+          const o = _opcaoEscolhida();
+          _el('previa-valor').value = o && o.valorCentavos ? _numero(o.valorCentavos) : '';
+          _el('previa-valor-dica').textContent = _dicaDoValor(o);
+          _aoMudarValor();
+        }
+
+        function _aoMudarValor() {
+          _el('previa-confirma').checked = false;
+          _atualizar();
+        }
+
+        /**
+         * A escolha atual, confirmada ou não: `{plano, freq, valorCentavos}`, `{outroValorCentavos}`,
+         * `{cortesia: true}` ou `null`.
+         */
         function _matricula() {
           if (!_pedeMatricula) return null;
           const v = _el('previa-plano').value;
           if (!v) return null;
           if (v === CORTESIA) return { cortesia: true };
-          if (v === OUTRO) {
-            const c = _centavos(_el('previa-outro-valor').value);
-            return c ? { outroValorCentavos: c } : null;
-          }
+          const c = _centavos(_el('previa-valor').value);
+          if (!c || _acimaDoMaximo(c)) return null;
+          if (v === OUTRO) return { outroValorCentavos: c };
           const [plano, freq] = v.split('|');
-          return { plano, freq };
+          return { plano, freq, valorCentavos: c };
         }
 
         function _atualizar() {
           const texto = _el('previa-texto').value;
-          const outro = _pedeMatricula && _el('previa-plano').value === OUTRO;
-          _el('previa-outro-valor').style.display = outro ? 'block' : 'none';
-          _el('previa-outro-rotulo').style.display = outro ? 'block' : 'none';
-          const faltaPlano = _pedeMatricula && !_matricula();
-          _el('previa-matricula-motivo').textContent = !faltaPlano
+          const sel = _el('previa-plano');
+          const matricula = _matricula();
+          const comValor = _pedeMatricula && !!sel.value && sel.value !== CORTESIA;
+          _el('previa-valor').style.display = comValor ? 'block' : 'none';
+          _el('previa-valor-rotulo').style.display = comValor ? 'block' : 'none';
+          _el('previa-valor-interno').style.display = comValor ? 'block' : 'none';
+          _el('previa-confirma-rotulo').style.display = matricula ? 'flex' : 'none';
+          if (matricula) {
+            _el('previa-confirma-texto').textContent =
+              'Confirmo: ' +
+              sel.selectedOptions[0].textContent +
+              (comValor
+                ? ', total de R$ ' +
+                  _numero(matricula.valorCentavos || matricula.outroValorCentavos)
+                : '');
+          }
+          const falta = _pedeMatricula && !(matricula && _el('previa-confirma').checked);
+          _el('previa-matricula-motivo').textContent = !falta
             ? ''
-            : outro
-              ? 'Digite o valor total do contrato para marcar o Fechou.'
-              : 'Escolha o plano fechado para marcar o Fechou.';
-          _el('previa-enviar').disabled = (_comTexto && !texto.trim()) || faltaPlano;
-          _el('previa-secundaria').disabled = faltaPlano;
+            : !sel.value
+              ? 'Escolha o plano fechado para marcar o Fechou.'
+              : !matricula
+                ? _acimaDoMaximo(_centavos(_el('previa-valor').value))
+                  ? 'O valor passa do máximo de R$ ' + _numero(_sugestao.maximoCentavos) + '.'
+                  : 'Digite o valor total do contrato para marcar o Fechou.'
+                : 'Confirme o plano e o valor para marcar o Fechou.';
+          _el('previa-enviar').disabled = (_comTexto && !texto.trim()) || falta;
+          _el('previa-secundaria').disabled = falta;
           if (_hrefWeb) _el('previa-web').href = _hrefWeb(texto);
         }
 
@@ -10738,7 +10839,6 @@
           add(OUTRO, 'Outro plano ou valor');
           add(CORTESIA, 'Cortesia (R$ 0)');
           sel.value = '';
-          _el('previa-outro-valor').value = '';
         }
 
         function abrir({
@@ -10760,6 +10860,7 @@
           _comTexto = !semTexto;
           _el('previa-texto').style.display = _comTexto ? '' : 'none';
           _el('previa-matricula').style.display = _pedeMatricula ? 'flex' : 'none';
+          _sugestao = matricula || {};
           if (_pedeMatricula) _opcoesMatricula(matricula.opcoes);
           _el('previa-titulo').textContent = titulo;
           _el('previa-nota').textContent = nota || '';
@@ -10769,7 +10870,7 @@
           sec.textContent = rotuloSecundario || '';
           sec.style.display = rotuloSecundario ? 'block' : 'none';
           _el('previa-web').style.display = _hrefWeb ? 'block' : 'none';
-          _atualizar();
+          _aoTrocarPlano();
           _el('previa-modal').style.display = 'flex';
           // `padraoSecundario`: o foco vai para a opção segura ("Só marcar"), não para o texto.
           // Com o plano a escolher, o foco começa nele: sem ele nada se marca.
@@ -10792,8 +10893,9 @@
 
         function iniciar() {
           _el('previa-texto').addEventListener('input', _atualizar);
-          _el('previa-plano').addEventListener('change', _atualizar);
-          _el('previa-outro-valor').addEventListener('input', _atualizar);
+          _el('previa-plano').addEventListener('change', _aoTrocarPlano);
+          _el('previa-valor').addEventListener('input', _aoMudarValor);
+          _el('previa-confirma').addEventListener('change', _atualizar);
           // Esc cancela, MENOS com o foco no texto: ali um Esc sem querer
           // perderia o que a pessoa acabou de editar.
           _el('previa-modal').addEventListener('keydown', (e) => {

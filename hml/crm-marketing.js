@@ -57,6 +57,24 @@ const CrmMarketing = (function () {
     republicar: '🔁 Republicar',
   };
 
+  // Ensaio da publicação (issue #551). Os nomes são os de `functions/marketing-ensaio.js`.
+  const ROTULO_SITUACAO = {
+    igual: '✅ Igual ao Make',
+    diferente: '⚠️ Diferente do Make',
+    aguardando: '⏳ Aguardando a comparação',
+    nao_rodou: '❌ O ensaio não rodou',
+  };
+  const ROTULO_DIFERENCA = {
+    regra: 'Decisão (CRM × planilha)',
+    status: 'Resultado',
+    sem_link: 'Link do post',
+    midias: 'Mídias',
+    capa: 'Capa do Reels',
+    aviso: 'Aviso à equipe',
+    sem_plano: 'Fora do plano',
+    preparo: 'Preparo das imagens',
+  };
+
   function h(tag, attrs, filhos) {
     const el = document.createElement(tag);
     Object.entries(attrs || {}).forEach(([k, v]) => {
@@ -101,6 +119,7 @@ const CrmMarketing = (function () {
       texto: '🔄 Atualizar da planilha',
     });
     const corpo = h('div', { classe: 'mkt-corpo', id: 'mkt-corpo' });
+    const ensaio = h('div', { id: 'mkt-ensaio' });
     const raiz = h('section', { classe: 'mkt' }, [
       h('div', { classe: 'mkt-cabeca' }, [
         h('h2', { texto: '📣 Fila de posts do Instagram' }),
@@ -114,6 +133,7 @@ const CrmMarketing = (function () {
       }),
       aviso,
       corpo,
+      ensaio,
     ]);
     container.replaceChildren(raiz);
 
@@ -316,6 +336,78 @@ const CrmMarketing = (function () {
       }
     }
 
+    /** O relatório do ensaio é consulta: se ele falha ou não existe, a fila segue sem o bloco. */
+    async function carregarEnsaio() {
+      let r = null;
+      try {
+        r = await api.get('/marketing/ensaio');
+      } catch {
+        r = null;
+      }
+      const janelas = r && Array.isArray(r.janelas) ? r.janelas : [];
+      if (!janelas.length) return ensaio.replaceChildren();
+      ensaio.replaceChildren(
+        h('details', { classe: 'mkt-resolvidos' }, [
+          h('summary', {
+            texto:
+              '🧪 Ensaio da publicação: ' + r.iguais + ' de ' + r.total + ' janelas iguais ao Make',
+          }),
+          h('p', {
+            classe: 'mkt-nota',
+            texto:
+              'O CRM calcula o que publicaria em cada janela e compara com o que o Make fez. Nada é publicado por ele.',
+          }),
+          ...janelas.map(cartaoDaJanela),
+        ]),
+      );
+    }
+
+    function cartaoDaJanela(j) {
+      const nomes = (j.publicar || []).map((p) => p.id + ' (' + p.formato + ')');
+      return h(
+        'article',
+        { classe: 'mkt-card', 'data-janela': j.id, 'data-situacao': j.situacao },
+        [
+          h('div', { classe: 'mkt-card-cabeca' }, [
+            h('strong', { texto: dataBR(j.data) + ' · ' + j.hora }),
+            h('span', {
+              classe: 'mkt-formato',
+              texto: ROTULO_SITUACAO[j.situacao] || j.situacao,
+            }),
+          ]),
+          j.situacao === 'nao_rodou'
+            ? null
+            : h('div', {
+                classe: 'mkt-meta',
+                texto:
+                  'Publicaria: ' + (nomes.join(', ') || 'nada') + ' · Avisos: ' + (j.avisar || 0),
+              }),
+          ...(j.diferencas || []).map((d) =>
+            h('div', {
+              classe: 'mkt-erro',
+              texto:
+                d.id +
+                ' · ' +
+                (ROTULO_DIFERENCA[d.tipo] || d.tipo) +
+                ': ensaio "' +
+                (d.previsto || 'nada') +
+                '", Make "' +
+                (d.feito || 'nada') +
+                '"' +
+                (d.motivo ? ' (' + d.motivo + ')' : ''),
+            }),
+          ),
+          j.atrasada
+            ? h('div', {
+                classe: 'mkt-meta',
+                texto:
+                  'Comparada com atraso: outra janela do Make rodou antes, e a diferença pode ser dela.',
+              })
+            : null,
+        ],
+      );
+    }
+
     async function importar() {
       carregando = true;
       avisar('');
@@ -406,8 +498,9 @@ const CrmMarketing = (function () {
       return mudar(id, { status: ST.DESCARTADO });
     });
 
-    container._marketing = { carregar };
-    carregar();
+    const abrir = () => Promise.all([carregar(), carregarEnsaio()]);
+    container._marketing = { carregar: abrir };
+    abrir();
     return container._marketing;
   }
 
